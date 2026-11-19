@@ -126,3 +126,14 @@ jobs:
       - name: E2E (Windows)
         if: runner.os == 'Windows'
         run: pnpm test:e2e
+      - name: Diagnose app start (Windows)
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-ChildItem Env:PATH | Out-String
+          Get-Command msedgedriver -ErrorAction Continue
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          $p = Start-Process src-tauri/target/debug/taleward.exe -PassThru
+          Start-Sleep -Seconds 15
+          "HasExited: $($p.HasExited)"
+          try { (Invoke-WebRequest http://127.0.0.1:9222/json/version).Content } catch { $_.Exception.Message }
