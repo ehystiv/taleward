@@ -7,17 +7,19 @@ import type {
   EntityInput_Deserialize,
   Folder_Serialize,
 } from '../bindings';
-import { assetBuilder, noteBuilder, summaryOf, summaryOfSystem, systemBuilder } from './builders';
-import { campaignFixture } from './fixtures';
+import { assetBuilder, noteBuilder, summaryOf, summaryOfSystem } from './builders';
+import { campaignFixture, genericSystem } from './fixtures';
 
 export interface FakeCore {
   /** Entities in sort order, trashed ones included. */
   entities: Entity_Serialize[];
   folders: Folder_Serialize[];
   assets: Asset_Serialize[];
+  /** The campaign's game system; defaults to the first built-in. */
+  system: GameSystem_Serialize;
   /** Paths the next `importImages` call reports as already in the Collection. */
   knownPaths: Set<string>;
-  /** Systems by origin: the first entry of `builtIn` is the campaign's system. */
+  /** Systems by origin. */
   builtIn: GameSystem_Serialize[];
   library: GameSystem_Serialize[];
   broken: BrokenSystem[];
@@ -32,12 +34,11 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     folders: [],
     assets: [],
     knownPaths: new Set(),
-    builtIn: [
-      systemBuilder({ id: 'generic', name: 'Generic', version: '1.0.0', author: 'Taleward' }),
-    ],
+    builtIn: [genericSystem],
     library: [],
     broken: [],
     ...seed,
+    system: seed.system ?? seed.builtIn?.[0] ?? genericSystem,
   };
   const everySystem = () => [...core.builtIn, ...core.library];
   const listing = () => ({
@@ -57,6 +58,8 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
       folderId: input.folderId ?? null,
       favorite: input.favorite,
       body: input.body ? JSON.parse(JSON.stringify(input.body)) : null,
+      data: JSON.parse(JSON.stringify(input.data)),
+      links: input.links,
       ...base,
     });
   const replace = (id: string, changes: Partial<Entity_Serialize>) => {
@@ -68,7 +71,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
 
   vi.mocked(commands.getCampaign).mockResolvedValue(campaignFixture);
   vi.mocked(commands.listSystems).mockImplementation(() => Promise.resolve(listing()));
-  vi.mocked(commands.getCampaignSystem).mockImplementation(() => Promise.resolve(core.builtIn[0]!));
+  vi.mocked(commands.getCampaignSystem).mockImplementation(() => Promise.resolve(core.system));
   vi.mocked(commands.getSystem).mockImplementation((id) => {
     const system = everySystem().find((s) => s.id === id);
     return system ? Promise.resolve(system) : error('UnknownSystem');

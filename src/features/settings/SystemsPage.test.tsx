@@ -243,7 +243,7 @@ describe('switch system', () => {
     const { core } = await renderSystems();
     vi.mocked(commands.previewSystemSwitch).mockResolvedValue(preview);
     vi.mocked(commands.switchCampaignSystem).mockImplementation(async (id) => {
-      core.builtIn = [core.library.find((s) => s.id === id)!];
+      core.system = core.library.find((s) => s.id === id)!;
       return (await commands.getCampaign())!;
     });
 

@@ -8,7 +8,7 @@ msgstr ""
 "Language: en\n"
 
 #. placeholder {0}: e.name
-#: src/components/section/SectionPage.tsx:146
+#: src/components/section/SectionPage.tsx:148
 msgid "\"{0}\" moved to the Trash."
 msgstr "\"{0}\" moved to the Trash."
 
@@ -39,7 +39,7 @@ msgstr "{0} fields"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:202
+#: src/components/section/SectionPage.tsx:204
 msgid "{0} is over {1}."
 msgstr "{0} is over {1}."
 
@@ -61,22 +61,26 @@ msgstr "{0} to fix before saving"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:211
+#: src/components/section/SectionPage.tsx:213
 msgid "{0} was dropped on {1}."
 msgstr "{0} was dropped on {1}."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:212
+#: src/components/section/SectionPage.tsx:214
 msgid "{0} was dropped."
 msgstr "{0} was dropped."
 
-#: src/components/section/SectionPage.tsx:270
+#: src/components/section/SectionPage.tsx:272
 msgid "{title} table"
 msgstr "{title} table"
 
 #: src/components/section/SectionToolbar.tsx:45
 msgid "{total} total"
 msgstr "{total} total"
+
+#: src/features/npcs/NpcStatFields.tsx:74
+msgid "2d6+3"
+msgstr "2d6+3"
 
 #: src/features/campaign/errors.ts:17
 msgid "A folder with this name already exists here and is not empty. Pick another name or location."
@@ -94,6 +98,10 @@ msgstr "A system needs at least one field."
 msgid "Actions"
 msgstr "Actions"
 
+#: src/features/npcs/ExtraBoxesEditor.tsx:163
+msgid "Add box"
+msgstr "Add box"
+
 #: src/features/settings/SystemEditor.tsx:193
 msgid "Add field"
 msgstr "Add field"
@@ -103,7 +111,7 @@ msgid "Added, empty until filled"
 msgstr "Added, empty until filled"
 
 #. placeholder {0}: folderName(key.slice('folder-after:'.length))
-#: src/components/section/SectionPage.tsx:189
+#: src/components/section/SectionPage.tsx:191
 msgid "after {0}"
 msgstr "after {0}"
 
@@ -112,7 +120,7 @@ msgstr "after {0}"
 msgid "All"
 msgstr "All"
 
-#: src/components/section/SectionPage.tsx:130
+#: src/components/section/SectionPage.tsx:132
 msgid "All {title}"
 msgstr "All {title}"
 
@@ -120,9 +128,18 @@ msgstr "All {title}"
 msgid "Already in the Collection: reused the existing image."
 msgstr "Already in the Collection: reused the existing image."
 
+#: src/features/npcs/boxColors.ts:10
+msgid "Amber"
+msgstr "Amber"
+
 #: src/features/settings/FieldsTable.tsx:229
 msgid "Another field already has this role."
 msgstr "Another field already has this role."
+
+#: src/features/npcs/NpcSheet.tsx:203
+#: src/features/npcs/useNpcForm.tsx:120
+msgid "Attacks"
+msgstr "Attacks"
 
 #: src/features/settings/SystemEditor.tsx:142
 msgid "Author"
@@ -138,9 +155,25 @@ msgid "Back to game systems"
 msgstr "Back to game systems"
 
 #. placeholder {0}: folderName(key.slice('folder-before:'.length))
-#: src/components/section/SectionPage.tsx:187
+#: src/components/section/SectionPage.tsx:189
 msgid "before {0}"
 msgstr "before {0}"
+
+#: src/features/npcs/boxColors.ts:5
+msgid "Blue"
+msgstr "Blue"
+
+#: src/features/npcs/ExtraBoxesEditor.tsx:52
+msgid "Box {name}"
+msgstr "Box {name}"
+
+#: src/features/npcs/ExtraBoxesEditor.tsx:78
+msgid "Box text"
+msgstr "Box text"
+
+#: src/features/npcs/ExtraBoxesEditor.tsx:68
+msgid "Box title"
+msgstr "Box title"
 
 #: src/features/settings/SystemChips.tsx:12
 msgid "Built-in"
@@ -168,13 +201,17 @@ msgstr "Campaigns that use it keep their own copy."
 
 #: src/components/ConfirmDialog.tsx:41
 #: src/components/section/CollectionDialog.tsx:87
-#: src/components/section/EntityForm.tsx:119
+#: src/components/section/EntityForm.tsx:138
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:59
 #: src/features/settings/CampaignSystemPanel.tsx:131
 #: src/features/settings/DuplicateDialog.tsx:50
 msgid "Cancel"
 msgstr "Cancel"
+
+#: src/features/npcs/NpcStatFields.tsx:111
+msgid "Change in Settings"
+msgstr "Change in Settings"
 
 #: src/features/start/OpenCampaignPanel.tsx:15
 msgid "Choose a campaign folder"
@@ -200,6 +237,10 @@ msgstr "Collapse {name}"
 #: src/components/section/CollectionDialog.tsx:57
 msgid "Collection"
 msgstr "Collection"
+
+#: src/features/npcs/ExtraBoxesEditor.tsx:88
+msgid "Color"
+msgstr "Color"
 
 #: src/components/section/FolderTree.tsx:160
 #: src/components/section/MoveDialog.tsx:98
@@ -277,7 +318,8 @@ msgstr "Deleted entries stay here until you empty the Trash."
 msgid "Deleted entries will appear here so you can restore them."
 msgstr "Deleted entries will appear here so you can restore them."
 
-#: src/components/section/EntityForm.tsx:189
+#: src/components/section/EntityForm.tsx:209
+#: src/features/npcs/NpcSheet.tsx:226
 msgid "Description"
 msgstr "Description"
 
@@ -285,12 +327,12 @@ msgstr "Description"
 msgid "Destination folder"
 msgstr "Destination folder"
 
-#: src/components/section/EntityForm.tsx:205
+#: src/components/section/EntityForm.tsx:226
 #: src/features/settings/SystemEditor.tsx:222
 msgid "Discard"
 msgstr "Discard"
 
-#: src/components/section/EntityForm.tsx:203
+#: src/components/section/EntityForm.tsx:224
 msgid "Discard changes?"
 msgstr "Discard changes?"
 
@@ -331,6 +373,18 @@ msgstr "Duplicate {0}"
 msgid "Duplicate to edit"
 msgstr "Duplicate to edit"
 
+#: src/features/npcs/useNpcForm.tsx:127
+msgid "e.g. Dagger +4, 1d4+2"
+msgstr "e.g. Dagger +4, 1d4+2"
+
+#: src/features/npcs/useNpcForm.tsx:141
+msgid "e.g. Light, at will"
+msgstr "e.g. Light, at will"
+
+#: src/features/npcs/useNpcForm.tsx:155
+msgid "e.g. Rope, 50 ft"
+msgstr "e.g. Rope, 50 ft"
+
 #: src/features/settings/SystemEditor.tsx:177
 msgid "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
 msgstr "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
@@ -346,7 +400,7 @@ msgstr "Edit"
 msgid "Edit {0}"
 msgstr "Edit {0}"
 
-#: src/components/section/EntityForm.tsx:109
+#: src/components/section/EntityForm.tsx:128
 msgid "Edit {singular}"
 msgstr "Edit {singular}"
 
@@ -358,6 +412,14 @@ msgstr "Empty the Trash?"
 #: src/features/trash/TrashPage.tsx:160
 msgid "Empty Trash"
 msgstr "Empty Trash"
+
+#: src/features/npcs/NpcStatFields.tsx:28
+msgid "Enter a whole number, like +2 or -1."
+msgstr "Enter a whole number, like +2 or -1."
+
+#: src/features/npcs/NpcStatFields.tsx:29
+msgid "Enter a whole number."
+msgstr "Enter a whole number."
 
 #: src/features/start/StartPage.tsx:31
 msgid "Everything stays on this computer. No account needed."
@@ -377,11 +439,15 @@ msgstr "Export"
 msgid "Exported {0}"
 msgstr "Exported {0}"
 
+#: src/features/npcs/ExtraBoxesEditor.tsx:142
+msgid "Extra boxes"
+msgstr "Extra boxes"
+
 #: src/app/sections.ts:74
 msgid "Factions"
 msgstr "Factions"
 
-#: src/components/section/EntityForm.tsx:176
+#: src/components/section/EntityForm.tsx:195
 #: src/components/section/EntityTable.tsx:38
 msgid "Favorite"
 msgstr "Favorite"
@@ -406,8 +472,9 @@ msgstr "Filter"
 msgid "Filter by type"
 msgstr "Filter by type"
 
-#: src/components/section/EntityForm.tsx:152
+#: src/components/section/EntityForm.tsx:171
 #: src/features/notes/NotesPage.tsx:15
+#: src/features/npcs/NpcsPage.tsx:56
 msgid "Folder"
 msgstr "Folder"
 
@@ -435,10 +502,25 @@ msgstr "From Collection"
 msgid "Game system"
 msgstr "Game system"
 
+#. placeholder {0}: system.name
+#: src/features/npcs/NpcSheet.tsx:191
+#: src/features/npcs/NpcStatFields.tsx:104
+msgid "Game system: {0}"
+msgstr "Game system: {0}"
+
 #: src/features/settings/SettingsLayout.tsx:32
 #: src/features/settings/SystemsPage.tsx:11
 msgid "Game systems"
 msgstr "Game systems"
+
+#: src/features/npcs/NpcSheet.tsx:217
+#: src/features/npcs/useNpcForm.tsx:148
+msgid "Gear"
+msgstr "Gear"
+
+#: src/features/npcs/boxColors.ts:12
+msgid "Green"
+msgstr "Green"
 
 #: src/components/section/SectionToolbar.tsx:65
 msgid "Grid view"
@@ -449,9 +531,14 @@ msgstr "Grid view"
 msgid "Group"
 msgstr "Group"
 
+#: src/features/npcs/NpcsPage.tsx:50
 #: src/features/settings/FieldsTable.tsx:195
 msgid "HP"
 msgstr "HP"
+
+#: src/features/npcs/NpcsPage.tsx:40
+msgid "HP {hp}"
+msgstr "HP {hp}"
 
 #: src/features/settings/DuplicateDialog.tsx:69
 msgid "Id"
@@ -461,7 +548,7 @@ msgstr "Id"
 msgid "Idea"
 msgstr "Idea"
 
-#: src/components/section/EntityForm.tsx:180
+#: src/components/section/EntityForm.tsx:200
 msgid "Image"
 msgstr "Image"
 
@@ -503,10 +590,11 @@ msgstr "Imported systems live in Taleward's library on this computer. A campaign
 msgid "In use"
 msgstr "In use"
 
-#: src/components/Header.tsx:15
-#~ msgid "In-game date"
-#~ msgstr "In-game date"
+#: src/features/npcs/NpcsPage.tsx:40
+msgid "Init {init}"
+msgstr "Init {init}"
 
+#: src/features/npcs/NpcsPage.tsx:53
 #: src/features/settings/FieldsTable.tsx:196
 msgid "Initiative"
 msgstr "Initiative"
@@ -549,9 +637,25 @@ msgstr "License"
 msgid "License identifier"
 msgstr "License identifier"
 
+#: src/features/npcs/useNpcForm.tsx:139
+msgid "Link a spell"
+msgstr "Link a spell"
+
+#: src/features/npcs/useNpcForm.tsx:125
+msgid "Link a weapon"
+msgstr "Link a weapon"
+
+#: src/features/npcs/useNpcForm.tsx:153
+msgid "Link an item"
+msgstr "Link an item"
+
 #: src/features/start/NewCampaignPanel.tsx:92
 msgid "Location"
 msgstr "Location"
+
+#: src/features/npcs/boxColors.ts:8
+msgid "Magenta"
+msgstr "Magenta"
 
 #: src/components/section/SectionToolbar.tsx:93
 msgid "Manual order"
@@ -598,19 +702,19 @@ msgid "Moving {0}"
 msgstr "Moving {0}"
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:214
+#: src/components/section/SectionPage.tsx:216
 msgid "Moving {0} was cancelled."
 msgstr "Moving {0} was cancelled."
 
-#: src/components/section/EntityForm.tsx:136
+#: src/components/section/EntityForm.tsx:155
 #: src/components/section/EntityTable.tsx:32
 #: src/features/settings/DuplicateDialog.tsx:58
 #: src/features/settings/SystemEditor.tsx:126
 msgid "Name"
 msgstr "Name"
 
-#: src/components/section/EntityForm.tsx:109
-#: src/components/section/SectionPage.tsx:279
+#: src/components/section/EntityForm.tsx:128
+#: src/components/section/SectionPage.tsx:281
 msgid "New {singular}"
 msgstr "New {singular}"
 
@@ -629,7 +733,11 @@ msgstr "New folder"
 msgid "Next {singular}"
 msgstr "Next {singular}"
 
-#: src/components/section/SectionPage.tsx:255
+#: src/features/npcs/useStatText.ts:9
+msgid "No"
+msgstr "No"
+
+#: src/components/section/SectionPage.tsx:257
 msgid "No {title} match your search."
 msgstr "No {title} match your search."
 
@@ -645,7 +753,7 @@ msgstr "No campaign is open."
 msgid "No factions yet."
 msgstr "No factions yet."
 
-#: src/components/section/EntityForm.tsx:159
+#: src/components/section/EntityForm.tsx:178
 msgid "No folder"
 msgstr "No folder"
 
@@ -709,9 +817,25 @@ msgstr "Notes"
 msgid "Nothing is deleted: values for fields the new system doesn't have stay on each NPC under Other fields."
 msgstr "Nothing is deleted: values for fields the new system doesn't have stay on each NPC under Other fields."
 
+#: src/features/npcs/LinkedListEditor.tsx:108
+msgid "Nothing linked yet."
+msgstr "Nothing linked yet."
+
+#: src/features/npcs/LinkedListEditor.tsx:66
+msgid "Nothing to link."
+msgstr "Nothing to link."
+
 #: src/app/sections.ts:39
 msgid "Nothing to show yet."
 msgstr "Nothing to show yet."
+
+#: src/features/npcs/NpcSheet.tsx:158
+msgid "Nothing yet."
+msgstr "Nothing yet."
+
+#: src/features/npcs/NpcsPage.tsx:63
+msgid "NPC"
+msgstr "NPC"
 
 #: src/app/sections.ts:65
 msgid "NPCs"
@@ -737,6 +861,20 @@ msgstr "Open campaign"
 msgid "or press Enter to browse"
 msgstr "or press Enter to browse"
 
+#: src/features/npcs/LinkedListEditor.tsx:128
+msgid "or write it"
+msgstr "or write it"
+
+#. placeholder {0}: others.length
+#: src/features/npcs/NpcSheet.tsx:108
+#: src/features/npcs/NpcStatFields.tsx:134
+msgid "Other fields ({0})"
+msgstr "Other fields ({0})"
+
+#: src/features/npcs/NpcSheet.tsx:195
+msgid "Other stats"
+msgstr "Other stats"
+
 #: src/features/settings/SystemEditor.tsx:162
 msgid "Other…"
 msgstr "Other…"
@@ -746,7 +884,7 @@ msgid "Pick a campaign folder. It can come from another computer: a campaign is 
 msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:195
+#: src/components/section/SectionPage.tsx:197
 msgid "Picked up {0}."
 msgstr "Picked up {0}."
 
@@ -767,6 +905,7 @@ msgid "Quests"
 msgstr "Quests"
 
 #: src/components/section/ImageField.tsx:53
+#: src/features/npcs/NpcStatFields.tsx:146
 #: src/features/settings/FieldsTable.tsx:95
 #: src/features/settings/SystemsList.tsx:91
 #: src/features/settings/SystemsList.tsx:127
@@ -777,6 +916,14 @@ msgstr "Remove"
 #: src/features/settings/SystemsList.tsx:125
 msgid "Remove {0}?"
 msgstr "Remove {0}?"
+
+#: src/features/npcs/NpcStatFields.tsx:142
+msgid "Remove {key}"
+msgstr "Remove {key}"
+
+#: src/features/npcs/ExtraBoxesEditor.tsx:110
+msgid "Remove box {name}"
+msgstr "Remove box {name}"
 
 #: src/features/settings/FieldsTable.tsx:212
 msgid "Remove field {name}"
@@ -813,6 +960,10 @@ msgstr "Reorder {0}"
 msgid "Reorder {name}"
 msgstr "Reorder {name}"
 
+#: src/features/npcs/ExtraBoxesEditor.tsx:61
+msgid "Reorder box {name}"
+msgstr "Reorder box {name}"
+
 #: src/features/trash/TrashPage.tsx:139
 msgid "Restore"
 msgstr "Restore"
@@ -827,11 +978,19 @@ msgstr "Restore {0}"
 msgid "Role"
 msgstr "Role"
 
+#: src/features/npcs/boxColors.ts:9
+msgid "Rose"
+msgstr "Rose"
+
 #: src/app/sections.ts:119
 msgid "Rules"
 msgstr "Rules"
 
-#: src/components/section/EntityForm.tsx:123
+#: src/features/npcs/boxColors.ts:6
+msgid "Sage"
+msgstr "Sage"
+
+#: src/components/section/EntityForm.tsx:142
 #: src/features/settings/SystemEditor.tsx:211
 msgid "Save"
 msgstr "Save"
@@ -850,6 +1009,11 @@ msgstr "Search {title}"
 #: src/components/section/CollectionDialog.tsx:109
 msgid "Search by file name"
 msgstr "Search by file name"
+
+#: src/features/npcs/LinkedListEditor.tsx:60
+#: src/features/npcs/LinkedListEditor.tsx:61
+msgid "Search by name"
+msgstr "Search by name"
 
 #: src/components/Sidebar.tsx:14
 msgid "Sections"
@@ -887,6 +1051,15 @@ msgstr "Some values are not valid: {0}"
 #: src/features/campaign/errors.ts:39
 msgid "Something went wrong: {0}"
 msgstr "Something went wrong: {0}"
+
+#: src/features/npcs/NpcSheet.tsx:210
+#: src/features/npcs/useNpcForm.tsx:134
+msgid "Spells"
+msgstr "Spells"
+
+#: src/features/npcs/NpcStatFields.tsx:100
+msgid "Stats"
+msgstr "Stats"
 
 #: src/features/settings/CampaignSystemPanel.tsx:128
 msgid "Switch"
@@ -928,6 +1101,18 @@ msgstr "Table view"
 msgid "Taleward"
 msgstr "Taleward"
 
+#: src/features/npcs/boxColors.ts:7
+msgid "Teal"
+msgstr "Teal"
+
+#: src/features/npcs/NpcSheet.tsx:186
+msgid "Technical"
+msgstr "Technical"
+
+#: src/features/npcs/NpcSheet.tsx:139
+msgid "Text"
+msgstr "Text"
+
 #. placeholder {0}: deleting.name
 #: src/components/section/FolderTree.tsx:169
 msgid "The folder \"{0}\" will be deleted. Folders that still hold entries cannot be deleted."
@@ -958,14 +1143,10 @@ msgid "This kind of entry is not available yet."
 msgstr "This kind of entry is not available yet."
 
 #: src/features/campaign/errors.ts:15
-#~ msgid "This name cannot be used as a folder name. Avoid characters such as /  : ? and a trailing dot."
-#~ msgstr "This name cannot be used as a folder name. Avoid characters such as /  : ? and a trailing dot."
-
-#: src/features/campaign/errors.ts:15
 msgid "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 msgstr "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 
-#: src/components/section/SectionPage.tsx:238
+#: src/components/section/SectionPage.tsx:240
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 
@@ -987,15 +1168,25 @@ msgstr "Type"
 msgid "Unfavorite {name}"
 msgstr "Unfavorite {name}"
 
-#: src/components/section/EntityForm.tsx:113
+#. placeholder {0}: entity.name
+#: src/features/npcs/LinkedListEditor.tsx:117
+msgid "Unlink {0}"
+msgstr "Unlink {0}"
+
+#: src/components/section/EntityForm.tsx:132
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
+
+#: src/features/npcs/ExtraBoxesEditor.tsx:42
+msgid "untitled"
+msgstr "untitled"
 
 #: src/components/section/CollectionDialog.tsx:129
 msgid "Unused"
 msgstr "Unused"
 
 #: src/features/notes/NotesPage.tsx:16
+#: src/features/npcs/NpcsPage.tsx:57
 msgid "Updated"
 msgstr "Updated"
 
@@ -1013,6 +1204,10 @@ msgstr "Updated {0} {1}"
 #: src/components/section/ImageField.tsx:41
 msgid "Upload image"
 msgstr "Upload image"
+
+#: src/features/npcs/NpcStatFields.tsx:26
+msgid "Use dice notation like 2d6+3."
+msgstr "Use dice notation like 2d6+3."
 
 #: src/components/section/CollectionDialog.tsx:96
 msgid "Use image"
@@ -1041,15 +1236,35 @@ msgstr "Version"
 msgid "View"
 msgstr "View"
 
+#: src/features/npcs/boxColors.ts:11
+msgid "Violet"
+msgstr "Violet"
+
 #: src/app/sections.ts:101
 msgid "Weapons & Spells"
 msgstr "Weapons & Spells"
+
+#: src/features/npcs/useNpcForm.tsx:154
+msgid "Write a gear entry as free text"
+msgstr "Write a gear entry as free text"
+
+#: src/features/npcs/useNpcForm.tsx:140
+msgid "Write a spell as free text"
+msgstr "Write a spell as free text"
+
+#: src/features/npcs/useNpcForm.tsx:126
+msgid "Write an attack as free text"
+msgstr "Write an attack as free text"
+
+#: src/features/npcs/useStatText.ts:9
+msgid "Yes"
+msgstr "Yes"
 
 #: src/features/start/StartPage.tsx:22
 msgid "Your campaign, kept in one place."
 msgstr "Your campaign, kept in one place."
 
-#: src/components/section/EntityForm.tsx:204
+#: src/components/section/EntityForm.tsx:225
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Your changes to this {singular} have not been saved."
 

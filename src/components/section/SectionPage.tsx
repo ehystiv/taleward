@@ -33,7 +33,7 @@ import {
 import { toast } from '../toast-store';
 import type { LucideIcon } from 'lucide-react';
 import { CardGrid } from './CardGrid';
-import { EntityForm } from './EntityForm';
+import { EntityForm, type UseTypeForm } from './EntityForm';
 import { EntityModal } from './EntityModal';
 import { EntityTable } from './EntityTable';
 import { folderKeyboardCoordinates } from './folderKeyboard';
@@ -62,6 +62,8 @@ export interface SectionPageProps {
   newData: EntityData;
   /** Type-specific fields of the form. */
   renderFormExtras?: () => ReactNode;
+  /** Type-specific form state, for types whose `data` or links the form edits. */
+  useTypeForm?: UseTypeForm;
 }
 
 const isFolderDrop = (id: string | number) => String(id).startsWith('folder');
@@ -303,6 +305,7 @@ export function SectionPage(props: SectionPageProps) {
           folderId={folderId}
           data={props.newData}
           extras={props.renderFormExtras?.()}
+          useTypeForm={props.useTypeForm}
           onClose={() => setForm(null)}
         />
       )}
