@@ -35,7 +35,12 @@ export function Header() {
         >
           <FolderOpen aria-hidden="true" size={16} />
         </button>
-        <button type="button" className={iconButton} aria-label={t`Settings`}>
+        <button
+          type="button"
+          className={iconButton}
+          aria-label={t`Settings`}
+          onClick={() => navigate({ to: '/campaign/settings' })}
+        >
           <Settings aria-hidden="true" size={16} />
         </button>
       </div>
