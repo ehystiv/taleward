@@ -1,0 +1,184 @@
+//! Command stack (ADR 0009): every write records the full rows it touched before and after,
+//! so undo re-applies the "before" images and redo the "after" images.
+
+use crate::commands::campaign::{with_open, AppState};
+use crate::db::entities::{self, EntityRow};
+use crate::db::folders;
+use crate::db::links::{self, LinkRow};
+use crate::domain::folder::Folder;
+use crate::error::AppError;
+use rusqlite::{Connection, Transaction};
+
+/// Maximum number of undoable steps kept in memory.
+const CAP: usize = 100;
+
+/// Full image of one thing a write can touch; `None` means the row does not exist.
+#[derive(Debug, Clone, PartialEq)]
+pub enum RowImage {
+    Entity(String, Option<EntityRow>),
+    Folder(String, Option<Folder>),
+    /// The has_spell / has_item links owned by an entity.
+    Links(String, Vec<LinkRow>),
+}
+
+impl RowImage {
+    fn capture_again(&self, conn: &Connection) -> Result<Self, AppError> {
+        Ok(match self {
+            Self::Entity(id, _) => Self::Entity(id.clone(), entities::row(conn, id)?),
+            Self::Folder(id, _) => Self::Folder(id.clone(), folders::get(conn, id)?),
+            Self::Links(id, _) => Self::Links(id.clone(), links::of(conn, id)?),
+        })
+    }
+
+    fn same_target(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Entity(a, _), Self::Entity(b, _))
+            | (Self::Folder(a, _), Self::Folder(b, _))
+            | (Self::Links(a, _), Self::Links(b, _)) => a == b,
+            _ => false,
+        }
+    }
+}
+
+/// What one write changed: the images before and after it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Change {
+    before: Vec<RowImage>,
+    after: Vec<RowImage>,
+}
+
+/// Collects the "before" images of everything a write is about to touch.
+#[derive(Default)]
+pub struct Recorder {
+    before: Vec<RowImage>,
+}
+
+impl Recorder {
+    fn track(&mut self, image: RowImage) {
+        if !self.before.iter().any(|i| i.same_target(&image)) {
+            self.before.push(image);
+        }
+    }
+
+    /// Call before writing the entity row (including when it is about to be created).
+    pub fn track_entity(&mut self, conn: &Connection, id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Entity(id.into(), entities::row(conn, id)?));
+        Ok(())
+    }
+
+    /// Call before writing the folder row.
+    pub fn track_folder(&mut self, conn: &Connection, id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Folder(id.into(), folders::get(conn, id)?));
+        Ok(())
+    }
+
+    /// Call before replacing the links of an entity.
+    pub fn track_links(&mut self, conn: &Connection, owner_id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Links(owner_id.into(), links::of(conn, owner_id)?));
+        Ok(())
+    }
+
+    /// Captures the "after" images once the write is done.
+    pub fn finish(self, conn: &Connection) -> Result<Change, AppError> {
+        let after = self
+            .before
+            .iter()
+            .map(|i| i.capture_again(conn))
+            .collect::<Result<_, _>>()?;
+        Ok(Change {
+            before: self.before,
+            after,
+        })
+    }
+}
+
+/// Writes a set of images in one transaction, replacing what is there.
+fn apply(conn: &mut Connection, images: &[RowImage]) -> Result<(), AppError> {
+    let tx: Transaction = conn.transaction()?;
+    // Images are written in any order, so parents may arrive after children.
+    tx.pragma_update(None, "defer_foreign_keys", true)?;
+    for image in images {
+        match image {
+            RowImage::Entity(id, None) => entities::delete(&tx, id)?,
+            RowImage::Folder(id, None) => folders::delete(&tx, id)?,
+            _ => {}
+        }
+    }
+    for image in images {
+        if let RowImage::Folder(_, Some(folder)) = image {
+            folders::upsert(&tx, folder)?;
+        }
+    }
+    for image in images {
+        if let RowImage::Entity(_, Some(row)) = image {
+            entities::upsert(&tx, row)?;
+        }
+    }
+    for image in images {
+        if let RowImage::Links(owner, rows) = image {
+            links::replace(&tx, owner, rows)?;
+        }
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+/// Undo and redo history of the open campaign.
+#[derive(Default)]
+pub struct UndoStack {
+    undo: Vec<Change>,
+    redo: Vec<Change>,
+}
+
+impl UndoStack {
+    /// Records a new change; a new write invalidates the redo history.
+    pub fn push(&mut self, change: Change) {
+        self.redo.clear();
+        self.undo.push(change);
+        if self.undo.len() > CAP {
+            self.undo.remove(0);
+        }
+    }
+
+    /// Forgets all history (after destructive writes that cannot be undone).
+    pub fn clear(&mut self) {
+        self.undo.clear();
+        self.redo.clear();
+    }
+
+    /// Reverts the latest change; returns false when there is nothing to undo.
+    pub fn undo(&mut self, conn: &mut Connection) -> Result<bool, AppError> {
+        let Some(change) = self.undo.pop() else {
+            return Ok(false);
+        };
+        if let Err(e) = apply(conn, &change.before) {
+            self.undo.push(change);
+            return Err(e);
+        }
+        self.redo.push(change);
+        Ok(true)
+    }
+
+    /// Re-applies the latest undone change; returns false when there is nothing to redo.
+    pub fn redo(&mut self, conn: &mut Connection) -> Result<bool, AppError> {
+        let Some(change) = self.redo.pop() else {
+            return Ok(false);
+        };
+        if let Err(e) = apply(conn, &change.after) {
+            self.redo.push(change);
+            return Err(e);
+        }
+        self.undo.push(change);
+        Ok(true)
+    }
+}
+
+/// Undoes the latest write of the open campaign (UI arrives in milestone 10).
+pub fn undo(state: &AppState) -> Result<bool, AppError> {
+    with_open(state, |open| open.undo.undo(&mut open.conn))
+}
+
+/// Redoes the latest undone write of the open campaign.
+pub fn redo(state: &AppState) -> Result<bool, AppError> {
+    with_open(state, |open| open.undo.redo(&mut open.conn))
+}

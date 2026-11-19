@@ -2,10 +2,17 @@ pub mod commands;
 pub mod db;
 pub mod domain;
 pub mod error;
+pub mod undo;
 
 use commands::campaign::{
     close_campaign, create_campaign, get_campaign, list_systems, open_campaign, AppState,
 };
+use commands::entities::{
+    create_entity, duplicate_entity, get_entity, list_entities, move_entity, set_favorite,
+    update_entity,
+};
+use commands::folders::{create_folder, delete_folder, list_folders, move_folder, rename_folder};
+use commands::trash::{empty_trash, list_trash, purge_entity, restore_entity, trash_entity};
 use tauri_specta::{collect_commands, Builder};
 
 /// Builds the specta builder holding every command exposed to the frontend.
@@ -15,7 +22,24 @@ fn specta_builder() -> Builder<tauri::Wry> {
         open_campaign,
         close_campaign,
         get_campaign,
-        list_systems
+        list_systems,
+        list_entities,
+        get_entity,
+        create_entity,
+        update_entity,
+        duplicate_entity,
+        set_favorite,
+        move_entity,
+        trash_entity,
+        restore_entity,
+        list_trash,
+        purge_entity,
+        empty_trash,
+        list_folders,
+        create_folder,
+        rename_folder,
+        move_folder,
+        delete_folder
     ])
 }
 

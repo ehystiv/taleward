@@ -72,6 +72,11 @@ describe('start page: new campaign', () => {
     [{ kind: 'NoCampaignOpen' }, 'No campaign is open.'],
     [{ kind: 'Io', detail: 'disk full' }, 'Something went wrong: disk full'],
     [{ kind: 'Database', detail: 'locked' }, 'Something went wrong: locked'],
+    [{ kind: 'NotFound', detail: 'x' }, 'This entry no longer exists.'],
+    [{ kind: 'FolderInUse' }, 'This folder still holds entries or subfolders.'],
+    [{ kind: 'NotInTrash' }, 'Only entries in the Trash can be deleted for good.'],
+    [{ kind: 'InvalidInput', detail: 'weight' }, 'Some values are not valid: weight'],
+    [{ kind: 'UnsupportedType', detail: 'quest' }, 'This kind of entry is not available yet.'],
   ])('shows %j as an alert in the New campaign panel', async (error, message) => {
     vi.mocked(commands.createCampaign).mockRejectedValue(error);
     await renderStart();

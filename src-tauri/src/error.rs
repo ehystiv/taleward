@@ -17,6 +17,16 @@ pub enum AppError {
     InvalidSystem(String),
     #[error("no campaign is open")]
     NoCampaignOpen,
+    #[error("not found: {0}")]
+    NotFound(String),
+    #[error("the folder still contains subfolders or entities")]
+    FolderInUse,
+    #[error("the entity is not in the Trash")]
+    NotInTrash,
+    #[error("invalid input: {0}")]
+    InvalidInput(String),
+    #[error("unsupported entity type: {0}")]
+    UnsupportedType(String),
     #[error("I/O error: {0}")]
     Io(String),
     #[error("database error: {0}")]

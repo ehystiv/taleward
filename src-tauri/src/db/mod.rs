@@ -1,4 +1,8 @@
+pub mod assets;
 pub mod campaign;
+pub mod entities;
+pub mod folders;
+pub mod links;
 pub mod stat_templates;
 
 use crate::error::AppError;
@@ -10,6 +14,20 @@ use std::sync::LazyLock;
 /// Forward-only migrations, in order; never edit a released one.
 pub static MIGRATIONS: LazyLock<Migrations<'static>> =
     LazyLock::new(|| Migrations::new(vec![M::up(include_str!("../../migrations/0001_init.sql"))]));
+
+/// Generates a new UUID v7 id.
+pub fn new_id() -> String {
+    uuid::Uuid::now_v7().to_string()
+}
+
+/// Current UTC time as an ISO 8601 string, from SQLite so all timestamps share one format.
+pub fn now(conn: &Connection) -> Result<String, AppError> {
+    Ok(
+        conn.query_row("SELECT strftime('%Y-%m-%dT%H:%M:%fZ','now')", [], |r| {
+            r.get(0)
+        })?,
+    )
+}
 
 /// Opens (or creates) the database at `path` and migrates it to the latest version.
 pub fn open(path: &Path) -> Result<Connection, AppError> {

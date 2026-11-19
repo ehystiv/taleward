@@ -15,11 +15,51 @@ export const commands = {
 	getCampaign: (options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize | null>("get_campaign", undefined, options),
 	/**  Lists the game systems available when creating a campaign. */
 	listSystems: (options?: InvokeOptions) => __TAURI_INVOKE<SystemSummary[]>("list_systems", undefined, options),
+	/**  Lists the entities of a section, optionally within a folder. */
+	listEntities: (entityType: EntityType, folderId: string | null, includeSubfolders: boolean, options?: InvokeOptions) => __TAURI_INVOKE<EntitySummary_Serialize[]>("list_entities", { entityType, folderId, includeSubfolders }, options),
+	/**  Returns one entity with its body and links. */
+	getEntity: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("get_entity", { id }, options),
+	/**  Creates an entity. */
+	createEntity: (input: EntityInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("create_entity", { input }, options),
+	/**  Updates an entity. */
+	updateEntity: (id: string, input: EntityInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("update_entity", { id, input }, options),
+	/**  Duplicates an entity. */
+	duplicateEntity: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("duplicate_entity", { id }, options),
+	/**  Stars or unstars an entity. */
+	setFavorite: (id: string, favorite: boolean, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("set_favorite", { id, favorite }, options),
+	/**  Moves an entity to a folder and position. */
+	moveEntity: (id: string, folderId: string | null, afterId: string | null, beforeId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("move_entity", { id, folderId, afterId, beforeId }, options),
+	/**  Moves an entity to the Trash. */
+	trashEntity: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("trash_entity", { id }, options),
+	/**  Restores an entity from the Trash. */
+	restoreEntity: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("restore_entity", { id }, options),
+	/**  Lists the Trash, optionally for one section. */
+	listTrash: (entityType: EntityType | null, options?: InvokeOptions) => __TAURI_INVOKE<EntitySummary_Serialize[]>("list_trash", { entityType }, options),
+	/**  Permanently deletes a trashed entity. */
+	purgeEntity: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("purge_entity", { id }, options),
+	/**  Permanently deletes everything in the Trash. */
+	emptyTrash: (options?: InvokeOptions) => __TAURI_INVOKE<number>("empty_trash", undefined, options),
+	/**  Lists the folders of a section. */
+	listFolders: (scope: string, options?: InvokeOptions) => __TAURI_INVOKE<Folder_Serialize[]>("list_folders", { scope }, options),
+	/**  Creates a folder. */
+	createFolder: (scope: string, name: string, parentId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Folder_Serialize>("create_folder", { scope, name, parentId }, options),
+	/**  Renames a folder. */
+	renameFolder: (id: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<Folder_Serialize>("rename_folder", { id, name }, options),
+	/**  Moves a folder. */
+	moveFolder: (id: string, parentId: string | null, afterId: string | null, beforeId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Folder_Serialize>("move_folder", { id, parentId, afterId, beforeId }, options),
+	/**  Deletes an empty folder. */
+	deleteFolder: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_folder", { id }, options),
 };
 
 /* Types */
 /**  Error returned by every command; the frontend maps `kind` to a translated message. */
-export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "NoCampaignOpen" } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
+export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "UnsupportedType"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
+
+/**  Value of a ProseMirror node attribute. */
+export type AttrValue = boolean | number | null | string;
+
+/**  Swatches available to NPC extra boxes. */
+export type BoxColor = "blue" | "sage" | "teal" | "magenta" | "rose" | "amber" | "violet" | "green";
 
 /**  In-game calendar, stored as JSON in `campaign.calendar`. */
 export type Calendar = {
@@ -57,6 +97,189 @@ export type Campaign_Serialize = {
 	updatedAt: string,
 };
 
+/**  A minimal typed ProseMirror node; marks are not kept until the editor arrives (milestone 3). */
+export type Doc = Doc_Serialize | Doc_Deserialize;
+
+/**  A minimal typed ProseMirror node; marks are not kept until the editor arrives (milestone 3). */
+export type Doc_Deserialize = {
+	type: string,
+	content?: Doc_Deserialize[] | null,
+	text?: string | null,
+	attrs?: { [key in string]: AttrValue } | null,
+};
+
+/**  A minimal typed ProseMirror node; marks are not kept until the editor arrives (milestone 3). */
+export type Doc_Serialize = {
+	type: string,
+	content?: Doc_Serialize[],
+	text?: string,
+	attrs?: { [key in string]: AttrValue },
+};
+
+/**  `data` of types that have no type-specific fields. */
+export type EmptyData = Record<string, never>;
+
+/**  A full entity, as shown in its sheet. */
+export type Entity = Entity_Serialize | Entity_Deserialize;
+
+/**  Typed `data` of an entity, tagged by its entity type (the tag is not stored in the database). */
+export type EntityData = EntityData_Serialize | EntityData_Deserialize;
+
+/**  Typed `data` of an entity, tagged by its entity type (the tag is not stored in the database). */
+export type EntityData_Deserialize = {
+	type: "npc",
+} & NpcData_Deserialize | {
+	type: "place",
+} & PlaceData_Deserialize | {
+	type: "item",
+} & ItemData_Deserialize | {
+	type: "spell",
+} & SpellData_Deserialize | { type: "note" } | { type: "rule" };
+
+/**  Typed `data` of an entity, tagged by its entity type (the tag is not stored in the database). */
+export type EntityData_Serialize = {
+	type: "npc",
+} & NpcData_Serialize | {
+	type: "place",
+} & PlaceData_Serialize | {
+	type: "item",
+} & ItemData_Serialize | {
+	type: "spell",
+} & SpellData_Serialize | { type: "note" } | { type: "rule" };
+
+/**  Editable fields of an entity, for create and update. */
+export type EntityInput = EntityInput_Serialize | EntityInput_Deserialize;
+
+/**  Editable fields of an entity, for create and update. */
+export type EntityInput_Deserialize = {
+	type: EntityType,
+	name: string,
+	imageAssetId?: string | null,
+	folderId?: string | null,
+	body?: Doc_Deserialize | null,
+	data: EntityData_Deserialize,
+	/**  Replaces the NPC's has_spell / has_item links. */
+	links: EntityLink[],
+};
+
+/**  Editable fields of an entity, for create and update. */
+export type EntityInput_Serialize = {
+	type: EntityType,
+	name: string,
+	imageAssetId: string | null,
+	folderId: string | null,
+	body: Doc_Serialize | null,
+	data: EntityData_Serialize,
+	/**  Replaces the NPC's has_spell / has_item links. */
+	links: EntityLink[],
+};
+
+/**  An outgoing link of an entity, ordered by `sort`. */
+export type EntityLink = {
+	toId: string,
+	kind: LinkKind,
+	sort: number | null,
+};
+
+/**  An entity without its body, enough for cards, tables and the Trash. */
+export type EntitySummary = EntitySummary_Serialize | EntitySummary_Deserialize;
+
+/**  An entity without its body, enough for cards, tables and the Trash. */
+export type EntitySummary_Deserialize = {
+	id: string,
+	type: EntityType,
+	name: string,
+	imageAssetId?: string | null,
+	folderId?: string | null,
+	favorite: boolean,
+	sort: number | null,
+	data: EntityData_Deserialize,
+	deletedAt?: string | null,
+};
+
+/**  An entity without its body, enough for cards, tables and the Trash. */
+export type EntitySummary_Serialize = {
+	id: string,
+	type: EntityType,
+	name: string,
+	imageAssetId: string | null,
+	folderId: string | null,
+	favorite: boolean,
+	sort: number | null,
+	data: EntityData_Serialize,
+	deletedAt: string | null,
+};
+
+/**  Kind of a generic entity; one section of the app each. */
+export type EntityType = "quest" | "npc" | "faction" | "place" | "item" | "spell" | "journal" | "note" | "rule";
+
+/**  A full entity, as shown in its sheet. */
+export type Entity_Deserialize = {
+	id: string,
+	type: EntityType,
+	name: string,
+	imageAssetId?: string | null,
+	body?: Doc_Deserialize | null,
+	bodyText?: string | null,
+	data: EntityData_Deserialize,
+	links: EntityLink[],
+	folderId?: string | null,
+	favorite: boolean,
+	sort: number | null,
+	deletedAt?: string | null,
+	createdAt: string,
+	updatedAt: string,
+};
+
+/**  A full entity, as shown in its sheet. */
+export type Entity_Serialize = {
+	id: string,
+	type: EntityType,
+	name: string,
+	imageAssetId: string | null,
+	body: Doc_Serialize | null,
+	bodyText: string | null,
+	data: EntityData_Serialize,
+	links: EntityLink[],
+	folderId: string | null,
+	favorite: boolean,
+	sort: number | null,
+	deletedAt: string | null,
+	createdAt: string,
+	updatedAt: string,
+};
+
+/**  A titled free-text box on an NPC sheet. */
+export type ExtraBox = {
+	id: string,
+	title: string,
+	text: string,
+	color: BoxColor,
+};
+
+/**  A folder of an entity section (or of maps), nestable through `parent_id`. */
+export type Folder = Folder_Serialize | Folder_Deserialize;
+
+/**  A folder of an entity section (or of maps), nestable through `parent_id`. */
+export type Folder_Deserialize = {
+	id: string,
+	/**  An entity type name, or `map`. */
+	scope: string,
+	name: string,
+	parentId?: string | null,
+	sort: number | null,
+};
+
+/**  A folder of an entity section (or of maps), nestable through `parent_id`. */
+export type Folder_Serialize = {
+	id: string,
+	/**  An entity type name, or `map`. */
+	scope: string,
+	name: string,
+	parentId: string | null,
+	sort: number | null,
+};
+
 /**  Current in-game date and time, stored as JSON in `campaign.game_time`. */
 export type GameTime = {
 	year: number,
@@ -66,11 +289,110 @@ export type GameTime = {
 	minute: number,
 };
 
+/**  Item `data`; `in_party_chest` is managed from milestone 9. */
+export type ItemData = ItemData_Serialize | ItemData_Deserialize;
+
+/**  Item `data`; `in_party_chest` is managed from milestone 9. */
+export type ItemData_Deserialize = {
+	rarity?: Rarity | null,
+	value?: number | null,
+	weight?: number | null,
+	attack?: string | null,
+	range?: string | null,
+	attack_bonus?: number | null,
+	in_party_chest?: boolean,
+};
+
+/**  Item `data`; `in_party_chest` is managed from milestone 9. */
+export type ItemData_Serialize = {
+	rarity: Rarity | null,
+	value: number | null,
+	weight: number | null,
+	attack: string | null,
+	range: string | null,
+	attack_bonus: number | null,
+	in_party_chest: boolean,
+};
+
+/**  Kind of an NPC's linked list. */
+export type LinkKind = "has_spell" | "has_item";
+
 /**  One month of the in-game calendar. */
 export type Month = {
 	name: string,
 	days: number,
 };
+
+/**  NPC `data`. Stats outside the current template stay here (no loss on template switch). */
+export type NpcData = NpcData_Serialize | NpcData_Deserialize;
+
+/**  NPC `data`. Stats outside the current template stay here (no loss on template switch). */
+export type NpcData_Deserialize = {
+	stats?: { [key in string]: StatValue },
+	extra_boxes?: ExtraBox[],
+	notes_attacks?: string,
+	notes_spells?: string,
+	notes_gear?: string,
+};
+
+/**  NPC `data`. Stats outside the current template stay here (no loss on template switch). */
+export type NpcData_Serialize = {
+	stats: { [key in string]: StatValue },
+	extra_boxes: ExtraBox[],
+	notes_attacks: string,
+	notes_spells: string,
+	notes_gear: string,
+};
+
+/**  Place `data`. */
+export type PlaceData = PlaceData_Serialize | PlaceData_Deserialize;
+
+/**  Place `data`. */
+export type PlaceData_Deserialize = {
+	place_kind?: PlaceKind,
+};
+
+/**  Place `data`. */
+export type PlaceData_Serialize = {
+	place_kind: PlaceKind,
+};
+
+/**  Whether a place is a plain location or has maps. */
+export type PlaceKind = "standard" | "map";
+
+/**  Item rarity, from common to artifact. */
+export type Rarity = "common" | "uncommon" | "rare" | "very_rare" | "legendary" | "artifact";
+
+/**  Weapon/spell `data`. */
+export type SpellData = SpellData_Serialize | SpellData_Deserialize;
+
+/**  Weapon/spell `data`. */
+export type SpellData_Deserialize = {
+	spell_kind?: SpellKind,
+	range?: string | null,
+	area?: string | null,
+	duration?: string | null,
+	damage?: string | null,
+	concentration?: boolean,
+	higher_levels?: string | null,
+};
+
+/**  Weapon/spell `data`. */
+export type SpellData_Serialize = {
+	spell_kind: SpellKind,
+	range: string | null,
+	area: string | null,
+	duration: string | null,
+	damage: string | null,
+	concentration: boolean,
+	higher_levels: string | null,
+};
+
+/**  Weapon, spell or ability. */
+export type SpellKind = "weapon" | "spell" | "ability";
+
+/**  Value of one NPC stat; the stat template says which kind each key holds. */
+export type StatValue = boolean | number | null | string;
 
 /**  Id and name of a game system, as listed in the picker. */
 export type SystemSummary = {

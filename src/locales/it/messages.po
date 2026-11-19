@@ -148,6 +148,10 @@ msgstr "Ancora niente da mostrare."
 msgid "NPCs"
 msgstr "PNG"
 
+#: src/features/campaign/errors.ts:29
+msgid "Only entries in the Trash can be deleted for good."
+msgstr "Solo le voci nel Cestino possono essere eliminate definitivamente."
+
 #: src/features/start/OpenCampaignPanel.tsx:24
 msgid "Open a campaign"
 msgstr "Apri una campagna"
@@ -184,10 +188,15 @@ msgstr "Imposta i campi delle statistiche degli PNG."
 msgid "Settings"
 msgstr "Impostazioni"
 
+#. placeholder {0}: error.detail
+#: src/features/campaign/errors.ts:31
+msgid "Some values are not valid: {0}"
+msgstr "Alcuni valori non sono validi: {0}"
+
 #. placeholder {0}: String(error)
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:12
-#: src/features/campaign/errors.ts:27
+#: src/features/campaign/errors.ts:37
 msgid "Something went wrong: {0}"
 msgstr "Qualcosa è andato storto: {0}"
 
@@ -195,9 +204,21 @@ msgstr "Qualcosa è andato storto: {0}"
 msgid "Taleward"
 msgstr "Taleward"
 
+#: src/features/campaign/errors.ts:25
+msgid "This entry no longer exists. It may have been deleted."
+msgstr "Questa voce non esiste più. Potrebbe essere stata eliminata."
+
+#: src/features/campaign/errors.ts:27
+msgid "This folder still holds entries or subfolders. Move or delete them first."
+msgstr "Questa cartella contiene ancora voci o sottocartelle. Spostale o eliminale prima."
+
 #: src/features/campaign/errors.ts:21
 msgid "This game system is not available."
 msgstr "Questo sistema di gioco non è disponibile."
+
+#: src/features/campaign/errors.ts:33
+msgid "This kind of entry is not available yet."
+msgstr "Questo tipo di voce non è ancora disponibile."
 
 #: src/features/campaign/errors.ts:15
 #~ msgid "This name cannot be used as a folder name. Avoid characters such as /  : ? and a trailing dot."

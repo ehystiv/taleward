@@ -2,7 +2,8 @@ use crate::db;
 use crate::domain::campaign::Campaign;
 use crate::domain::system::{built_in_systems, SystemSummary};
 use crate::error::AppError;
-use rusqlite::Connection;
+use crate::undo::{Recorder, UndoStack};
+use rusqlite::{Connection, Transaction};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -14,6 +15,40 @@ const DB_FILE: &str = "campaign.sqlite";
 pub struct OpenCampaign {
     pub root: PathBuf,
     pub conn: Connection,
+    pub undo: UndoStack,
+}
+
+impl OpenCampaign {
+    fn new(root: PathBuf, conn: Connection) -> Self {
+        Self {
+            root,
+            conn,
+            undo: UndoStack::default(),
+        }
+    }
+
+    /// Runs a write in one transaction and pushes its recorded change onto the undo stack.
+    pub fn write<T>(
+        &mut self,
+        f: impl FnOnce(&Transaction, &mut Recorder) -> Result<T, AppError>,
+    ) -> Result<T, AppError> {
+        let tx = self.conn.transaction()?;
+        let mut recorder = Recorder::default();
+        let value = f(&tx, &mut recorder)?;
+        let change = recorder.finish(&tx)?;
+        tx.commit()?;
+        self.undo.push(change);
+        Ok(value)
+    }
+}
+
+/// Runs `f` on the open campaign, or fails when none is open.
+pub fn with_open<T>(
+    state: &AppState,
+    f: impl FnOnce(&mut OpenCampaign) -> Result<T, AppError>,
+) -> Result<T, AppError> {
+    let mut guard = state.0.lock().map_err(poisoned)?;
+    f(guard.as_mut().ok_or(AppError::NoCampaignOpen)?)
 }
 
 /// Tauri-managed state holding the open campaign, if any.
@@ -73,7 +108,7 @@ pub fn create(
     db::campaign::insert(&tx, &uuid::Uuid::now_v7().to_string(), name, &template_id)?;
     tx.commit()?;
     let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
-    *state.0.lock().map_err(poisoned)? = Some(OpenCampaign { root, conn });
+    *state.0.lock().map_err(poisoned)? = Some(OpenCampaign::new(root, conn));
     Ok(campaign)
 }
 
@@ -86,7 +121,7 @@ pub fn open(state: &AppState, dir: &str) -> Result<Campaign, AppError> {
     }
     let conn = db::open(&db_path)?;
     let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
-    *state.0.lock().map_err(poisoned)? = Some(OpenCampaign { root, conn });
+    *state.0.lock().map_err(poisoned)? = Some(OpenCampaign::new(root, conn));
     Ok(campaign)
 }
 

@@ -148,6 +148,10 @@ msgstr "Nothing to show yet."
 msgid "NPCs"
 msgstr "NPCs"
 
+#: src/features/campaign/errors.ts:29
+msgid "Only entries in the Trash can be deleted for good."
+msgstr "Only entries in the Trash can be deleted for good."
+
 #: src/features/start/OpenCampaignPanel.tsx:24
 msgid "Open a campaign"
 msgstr "Open a campaign"
@@ -184,10 +188,15 @@ msgstr "Sets the NPC stat fields."
 msgid "Settings"
 msgstr "Settings"
 
+#. placeholder {0}: error.detail
+#: src/features/campaign/errors.ts:31
+msgid "Some values are not valid: {0}"
+msgstr "Some values are not valid: {0}"
+
 #. placeholder {0}: String(error)
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:12
-#: src/features/campaign/errors.ts:27
+#: src/features/campaign/errors.ts:37
 msgid "Something went wrong: {0}"
 msgstr "Something went wrong: {0}"
 
@@ -195,9 +204,21 @@ msgstr "Something went wrong: {0}"
 msgid "Taleward"
 msgstr "Taleward"
 
+#: src/features/campaign/errors.ts:25
+msgid "This entry no longer exists. It may have been deleted."
+msgstr "This entry no longer exists. It may have been deleted."
+
+#: src/features/campaign/errors.ts:27
+msgid "This folder still holds entries or subfolders. Move or delete them first."
+msgstr "This folder still holds entries or subfolders. Move or delete them first."
+
 #: src/features/campaign/errors.ts:21
 msgid "This game system is not available."
 msgstr "This game system is not available."
+
+#: src/features/campaign/errors.ts:33
+msgid "This kind of entry is not available yet."
+msgstr "This kind of entry is not available yet."
 
 #: src/features/campaign/errors.ts:15
 #~ msgid "This name cannot be used as a folder name. Avoid characters such as /  : ? and a trailing dot."

@@ -21,6 +21,16 @@ export function useErrorMessage() {
         return t`This game system is not available.`;
       case 'NoCampaignOpen':
         return t`No campaign is open.`;
+      case 'NotFound':
+        return t`This entry no longer exists. It may have been deleted.`;
+      case 'FolderInUse':
+        return t`This folder still holds entries or subfolders. Move or delete them first.`;
+      case 'NotInTrash':
+        return t`Only entries in the Trash can be deleted for good.`;
+      case 'InvalidInput':
+        return t`Some values are not valid: ${error.detail}`;
+      case 'UnsupportedType':
+        return t`This kind of entry is not available yet.`;
       case 'InvalidSystem':
       case 'Io':
       case 'Database':
