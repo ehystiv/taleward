@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { Images, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { pickImages, useImportImages } from '../../features/entities/assets';
+import { useImportImages } from '../../features/entities/assets';
+import { pickImages } from '../../features/entities/pickImages';
 import { ghostButton } from '../styles';
 import { CollectionDialog } from './CollectionDialog';
 import { EntityImage } from './EntityImage';
