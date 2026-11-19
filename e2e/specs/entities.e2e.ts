@@ -25,6 +25,12 @@ const byLabel = (label: string) => $(`//*[@aria-label="${label}"]`);
 const dialogButton = (text: string) =>
   $(`//*[@role="dialog"]//button[normalize-space()="${text}"]`);
 
+const imageState = () =>
+  browser.execute(() => {
+    const img = document.querySelector<HTMLImageElement>('article img');
+    return { src: img?.getAttribute('src') ?? null, naturalWidth: img?.naturalWidth ?? 0 };
+  });
+
 async function createEntry(singular: string, name: string) {
   await byLabel(`New ${singular}`).click();
   await $('#entity-name').setValue(name);
@@ -98,12 +104,11 @@ describe('entities', () => {
     const img = $('//article[.//button[@title="A"]]//img');
     await expect(img).toBeDisplayed();
     // Loaded for real: proves the CSP and the asset-protocol scope allow campaign files.
-    await browser.waitUntil(() =>
-      browser.execute(
-        (el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0,
-        img,
-      ),
-    );
+    await browser
+      .waitUntil(async () => (await imageState()).naturalWidth > 0, { timeout: 10_000 })
+      .catch(async () => {
+        throw new Error(`Image did not load: ${JSON.stringify(await imageState())}`);
+      });
 
     await browser.reloadSession();
 
