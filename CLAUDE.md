@@ -1,0 +1,127 @@
+# CLAUDE.md
+
+Instructions for Claude Code in this repository. The full specification is in `PROJECT.md`: read it before starting a milestone.
+
+## Project
+
+Taleward: an offline desktop campaign manager for tabletop RPG game masters, for Windows, macOS and Linux.
+Tauri 2 with a Rust core, React + TypeScript + Vite frontend, local SQLite, PixiJS for the tactical map.
+
+## Language
+
+**Everything is in English**: code, identifiers, comments, docs, ADRs, commit messages, PR descriptions, test names, log messages, and your replies.
+The only exception is the Italian translation catalog in `src/locales/it/`.
+
+## Principles
+
+- **KISS.** Pick the simplest solution that meets the acceptance criteria. No speculative abstractions, no "just in case" options, no layers that have a single implementation.
+- **Clean and organized.** Small focused files and functions, clear names, one responsibility per module, no dead code, no commented-out code.
+- **Patterns with restraint.** Use a pattern only when it removes real complexity, and use the same pattern for the same problem everywhere. Patterns already chosen for this project:
+  - Command pattern for writes in the core (it also powers undo/redo).
+  - Repository-style query modules in `src-tauri/src/db/`, one per area.
+  - Feature folders in the frontend (`src/features/<feature>/`).
+  - TanStack Query hooks as the only way the UI reads and writes core data.
+  Do not introduce new patterns (event buses, DI containers, generic factories, etc.) without asking first.
+- **Comments: brief and clear.** Explain *why*, not *what*. One line is usually enough. No comment blocks that restate the code. Public Rust items get a one-line `///` doc comment.
+
+## Tests
+
+- **Clean and minimal, with high coverage.** Each test checks one behavior, has a descriptive name, and follows arrange / act / assert with no noise.
+- Test behavior through public interfaces, not implementation details. No tests for trivial getters, generated code (`bindings.ts`) or third-party libraries.
+- Prefer a few table-driven tests (`rstest` cases in Rust, `it.each` in Vitest) over many near-duplicate tests.
+- Shared setup lives in small helpers or fixtures (in-memory DB, entity builders); no copy-pasted setup blocks.
+- No sleeps, no real network, no reliance on test order; tests must be deterministic and fast.
+- Mock only at boundaries (Tauri commands in UI tests); never mock the code under test.
+- Coverage targets, enforced in CI: **Rust core ≥ 90% lines**, **frontend ≥ 80% lines**. Raise coverage with meaningful cases (errors, edge cases), not filler.
+- E2E tests cover only the main user flows listed in the milestone's definition of done.
+
+## How we work
+
+- **One milestone at a time**, in the order of `PROJECT.md` §10. Do not pull in features from later milestones.
+- **Mockup before code** for every new screen: propose the mockup, wait for approval, then implement.
+- Before starting a milestone, write a short plan (files touched, new Rust commands, components, tests, which parts run in parallel) and ask for confirmation.
+- If a choice is not covered by `PROJECT.md`, stop and ask. Once decided, record it in `docs/decisions/NNNN-title.md` (context, decision, consequences: 10 lines max).
+- Small, frequent commits using Conventional Commits (`feat(maps): add hex grid`).
+
+## Subagents and parallel work
+
+- **Implementation** tasks go to subagents running **Sonnet** (`.claude/agents/implementer.md`).
+- **Research and documentation** tasks go to subagents running **Haiku** (`.claude/agents/researcher.md`): reading library docs, checking APIs and versions, writing ADRs, README and help text.
+- The main session plans, splits the work, reviews every subagent result against `PROJECT.md` and this file, and runs the final checks.
+- **Parallelize whenever tasks are independent.** Launch the subagents in the same step instead of one after another. Typical splits:
+  - Rust command + its tests ‖ React feature UI against the generated bindings ‖ docs/ADR.
+  - Different entity sections in milestone 2 (Places ‖ Items ‖ Weapons/Spells ‖ Notes ‖ Rules) once the shared components exist.
+  - Research on two libraries at the same time.
+- Do not parallelize tasks that edit the same files, or that depend on a shared change that is not merged yet (for example the DB schema or `bindings.ts`): do that shared change first, then fan out.
+- Give each subagent a self-contained brief: goal, files it owns, acceptance criteria, and the checks it must run.
+
+## Commands
+
+```bash
+pnpm install                 # frontend dependencies
+pnpm tauri dev               # run in development
+pnpm tauri build             # production build
+pnpm test                    # Vitest
+pnpm test:coverage           # Vitest with v8 coverage
+cargo llvm-cov --manifest-path src-tauri/Cargo.toml   # Rust coverage
+pnpm test:e2e                # WebdriverIO + tauri-driver (Windows and Linux)
+pnpm lint && pnpm typecheck  # ESLint + tsc --noEmit
+cargo test --manifest-path src-tauri/Cargo.toml
+cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+cargo fmt --manifest-path src-tauri/Cargo.toml
+```
+
+If a script does not exist yet, add it to `package.json` during milestone 1. Before calling a change done: lint, typecheck, Rust tests and frontend tests must pass.
+
+## Architecture rules (non-negotiable)
+
+1. **Only the Rust core writes to disk.** The frontend runs no SQL and does not use the file system directly.
+2. **Generated types.** `src/bindings.ts` is generated by `tauri-specta`: never edit it by hand. Regenerate it after changing a Rust command.
+3. **Every write is a transaction** and goes through the undo/redo command stack (`src-tauri/src/undo.rs`).
+4. **Links by id.** Text references are TipTap nodes holding the entity id; on every save the core regenerates `mention` rows in `links`.
+5. **Typed `data`.** Type-specific JSON is defined in `src-tauri/src/domain/` with `serde`; no untyped free-form fields.
+6. **Forward-only migrations**, numbered in `src-tauri/migrations/`. Never edit a released migration.
+7. **Map state lives in the core.** Tokens, fog and shown images live in the core and reach both windows as `map://changed` events.
+8. **Player Window** must never receive hidden pins or tokens, notes or GM-only descriptions. Filter in the core, not in the frontend.
+
+## Conventions
+
+### Rust
+- Errors with `thiserror`: one serializable `AppError` enum; no `unwrap()` outside tests.
+- One command module per area in `src-tauri/src/commands/`.
+- UUID v7 ids as `String`; system timestamps in ISO 8601 UTC.
+- Unit tests for every query and for `data` validation, using an in-memory database.
+
+### TypeScript / React
+- `strict: true`, no `any`.
+- Code organized by feature in `src/features/<feature>/`; shared components in `src/components/`.
+- Core data only through TanStack Query hooks over the generated commands; UI state with Zustand.
+- Interactive components built on Radix primitives; styling with Tailwind and the tokens in `src/styles/`.
+- No hardcoded UI strings: everything goes through Lingui (`en` source, `it` translation).
+- Accessibility: focus managed in modals, `Esc` closes, ARIA labels on icon-only buttons.
+
+### Style
+- Use the tokens in `PROJECT.md` §9.1; do not add colors outside the tokens without updating that table.
+- Fonts: Cinzel for headings and menus, Cormorant Garamond for body text, IBM Plex Mono for numbers. Icons: Lucide.
+
+### Performance
+- Map: no React render per token inside the PixiJS loop; update sprites imperatively.
+- Long lists (over 200 cards): virtualize.
+
+## Do not
+
+- Copy the name, text, illustrations, icons or assets of the commercial app we take inspiration from (`PROJECT.md` §11). All UI, help and guided-path text is written from scratch.
+- Add telemetry or network calls (exception: the updater, which can be disabled).
+- Add heavy dependencies without asking; prefer those listed in `PROJECT.md` §7.
+- Hardcode D&D fields on NPCs: stats come from templates.
+- Change the database schema without a new migration and a test.
+
+## Definition of done (per PR or milestone)
+
+- [ ] Meets the acceptance criteria in `PROJECT.md`.
+- [ ] Mockup approved, if there is a new screen.
+- [ ] Rust and frontend tests added and green, clean and minimal; coverage targets met; lint and typecheck clean.
+- [ ] Strings in `en` and `it`.
+- [ ] Nothing hidden is visible in the Player Window (from milestone 8).
+- [ ] Code is simple, organized and lightly commented as described above.
+- [ ] `PROJECT.md` updated if anything it describes has changed.
