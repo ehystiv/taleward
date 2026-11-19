@@ -68,14 +68,7 @@ describe('entities', () => {
     await byLabel('Favorite C').click();
     await expect(byLabel('Unfavorite C')).toBeDisplayed();
 
-    await $('//button[normalize-space()="New folder"]').click();
-    await $('#folder-name').setValue('Plans');
-    await dialogButton('Create').click();
-    await byLabel('Move C').click();
-    await $('//button[@role="radio" and normalize-space()="Plans"]').click();
-    await dialogButton('Move').click();
-    await expect($('//*[@role="treeitem"][contains(., "Plans")]')).toBeDisplayed();
-
+    // Manual order only works while all cards share a folder, so reorder before filing C.
     // Pick up the first card, move it one place right, drop it.
     const before = await cardTitles();
     await byLabel(`Reorder ${before[0]}`).click();
@@ -85,11 +78,20 @@ describe('entities', () => {
     await browser.pause(300);
     await browser.keys([' ']);
     await browser.waitUntil(async () => (await cardTitles())[0] !== before[0]);
+    const reordered = await cardTitles();
+
+    await $('//button[normalize-space()="New folder"]').click();
+    await $('#folder-name').setValue('Plans');
+    await dialogButton('Create').click();
+    await byLabel('Move C').click();
+    await $('//button[@role="radio" and normalize-space()="Plans"]').click();
+    await dialogButton('Move').click();
+    await expect($('//*[@role="treeitem"][contains(., "Plans")]')).toBeDisplayed();
 
     await trashEntry('B2');
     const order = await cardTitles();
     expect(order).toHaveLength(3);
-    expect(order).not.toEqual(before.filter((title) => title !== 'B2'));
+    expect(order).toEqual(reordered.filter((title) => title !== 'B2'));
 
     await pickFiles([imagePath]);
     await byLabel('Edit A').click();
