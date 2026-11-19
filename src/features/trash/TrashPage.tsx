@@ -11,7 +11,7 @@ import { toast } from '../../components/toast-store';
 import { useEmptyTrash, usePurgeEntity, useRestoreEntity, useTrash } from '../entities/api';
 import { foldersQuery } from '../entities/folders';
 import { flattenFolders } from '../entities/folderTree';
-import { formatRelative } from './formatRelative';
+import { formatRelative } from '../entities/formatRelative';
 
 type Confirm = { kind: 'purge'; entity: EntitySummary } | { kind: 'empty' };
 

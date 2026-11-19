@@ -36,6 +36,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
       name: input.name,
       imageAssetId: input.imageAssetId ?? null,
       folderId: input.folderId ?? null,
+      favorite: input.favorite,
       body: input.body ? JSON.parse(JSON.stringify(input.body)) : null,
       ...base,
     });
@@ -64,7 +65,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     return Promise.resolve(entity);
   });
   vi.mocked(commands.updateEntity).mockImplementation((id, input) =>
-    replace(id, fromInput(input, { id, favorite: find(id)?.favorite })),
+    replace(id, fromInput(input, { id })),
   );
   vi.mocked(commands.duplicateEntity).mockImplementation((id) => {
     const original = find(id)!;
@@ -117,6 +118,23 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     const folder = core.folders.find((f) => f.id === id)!;
     folder.name = name;
     return Promise.resolve(folder);
+  });
+  vi.mocked(commands.moveFolder).mockImplementation((id, parentId, afterId, beforeId) => {
+    const moved = core.folders.find((f) => f.id === id)!;
+    for (let p = parentId; p; p = core.folders.find((f) => f.id === p)?.parentId ?? null) {
+      if (p === id) return Promise.reject({ kind: 'InvalidInput', detail: 'cycle' });
+    }
+    core.folders = core.folders.filter((f) => f !== moved);
+    const anchor = core.folders.find((f) => f.id === afterId);
+    const before = core.folders.find((f) => f.id === beforeId);
+    const at = anchor
+      ? core.folders.indexOf(anchor) + 1
+      : before
+        ? core.folders.indexOf(before)
+        : core.folders.length;
+    core.folders.splice(at, 0, { ...moved, parentId });
+    core.folders.forEach((f, i) => (f.sort = i));
+    return Promise.resolve(core.folders[at]!);
   });
   vi.mocked(commands.deleteFolder).mockImplementation((id) => {
     const used =

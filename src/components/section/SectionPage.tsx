@@ -23,15 +23,21 @@ import {
   useSetFavorite,
   useTrashEntity,
 } from '../../features/entities/api';
-import { useFolders } from '../../features/entities/folders';
-import { ancestorIds, flattenFolders, subtreeIds } from '../../features/entities/folderTree';
+import { useFolders, useMoveFolder } from '../../features/entities/folders';
+import {
+  ancestorIds,
+  flattenFolders,
+  folderMoveOnDrop,
+  subtreeIds,
+} from '../../features/entities/folderTree';
 import { toast } from '../toast-store';
 import type { LucideIcon } from 'lucide-react';
 import { CardGrid } from './CardGrid';
 import { EntityForm } from './EntityForm';
 import { EntityModal } from './EntityModal';
 import { EntityTable } from './EntityTable';
-import { FolderTree, folderDropId } from './FolderTree';
+import { folderKeyboardCoordinates } from './folderKeyboard';
+import { FolderTree } from './FolderTree';
 import { MoveDialog } from './MoveDialog';
 import { isReorderable, placementAfterDrop } from './reorder';
 import { SectionToolbar, type SectionView } from './SectionToolbar';
@@ -58,19 +64,30 @@ export interface SectionPageProps {
   renderFormExtras?: () => ReactNode;
 }
 
-const FOLDER_PREFIX = 'folder:';
+const isFolderDrop = (id: string | number) => String(id).startsWith('folder');
+const isFolderDrag = (id: string | number) => String(id).startsWith('folder-drag:');
 
-// Dropping on a folder row wins; otherwise the nearest card decides the order.
+// A dragged folder lands on folder rows and gaps. A dragged card lands on a folder row
+// when the pointer is over one; otherwise the nearest card decides the order.
 const collisions: CollisionDetection = (args) => {
+  const folderDrops = args.droppableContainers.filter(
+    (c) => isFolderDrop(c.id) && !isFolderDrag(c.id),
+  );
+  if (isFolderDrag(args.active.id)) {
+    const hit = args.pointerCoordinates
+      ? pointerWithin({ ...args, droppableContainers: folderDrops })
+      : [];
+    return hit.length > 0 ? hit : closestCenter({ ...args, droppableContainers: folderDrops });
+  }
   const folderHit = args.pointerCoordinates
-    ? pointerWithin(args).find((c) => String(c.id).startsWith(FOLDER_PREFIX))
+    ? pointerWithin({ ...args, droppableContainers: folderDrops }).find((c) =>
+        String(c.id).startsWith('folder:'),
+      )
     : undefined;
   if (folderHit) return [folderHit];
   return closestCenter({
     ...args,
-    droppableContainers: args.droppableContainers.filter(
-      (c) => !String(c.id).startsWith(FOLDER_PREFIX),
-    ),
+    droppableContainers: args.droppableContainers.filter((c) => !isFolderDrop(c.id)),
   });
 };
 
@@ -89,6 +106,7 @@ export function SectionPage(props: SectionPageProps) {
   const duplicate = useDuplicateEntity();
   const favorite = useSetFavorite();
   const move = useMoveEntity();
+  const moveFolder = useMoveFolder();
   const trash = useTrashEntity();
 
   const needle = search.trim().toLowerCase();
@@ -135,15 +153,25 @@ export function SectionPage(props: SectionPageProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: (event, args) =>
+        isFolderDrag(args.context.active?.id ?? '')
+          ? folderKeyboardCoordinates(event, args)
+          : sortableKeyboardCoordinates(event, args),
+    }),
   );
 
   function onDragEnd({ active, over }: DragEndEvent) {
     if (!over) return;
     const id = String(active.id);
     const overId = String(over.id);
-    if (overId.startsWith(FOLDER_PREFIX)) {
-      const target = overId.slice(FOLDER_PREFIX.length);
+    if (isFolderDrag(id)) {
+      const folderMove = folderMoveOnDrop(folders, id.slice('folder-drag:'.length), overId);
+      if (folderMove) moveFolder.mutate(folderMove);
+      return;
+    }
+    if (overId.startsWith('folder:')) {
+      const target = overId.slice('folder:'.length);
       move.mutate({ id, folderId: target === 'root' ? null : target });
       return;
     }
@@ -153,8 +181,13 @@ export function SectionPage(props: SectionPageProps) {
 
   const nameOf = (id: string | number) => {
     const key = String(id);
-    if (key === folderDropId(null)) return rootLabel;
-    if (key.startsWith(FOLDER_PREFIX)) return paths.get(key.slice(FOLDER_PREFIX.length)) ?? key;
+    const folderName = (id: string) => (id === 'root' ? rootLabel : (paths.get(id) ?? id));
+    if (key.startsWith('folder-drag:')) return folderName(key.slice('folder-drag:'.length));
+    if (key.startsWith('folder-before:'))
+      return t`before ${folderName(key.slice('folder-before:'.length))}`;
+    if (key.startsWith('folder-after:'))
+      return t`after ${folderName(key.slice('folder-after:'.length))}`;
+    if (key.startsWith('folder:')) return folderName(key.slice('folder:'.length));
     return entities.find((e) => e.id === key)?.name ?? key;
   };
   const announcements = {
@@ -193,6 +226,7 @@ export function SectionPage(props: SectionPageProps) {
         view={view}
         onView={setView}
         reorderable={reorderable}
+        reorderBlocked={!searching && view === 'grid' && list.length > 1 && !reorderable}
       />
       <DndContext
         sensors={sensors}

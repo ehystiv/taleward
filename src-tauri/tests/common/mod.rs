@@ -53,6 +53,7 @@ pub fn input(entity_type: EntityType, name: &str) -> EntityInput {
         name: name.into(),
         image_asset_id: None,
         folder_id: None,
+        favorite: false,
         body: None,
         data,
         links: vec![],

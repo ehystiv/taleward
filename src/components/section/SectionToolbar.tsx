@@ -14,6 +14,8 @@ interface SectionToolbarProps {
   view: SectionView;
   onView: (view: SectionView) => void;
   reorderable: boolean;
+  /** Cards from several folders are shown, so manual order is off. */
+  reorderBlocked: boolean;
 }
 
 export function SectionToolbar({
@@ -26,6 +28,7 @@ export function SectionToolbar({
   view,
   onView,
   reorderable,
+  reorderBlocked,
 }: SectionToolbarProps) {
   const { t } = useLingui();
   const seg = (active: boolean) =>
@@ -75,6 +78,12 @@ export function SectionToolbar({
             <Table aria-hidden="true" size={16} />
           </button>
         </div>
+        {reorderBlocked && (
+          <span className="inline-flex items-center gap-1 text-sm text-text-muted">
+            <Info aria-hidden="true" size={14} />
+            {t`Open a single folder to reorder by hand.`}
+          </span>
+        )}
         {reorderable && (
           <span
             className="inline-flex items-center gap-1 text-sm text-text-muted"

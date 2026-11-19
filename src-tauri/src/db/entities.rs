@@ -66,6 +66,7 @@ impl EntityRow {
             sort: self.sort,
             data: EntityData::from_json(entity_type, &self.data)?,
             deleted_at: self.deleted_at.clone(),
+            updated_at: self.updated_at.clone(),
         })
     }
 

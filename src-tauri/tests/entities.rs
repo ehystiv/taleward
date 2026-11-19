@@ -337,3 +337,36 @@ fn duplicate_copies_content_and_links_right_after_the_original(world: World) {
     assert!(!copy.favorite);
     assert_eq!(names(&npcs(&world, None)), ["Aria", "Aria (copy)", "Later"]);
 }
+
+#[rstest]
+fn create_with_favorite_is_a_single_undo_step(world: World) {
+    let mut starred = input(EntityType::Npc, "Aria");
+    starred.favorite = true;
+
+    let created = create(&world.state, starred).unwrap();
+    assert!(created.favorite);
+    taleward_lib::undo::undo(&world.state).unwrap();
+
+    assert!(npcs(&world, None).is_empty());
+}
+
+#[rstest]
+fn update_sets_favorite_and_refreshes_updated_at(world: World) {
+    let npc = make(&world, EntityType::Npc, "Aria");
+    taleward_lib::commands::campaign::with_open(&world.state, |open| {
+        open.conn.execute(
+            "UPDATE entities SET updated_at = '2000-01-01T00:00:00.000Z'",
+            [],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    let mut changed = input(EntityType::Npc, "Aria");
+    changed.favorite = true;
+
+    let updated = update(&world.state, &npc.id, changed).unwrap();
+
+    assert!(updated.favorite);
+    assert_ne!(updated.updated_at, "2000-01-01T00:00:00.000Z");
+    assert_eq!(npcs(&world, None)[0].updated_at, updated.updated_at);
+}

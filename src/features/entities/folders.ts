@@ -25,3 +25,19 @@ export const useRenameFolder = () =>
 
 export const useDeleteFolder = () =>
   useCoreMutation((id: string) => commands.deleteFolder(id), keys);
+
+export const useMoveFolder = () =>
+  useCoreMutation(
+    ({
+      id,
+      parentId,
+      afterId = null,
+      beforeId = null,
+    }: {
+      id: string;
+      parentId: string | null;
+      afterId?: string | null;
+      beforeId?: string | null;
+    }) => commands.moveFolder(id, parentId, afterId, beforeId),
+    keys,
+  );

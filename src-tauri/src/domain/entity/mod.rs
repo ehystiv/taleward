@@ -138,6 +138,8 @@ pub struct EntitySummary {
     pub sort: f64,
     pub data: EntityData,
     pub deleted_at: Option<String>,
+    /// ISO 8601 UTC.
+    pub updated_at: String,
 }
 
 /// Editable fields of an entity, for create and update.
@@ -149,6 +151,7 @@ pub struct EntityInput {
     pub name: String,
     pub image_asset_id: Option<String>,
     pub folder_id: Option<String>,
+    pub favorite: bool,
     pub body: Option<Doc>,
     pub data: EntityData,
     /// Replaces the NPC's has_spell / has_item links.

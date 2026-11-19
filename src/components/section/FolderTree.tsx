@@ -1,4 +1,4 @@
-import { useDroppable } from '@dnd-kit/core';
+import { useDndMonitor, useDraggable, useDroppable } from '@dnd-kit/core';
 import { useLingui } from '@lingui/react/macro';
 import {
   ChevronDown,
@@ -6,19 +6,23 @@ import {
   Folder,
   FolderOpen,
   FolderPlus,
+  GripVertical,
   Pencil,
   Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { EntitySummary, Folder as FolderModel } from '../../features/entities/types';
 import { useCreateFolder, useDeleteFolder, useRenameFolder } from '../../features/entities/folders';
-import { flattenFolders, subtreeIds, type FolderNode } from '../../features/entities/folderTree';
+import {
+  flattenFolders,
+  folderDragId,
+  folderDrop,
+  subtreeIds,
+  type FolderNode,
+} from '../../features/entities/folderTree';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { ghostButton, iconButton } from '../styles';
 import { FolderNameDialog } from './FolderNameDialog';
-
-/** Droppable id of a folder row; `root` is "no folder". */
-export const folderDropId = (folderId: string | null) => `folder:${folderId ?? 'root'}`;
 
 interface FolderTreeProps {
   scope: string;
@@ -46,6 +50,12 @@ export function FolderTree({
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [deleting, setDeleting] = useState<FolderModel | null>(null);
+  const [draggingFolder, setDraggingFolder] = useState(false);
+  useDndMonitor({
+    onDragStart: ({ active }) => setDraggingFolder(String(active.id).startsWith('folder-drag:')),
+    onDragEnd: () => setDraggingFolder(false),
+    onDragCancel: () => setDraggingFolder(false),
+  });
   const createFolder = useCreateFolder();
   const renameFolder = useRenameFolder();
   const deleteFolder = useDeleteFolder();
@@ -106,7 +116,7 @@ export function FolderTree({
       </span>
       <ul role="tree" aria-label={t`Folders`} className="flex flex-col gap-0.5">
         <TreeRow
-          dropId={folderDropId(null)}
+          dropId={folderDrop.onto(null)}
           depth={0}
           name={rootLabel}
           count={entities.length}
@@ -114,19 +124,26 @@ export function FolderTree({
           onSelect={() => onSelect(null)}
           Icon={FolderOpen}
         />
-        {visible.map((node) => (
-          <FolderRow
-            key={node.folder.id}
-            node={node}
-            selected={selectedId === node.folder.id}
-            expandable={hasChildren(node.folder.id)}
-            open={isOpen(node.folder.id)}
-            count={countIn(node.folder.id)}
-            onSelect={() => onSelect(node.folder.id)}
-            onToggle={() => toggle(node.folder.id)}
-            onRename={() => setPrompt({ kind: 'rename', folder: node.folder })}
-            onDelete={() => setDeleting(node.folder)}
-          />
+        {visible.map((node, i) => (
+          <Fragment key={node.folder.id}>
+            {draggingFolder && (
+              <DropGap id={folderDrop.before(node.folder.id)} depth={node.depth + 1} />
+            )}
+            <FolderRow
+              node={node}
+              selected={selectedId === node.folder.id}
+              expandable={hasChildren(node.folder.id)}
+              open={isOpen(node.folder.id)}
+              count={countIn(node.folder.id)}
+              onSelect={() => onSelect(node.folder.id)}
+              onToggle={() => toggle(node.folder.id)}
+              onRename={() => setPrompt({ kind: 'rename', folder: node.folder })}
+              onDelete={() => setDeleting(node.folder)}
+            />
+            {draggingFolder && i === visible.length - 1 && (
+              <DropGap id={folderDrop.after(node.folder.id)} depth={node.depth + 1} />
+            )}
+          </Fragment>
         ))}
       </ul>
       <button
@@ -170,6 +187,8 @@ interface TreeRowProps {
   chevron?: { open: boolean; onToggle: () => void } | null;
   actions?: React.ReactNode;
   ariaExpanded?: boolean;
+  /** Makes the row draggable, with a grip to start the drag. */
+  dragId?: string;
 }
 
 function TreeRow({
@@ -183,17 +202,40 @@ function TreeRow({
   chevron,
   actions,
   ariaExpanded,
+  dragId,
 }: TreeRowProps) {
   const { t } = useLingui();
   const { setNodeRef, isOver } = useDroppable({ id: dropId });
+  const {
+    setNodeRef: setDragNodeRef,
+    setActivatorNodeRef,
+    attributes,
+    listeners,
+  } = useDraggable({
+    id: dragId ?? dropId,
+    disabled: !dragId,
+  });
   return (
     <li role="none" ref={setNodeRef}>
       <div
+        ref={setDragNodeRef}
         className={`group flex items-center rounded-sm border-l-2 pr-1 ${
           selected ? 'border-gold bg-active-bg text-gold-light' : 'border-transparent'
         } ${isOver ? 'outline outline-2 outline-gold' : ''}`}
         style={{ paddingLeft: depth * 14 }}
       >
+        {dragId && (
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={t`Move folder ${name}`}
+            className="cursor-grab touch-none p-1 text-text-muted hover:text-gold-light"
+          >
+            <GripVertical aria-hidden="true" size={14} />
+          </button>
+        )}
         {chevron ? (
           <button
             type="button"
@@ -258,7 +300,8 @@ function FolderRow({
   const { folder, depth } = node;
   return (
     <TreeRow
-      dropId={folderDropId(folder.id)}
+      dropId={folderDrop.onto(folder.id)}
+      dragId={folderDragId(folder.id)}
       depth={depth + 1}
       name={folder.name}
       count={count}
@@ -287,6 +330,20 @@ function FolderRow({
           </button>
         </>
       }
+    />
+  );
+}
+
+/** Thin drop zone between two folder rows, shown only while a folder is dragged. */
+function DropGap({ id, depth }: { id: string; depth: number }) {
+  const { setNodeRef, isOver } = useDroppable({ id });
+  return (
+    <li
+      role="none"
+      ref={setNodeRef}
+      aria-hidden="true"
+      style={{ marginLeft: depth * 14 }}
+      className={`h-2 rounded-sm ${isOver ? 'bg-gold' : 'bg-border-subtle/40'}`}
     />
   );
 }

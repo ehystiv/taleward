@@ -8,7 +8,7 @@ msgstr ""
 "Language: it\n"
 
 #. placeholder {0}: e.name
-#: src/components/section/SectionPage.tsx:128
+#: src/components/section/SectionPage.tsx:146
 msgid "\"{0}\" moved to the Trash."
 msgstr "«{0}» spostata nel Cestino."
 
@@ -29,7 +29,7 @@ msgstr "{0} voci verranno eliminate per sempre. L'operazione non può essere ann
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:169
+#: src/components/section/SectionPage.tsx:202
 msgid "{0} is over {1}."
 msgstr "{0} è sopra {1}."
 
@@ -41,20 +41,20 @@ msgstr "{0} di {1}"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:178
+#: src/components/section/SectionPage.tsx:211
 msgid "{0} was dropped on {1}."
 msgstr "{0} è stato rilasciato su {1}."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:179
+#: src/components/section/SectionPage.tsx:212
 msgid "{0} was dropped."
 msgstr "{0} è stato rilasciato."
 
-#: src/components/section/SectionPage.tsx:236
+#: src/components/section/SectionPage.tsx:270
 msgid "{title} table"
 msgstr "Tabella: {title}"
 
-#: src/components/section/SectionToolbar.tsx:42
+#: src/components/section/SectionToolbar.tsx:45
 msgid "{total} total"
 msgstr "{total} in totale"
 
@@ -66,18 +66,28 @@ msgstr "Qui esiste già una cartella con questo nome e non è vuota. Scegli un a
 msgid "Actions"
 msgstr "Azioni"
 
+#. placeholder {0}: folderName(key.slice('folder-after:'.length))
+#: src/components/section/SectionPage.tsx:189
+msgid "after {0}"
+msgstr "dopo {0}"
+
 #: src/components/section/CollectionDialog.tsx:121
 #: src/features/trash/TrashPage.tsx:85
 msgid "All"
 msgstr "Tutti"
 
-#: src/components/section/SectionPage.tsx:112
+#: src/components/section/SectionPage.tsx:130
 msgid "All {title}"
 msgstr "Tutto in {title}"
 
 #: src/components/section/useReuseNotice.ts:10
 msgid "Already in the Collection: reused the existing image."
 msgstr "Già presente nella Collezione: riutilizzata l'immagine esistente."
+
+#. placeholder {0}: folderName(key.slice('folder-before:'.length))
+#: src/components/section/SectionPage.tsx:187
+msgid "before {0}"
+msgstr "prima di {0}"
 
 #: src/features/campaign/errors.ts:33
 msgid "Built-in systems can't be changed. Duplicate it to make your own version."
@@ -89,7 +99,7 @@ msgstr "Nome della campagna"
 
 #: src/components/ConfirmDialog.tsx:41
 #: src/components/section/CollectionDialog.tsx:87
-#: src/components/section/EntityForm.tsx:130
+#: src/components/section/EntityForm.tsx:119
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:59
 msgid "Cancel"
@@ -112,7 +122,7 @@ msgstr "Scegli cartella…"
 msgid "Close"
 msgstr "Chiudi"
 
-#: src/components/section/FolderTree.tsx:201
+#: src/components/section/FolderTree.tsx:243
 msgid "Collapse {name}"
 msgstr "Comprimi {name}"
 
@@ -120,7 +130,7 @@ msgstr "Comprimi {name}"
 msgid "Collection"
 msgstr "Collezione"
 
-#: src/components/section/FolderTree.tsx:143
+#: src/components/section/FolderTree.tsx:160
 #: src/components/section/MoveDialog.tsx:98
 msgid "Create"
 msgstr "Crea"
@@ -152,16 +162,16 @@ msgstr "Elimina {0}"
 msgid "Delete {0} forever"
 msgstr "Elimina {0} per sempre"
 
-#: src/components/section/FolderTree.tsx:153
+#: src/components/section/FolderTree.tsx:170
 msgid "Delete folder"
 msgstr "Elimina cartella"
 
 #. placeholder {0}: folder.name
-#: src/components/section/FolderTree.tsx:283
+#: src/components/section/FolderTree.tsx:326
 msgid "Delete folder {0}"
 msgstr "Elimina la cartella {0}"
 
-#: src/components/section/FolderTree.tsx:151
+#: src/components/section/FolderTree.tsx:168
 msgid "Delete folder?"
 msgstr "Eliminare la cartella?"
 
@@ -191,7 +201,7 @@ msgstr "Le voci eliminate restano qui finché non svuoti il Cestino."
 msgid "Deleted entries will appear here so you can restore them."
 msgstr "Le voci eliminate compariranno qui, così potrai ripristinarle."
 
-#: src/components/section/EntityForm.tsx:200
+#: src/components/section/EntityForm.tsx:189
 msgid "Description"
 msgstr "Descrizione"
 
@@ -199,11 +209,11 @@ msgstr "Descrizione"
 msgid "Destination folder"
 msgstr "Cartella di destinazione"
 
-#: src/components/section/EntityForm.tsx:216
+#: src/components/section/EntityForm.tsx:205
 msgid "Discard"
 msgstr "Scarta"
 
-#: src/components/section/EntityForm.tsx:214
+#: src/components/section/EntityForm.tsx:203
 msgid "Discard changes?"
 msgstr "Scartare le modifiche?"
 
@@ -211,7 +221,7 @@ msgstr "Scartare le modifiche?"
 msgid "Dismiss message"
 msgstr "Chiudi il messaggio"
 
-#: src/components/section/SectionToolbar.tsx:81
+#: src/components/section/SectionToolbar.tsx:90
 msgid "Drag cards to reorder"
 msgstr "Trascina le schede per riordinarle"
 
@@ -235,7 +245,7 @@ msgstr "Modifica"
 msgid "Edit {0}"
 msgstr "Modifica {0}"
 
-#: src/components/section/EntityForm.tsx:120
+#: src/components/section/EntityForm.tsx:109
 msgid "Edit {singular}"
 msgstr "Modifica {singular}"
 
@@ -252,7 +262,7 @@ msgstr "Svuota il Cestino"
 msgid "Everything stays on this computer. No account needed."
 msgstr "Tutto resta su questo computer. Nessun account necessario."
 
-#: src/components/section/FolderTree.tsx:201
+#: src/components/section/FolderTree.tsx:243
 msgid "Expand {name}"
 msgstr "Espandi {name}"
 
@@ -260,7 +270,7 @@ msgstr "Espandi {name}"
 msgid "Factions"
 msgstr "Fazioni"
 
-#: src/components/section/EntityForm.tsx:187
+#: src/components/section/EntityForm.tsx:176
 #: src/components/section/EntityTable.tsx:38
 msgid "Favorite"
 msgstr "Preferito"
@@ -277,8 +287,8 @@ msgstr "Filtro"
 msgid "Filter by type"
 msgstr "Filtra per tipo"
 
-#: src/components/section/EntityForm.tsx:163
-#: src/features/notes/NotesPage.tsx:13
+#: src/components/section/EntityForm.tsx:152
+#: src/features/notes/NotesPage.tsx:15
 msgid "Folder"
 msgstr "Cartella"
 
@@ -286,9 +296,9 @@ msgstr "Cartella"
 msgid "Folder name"
 msgstr "Nome della cartella"
 
-#: src/components/section/FolderTree.tsx:101
-#: src/components/section/FolderTree.tsx:105
-#: src/components/section/FolderTree.tsx:107
+#: src/components/section/FolderTree.tsx:111
+#: src/components/section/FolderTree.tsx:115
+#: src/components/section/FolderTree.tsx:117
 msgid "Folders"
 msgstr "Cartelle"
 
@@ -300,7 +310,7 @@ msgstr "Dalla Collezione"
 msgid "Game system"
 msgstr "Sistema di gioco"
 
-#: src/components/section/SectionToolbar.tsx:62
+#: src/components/section/SectionToolbar.tsx:65
 msgid "Grid view"
 msgstr "Vista a griglia"
 
@@ -308,7 +318,7 @@ msgstr "Vista a griglia"
 msgid "Idea"
 msgstr "Idee"
 
-#: src/components/section/EntityForm.tsx:191
+#: src/components/section/EntityForm.tsx:180
 msgid "Image"
 msgstr "Immagine"
 
@@ -340,7 +350,7 @@ msgstr "Lingua"
 msgid "Location"
 msgstr "Posizione"
 
-#: src/components/section/SectionToolbar.tsx:84
+#: src/components/section/SectionToolbar.tsx:93
 msgid "Manual order"
 msgstr "Ordine manuale"
 
@@ -348,7 +358,7 @@ msgstr "Ordine manuale"
 msgid "Map Mode"
 msgstr "Modalità mappa"
 
-#: src/components/section/SectionToolbar.tsx:91
+#: src/components/section/SectionToolbar.tsx:100
 msgid "Matches open the folders that hold them."
 msgstr "I risultati aprono le cartelle che li contengono."
 
@@ -367,6 +377,10 @@ msgstr "Sposta"
 msgid "Move {0}"
 msgstr "Sposta {0}"
 
+#: src/components/section/FolderTree.tsx:233
+msgid "Move folder {name}"
+msgstr "Sposta la cartella {name}"
+
 #: src/components/section/MoveDialog.tsx:54
 msgid "Move to folder"
 msgstr "Sposta in una cartella"
@@ -377,17 +391,17 @@ msgid "Moving {0}"
 msgstr "Spostamento di {0}"
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:181
+#: src/components/section/SectionPage.tsx:214
 msgid "Moving {0} was cancelled."
 msgstr "Lo spostamento di {0} è stato annullato."
 
-#: src/components/section/EntityForm.tsx:147
+#: src/components/section/EntityForm.tsx:136
 #: src/components/section/EntityTable.tsx:32
 msgid "Name"
 msgstr "Nome"
 
-#: src/components/section/EntityForm.tsx:120
-#: src/components/section/SectionPage.tsx:245
+#: src/components/section/EntityForm.tsx:109
+#: src/components/section/SectionPage.tsx:279
 msgid "New {singular}"
 msgstr "Nuova {singular}"
 
@@ -395,8 +409,8 @@ msgstr "Nuova {singular}"
 msgid "New campaign"
 msgstr "Nuova campagna"
 
-#: src/components/section/FolderTree.tsx:138
-#: src/components/section/FolderTree.tsx:142
+#: src/components/section/FolderTree.tsx:155
+#: src/components/section/FolderTree.tsx:159
 #: src/components/section/MoveDialog.tsx:92
 #: src/components/section/MoveDialog.tsx:97
 msgid "New folder"
@@ -406,7 +420,7 @@ msgstr "Nuova cartella"
 msgid "Next {singular}"
 msgstr "{singular} successiva"
 
-#: src/components/section/SectionPage.tsx:221
+#: src/components/section/SectionPage.tsx:255
 msgid "No {title} match your search."
 msgstr "Nessun risultato in {title} per la ricerca."
 
@@ -422,7 +436,7 @@ msgstr "Nessuna campagna aperta."
 msgid "No factions yet."
 msgstr "Nessuna fazione per ora."
 
-#: src/components/section/EntityForm.tsx:170
+#: src/components/section/EntityForm.tsx:159
 msgid "No folder"
 msgstr "Nessuna cartella"
 
@@ -470,7 +484,7 @@ msgstr "Nessuna missione per ora."
 msgid "No weapons or spells yet."
 msgstr "Nessuna arma o incantesimo per ora."
 
-#: src/features/notes/NotesPage.tsx:19
+#: src/features/notes/NotesPage.tsx:22
 msgid "note"
 msgstr "nota"
 
@@ -494,6 +508,10 @@ msgstr "Solo le voci nel Cestino possono essere eliminate definitivamente."
 msgid "Open a campaign"
 msgstr "Apri una campagna"
 
+#: src/components/section/SectionToolbar.tsx:84
+msgid "Open a single folder to reorder by hand."
+msgstr "Apri una sola cartella per riordinare a mano."
+
 #: src/components/Header.tsx:33
 msgid "Open campaign"
 msgstr "Apri campagna"
@@ -503,7 +521,7 @@ msgid "Pick a campaign folder. It can come from another computer: a campaign is 
 msgstr "Scegli la cartella di una campagna. Può arrivare da un altro computer: una campagna è solo una cartella che puoi copiare."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:162
+#: src/components/section/SectionPage.tsx:195
 msgid "Picked up {0}."
 msgstr "{0} sollevato."
 
@@ -527,16 +545,16 @@ msgstr "Missioni"
 msgid "Remove"
 msgstr "Rimuovi"
 
-#: src/components/section/FolderTree.tsx:143
+#: src/components/section/FolderTree.tsx:160
 msgid "Rename"
 msgstr "Rinomina"
 
-#: src/components/section/FolderTree.tsx:142
+#: src/components/section/FolderTree.tsx:159
 msgid "Rename folder"
 msgstr "Rinomina cartella"
 
 #. placeholder {0}: folder.name
-#: src/components/section/FolderTree.tsx:275
+#: src/components/section/FolderTree.tsx:318
 msgid "Rename folder {0}"
 msgstr "Rinomina la cartella {0}"
 
@@ -558,12 +576,12 @@ msgstr "Ripristina {0}"
 msgid "Rules"
 msgstr "Regole"
 
-#: src/components/section/EntityForm.tsx:134
+#: src/components/section/EntityForm.tsx:123
 msgid "Save"
 msgstr "Salva"
 
-#: src/components/section/SectionToolbar.tsx:49
-#: src/components/section/SectionToolbar.tsx:50
+#: src/components/section/SectionToolbar.tsx:52
+#: src/components/section/SectionToolbar.tsx:53
 msgid "Search {title}"
 msgstr "Cerca in {title}"
 
@@ -604,7 +622,7 @@ msgstr "Alcuni valori non sono validi: {0}"
 msgid "Something went wrong: {0}"
 msgstr "Qualcosa è andato storto: {0}"
 
-#: src/components/section/SectionToolbar.tsx:71
+#: src/components/section/SectionToolbar.tsx:74
 msgid "Table view"
 msgstr "Vista a tabella"
 
@@ -613,7 +631,7 @@ msgid "Taleward"
 msgstr "Taleward"
 
 #. placeholder {0}: deleting.name
-#: src/components/section/FolderTree.tsx:152
+#: src/components/section/FolderTree.tsx:169
 msgid "The folder \"{0}\" will be deleted. Folders that still hold entries cannot be deleted."
 msgstr "La cartella «{0}» verrà eliminata. Le cartelle che contengono ancora voci non possono essere eliminate."
 
@@ -645,7 +663,7 @@ msgstr "Questo tipo di voce non è ancora disponibile."
 msgid "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 msgstr "Questo nome non può essere usato come nome di cartella. Evita barre, due punti, punti interrogativi e il punto finale."
 
-#: src/components/section/SectionPage.tsx:204
+#: src/components/section/SectionPage.tsx:238
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "Per sollevare una scheda premi spazio o invio. Usa le frecce per spostarla, spazio o invio per rilasciarla, esc per annullare."
 
@@ -658,13 +676,22 @@ msgstr "Cestino"
 msgid "Unfavorite {name}"
 msgstr "Rimuovi {name} dai preferiti"
 
-#: src/components/section/EntityForm.tsx:124
+#: src/components/section/EntityForm.tsx:113
 msgid "Unsaved changes"
 msgstr "Modifiche non salvate"
 
 #: src/components/section/CollectionDialog.tsx:129
 msgid "Unused"
 msgstr "Inutilizzate"
+
+#: src/features/notes/NotesPage.tsx:16
+msgid "Updated"
+msgstr "Aggiornata"
+
+#. placeholder {0}: updated(note.updatedAt)
+#: src/features/notes/NotesPage.tsx:26
+msgid "Updated {0}"
+msgstr "Aggiornata {0}"
 
 #: src/components/section/ImageField.tsx:41
 msgid "Upload image"
@@ -681,7 +708,7 @@ msgstr "Usa immagine"
 msgid "used by {0}"
 msgstr "usata da {0}"
 
-#: src/components/section/SectionToolbar.tsx:56
+#: src/components/section/SectionToolbar.tsx:59
 msgid "View"
 msgstr "Vista"
 
@@ -693,6 +720,6 @@ msgstr "Armi e incantesimi"
 msgid "Your campaign, kept in one place."
 msgstr "La tua campagna, tutta in un posto."
 
-#: src/components/section/EntityForm.tsx:215
+#: src/components/section/EntityForm.tsx:204
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Le modifiche a questa {singular} non sono state salvate."

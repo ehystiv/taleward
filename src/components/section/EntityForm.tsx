@@ -4,12 +4,7 @@ import { Switch } from 'radix-ui';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
 import type { EntityData, EntityInput, EntityType } from '../../bindings';
 import type { Entity } from '../../features/entities/types';
-import {
-  useCreateEntity,
-  useEntity,
-  useSetFavorite,
-  useUpdateEntity,
-} from '../../features/entities/api';
+import { useCreateEntity, useEntity, useUpdateEntity } from '../../features/entities/api';
 import { docToText, textToDoc } from '../../features/entities/doc';
 import { useFolders } from '../../features/entities/folders';
 import { flattenFolders } from '../../features/entities/folderTree';
@@ -81,7 +76,6 @@ function FormBody({
   const folders = useFolders(type).data ?? [];
   const create = useCreateEntity();
   const update = useUpdateEntity();
-  const setFavorite = useSetFavorite();
 
   const dirty = !sameDraft(draft, initial);
   const canSave = draft.name.trim() !== '';
@@ -96,18 +90,13 @@ function FormBody({
       name: draft.name.trim(),
       imageAssetId: draft.imageAssetId,
       folderId: draft.folderId,
+      favorite: draft.favorite,
       body: draft.description.trim() === '' ? null : textToDoc(draft.description),
       data: entity?.data ?? data,
       links: entity?.links ?? [],
     };
     try {
-      const saved = entity
-        ? await update.mutateAsync({ id: entity.id, input })
-        : await create.mutateAsync(input);
-      // Favorite is not part of the input: it has its own command.
-      if (draft.favorite !== saved.favorite) {
-        await setFavorite.mutateAsync({ id: saved.id, favorite: draft.favorite });
-      }
+      await (entity ? update.mutateAsync({ id: entity.id, input }) : create.mutateAsync(input));
       onClose();
     } catch {
       // The mutation hooks already showed the error; keep the form open.

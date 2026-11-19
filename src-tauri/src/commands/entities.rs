@@ -128,7 +128,7 @@ fn create_in(
         body_text,
         data: input.data.to_json()?,
         folder_id: input.folder_id.clone(),
-        favorite: false,
+        favorite: input.favorite,
         sort,
         deleted_at: None,
         created_at: now.clone(),
@@ -167,6 +167,7 @@ fn update_in(
         body_text,
         data: input.data.to_json()?,
         folder_id: input.folder_id.clone(),
+        favorite: input.favorite,
         sort,
         updated_at: db::now(conn)?,
         ..existing

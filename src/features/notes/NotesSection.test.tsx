@@ -99,7 +99,7 @@ describe('notes: create, edit, duplicate, favorite', () => {
     expect(commands.setFavorite).toHaveBeenCalledWith(note.id, true);
   });
 
-  it('saves the favorite switch of a new note through set_favorite', async () => {
+  it('saves the favorite switch of a new note with the note itself', async () => {
     await renderNotes();
 
     click('New note');
@@ -108,7 +108,9 @@ describe('notes: create, edit, duplicate, favorite', () => {
     click('Save');
 
     await waitFor(() =>
-      expect(commands.setFavorite).toHaveBeenCalledWith(expect.any(String), true),
+      expect(commands.createEntity).toHaveBeenCalledWith(
+        expect.objectContaining({ favorite: true }),
+      ),
     );
   });
 });
@@ -392,6 +394,29 @@ describe('notes: table view', () => {
     click('Grid view');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(2);
+  });
+});
+
+describe('notes: updated time and order hint', () => {
+  const twoHoursAgo = () => new Date(Date.now() - 2 * 3_600_000).toISOString();
+
+  it('shows when a note was last updated on the card and in the table', async () => {
+    await renderNotes({ entities: [noteBuilder({ name: 'Rumours', updatedAt: twoHoursAgo() })] });
+
+    expect(screen.getByText('Updated 2 hours ago')).toBeInTheDocument();
+    click('Table view');
+    expect(screen.getByRole('columnheader', { name: 'Updated' })).toBeInTheDocument();
+    expect(screen.getByText('2 hours ago')).toBeInTheDocument();
+  });
+
+  it('explains why manual order is off when folders are mixed', async () => {
+    const folder = folderBuilder({ name: 'Lore' });
+    await renderNotes({
+      folders: [folder],
+      entities: [noteBuilder({ name: 'A' }), noteBuilder({ name: 'B', folderId: folder.id })],
+    });
+
+    expect(screen.getByText('Open a single folder to reorder by hand.')).toBeInTheDocument();
   });
 });
 

@@ -224,6 +224,7 @@ export type EntityInput_Deserialize = {
 	name: string,
 	imageAssetId?: string | null,
 	folderId?: string | null,
+	favorite: boolean,
 	body?: Doc_Deserialize | null,
 	data: EntityData_Deserialize,
 	/**  Replaces the NPC's has_spell / has_item links. */
@@ -236,6 +237,7 @@ export type EntityInput_Serialize = {
 	name: string,
 	imageAssetId: string | null,
 	folderId: string | null,
+	favorite: boolean,
 	body: Doc_Serialize | null,
 	data: EntityData_Serialize,
 	/**  Replaces the NPC's has_spell / has_item links. */
@@ -263,6 +265,8 @@ export type EntitySummary_Deserialize = {
 	sort: number | null,
 	data: EntityData_Deserialize,
 	deletedAt?: string | null,
+	/**  ISO 8601 UTC. */
+	updatedAt: string,
 };
 
 /**  An entity without its body, enough for cards, tables and the Trash. */
@@ -276,6 +280,8 @@ export type EntitySummary_Serialize = {
 	sort: number | null,
 	data: EntityData_Serialize,
 	deletedAt: string | null,
+	/**  ISO 8601 UTC. */
+	updatedAt: string,
 };
 
 /**  Kind of a generic entity; one section of the app each. */

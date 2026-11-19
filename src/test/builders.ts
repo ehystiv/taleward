@@ -68,6 +68,7 @@ export const summaryOf = ({
   sort,
   data,
   deletedAt,
+  updatedAt,
 }: Entity_Serialize): EntitySummary_Serialize => ({
   id,
   type,
@@ -78,4 +79,5 @@ export const summaryOf = ({
   sort,
   data,
   deletedAt,
+  updatedAt,
 });
