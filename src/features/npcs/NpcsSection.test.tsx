@@ -282,7 +282,7 @@ describe('npc form: stats', () => {
     expect(screen.getByText('Game system: D&D 5e')).toBeInTheDocument();
     click('Change in Settings');
 
-    expect(router.state.location.pathname).toBe('/campaign/settings/systems');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign/settings/systems'));
   });
 });
 

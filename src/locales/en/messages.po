@@ -199,9 +199,9 @@ msgstr "Campaign system"
 msgid "Campaigns that use it keep their own copy."
 msgstr "Campaigns that use it keep their own copy."
 
-#: src/components/ConfirmDialog.tsx:41
+#: src/components/ConfirmDialog.tsx:44
 #: src/components/section/CollectionDialog.tsx:87
-#: src/components/section/EntityForm.tsx:138
+#: src/components/section/EntityForm.tsx:145
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:59
 #: src/features/settings/CampaignSystemPanel.tsx:131
@@ -318,7 +318,7 @@ msgstr "Deleted entries stay here until you empty the Trash."
 msgid "Deleted entries will appear here so you can restore them."
 msgstr "Deleted entries will appear here so you can restore them."
 
-#: src/components/section/EntityForm.tsx:209
+#: src/components/section/EntityForm.tsx:216
 #: src/features/npcs/NpcSheet.tsx:226
 msgid "Description"
 msgstr "Description"
@@ -327,15 +327,17 @@ msgstr "Description"
 msgid "Destination folder"
 msgstr "Destination folder"
 
-#: src/components/section/EntityForm.tsx:226
+#: src/components/section/EntityForm.tsx:233
+#: src/components/section/EntityForm.tsx:242
 #: src/features/settings/SystemEditor.tsx:222
 msgid "Discard"
 msgstr "Discard"
 
-#: src/components/section/EntityForm.tsx:224
+#: src/components/section/EntityForm.tsx:231
 msgid "Discard changes?"
 msgstr "Discard changes?"
 
+#: src/components/section/EntityForm.tsx:240
 #: src/features/settings/SystemEditor.tsx:220
 msgid "Discard unsaved changes?"
 msgstr "Discard unsaved changes?"
@@ -400,7 +402,7 @@ msgstr "Edit"
 msgid "Edit {0}"
 msgstr "Edit {0}"
 
-#: src/components/section/EntityForm.tsx:128
+#: src/components/section/EntityForm.tsx:135
 msgid "Edit {singular}"
 msgstr "Edit {singular}"
 
@@ -447,7 +449,7 @@ msgstr "Extra boxes"
 msgid "Factions"
 msgstr "Factions"
 
-#: src/components/section/EntityForm.tsx:195
+#: src/components/section/EntityForm.tsx:202
 #: src/components/section/EntityTable.tsx:38
 msgid "Favorite"
 msgstr "Favorite"
@@ -472,9 +474,11 @@ msgstr "Filter"
 msgid "Filter by type"
 msgstr "Filter by type"
 
-#: src/components/section/EntityForm.tsx:171
+#: src/components/section/EntityForm.tsx:178
 #: src/features/notes/NotesPage.tsx:15
 #: src/features/npcs/NpcsPage.tsx:56
+#: src/features/places/PlacesPage.tsx:15
+#: src/features/rules/RulesPage.tsx:22
 msgid "Folder"
 msgstr "Folder"
 
@@ -548,7 +552,7 @@ msgstr "Id"
 msgid "Idea"
 msgstr "Idea"
 
-#: src/components/section/EntityForm.tsx:200
+#: src/components/section/EntityForm.tsx:207
 msgid "Image"
 msgstr "Image"
 
@@ -606,6 +610,10 @@ msgstr "Items"
 #: src/app/sections.ts:56
 msgid "Journal"
 msgstr "Journal"
+
+#: src/components/section/EntityForm.tsx:243
+msgid "Keep editing"
+msgstr "Keep editing"
 
 #: src/features/settings/FieldsTable.tsx:79
 #: src/features/settings/FieldsTable.tsx:154
@@ -706,14 +714,14 @@ msgstr "Moving {0}"
 msgid "Moving {0} was cancelled."
 msgstr "Moving {0} was cancelled."
 
-#: src/components/section/EntityForm.tsx:155
+#: src/components/section/EntityForm.tsx:162
 #: src/components/section/EntityTable.tsx:32
 #: src/features/settings/DuplicateDialog.tsx:58
 #: src/features/settings/SystemEditor.tsx:126
 msgid "Name"
 msgstr "Name"
 
-#: src/components/section/EntityForm.tsx:128
+#: src/components/section/EntityForm.tsx:135
 #: src/components/section/SectionPage.tsx:281
 msgid "New {singular}"
 msgstr "New {singular}"
@@ -753,7 +761,7 @@ msgstr "No campaign is open."
 msgid "No factions yet."
 msgstr "No factions yet."
 
-#: src/components/section/EntityForm.tsx:178
+#: src/components/section/EntityForm.tsx:185
 msgid "No folder"
 msgstr "No folder"
 
@@ -888,6 +896,10 @@ msgstr "Pick a campaign folder. It can come from another computer: a campaign is
 msgid "Picked up {0}."
 msgstr "Picked up {0}."
 
+#: src/features/places/PlacesPage.tsx:22
+msgid "place"
+msgstr "place"
+
 #: src/app/sections.ts:83
 msgid "Places"
 msgstr "Places"
@@ -982,6 +994,10 @@ msgstr "Role"
 msgid "Rose"
 msgstr "Rose"
 
+#: src/features/rules/RulesPage.tsx:33
+msgid "rule"
+msgstr "rule"
+
 #: src/app/sections.ts:119
 msgid "Rules"
 msgstr "Rules"
@@ -990,7 +1006,7 @@ msgstr "Rules"
 msgid "Sage"
 msgstr "Sage"
 
-#: src/components/section/EntityForm.tsx:142
+#: src/components/section/EntityForm.tsx:149
 #: src/features/settings/SystemEditor.tsx:211
 msgid "Save"
 msgstr "Save"
@@ -1173,7 +1189,7 @@ msgstr "Unfavorite {name}"
 msgid "Unlink {0}"
 msgstr "Unlink {0}"
 
-#: src/components/section/EntityForm.tsx:132
+#: src/components/section/EntityForm.tsx:139
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
@@ -1187,11 +1203,15 @@ msgstr "Unused"
 
 #: src/features/notes/NotesPage.tsx:16
 #: src/features/npcs/NpcsPage.tsx:57
+#: src/features/places/PlacesPage.tsx:16
+#: src/features/rules/RulesPage.tsx:25
 msgid "Updated"
 msgstr "Updated"
 
 #. placeholder {0}: updated(note.updatedAt)
+#. placeholder {0}: updated(place.updatedAt)
 #: src/features/notes/NotesPage.tsx:26
+#: src/features/places/PlacesPage.tsx:26
 msgid "Updated {0}"
 msgstr "Updated {0}"
 
@@ -1264,7 +1284,8 @@ msgstr "Yes"
 msgid "Your campaign, kept in one place."
 msgstr "Your campaign, kept in one place."
 
-#: src/components/section/EntityForm.tsx:225
+#: src/components/section/EntityForm.tsx:232
+#: src/components/section/EntityForm.tsx:241
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Your changes to this {singular} have not been saved."
 

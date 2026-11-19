@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useBlocker } from '@tanstack/react-router';
 import { Check } from 'lucide-react';
 import { Switch } from 'radix-ui';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
@@ -97,6 +98,12 @@ function FormBody({
   const update = useUpdateEntity();
 
   const dirty = !sameDraft(draft, initial) || (typeForm?.dirty ?? false);
+  // Sidebar links, Settings links and browser back all go through the router.
+  const blocker = useBlocker({
+    shouldBlockFn: () => dirty,
+    enableBeforeUnload: () => dirty,
+    withResolver: true,
+  });
   const canSave = draft.name.trim() !== '' && (typeForm?.valid ?? true);
   const patch = (changes: Partial<Draft>) => setDraft((d) => ({ ...d, ...changes }));
   const requestClose = () => (dirty ? setConfirmingCancel(true) : onClose());
@@ -226,6 +233,16 @@ function FormBody({
           confirmLabel={t`Discard`}
           onConfirm={onClose}
           onCancel={() => setConfirmingCancel(false)}
+        />
+      )}
+      {blocker.status === 'blocked' && (
+        <ConfirmDialog
+          title={t`Discard unsaved changes?`}
+          description={t`Your changes to this ${singular} have not been saved.`}
+          confirmLabel={t`Discard`}
+          cancelLabel={t`Keep editing`}
+          onConfirm={blocker.proceed}
+          onCancel={blocker.reset}
         />
       )}
     </Modal>
