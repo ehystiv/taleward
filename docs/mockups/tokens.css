@@ -30,6 +30,12 @@
   --quest-main: #e08a4f;
   --quest-side: #9fae7e;
   --quest-companion: #c78fc2;
+  --rarity-common: #a8a090;
+  --rarity-uncommon: #63b98b;
+  --rarity-rare: #4f9fd8;
+  --rarity-very-rare: #c08be8;
+  --rarity-legendary: #ec8a3c;
+  --rarity-artifact: #ef7f9a;
   --act-duplicate: #9e78d2;
   --act-move: #d7a42c;
   --stat-hp-bg: #2e0a0a;

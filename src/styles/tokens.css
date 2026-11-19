@@ -29,6 +29,12 @@
   --quest-main: #e08a4f;
   --quest-side: #9fae7e;
   --quest-companion: #c78fc2;
+  --rarity-common: #a8a090;
+  --rarity-uncommon: #63b98b;
+  --rarity-rare: #4f9fd8;
+  --rarity-very-rare: #c08be8;
+  --rarity-legendary: #ec8a3c;
+  --rarity-artifact: #ef7f9a;
   --act-duplicate: #9e78d2;
   --act-move: #d7a42c;
   --stat-hp-bg: #2e0a0a;
@@ -81,6 +87,12 @@
   --color-quest-main: var(--quest-main);
   --color-quest-side: var(--quest-side);
   --color-quest-companion: var(--quest-companion);
+  --color-rarity-common: var(--rarity-common);
+  --color-rarity-uncommon: var(--rarity-uncommon);
+  --color-rarity-rare: var(--rarity-rare);
+  --color-rarity-very-rare: var(--rarity-very-rare);
+  --color-rarity-legendary: var(--rarity-legendary);
+  --color-rarity-artifact: var(--rarity-artifact);
   --color-act-duplicate: var(--act-duplicate);
   --color-act-move: var(--act-move);
   --color-stat-hp-bg: var(--stat-hp-bg);

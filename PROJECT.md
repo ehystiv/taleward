@@ -420,6 +420,7 @@ Game system file (`*.taleward-system.json`), format version 1:
 
 - Built-in presets live in `src-tauri/systems/` in this format and are embedded in the core.
 - Creating a campaign copies the chosen system into `stat_templates`, so a campaign never depends on an external file.
+- Imported and user-edited systems live in an app-wide **system library** in the OS app-data folder, written only by the core. A campaign keeps its own copy of the system it uses, so editing or removing a library system never changes an existing campaign; switching to a newer version is an explicit switch.
 - Import validates `format`, `formatVersion` and every field; unknown future versions are rejected with a clear error. New parts (conditions, currency, rarities) bump `formatVersion`.
 - Files contain field labels only, never rules text from published books.
 
@@ -569,6 +570,12 @@ A "night grimoire" look: near-black plum background, antique gold for headings a
   --quest-main: #e08a4f;
   --quest-side: #9fae7e;
   --quest-companion: #c78fc2;
+  --rarity-common: #a8a090;
+  --rarity-uncommon: #63b98b;
+  --rarity-rare: #4f9fd8;
+  --rarity-very-rare: #c08be8;
+  --rarity-legendary: #ec8a3c;
+  --rarity-artifact: #ef7f9a;
   --act-duplicate: #9e78d2;
   --act-move: #d7a42c;
   --stat-hp-bg: #2e0a0a;

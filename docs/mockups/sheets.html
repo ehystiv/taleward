@@ -55,12 +55,12 @@
   .kchip { --kc: var(--text-muted); display: inline-flex; align-items: center; gap: var(--space-2); padding: 3px var(--space-3); border-radius: 999px; border: 1px solid color-mix(in srgb, var(--kc) 55%, var(--border-subtle)); background: color-mix(in srgb, var(--kc) 10%, var(--surface-modal)); font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: color-mix(in srgb, var(--kc) 65%, var(--text)); }
   .kchip svg.lucide { width: 13px; height: 13px; color: var(--kc); }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--kc) 60%, var(--text)), var(--kc)); }
-  .rar-common { --kc: var(--text-muted); }
-  .rar-uncommon { --kc: var(--sec-gear); }
-  .rar-rare { --kc: var(--sec-spells); }
-  .rar-very-rare { --kc: var(--link-npc); }
-  .rar-legendary { --kc: var(--act-move); }
-  .rar-artifact { --kc: var(--danger); }
+  .rar-common { --kc: var(--rarity-common); }
+  .rar-uncommon { --kc: var(--rarity-uncommon); }
+  .rar-rare { --kc: var(--rarity-rare); }
+  .rar-very-rare { --kc: var(--rarity-very-rare); }
+  .rar-legendary { --kc: var(--rarity-legendary); }
+  .rar-artifact { --kc: var(--rarity-artifact); }
   .conc { --kc: var(--act-duplicate); }
 
   /* Stat boxes */
@@ -196,9 +196,6 @@
               <div class="stats">
                 <div class="sbox value"><span class="label">Value</span><span class="val">250 <small>gp</small></span></div>
                 <div class="sbox weight"><span class="label">Weight</span><span class="val">0.5 <small>lb</small></span></div>
-                <div class="sbox empty"><span class="label">Attack</span><span class="val">—</span></div>
-                <div class="sbox empty"><span class="label">Range</span><span class="val">—</span></div>
-                <div class="sbox empty"><span class="label">Attack bonus</span><span class="val">—</span></div>
               </div>
               <div class="col-title"><span>Description</span></div>
               <p class="desc">A narrow brass key, green with age, that never quite dries. Held against a lock below the waterline it hums, and the lock gives way. Sera swears it was cut from the same keel as the <a class="elink place" role="button" tabindex="0">Port Hallow</a> tide gate.</p>
@@ -278,23 +275,6 @@
         </article>
       </div>
     </div>
-
-    <section class="notes" aria-labelledby="oq">
-      <h2 id="oq">Open questions</h2>
-      <ul>
-        <li>Rarity has no color tokens. Proposed mapping, built from existing tokens: common <span class="num">--text-muted</span>, uncommon <span class="num">--sec-gear</span>, rare <span class="num">--sec-spells</span>, very rare <span class="num">--link-npc</span>, legendary <span class="num">--act-move</span>, artifact <span class="num">--danger</span>.</li>
-        <li>Kind chip on weapons and spells: weapon, spell or ability. Concentration shows only when the entry sets it.</li>
-        <li>Empty stat boxes (Attack, Range, Attack bonus on an item) show a dashed "—" here. They could be hidden instead.</li>
-      </ul>
-      <div class="chiprow" style="margin-top: var(--space-3)">
-        <span class="kchip rar-common"><span class="dot"></span>Common</span>
-        <span class="kchip rar-uncommon"><span class="dot"></span>Uncommon</span>
-        <span class="kchip rar-rare"><span class="dot"></span>Rare</span>
-        <span class="kchip rar-very-rare"><span class="dot"></span>Very rare</span>
-        <span class="kchip rar-legendary"><span class="dot"></span>Legendary</span>
-        <span class="kchip rar-artifact"><span class="dot"></span>Artifact</span>
-      </div>
-    </section>
   </main>
 
   <footer class="app-footer">
