@@ -4,15 +4,18 @@ import type {
   Entity_Serialize,
   EntityInput_Deserialize,
   Folder_Serialize,
+  GameSystem_Serialize,
 } from '../bindings';
 import { assetBuilder, noteBuilder, summaryOf } from './builders';
-import { campaignFixture } from './fixtures';
+import { campaignFixture, genericSystem } from './fixtures';
 
 export interface FakeCore {
   /** Entities in sort order, trashed ones included. */
   entities: Entity_Serialize[];
   folders: Folder_Serialize[];
   assets: Asset_Serialize[];
+  /** The campaign's game system. */
+  system: GameSystem_Serialize;
   /** Paths the next `importImages` call reports as already in the Collection. */
   knownPaths: Set<string>;
 }
@@ -25,6 +28,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     entities: [],
     folders: [],
     assets: [],
+    system: genericSystem,
     knownPaths: new Set(),
     ...seed,
   };
@@ -38,6 +42,8 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
       folderId: input.folderId ?? null,
       favorite: input.favorite,
       body: input.body ? JSON.parse(JSON.stringify(input.body)) : null,
+      data: JSON.parse(JSON.stringify(input.data)),
+      links: input.links,
       ...base,
     });
   const replace = (id: string, changes: Partial<Entity_Serialize>) => {
@@ -48,6 +54,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
   };
 
   vi.mocked(commands.getCampaign).mockResolvedValue(campaignFixture);
+  vi.mocked(commands.getCampaignSystem).mockImplementation(() => Promise.resolve(core.system));
   vi.mocked(commands.listSystems).mockResolvedValue({ systems: [], broken: [] });
   vi.mocked(commands.listEntities).mockImplementation((type) =>
     Promise.resolve(live(type).map(summaryOf)),

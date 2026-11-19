@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Check } from 'lucide-react';
 import { Switch } from 'radix-ui';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
-import type { EntityData, EntityInput, EntityType } from '../../bindings';
+import type { EntityData, EntityInput, EntityLink, EntityType } from '../../bindings';
 import type { Entity } from '../../features/entities/types';
 import { useCreateEntity, useEntity, useUpdateEntity } from '../../features/entities/api';
 import { docToText, textToDoc } from '../../features/entities/doc';
@@ -26,8 +26,23 @@ interface EntityFormProps {
   data: EntityData;
   /** Type-specific fields below the description. */
   extras?: ReactNode;
+  /** Type-specific state: its fields, validity and the `data` and `links` to save. */
+  useTypeForm?: UseTypeForm;
   onClose: () => void;
 }
+
+export interface TypeForm {
+  /** Column 1, below the shared fields. */
+  fields: ReactNode;
+  /** Column 3, below the description. */
+  extras: ReactNode;
+  valid: boolean;
+  dirty: boolean;
+  value: { data: EntityData; links: EntityLink[] };
+}
+
+/** Called once per form render, with the entity being edited (null when creating). */
+export type UseTypeForm = (entity: Entity | null) => TypeForm | null;
 
 interface Draft {
   name: string;
@@ -36,6 +51,8 @@ interface Draft {
   imageAssetId: string | null;
   description: string;
 }
+
+const useNoTypeForm: UseTypeForm = () => null;
 
 const draftOf = (entity: Entity | null, folderId: string | null): Draft => ({
   name: entity?.name ?? '',
@@ -66,10 +83,12 @@ function FormBody({
   folderId,
   data,
   extras,
+  useTypeForm,
   entity,
   onClose,
 }: EntityFormProps & { entity: Entity | null }) {
   const { t } = useLingui();
+  const typeForm = (useTypeForm ?? useNoTypeForm)(entity);
   const initial = draftOf(entity, folderId);
   const [draft, setDraft] = useState(initial);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
@@ -77,8 +96,8 @@ function FormBody({
   const create = useCreateEntity();
   const update = useUpdateEntity();
 
-  const dirty = !sameDraft(draft, initial);
-  const canSave = draft.name.trim() !== '';
+  const dirty = !sameDraft(draft, initial) || (typeForm?.dirty ?? false);
+  const canSave = draft.name.trim() !== '' && (typeForm?.valid ?? true);
   const patch = (changes: Partial<Draft>) => setDraft((d) => ({ ...d, ...changes }));
   const requestClose = () => (dirty ? setConfirmingCancel(true) : onClose());
 
@@ -92,8 +111,8 @@ function FormBody({
       folderId: draft.folderId,
       favorite: draft.favorite,
       body: draft.description.trim() === '' ? null : textToDoc(draft.description),
-      data: entity?.data ?? data,
-      links: entity?.links ?? [],
+      data: typeForm?.value.data ?? entity?.data ?? data,
+      links: typeForm?.value.links ?? entity?.links ?? [],
     };
     try {
       await (entity ? update.mutateAsync({ id: entity.id, input }) : create.mutateAsync(input));
@@ -175,6 +194,7 @@ function FormBody({
             </Switch.Root>
             <label htmlFor="entity-favorite">{t`Favorite`}</label>
           </div>
+          {typeForm?.fields}
         </div>
         <div className="flex flex-col gap-2">
           <span className={label}>{t`Image`}</span>
@@ -196,6 +216,7 @@ function FormBody({
             />
           </div>
           {extras}
+          {typeForm?.extras}
         </div>
       </form>
       {confirmingCancel && (

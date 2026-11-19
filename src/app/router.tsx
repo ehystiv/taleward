@@ -12,6 +12,7 @@ import { EmptySection } from '../components/EmptySection';
 import { campaignQuery } from '../features/campaign/api';
 import { StartPage } from '../features/start/StartPage';
 import { NotesPage } from '../features/notes/NotesPage';
+import { NpcsPage } from '../features/npcs/NpcsPage';
 import { TrashPage } from '../features/trash/TrashPage';
 import { Toaster } from '../components/Toaster';
 import { sectionAt } from './sections';
@@ -57,6 +58,12 @@ const notesRoute = createRoute({
   component: NotesPage,
 });
 
+const npcsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'npcs',
+  component: NpcsPage,
+});
+
 const trashRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'trash',
@@ -76,10 +83,10 @@ const routeTree = rootRoute.addChildren([
   campaignRoute.addChildren([
     dashboardRoute,
     notesRoute,
+    npcsRoute,
     trashRoute,
     placeholder('quests'),
     placeholder('journal'),
-    placeholder('npcs'),
     placeholder('factions'),
     placeholder('places'),
     placeholder('items'),

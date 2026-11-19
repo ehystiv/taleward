@@ -1,5 +1,8 @@
 import type {
   Asset_Serialize,
+  ExtraBox,
+  NpcData_Serialize,
+  SpellKind,
   Entity_Serialize,
   EntitySummary_Serialize,
   Folder_Serialize,
@@ -81,3 +84,52 @@ export const summaryOf = ({
   deletedAt,
   updatedAt,
 });
+
+export const npcData = (data: Partial<NpcData_Serialize> = {}): Entity_Serialize['data'] => ({
+  type: 'npc',
+  stats: {},
+  extra_boxes: [] as ExtraBox[],
+  notes_attacks: '',
+  notes_spells: '',
+  notes_gear: '',
+  ...data,
+});
+
+export const npcBuilder = (
+  overrides: Partial<Entity_Serialize> = {},
+  data: Partial<NpcData_Serialize> = {},
+) => noteBuilder({ type: 'npc', name: 'Sera Vantolle', data: npcData(data), ...overrides });
+
+export const spellBuilder = (spellKind: SpellKind, overrides: Partial<Entity_Serialize> = {}) =>
+  noteBuilder({
+    type: 'spell',
+    name: 'Boarding cutlass',
+    data: {
+      type: 'spell',
+      spell_kind: spellKind,
+      range: null,
+      area: null,
+      duration: null,
+      damage: null,
+      concentration: false,
+      higher_levels: null,
+    },
+    ...overrides,
+  });
+
+export const itemBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
+  noteBuilder({
+    type: 'item',
+    name: 'Tide key',
+    data: {
+      type: 'item',
+      rarity: 'common',
+      value: null,
+      weight: null,
+      attack: null,
+      range: null,
+      attack_bonus: null,
+      in_party_chest: false,
+    },
+    ...overrides,
+  });
