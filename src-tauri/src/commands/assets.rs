@@ -1,0 +1,199 @@
+use crate::commands::campaign::{with_open, AppState};
+use crate::db::{self, assets, assets::AssetRow};
+use crate::domain::asset::{Asset, AssetFilter, ImportResult};
+use crate::error::AppError;
+use image::{DynamicImage, ImageFormat, ImageReader};
+use rusqlite::Connection;
+use sha2::{Digest, Sha256};
+use std::fs::{self, File};
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use tauri::State;
+
+const THUMB_SIZES: [u32; 2] = [256, 768];
+
+/// Allowed extensions and their MIME types.
+const FORMATS: [(&str, &str); 5] = [
+    ("png", "image/png"),
+    ("jpg", "image/jpeg"),
+    ("jpeg", "image/jpeg"),
+    ("webp", "image/webp"),
+    ("gif", "image/gif"),
+];
+
+fn thumb_path(root: &Path, sha256: &str, size: u32) -> PathBuf {
+    root.join("assets")
+        .join("thumbs")
+        .join(format!("{sha256}_{size}.webp"))
+}
+
+fn to_asset(root: &Path, row: AssetRow) -> Asset {
+    let path = root.join(&row.file_name);
+    let size_bytes = fs::metadata(&path).map_or(0, |m| m.len().try_into().unwrap_or(u32::MAX));
+    let text = |p: PathBuf| p.to_string_lossy().into_owned();
+    Asset {
+        thumb256: text(thumb_path(root, &row.sha256, 256)),
+        thumb768: text(thumb_path(root, &row.sha256, 768)),
+        path: text(path),
+        id: row.id,
+        sha256: row.sha256,
+        file_name: row.file_name,
+        mime: row.mime,
+        width: row.width,
+        height: row.height,
+        created_at: row.created_at,
+        used_by: row.used_by,
+        size_bytes,
+    }
+}
+
+fn sha256_hex(path: &Path) -> Result<String, AppError> {
+    let mut file = File::open(path)?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        let n = file.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Ok(hasher
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect())
+}
+
+fn bad_image(e: impl std::fmt::Display) -> AppError {
+    AppError::InvalidInput(format!("unreadable image: {e}"))
+}
+
+/// Writes the thumbnails, shrinking to fit the box and never upscaling.
+fn write_thumbnails(root: &Path, sha256: &str, image: &DynamicImage) -> Result<(), AppError> {
+    for size in THUMB_SIZES {
+        let fitted = if image.width() <= size && image.height() <= size {
+            image.clone()
+        } else {
+            image.thumbnail(size, size)
+        };
+        // The WebP encoder only takes 8-bit channels.
+        DynamicImage::ImageRgba8(fitted.to_rgba8())
+            .save_with_format(thumb_path(root, sha256, size), ImageFormat::WebP)
+            .map_err(bad_image)?;
+    }
+    Ok(())
+}
+
+/// Copies the file into the campaign and makes its thumbnails.
+fn store(
+    root: &Path,
+    source: &Path,
+    sha256: &str,
+    ext: &str,
+    mime: &str,
+) -> Result<AssetRow, AppError> {
+    let file_name = format!("assets/{sha256}.{ext}");
+    let dest = root.join(&file_name);
+    fs::create_dir_all(root.join("assets").join("thumbs"))?;
+    fs::copy(source, &dest)?;
+    let (width, height) = ImageReader::open(&dest)?
+        .with_guessed_format()?
+        .into_dimensions()
+        .map_err(bad_image)?;
+    write_thumbnails(root, sha256, &image::open(&dest).map_err(bad_image)?)?;
+    Ok(AssetRow {
+        id: db::new_id(),
+        sha256: sha256.into(),
+        file_name,
+        mime: mime.into(),
+        width: Some(width),
+        height: Some(height),
+        created_at: String::new(),
+        used_by: 0,
+    })
+}
+
+fn remove_files(root: &Path, sha256: &str, ext: &str) {
+    let _ = fs::remove_file(root.join(format!("assets/{sha256}.{ext}")));
+    for size in THUMB_SIZES {
+        let _ = fs::remove_file(thumb_path(root, sha256, size));
+    }
+}
+
+fn import_one(root: &Path, conn: &mut Connection, path: &str) -> Result<ImportResult, AppError> {
+    let source = Path::new(path);
+    let ext = source
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_lowercase)
+        .unwrap_or_default();
+    let mime = FORMATS
+        .iter()
+        .find(|(e, _)| *e == ext)
+        .map(|(_, m)| *m)
+        .ok_or_else(|| AppError::InvalidInput(format!("unsupported image type: {path}")))?;
+    let sha256 = sha256_hex(source)?;
+    if let Some(row) = assets::find_by_sha(conn, &sha256)? {
+        return Ok(ImportResult {
+            asset: to_asset(root, row),
+            reused: true,
+        });
+    }
+    let stored = store(root, source, &sha256, &ext, mime).and_then(|mut row| {
+        let tx = conn.transaction()?;
+        row.created_at = db::now(&tx)?;
+        assets::insert(&tx, &row)?;
+        tx.commit()?;
+        Ok(row)
+    });
+    match stored {
+        Ok(row) => Ok(ImportResult {
+            asset: to_asset(root, row),
+            reused: false,
+        }),
+        Err(e) => {
+            remove_files(root, &sha256, &ext);
+            Err(e)
+        }
+    }
+}
+
+/// Imports image files into the Collection, reusing assets with identical content.
+/// Not undoable: it writes files on disk, and unused assets are harmless.
+pub fn import(state: &AppState, paths: &[String]) -> Result<Vec<ImportResult>, AppError> {
+    with_open(state, |open| {
+        paths
+            .iter()
+            .map(|p| import_one(&open.root, &mut open.conn, p))
+            .collect()
+    })
+}
+
+/// Lists the Collection, newest first.
+pub fn list(state: &AppState, filter: AssetFilter) -> Result<Vec<Asset>, AppError> {
+    with_open(state, |open| {
+        let rows = assets::list(&open.conn, filter == AssetFilter::Unused)?;
+        Ok(rows.into_iter().map(|r| to_asset(&open.root, r)).collect())
+    })
+}
+
+/// Imports image files into the Collection.
+#[tauri::command]
+#[specta::specta]
+pub fn import_images(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+) -> Result<Vec<ImportResult>, AppError> {
+    import(&state, &paths)
+}
+
+/// Lists the Collection's images, newest first.
+#[tauri::command]
+#[specta::specta]
+pub fn list_assets(
+    state: State<'_, AppState>,
+    filter: AssetFilter,
+) -> Result<Vec<Asset>, AppError> {
+    list(&state, filter)
+}

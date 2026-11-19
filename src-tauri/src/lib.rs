@@ -4,6 +4,7 @@ pub mod domain;
 pub mod error;
 pub mod undo;
 
+use commands::assets::{import_images, list_assets};
 use commands::campaign::{
     close_campaign, create_campaign, get_campaign, list_systems, open_campaign, AppState,
 };
@@ -18,8 +19,8 @@ use tauri_specta::{collect_commands, Builder};
 /// Builds the specta builder holding every command exposed to the frontend.
 fn specta_builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new().commands(collect_commands![
-        create_campaign,
-        open_campaign,
+        create_campaign::<tauri::Wry>,
+        open_campaign::<tauri::Wry>,
         close_campaign,
         get_campaign,
         list_systems,
@@ -39,7 +40,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
         create_folder,
         rename_folder,
         move_folder,
-        delete_folder
+        delete_folder,
+        import_images,
+        list_assets
     ])
 }
 

@@ -1,3 +1,4 @@
+pub mod asset;
 pub mod campaign;
 pub mod entity;
 pub mod folder;

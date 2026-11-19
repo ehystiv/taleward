@@ -49,11 +49,55 @@ export const commands = {
 	moveFolder: (id: string, parentId: string | null, afterId: string | null, beforeId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Folder_Serialize>("move_folder", { id, parentId, afterId, beforeId }, options),
 	/**  Deletes an empty folder. */
 	deleteFolder: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_folder", { id }, options),
+	/**  Imports image files into the Collection. */
+	importImages: (paths: string[], options?: InvokeOptions) => __TAURI_INVOKE<ImportResult_Serialize[]>("import_images", { paths }, options),
+	/**  Lists the Collection's images, newest first. */
+	listAssets: (filter: AssetFilter, options?: InvokeOptions) => __TAURI_INVOKE<Asset_Serialize[]>("list_assets", { filter }, options),
 };
 
 /* Types */
 /**  Error returned by every command; the frontend maps `kind` to a translated message. */
 export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "UnsupportedType"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
+
+/**  An imported image of the campaign's Collection, with the absolute paths of its files. */
+export type Asset = Asset_Serialize | Asset_Deserialize;
+
+/**  Which assets `list_assets` returns. */
+export type AssetFilter = "All" | "Unused";
+
+/**  An imported image of the campaign's Collection, with the absolute paths of its files. */
+export type Asset_Deserialize = {
+	id: string,
+	sha256: string,
+	fileName: string,
+	mime: string,
+	width?: number | null,
+	height?: number | null,
+	createdAt: string,
+	/**  Non-deleted entities using this image. */
+	usedBy: number,
+	sizeBytes: number,
+	path: string,
+	thumb256: string,
+	thumb768: string,
+};
+
+/**  An imported image of the campaign's Collection, with the absolute paths of its files. */
+export type Asset_Serialize = {
+	id: string,
+	sha256: string,
+	fileName: string,
+	mime: string,
+	width: number | null,
+	height: number | null,
+	createdAt: string,
+	/**  Non-deleted entities using this image. */
+	usedBy: number,
+	sizeBytes: number,
+	path: string,
+	thumb256: string,
+	thumb768: string,
+};
 
 /**  Value of a ProseMirror node attribute. */
 export type AttrValue = boolean | number | null | string;
@@ -287,6 +331,21 @@ export type GameTime = {
 	day: number,
 	hour: number,
 	minute: number,
+};
+
+/**  Outcome of importing one file: `reused` when the same bytes were already in the Collection. */
+export type ImportResult = ImportResult_Serialize | ImportResult_Deserialize;
+
+/**  Outcome of importing one file: `reused` when the same bytes were already in the Collection. */
+export type ImportResult_Deserialize = {
+	asset: Asset_Deserialize,
+	reused: boolean,
+};
+
+/**  Outcome of importing one file: `reused` when the same bytes were already in the Collection. */
+export type ImportResult_Serialize = {
+	asset: Asset_Serialize,
+	reused: boolean,
 };
 
 /**  Item `data`; `in_party_chest` is managed from milestone 9. */
