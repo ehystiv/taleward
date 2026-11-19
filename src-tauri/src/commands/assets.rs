@@ -1,6 +1,6 @@
 use crate::commands::campaign::{with_open, AppState};
 use crate::db::{self, assets, assets::AssetRow};
-use crate::domain::asset::{Asset, AssetFilter, ImportResult};
+use crate::domain::asset::{Asset, AssetFilter, ImportedAsset};
 use crate::error::AppError;
 use image::{DynamicImage, ImageFormat, ImageReader};
 use rusqlite::Connection;
@@ -121,7 +121,7 @@ fn remove_files(root: &Path, sha256: &str, ext: &str) {
     }
 }
 
-fn import_one(root: &Path, conn: &mut Connection, path: &str) -> Result<ImportResult, AppError> {
+fn import_one(root: &Path, conn: &mut Connection, path: &str) -> Result<ImportedAsset, AppError> {
     let source = Path::new(path);
     let ext = source
         .extension()
@@ -135,7 +135,7 @@ fn import_one(root: &Path, conn: &mut Connection, path: &str) -> Result<ImportRe
         .ok_or_else(|| AppError::InvalidInput(format!("unsupported image type: {path}")))?;
     let sha256 = sha256_hex(source)?;
     if let Some(row) = assets::find_by_sha(conn, &sha256)? {
-        return Ok(ImportResult {
+        return Ok(ImportedAsset {
             asset: to_asset(root, row),
             reused: true,
         });
@@ -148,7 +148,7 @@ fn import_one(root: &Path, conn: &mut Connection, path: &str) -> Result<ImportRe
         Ok(row)
     });
     match stored {
-        Ok(row) => Ok(ImportResult {
+        Ok(row) => Ok(ImportedAsset {
             asset: to_asset(root, row),
             reused: false,
         }),
@@ -161,7 +161,7 @@ fn import_one(root: &Path, conn: &mut Connection, path: &str) -> Result<ImportRe
 
 /// Imports image files into the Collection, reusing assets with identical content.
 /// Not undoable: it writes files on disk, and unused assets are harmless.
-pub fn import(state: &AppState, paths: &[String]) -> Result<Vec<ImportResult>, AppError> {
+pub fn import(state: &AppState, paths: &[String]) -> Result<Vec<ImportedAsset>, AppError> {
     with_open(state, |open| {
         paths
             .iter()
@@ -184,7 +184,7 @@ pub fn list(state: &AppState, filter: AssetFilter) -> Result<Vec<Asset>, AppErro
 pub fn import_images(
     state: State<'_, AppState>,
     paths: Vec<String>,
-) -> Result<Vec<ImportResult>, AppError> {
+) -> Result<Vec<ImportedAsset>, AppError> {
     import(&state, &paths)
 }
 

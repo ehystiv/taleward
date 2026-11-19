@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashSet;
 
-const FORMAT: &str = "taleward-system";
-const SUPPORTED_VERSION: u32 = 1;
+pub const FORMAT: &str = "taleward-system";
+pub const SUPPORTED_VERSION: u32 = 1;
 
 /// Value type of a stat field.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -52,17 +52,76 @@ pub struct GameSystem {
     pub fields: Vec<StatField>,
 }
 
-/// Id and name of a game system, as listed in the picker.
+/// Where a game system comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum SystemOrigin {
+    BuiltIn,
+    Library,
+}
+
+/// A game system as listed in the picker and the library.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct SystemSummary {
     pub id: String,
     pub name: String,
+    pub version: String,
+    pub author: String,
+    pub license: String,
+    pub origin: SystemOrigin,
+}
+
+/// A library file that could not be loaded, and why.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct BrokenSystem {
+    pub file: String,
+    pub reason: String,
+}
+
+/// Every available system plus the library files that were skipped.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct SystemList {
+    pub systems: Vec<SystemSummary>,
+    pub broken: Vec<BrokenSystem>,
+}
+
+/// Outcome of importing a system file.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct ImportResult {
+    pub system: SystemSummary,
+    pub replaced: bool,
+}
+
+/// A field identified by key, with its label for display.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct FieldRef {
+    pub key: String,
+    pub label: String,
+}
+
+/// What switching a campaign to another system does to its fields, compared by key.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct SwitchPreview {
+    /// In both systems: the NPC values keep showing.
+    pub kept: Vec<FieldRef>,
+    /// Only in the current system: values stay stored and show as "Other fields".
+    pub moved: Vec<FieldRef>,
+    /// Only in the target system: empty until filled in.
+    pub added: Vec<FieldRef>,
 }
 
 impl GameSystem {
     /// Checks the format header and the field list.
     pub fn validate(&self) -> Result<(), AppError> {
         let invalid = |msg: String| Err(AppError::InvalidSystem(msg));
+        let id_ok = !self.id.is_empty()
+            && self
+                .id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+        if !id_ok {
+            return invalid("the id must be letters, digits, \"-\" or \"_\"".into());
+        }
         if self.format != FORMAT {
             return invalid(format!("unknown format \"{}\"", self.format));
         }
@@ -93,11 +152,36 @@ impl GameSystem {
         Ok(())
     }
 
-    /// Id and name for the picker.
-    pub fn summary(&self) -> SystemSummary {
+    /// Listing entry for this system.
+    pub fn summary(&self, origin: SystemOrigin) -> SystemSummary {
         SystemSummary {
             id: self.id.clone(),
             name: self.name.clone(),
+            version: self.version.clone(),
+            author: self.author.clone(),
+            license: self.license.clone(),
+            origin,
+        }
+    }
+
+    /// How switching from this system to `target` treats fields.
+    pub fn preview_switch(&self, target: &GameSystem) -> SwitchPreview {
+        let field_ref = |f: &StatField| FieldRef {
+            key: f.key.clone(),
+            label: f.label.clone(),
+        };
+        let has = |s: &GameSystem, key: &str| s.fields.iter().any(|f| f.key == key);
+        let pick = |from: &GameSystem, other: &GameSystem, in_other: bool| {
+            from.fields
+                .iter()
+                .filter(|f| has(other, &f.key) == in_other)
+                .map(field_ref)
+                .collect()
+        };
+        SwitchPreview {
+            kept: pick(target, self, true),
+            moved: pick(self, target, false),
+            added: pick(target, self, false),
         }
     }
 }
@@ -161,8 +245,22 @@ mod tests {
         field("b", Some(FieldRole::Hp)),
     ]))]
     #[case::no_fields(system(vec![]))]
+    #[case::unsafe_id(GameSystem { id: "../x".into(), ..system(vec![field("a", None)]) })]
     fn validate_rejects_invalid_systems(#[case] s: GameSystem) {
         assert!(matches!(s.validate(), Err(AppError::InvalidSystem(_))));
+    }
+
+    #[test]
+    fn preview_switch_splits_fields_by_key() {
+        let current = system(vec![field("a", None), field("b", None)]);
+        let target = system(vec![field("b", None), field("c", None)]);
+
+        let preview = current.preview_switch(&target);
+
+        let keys = |v: &[FieldRef]| v.iter().map(|f| f.key.clone()).collect::<Vec<_>>();
+        assert_eq!(keys(&preview.kept), ["b"]);
+        assert_eq!(keys(&preview.moved), ["a"]);
+        assert_eq!(keys(&preview.added), ["c"]);
     }
 
     #[test]

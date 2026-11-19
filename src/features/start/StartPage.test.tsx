@@ -12,12 +12,21 @@ vi.mock('@tauri-apps/api/path', () => ({
   join: vi.fn((...parts: string[]) => Promise.resolve(parts.join('/'))),
 }));
 
+const builtIn = (id: string, name: string) => ({
+  id,
+  name,
+  version: '1.0.0',
+  author: 'Taleward',
+  license: 'CC-BY-4.0',
+  origin: 'builtIn' as const,
+});
+
 beforeEach(() => {
   vi.mocked(commands.getCampaign).mockResolvedValue(null);
-  vi.mocked(commands.listSystems).mockResolvedValue([
-    { id: 'generic', name: 'Generic' },
-    { id: 'dnd5e', name: 'D&D 5e' },
-  ]);
+  vi.mocked(commands.listSystems).mockResolvedValue({
+    systems: [builtIn('generic', 'Generic'), builtIn('dnd5e', 'D&D 5e')],
+    broken: [],
+  });
   vi.mocked(documentDir).mockResolvedValue('/docs');
 });
 
@@ -77,6 +86,7 @@ describe('start page: new campaign', () => {
     [{ kind: 'NotInTrash' }, 'Only entries in the Trash can be deleted for good.'],
     [{ kind: 'InvalidInput', detail: 'weight' }, 'Some values are not valid: weight'],
     [{ kind: 'UnsupportedType', detail: 'quest' }, 'This kind of entry is not available yet.'],
+    [{ kind: 'ReadOnlySystem' }, "Built-in systems can't be changed."],
   ])('shows %j as an alert in the New campaign panel', async (error, message) => {
     vi.mocked(commands.createCampaign).mockRejectedValue(error);
     await renderStart();

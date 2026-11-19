@@ -23,6 +23,15 @@ pub fn insert(
     Ok(())
 }
 
+/// Points the campaign at another stat template.
+pub fn set_stat_template(conn: &Connection, stat_template_id: &str) -> Result<(), AppError> {
+    conn.execute(
+        &format!("UPDATE campaign SET stat_template_id = ?1, updated_at = {NOW}"),
+        [stat_template_id],
+    )?;
+    Ok(())
+}
+
 /// Returns the single campaign row, if any.
 pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
     let row = conn

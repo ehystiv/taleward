@@ -7,6 +7,7 @@ use std::fs;
 use std::path::Path;
 use taleward_lib::commands::assets::{import, import_images, list, list_assets};
 use taleward_lib::commands::campaign::{close_campaign, create_campaign, open_campaign, AppState};
+use taleward_lib::commands::systems::LibraryDir;
 use taleward_lib::commands::{entities, trash};
 use taleward_lib::domain::asset::AssetFilter;
 use taleward_lib::domain::entity::EntityType;
@@ -23,7 +24,7 @@ fn picture(dir: &Path, name: &str, w: u32, h: u32, shade: u8) -> String {
     path.to_str().unwrap().into()
 }
 
-fn import_one(w: &World, path: String) -> taleward_lib::domain::asset::ImportResult {
+fn import_one(w: &World, path: String) -> taleward_lib::domain::asset::ImportedAsset {
     import(&w.state, &[path]).unwrap().remove(0)
 }
 
@@ -147,13 +148,16 @@ fn list_is_newest_first_and_tracks_usage(world: World) {
 #[test]
 fn opening_a_campaign_allows_its_assets_in_the_asset_protocol() {
     let app = tauri::test::mock_app();
+    let library = tempfile::tempdir().unwrap();
     app.manage(AppState::default());
+    app.manage(LibraryDir(library.path().to_path_buf()));
     let parent = tempfile::tempdir().unwrap();
     let src = tempfile::tempdir().unwrap();
     let parent_dir = parent.path().to_str().unwrap().to_string();
 
     create_campaign(
         app.handle().clone(),
+        app.state(),
         app.state(),
         parent_dir,
         "Saga".into(),

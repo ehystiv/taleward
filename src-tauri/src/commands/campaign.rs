@@ -1,6 +1,6 @@
+use crate::commands::systems::{find, LibraryDir};
 use crate::db;
 use crate::domain::campaign::Campaign;
-use crate::domain::system::{built_in_systems, SystemSummary};
 use crate::error::AppError;
 use crate::undo::{Recorder, UndoStack};
 use rusqlite::{Connection, Transaction};
@@ -77,24 +77,17 @@ fn poisoned<T>(_: T) -> AppError {
     AppError::Io("application state is poisoned".into())
 }
 
-/// Lists the built-in game systems, Generic first.
-pub fn systems() -> Vec<SystemSummary> {
-    built_in_systems().iter().map(|s| s.summary()).collect()
-}
-
 /// Creates `<parent_dir>/<name>/` with its database and assets/backups folders, and opens it.
 /// The chosen game system is copied into the campaign as its stat template.
 pub fn create(
     state: &AppState,
+    library: &Path,
     parent_dir: &str,
     name: &str,
     system_id: &str,
 ) -> Result<Campaign, AppError> {
     let name = validate_name(name)?;
-    let system = built_in_systems()
-        .into_iter()
-        .find(|s| s.id == system_id)
-        .ok_or(AppError::UnknownSystem)?;
+    let system = find(library, system_id)?;
     let root = Path::new(parent_dir).join(name);
     if root.exists() && fs::read_dir(&root)?.next().is_some() {
         return Err(AppError::FolderNotEmpty);
@@ -104,7 +97,7 @@ pub fn create(
     let mut conn = db::open(&root.join(DB_FILE))?;
     let tx = conn.transaction()?;
     let template_id = uuid::Uuid::now_v7().to_string();
-    db::stat_templates::insert(&tx, &template_id, &system.name, &system.fields)?;
+    db::stat_templates::insert(&tx, &template_id, &system)?;
     db::campaign::insert(&tx, &uuid::Uuid::now_v7().to_string(), name, &template_id)?;
     tx.commit()?;
     let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
@@ -144,21 +137,15 @@ fn allow_assets<R: Runtime>(app: &AppHandle<R>, state: &AppState) -> Result<(), 
 #[specta::specta]
 pub fn create_campaign<R: Runtime>(
     app: AppHandle<R>,
+    lib: State<'_, LibraryDir>,
     state: State<'_, AppState>,
     parent_dir: String,
     name: String,
     system_id: String,
 ) -> Result<Campaign, AppError> {
-    let campaign = create(&state, &parent_dir, &name, &system_id)?;
+    let campaign = create(&state, &lib.0, &parent_dir, &name, &system_id)?;
     allow_assets(&app, &state)?;
     Ok(campaign)
-}
-
-/// Lists the game systems available when creating a campaign.
-#[tauri::command]
-#[specta::specta]
-pub fn list_systems() -> Vec<SystemSummary> {
-    systems()
 }
 
 /// Opens an existing campaign folder.

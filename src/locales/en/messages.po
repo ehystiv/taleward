@@ -11,6 +11,10 @@ msgstr ""
 msgid "A folder with this name already exists here and is not empty. Pick another name or location."
 msgstr "A folder with this name already exists here and is not empty. Pick another name or location."
 
+#: src/features/campaign/errors.ts:33
+msgid "Built-in systems can't be changed. Duplicate it to make your own version."
+msgstr "Built-in systems can't be changed. Duplicate it to make your own version."
+
 #: src/features/start/NewCampaignPanel.tsx:52
 msgid "Campaign name"
 msgstr "Campaign name"
@@ -196,7 +200,7 @@ msgstr "Some values are not valid: {0}"
 #. placeholder {0}: String(error)
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:12
-#: src/features/campaign/errors.ts:37
+#: src/features/campaign/errors.ts:39
 msgid "Something went wrong: {0}"
 msgstr "Something went wrong: {0}"
 
@@ -216,7 +220,7 @@ msgstr "This folder still holds entries or subfolders. Move or delete them first
 msgid "This game system is not available."
 msgstr "This game system is not available."
 
-#: src/features/campaign/errors.ts:33
+#: src/features/campaign/errors.ts:35
 msgid "This kind of entry is not available yet."
 msgstr "This kind of entry is not available yet."
 

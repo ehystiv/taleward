@@ -13,7 +13,7 @@ vi.mock('@tauri-apps/api/path', () => ({
 
 beforeEach(() => {
   vi.mocked(commands.getCampaign).mockResolvedValue(campaignFixture);
-  vi.mocked(commands.listSystems).mockResolvedValue([]);
+  vi.mocked(commands.listSystems).mockResolvedValue({ systems: [], broken: [] });
 });
 
 describe('campaign shell', () => {

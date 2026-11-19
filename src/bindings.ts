@@ -13,8 +13,26 @@ export const commands = {
 	closeCampaign: (options?: InvokeOptions) => __TAURI_INVOKE<null>("close_campaign", undefined, options),
 	/**  Returns the open campaign, or `None` when none is open. */
 	getCampaign: (options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize | null>("get_campaign", undefined, options),
-	/**  Lists the game systems available when creating a campaign. */
-	listSystems: (options?: InvokeOptions) => __TAURI_INVOKE<SystemSummary[]>("list_systems", undefined, options),
+	/**  Lists the game systems available when creating a campaign, and broken library files. */
+	listSystems: (options?: InvokeOptions) => __TAURI_INVOKE<SystemList>("list_systems", undefined, options),
+	/**  Returns a built-in or library system. */
+	getSystem: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<GameSystem_Serialize>("get_system", { id }, options),
+	/**  Imports a system file into the library. */
+	importSystem: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportResult>("import_system", { path }, options),
+	/**  Exports a system to a file. */
+	exportSystem: (id: string, destPath: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("export_system", { id, destPath }, options),
+	/**  Saves an edited library system. */
+	saveSystem: (system: GameSystem_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_system", { system }, options),
+	/**  Copies a system into the library under a new id and name. */
+	duplicateSystem: (id: string, newId: string, newName: string, options?: InvokeOptions) => __TAURI_INVOKE<GameSystem_Serialize>("duplicate_system", { id, newId, newName }, options),
+	/**  Removes a system from the library. */
+	removeSystem: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_system", { id }, options),
+	/**  Returns the open campaign's copy of its game system. */
+	getCampaignSystem: (options?: InvokeOptions) => __TAURI_INVOKE<GameSystem_Serialize>("get_campaign_system", undefined, options),
+	/**  Shows how switching the open campaign to another system would treat its fields. */
+	previewSystemSwitch: (systemId: string, options?: InvokeOptions) => __TAURI_INVOKE<SwitchPreview>("preview_system_switch", { systemId }, options),
+	/**  Switches the open campaign to another game system. */
+	switchCampaignSystem: (systemId: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("switch_campaign_system", { systemId }, options),
 	/**  Lists the entities of a section, optionally within a folder. */
 	listEntities: (entityType: EntityType, folderId: string | null, includeSubfolders: boolean, options?: InvokeOptions) => __TAURI_INVOKE<EntitySummary_Serialize[]>("list_entities", { entityType, folderId, includeSubfolders }, options),
 	/**  Returns one entity with its body and links. */
@@ -50,14 +68,14 @@ export const commands = {
 	/**  Deletes an empty folder. */
 	deleteFolder: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_folder", { id }, options),
 	/**  Imports image files into the Collection. */
-	importImages: (paths: string[], options?: InvokeOptions) => __TAURI_INVOKE<ImportResult_Serialize[]>("import_images", { paths }, options),
+	importImages: (paths: string[], options?: InvokeOptions) => __TAURI_INVOKE<ImportedAsset_Serialize[]>("import_images", { paths }, options),
 	/**  Lists the Collection's images, newest first. */
 	listAssets: (filter: AssetFilter, options?: InvokeOptions) => __TAURI_INVOKE<Asset_Serialize[]>("list_assets", { filter }, options),
 };
 
 /* Types */
 /**  Error returned by every command; the frontend maps `kind` to a translated message. */
-export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "UnsupportedType"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
+export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "ReadOnlySystem" } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "UnsupportedType"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
 
 /**  An imported image of the campaign's Collection, with the absolute paths of its files. */
 export type Asset = Asset_Serialize | Asset_Deserialize;
@@ -104,6 +122,12 @@ export type AttrValue = boolean | number | null | string;
 
 /**  Swatches available to NPC extra boxes. */
 export type BoxColor = "blue" | "sage" | "teal" | "magenta" | "rose" | "amber" | "violet" | "green";
+
+/**  A library file that could not be loaded, and why. */
+export type BrokenSystem = {
+	file: string,
+	reason: string,
+};
 
 /**  In-game calendar, stored as JSON in `campaign.calendar`. */
 export type Calendar = {
@@ -301,6 +325,18 @@ export type ExtraBox = {
 	color: BoxColor,
 };
 
+/**  A field identified by key, with its label for display. */
+export type FieldRef = {
+	key: string,
+	label: string,
+};
+
+/**  What Map Mode uses a field for. */
+export type FieldRole = "hp" | "initiative";
+
+/**  Value type of a stat field. */
+export type FieldType = "number" | "modifier" | "text" | "dice" | "bool";
+
 /**  A folder of an entity section (or of maps), nestable through `parent_id`. */
 export type Folder = Folder_Serialize | Folder_Deserialize;
 
@@ -324,6 +360,33 @@ export type Folder_Serialize = {
 	sort: number | null,
 };
 
+/**  A game system file (`*.taleward-system.json`), format version 1. */
+export type GameSystem = GameSystem_Serialize | GameSystem_Deserialize;
+
+/**  A game system file (`*.taleward-system.json`), format version 1. */
+export type GameSystem_Deserialize = {
+	format: string,
+	formatVersion: number,
+	id: string,
+	name: string,
+	version: string,
+	author: string,
+	license: string,
+	fields: StatField_Deserialize[],
+};
+
+/**  A game system file (`*.taleward-system.json`), format version 1. */
+export type GameSystem_Serialize = {
+	format: string,
+	formatVersion: number,
+	id: string,
+	name: string,
+	version: string,
+	author: string,
+	license: string,
+	fields: StatField_Serialize[],
+};
+
 /**  Current in-game date and time, stored as JSON in `campaign.game_time`. */
 export type GameTime = {
 	year: number,
@@ -333,17 +396,23 @@ export type GameTime = {
 	minute: number,
 };
 
-/**  Outcome of importing one file: `reused` when the same bytes were already in the Collection. */
-export type ImportResult = ImportResult_Serialize | ImportResult_Deserialize;
+/**  Outcome of importing a system file. */
+export type ImportResult = {
+	system: SystemSummary,
+	replaced: boolean,
+};
 
 /**  Outcome of importing one file: `reused` when the same bytes were already in the Collection. */
-export type ImportResult_Deserialize = {
+export type ImportedAsset = ImportedAsset_Serialize | ImportedAsset_Deserialize;
+
+/**  Outcome of importing one file: `reused` when the same bytes were already in the Collection. */
+export type ImportedAsset_Deserialize = {
 	asset: Asset_Deserialize,
 	reused: boolean,
 };
 
 /**  Outcome of importing one file: `reused` when the same bytes were already in the Collection. */
-export type ImportResult_Serialize = {
+export type ImportedAsset_Serialize = {
 	asset: Asset_Serialize,
 	reused: boolean,
 };
@@ -450,11 +519,55 @@ export type SpellData_Serialize = {
 /**  Weapon, spell or ability. */
 export type SpellKind = "weapon" | "spell" | "ability";
 
+/**  One NPC stat field of a game system. */
+export type StatField = StatField_Serialize | StatField_Deserialize;
+
+/**  One NPC stat field of a game system. */
+export type StatField_Deserialize = {
+	key: string,
+	label: string,
+	type: FieldType,
+	role?: FieldRole | null,
+	group?: string | null,
+};
+
+/**  One NPC stat field of a game system. */
+export type StatField_Serialize = {
+	key: string,
+	label: string,
+	type: FieldType,
+	role?: FieldRole,
+	group?: string,
+};
+
 /**  Value of one NPC stat; the stat template says which kind each key holds. */
 export type StatValue = boolean | number | null | string;
 
-/**  Id and name of a game system, as listed in the picker. */
+/**  What switching a campaign to another system does to its fields, compared by key. */
+export type SwitchPreview = {
+	/**  In both systems: the NPC values keep showing. */
+	kept: FieldRef[],
+	/**  Only in the current system: values stay stored and show as "Other fields". */
+	moved: FieldRef[],
+	/**  Only in the target system: empty until filled in. */
+	added: FieldRef[],
+};
+
+/**  Every available system plus the library files that were skipped. */
+export type SystemList = {
+	systems: SystemSummary[],
+	broken: BrokenSystem[],
+};
+
+/**  Where a game system comes from. */
+export type SystemOrigin = "builtIn" | "library";
+
+/**  A game system as listed in the picker and the library. */
 export type SystemSummary = {
 	id: string,
 	name: string,
+	version: string,
+	author: string,
+	license: string,
+	origin: SystemOrigin,
 };

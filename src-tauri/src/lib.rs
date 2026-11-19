@@ -2,18 +2,22 @@ pub mod commands;
 pub mod db;
 pub mod domain;
 pub mod error;
+pub mod library;
 pub mod undo;
 
 use commands::assets::{import_images, list_assets};
-use commands::campaign::{
-    close_campaign, create_campaign, get_campaign, list_systems, open_campaign, AppState,
-};
+use commands::campaign::{close_campaign, create_campaign, get_campaign, open_campaign, AppState};
 use commands::entities::{
     create_entity, duplicate_entity, get_entity, list_entities, move_entity, set_favorite,
     update_entity,
 };
 use commands::folders::{create_folder, delete_folder, list_folders, move_folder, rename_folder};
+use commands::systems::{
+    duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
+    preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
+};
 use commands::trash::{empty_trash, list_trash, purge_entity, restore_entity, trash_entity};
+use tauri::Manager;
 use tauri_specta::{collect_commands, Builder};
 
 /// Builds the specta builder holding every command exposed to the frontend.
@@ -24,6 +28,15 @@ fn specta_builder() -> Builder<tauri::Wry> {
         close_campaign,
         get_campaign,
         list_systems,
+        get_system,
+        import_system,
+        export_system,
+        save_system,
+        duplicate_system,
+        remove_system,
+        get_campaign_system,
+        preview_system_switch,
+        switch_campaign_system,
         list_entities,
         get_entity,
         create_entity,
@@ -61,6 +74,12 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?.join("systems");
+            std::fs::create_dir_all(&dir)?;
+            app.manage(LibraryDir(dir));
+            Ok(())
+        })
         .invoke_handler(builder.invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running Taleward");

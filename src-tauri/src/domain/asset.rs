@@ -29,7 +29,7 @@ pub enum AssetFilter {
 
 /// Outcome of importing one file: `reused` when the same bytes were already in the Collection.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
-pub struct ImportResult {
+pub struct ImportedAsset {
     pub asset: Asset,
     pub reused: bool,
 }

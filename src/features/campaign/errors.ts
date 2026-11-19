@@ -29,6 +29,8 @@ export function useErrorMessage() {
         return t`Only entries in the Trash can be deleted for good.`;
       case 'InvalidInput':
         return t`Some values are not valid: ${error.detail}`;
+      case 'ReadOnlySystem':
+        return t`Built-in systems can't be changed. Duplicate it to make your own version.`;
       case 'UnsupportedType':
         return t`This kind of entry is not available yet.`;
       case 'InvalidSystem':

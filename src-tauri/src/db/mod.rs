@@ -12,8 +12,12 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 /// Forward-only migrations, in order; never edit a released one.
-pub static MIGRATIONS: LazyLock<Migrations<'static>> =
-    LazyLock::new(|| Migrations::new(vec![M::up(include_str!("../../migrations/0001_init.sql"))]));
+pub static MIGRATIONS: LazyLock<Migrations<'static>> = LazyLock::new(|| {
+    Migrations::new(vec![
+        M::up(include_str!("../../migrations/0001_init.sql")),
+        M::up(include_str!("../../migrations/0002_stat_template_meta.sql")),
+    ])
+});
 
 /// Generates a new UUID v7 id.
 pub fn new_id() -> String {

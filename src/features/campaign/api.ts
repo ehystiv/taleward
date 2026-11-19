@@ -8,7 +8,8 @@ export const campaignQuery = queryOptions({
 
 const systemsQuery = queryOptions({
   queryKey: ['systems'],
-  queryFn: () => commands.listSystems(),
+  // Broken library files are shown in Settings, not in the picker.
+  queryFn: async () => (await commands.listSystems()).systems,
   // Built-ins never change while the app runs.
   staleTime: Infinity,
 });
