@@ -71,7 +71,7 @@ AC:
 
 ### 3.3 Quests
 
-- Fields: title, cover image, category (main, side, companion — distinct colors), checklist objectives, reward, XP, description.
+- Fields: title, cover image, category (main, side, companion — distinct colors, `--quest-*` tokens), checklist objectives, reward, XP, description.
 - Status: active, completed, failed (separate tabs, one-click change).
 - On completion: "done" or "continue". "Continue" creates a new quest linked to the previous one (`follows` link).
 - Chain navigation with arrows in the sheet; tree view of chains and sub-quests **[+]**.
@@ -160,7 +160,7 @@ A separate screen with its own tools.
 | Pins | Color (8), description, link to an entity or another map, visible/hidden, right-click to delete |
 | Map links | Clickable doors to another map, chosen from a gallery; resizable |
 | Text areas | Rectangle with a description of the zone |
-| Fog of war | Brush and rectangle, reveal/cover modes, "cover all", "reveal all" |
+| Fog of war | Brush and rectangle, reveal/cover modes, "cover all", "reveal all"; drawn at 80% opacity for the GM, fully opaque in the Player Window |
 | Battle notes | Scratchpad for the current fight (combat maps only) |
 | Panel below the map | Place description (shared with the Places section), linked quests, linked notes |
 
@@ -538,6 +538,13 @@ A "night grimoire" look: near-black plum background, antique gold for headings a
   --cat-place: #3fa7a3;
   --cat-spell: #c0508a;
   --cat-item: #b8706f;
+  --cat-journal: #b8956a;
+  --cat-faction: #7d9cc0;
+  --cat-note: #b0a48c;
+  --cat-rule: #74a88e;
+  --quest-main: #e08a4f;
+  --quest-side: #9fae7e;
+  --quest-companion: #c78fc2;
   --act-duplicate: #9e78d2;
   --act-move: #d7a42c;
   --stat-hp-bg: #2e0a0a;

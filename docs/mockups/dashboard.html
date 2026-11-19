@@ -56,7 +56,7 @@
   @media (max-width: 1000px) { .lower { grid-template-columns: minmax(0, 1fr); } }
   .quest-list { display: flex; flex-direction: column; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
   .quest { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
-  .quest .art { --cat: var(--cat-quest); width: 56px; height: 56px; }
+  .quest .art { width: 56px; height: 56px; }
   .quest-body { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
   .quest-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
   .chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 1px var(--space-2); border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cat) 55%, transparent); background: color-mix(in srgb, var(--cat) 14%, transparent); color: var(--cat); font-family: var(--font-display); font-variant: small-caps; font-size: var(--fs-xs); letter-spacing: 0.08em; }
@@ -67,7 +67,7 @@
   .bar i { display: block; height: 100%; background: var(--cat); }
 
   /* Journal */
-  .entry { --cat: var(--gold); gap: var(--space-3); padding: var(--space-4); }
+  .entry { --cat: var(--cat-journal); gap: var(--space-3); padding: var(--space-4); }
   .entry-head { display: flex; flex-direction: column; gap: var(--space-1); }
   .entry-head .when { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-muted); }
   .entry p.excerpt { font-size: 1.15rem; line-height: 1.6; color: var(--text); }
@@ -139,7 +139,7 @@
               <button type="button" class="icon-btn add" aria-label="New quest"><i data-lucide="plus" aria-hidden="true"></i></button></div>
             <div class="tile-count">7</div>
           </li>
-          <li class="tile">
+          <li class="tile" style="--cat: var(--cat-journal)">
             <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="book-open" aria-hidden="true"></i>Journal</a>
               <button type="button" class="icon-btn add" aria-label="New journal entry"><i data-lucide="plus" aria-hidden="true"></i></button></div>
             <div class="tile-count">12</div>
@@ -149,7 +149,7 @@
               <button type="button" class="icon-btn add" aria-label="New NPC"><i data-lucide="plus" aria-hidden="true"></i></button></div>
             <div class="tile-count">23</div>
           </li>
-          <li class="tile">
+          <li class="tile" style="--cat: var(--cat-faction)">
             <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="flag" aria-hidden="true"></i>Factions</a>
               <button type="button" class="icon-btn add" aria-label="New faction"><i data-lucide="plus" aria-hidden="true"></i></button></div>
             <div class="tile-count">4</div>
@@ -169,12 +169,12 @@
               <button type="button" class="icon-btn add" aria-label="New weapon or spell"><i data-lucide="plus" aria-hidden="true"></i></button></div>
             <div class="tile-count">18</div>
           </li>
-          <li class="tile">
+          <li class="tile" style="--cat: var(--cat-note)">
             <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="sticky-note" aria-hidden="true"></i>Notes</a>
               <button type="button" class="icon-btn add" aria-label="New note"><i data-lucide="plus" aria-hidden="true"></i></button></div>
             <div class="tile-count">9</div>
           </li>
-          <li class="tile empty">
+          <li class="tile empty" style="--cat: var(--cat-rule)">
             <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="gavel" aria-hidden="true"></i>Rules</a>
               <span class="tile-count">0</span></div>
             <p>No house rules yet</p>
@@ -190,7 +190,7 @@
             <a class="link-more" href="#">All quests<i data-lucide="chevron-right" aria-hidden="true"></i></a>
           </div>
           <ul class="quest-list">
-            <li class="card quest" style="--cat: var(--cat-quest)">
+            <li class="card quest" style="--cat: var(--quest-main)">
               <div class="art" aria-hidden="true"></div>
               <div class="quest-body">
                 <div class="quest-head"><span class="card-title">The Lantern Below</span><span class="chip">Main</span></div>
@@ -200,8 +200,8 @@
                 </div>
               </div>
             </li>
-            <li class="card quest" style="--cat: var(--gold)">
-              <div class="art" style="--cat: var(--gold)" aria-hidden="true"></div>
+            <li class="card quest" style="--cat: var(--quest-side)">
+              <div class="art" style="--cat: var(--quest-side)" aria-hidden="true"></div>
               <div class="quest-body">
                 <div class="quest-head"><span class="card-title">Debts in Saltmarket</span><span class="chip">Side</span></div>
                 <div class="quest-meta">
@@ -210,8 +210,8 @@
                 </div>
               </div>
             </li>
-            <li class="card quest" style="--cat: var(--link-npc)">
-              <div class="art" style="--cat: var(--link-npc)" aria-hidden="true"></div>
+            <li class="card quest" style="--cat: var(--quest-companion)">
+              <div class="art" style="--cat: var(--quest-companion)" aria-hidden="true"></div>
               <div class="quest-body">
                 <div class="quest-head"><span class="card-title">Oskin's Vow</span><span class="chip">Companion</span></div>
                 <div class="quest-meta">
