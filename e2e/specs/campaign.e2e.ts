@@ -19,7 +19,12 @@ describe('campaign', () => {
   });
 
   after(() => {
-    fs.rmSync(parent, { recursive: true, force: true });
+    // Windows keeps campaign.sqlite locked until the app exits, so cleanup is best effort.
+    try {
+      fs.rmSync(parent, { recursive: true, force: true });
+    } catch {
+      /* left in the OS temp dir */
+    }
   });
 
   it('creates a campaign, restarts the app and reopens it', async () => {
