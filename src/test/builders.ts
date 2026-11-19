@@ -166,3 +166,14 @@ export const itemBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
     },
     ...overrides,
   });
+
+export const placeBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
+  noteBuilder({
+    type: 'place',
+    name: 'Gullhaven',
+    data: { type: 'place', place_kind: 'standard' },
+    ...overrides,
+  });
+
+export const ruleBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
+  noteBuilder({ type: 'rule', name: 'Flanking', data: { type: 'rule' }, ...overrides });

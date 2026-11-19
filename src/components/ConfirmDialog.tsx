@@ -7,6 +7,8 @@ interface ConfirmDialogProps {
   title: string;
   description: string;
   confirmLabel: string;
+  /** Defaults to "Cancel". */
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -16,6 +18,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -38,7 +41,9 @@ export function ConfirmDialog({
               </div>
             </div>
             <div className="flex justify-end gap-2">
-              <AlertDialog.Cancel className={ghostButton}>{t`Cancel`}</AlertDialog.Cancel>
+              <AlertDialog.Cancel className={ghostButton}>
+                {cancelLabel ?? t`Cancel`}
+              </AlertDialog.Cancel>
               <AlertDialog.Action className={solidDangerButton} onClick={onConfirm}>
                 {confirmLabel}
               </AlertDialog.Action>
