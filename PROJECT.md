@@ -481,6 +481,8 @@ Every write command in the core pushes its inverse onto an in-memory stack (at l
 | UI state | Zustand |
 | Components | Radix UI primitives + Tailwind CSS 4 |
 | Drag and drop | dnd-kit |
+| Long lists | `@tanstack/react-virtual` (lists over 200 cards) |
+| Hashing | `sha2` (asset SHA-256, §6.4) |
 | Editor | TipTap (ProseMirror) with the Mention extension |
 | Map | PixiJS 8, `@pixi/react`, `pixi-viewport` |
 | Icons | Lucide |

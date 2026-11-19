@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Taleward NPC Form</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-size: var(--fs-sm); color: var(--text-muted); letter-spacing: 0.04em; }
+  .crumbs b { color: var(--gold-light); font-weight: 600; }
+  .crumbs svg.lucide { width: 14px; height: 14px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block: var(--space-4); }
+  .toolbar h1 { font-size: var(--fs-xl); margin-right: auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--space-4); }
+  .grid .card { --cat: var(--cat-npc); }
+  .thumb { aspect-ratio: 4 / 3; }
+  .meta { font-size: var(--fs-sm); color: var(--text-secondary); }
+  .overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--space-5) 72px; background: var(--overlay); backdrop-filter: blur(2px); }
+  .sheet { position: relative; display: flex; flex-direction: column; width: min(1120px, 100%); max-height: 100%; background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent); border-radius: var(--radius); box-shadow: 0 24px 80px color-mix(in srgb, var(--surface-deep) 90%, transparent), 0 0 0 4px color-mix(in srgb, var(--gold) 6%, transparent); outline: none; }
+  .sheet-head { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border-faint); }
+  .sheet-head .titles { margin-right: auto; min-width: 0; }
+  .sheet-head h2 { font-size: var(--fs-xl); color: var(--gold-light); line-height: 1.15; }
+  .sheet-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border-faint); }
+  .btn svg.lucide { width: 15px; height: 15px; }
+  .btn-gold-ghost { border: 1px solid var(--gold); color: var(--gold-light); }
+  .btn-gold-ghost:hover { background: var(--active-bg); }
+  .btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--fs-xs); }
+  .col-title { font-size: var(--fs-xs); font-family: var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: var(--space-2); }
+  .col-title::after { content: ""; flex: 1; height: 1px; background: var(--border-faint); }
+  .col { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .field-in { width: 100%; min-width: 0; background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text); font: inherit; font-size: var(--fs-md); padding: var(--space-2) var(--space-3); }
+  .field-in::placeholder { color: var(--text-muted); }
+  .field-in:hover { border-color: var(--text-muted); }
+  .field-in:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 30%, transparent); }
+  .field-in:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 1px; }
+  .dirty { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-muted); font-style: italic; margin-right: auto; }
+  .dirty::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--act-move); }
+  .sheet-body { overflow-y: auto; padding: var(--space-5); display: grid; grid-template-columns: 310px minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--space-5); }
+  .field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .field > label, .field > .label, .group-label { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-sm); color: var(--text-secondary); }
+  .req { color: var(--danger); margin-left: 2px; }
+  .type-hint { font-family: var(--font-num); font-size: 0.625rem; color: var(--text-muted); letter-spacing: 0.04em; text-transform: none; font-variant: normal; margin-left: var(--space-2); }
+  select.field-in { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+  textarea.field-in { resize: vertical; min-height: 120px; line-height: 1.5; }
+  .field-in.num { font-family: var(--font-num); font-size: var(--fs-sm); }
+  .field-in[aria-invalid="true"] { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface-inset)); }
+  .err { display: flex; align-items: center; gap: var(--space-1); font-size: var(--fs-sm); color: var(--danger); }
+  .err svg.lucide { width: 14px; height: 14px; }
+  .toggle { display: flex; align-items: center; gap: var(--space-3); font-size: var(--fs-md); cursor: pointer; }
+  .toggle input { position: absolute; opacity: 0; }
+  .toggle .track { width: 38px; height: 22px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--surface-inset); position: relative; transition: background 0.15s; flex: none; }
+  .toggle .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-muted); transition: translate 0.15s, background 0.15s; }
+  .toggle input:checked + .track { background: color-mix(in srgb, var(--gold) 30%, var(--surface-inset)); border-color: var(--gold); }
+  .toggle input:checked + .track::after { translate: 16px 0; background: var(--gold-light); }
+  .toggle input:focus-visible + .track { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+  .tpl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .tpl { display: inline-flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-3); border: 1px dashed var(--border-subtle); border-radius: 999px; font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-secondary); }
+  .tpl svg.lucide { width: 13px; height: 13px; color: var(--gold); }
+  .linkbtn { color: var(--gold); font-size: var(--fs-sm); border-bottom: 1px dotted var(--gold); }
+  .linkbtn:hover { color: var(--gold-light); }
+  .vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  .stat { --c: var(--gold); padding: var(--space-2); border-radius: var(--radius); background: var(--bg-c); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); display: flex; flex-direction: column; gap: var(--space-1); text-align: center; }
+  .stat label { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: color-mix(in srgb, var(--c) 70%, var(--text)); }
+  .stat input { width: 100%; min-width: 0; text-align: center; font-family: var(--font-num); font-size: 1.4rem; color: var(--text); background: color-mix(in srgb, var(--surface-deep) 55%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: var(--radius-sm); padding: var(--space-1) 0; }
+  .stat input:focus { outline: none; border-color: var(--c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent); }
+  .stat input:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 1px; }
+  .stat.hp { --c: var(--sec-attacks); --bg-c: var(--stat-hp-bg); }
+  .stat.ac { --c: var(--sec-spells); --bg-c: var(--stat-ac-bg); }
+  .stat.init { --c: var(--sec-gear); --bg-c: var(--stat-init-bg); }
+  .abilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  .ability { display: flex; flex-direction: column; gap: 2px; text-align: center; padding: var(--space-2); background: var(--surface-inset); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); }
+  .ability label { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .ability input { width: 100%; min-width: 0; text-align: center; font-family: var(--font-num); font-size: 1.1rem; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--border-subtle); padding: 2px 0; }
+  .ability input:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 1px; }
+  .prefix { display: flex; align-items: stretch; }
+  .prefix > span { display: grid; place-items: center; padding: 0 var(--space-3); background: var(--surface-deep); border: 1px solid var(--border-subtle); border-right: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); font-family: var(--font-num); font-size: var(--fs-sm); color: var(--gold); white-space: nowrap; }
+  .prefix .field-in { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  /* Image column */
+  .portrait { --cat: var(--cat-npc); position: relative; aspect-ratio: 4 / 5; padding: 6px; border: 1px solid var(--gold); border-radius: var(--radius); box-shadow: 0 0 28px color-mix(in srgb, var(--gold) 28%, transparent), 0 0 70px color-mix(in srgb, var(--cat-npc) 18%, transparent); background: var(--surface-deep); }
+  .portrait .art { width: 100%; height: 100%; }
+  .img-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .textbtn { color: var(--danger); font-size: var(--fs-sm); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+  .textbtn:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+  .caption { font-size: var(--fs-sm); color: var(--text-muted); }
+  /* Extra boxes */
+  .xb { --c: var(--cat-npc); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); padding: var(--space-3); border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 10%, var(--surface-modal)); }
+  .xb .grip { color: var(--text-muted); cursor: grab; display: grid; place-items: center; width: 24px; height: 32px; border-radius: var(--radius-sm); }
+  .xb .grip:hover { color: var(--gold-light); background: var(--active-bg); }
+  .xb .body { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .xb .field-in { background: color-mix(in srgb, var(--surface-deep) 55%, transparent); }
+  .xb textarea.field-in { min-height: 64px; }
+  .xb .rm { color: var(--danger); }
+  .swatches { display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; padding: 0; margin: 0; min-width: 0; }
+  .swatches legend { padding: 0; margin-bottom: var(--space-1); font-size: var(--fs-xs); color: var(--text-muted); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; float: left; margin-right: var(--space-3); line-height: 24px; }
+  .swatches label { position: relative; }
+  .swatches input { position: absolute; opacity: 0; inset: 0; }
+  .swatches span { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--sw); border: 2px solid var(--surface-modal); cursor: pointer; }
+  .swatches input:checked + span { box-shadow: 0 0 0 2px var(--gold-light); }
+  .swatches input:focus-visible + span { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+  .swatches span:hover { box-shadow: 0 0 0 2px var(--text-muted); }
+  /* Linked lists */
+  .lsec { --c: var(--gold); background: var(--surface-deep); border: 1px solid var(--c); border-radius: var(--radius); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+  .lsec.attacks { --c: var(--sec-attacks); }
+  .lsec.spells { --c: var(--sec-spells); }
+  .lsec.gear { --c: var(--sec-gear); }
+  .lsec h3 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); }
+  .lsec ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+  .lsec li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); background: var(--surface-inset); }
+  .lsec li .name { margin-right: auto; min-width: 0; overflow-wrap: anywhere; }
+  .lsec .empty { font-size: var(--fs-sm); color: var(--text-muted); font-style: italic; }
+  .lsec .add { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .lsec .add .field-in { flex: 1 1 140px; width: auto; padding-block: var(--space-1); font-size: var(--fs-sm); }
+  .lsec .or { font-size: var(--fs-sm); color: var(--text-muted); }
+  .lsec .btn { border-color: color-mix(in srgb, var(--c) 55%, var(--border-subtle)); color: var(--c); }
+  .tag { font-family: var(--font-display); font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); padding: 0 5px; }
+  .elink { --lc: var(--link-item); color: var(--lc); border-bottom: 1px dotted var(--lc); white-space: nowrap; }
+  .elink::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.3em; border-radius: 50%; background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--lc) 70%, var(--text)), var(--lc)); }
+  @media (max-width: 1000px) {
+    .sheet-body { grid-template-columns: 290px minmax(0, 1fr); }
+    .col.desc-col { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .overlay { padding: 0; place-items: stretch; }
+    .sheet { width: 100%; height: 100dvh; max-height: none; border-radius: 0; border-width: 0; }
+    .sheet-head, .sheet-foot { padding-inline: var(--space-4); }
+    .sheet-head h2 { font-size: var(--fs-lg); }
+    .sheet-body { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); gap: var(--space-5); }
+    .portrait { aspect-ratio: 16 / 11; max-width: 360px; }
+    .dirty { flex-basis: 100%; order: -1; }
+  }
+</style>
+</head>
+<body>
+<div class="mock-note">Mockup · Milestone 2 · sample data</div>
+
+<div class="app">
+  <header class="app-header">
+    <div class="when"><i data-lucide="moon"></i><span>14 Frostwane 1123 · 21:40 · Sleet</span></div>
+    <div class="campaign">The Drowned Lantern</div>
+    <div class="tools">
+      <button class="icon-btn" aria-label="Open campaign"><i data-lucide="folder-open"></i></button>
+      <button class="icon-btn" aria-label="Settings"><i data-lucide="settings"></i></button>
+    </div>
+  </header>
+
+  <nav class="sidebar" aria-label="Sections">
+    <a class="nav-item" href="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a class="nav-item" href="index.html"><i data-lucide="scroll"></i>Quests<span class="count">7</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="book-open"></i>Journal<span class="count">12</span></a>
+    <a class="nav-item" href="npc-sheet.html" aria-current="page"><i data-lucide="users"></i>NPCs<span class="count">23</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="shield"></i>Factions<span class="count">4</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="map-pin"></i>Places<span class="count">15</span></a>
+    <a class="nav-item" href="section.html"><i data-lucide="gem"></i>Items<span class="count">31</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="swords"></i>Weapons &amp; Spells<span class="count">18</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="sticky-note"></i>Notes<span class="count">9</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="book-marked"></i>Rules<span class="count">0</span></a>
+    <div class="nav-sep"></div>
+    <a class="nav-item" href="map-mode.html"><i data-lucide="map"></i>Map Mode</a>
+    <a class="nav-item" href="index.html"><i data-lucide="lightbulb"></i>Idea</a>
+  </nav>
+
+  <main class="main">
+    <div class="crumbs"><i data-lucide="folder"></i><span>NPCs</span><i data-lucide="chevron-right"></i><span>Port Hallow</span><i data-lucide="chevron-right"></i><b>Harbor</b></div>
+    <div class="toolbar"><h1>NPCs</h1></div>
+    <div class="grid">
+      <article class="card"><div class="art thumb"></div><div class="card-title">Sera Vantolle</div><div class="meta">Smuggler captain · CR 3</div></article>
+      <article class="card"><div class="art thumb"></div><div class="card-title">Brother Oskin</div><div class="meta">Tide-chapel priest · CR 1</div></article>
+      <article class="card"><div class="art thumb"></div><div class="card-title">Ilvra the Pale</div><div class="meta">Ledger keeper · CR 5</div></article>
+      <article class="card"><div class="art thumb"></div><div class="card-title">Corporal Dunmere</div><div class="meta">Harbor watch · CR 1/2</div></article>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <a href="trash.html"><i data-lucide="trash-2"></i>Trash (3)</a>
+    <span>Saved</span>
+  </footer>
+</div>
+
+<div class="overlay">
+  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="form-title" tabindex="-1" onsubmit="return false">
+    <header class="sheet-head">
+      <div class="titles"><h2 id="form-title">New NPC</h2></div>
+      <button type="button" class="icon-btn" aria-label="Close form"><i data-lucide="x"></i></button>
+    </header>
+
+    <div class="sheet-body">
+      <!-- Column 1: fields -->
+      <div class="col">
+        <div class="col-title"><span>Fields</span></div>
+        <div class="field">
+          <label for="f-name">Name<span class="req" aria-hidden="true">*</span> <span class="type-hint">text · required</span></label>
+          <input class="field-in" id="f-name" type="text" value="Maelis Thorne" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-folder">Folder</label>
+          <select class="field-in" id="f-folder"><option>Port Hallow › Harbor</option><option>Port Hallow › Customs House</option><option>No folder</option></select>
+        </div>
+        <label class="toggle"><input type="checkbox" checked><span class="track"></span>Favorite</label>
+
+        <div class="col-title"><span>Stats</span></div>
+        <div class="tpl-row">
+          <span class="tpl"><i data-lucide="layout-template"></i>Game system: D&amp;D 5e</span>
+          <button type="button" class="linkbtn">Change in Settings</button>
+        </div>
+        <div class="vitals">
+          <div class="stat hp"><label for="f-hp">HP max</label><input id="f-hp" type="number" min="0" value="45" inputmode="numeric"></div>
+          <div class="stat ac"><label for="f-ac">AC</label><input id="f-ac" type="number" min="0" value="14" inputmode="numeric"></div>
+          <div class="stat init"><label for="f-init">Initiative</label><input id="f-init" type="number" value="2" inputmode="numeric"></div>
+        </div>
+        <p class="caption">Number fields show spinners; modifiers carry a +/&minus; sign; text fields take any text.</p>
+        <fieldset class="field" style="border:0;padding:0;margin:0">
+          <legend class="group-label" style="padding:0;margin-bottom:var(--space-1)">Abilities <span class="type-hint">number</span></legend>
+          <div class="abilities">
+            <div class="ability"><label for="a-str">STR</label><input id="a-str" type="number" value="10"></div>
+            <div class="ability"><label for="a-dex">DEX</label><input id="a-dex" type="number" value="14"></div>
+            <div class="ability"><label for="a-con">CON</label><input id="a-con" type="number" value="12"></div>
+            <div class="ability"><label for="a-int">INT</label><input id="a-int" type="number" value="16"></div>
+            <div class="ability"><label for="a-wis">WIS</label><input id="a-wis" type="number" value="13"></div>
+            <div class="ability"><label for="a-cha">CHA</label><input id="a-cha" type="number" value="11"></div>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="f-speed">Speed <span class="type-hint">text</span></label>
+          <input class="field-in" id="f-speed" type="text" value="30 ft, swim 20 ft">
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="f-prof">Proficiency bonus <span class="type-hint">modifier</span></label>
+            <div class="prefix"><span aria-hidden="true">+ / &minus;</span><input class="field-in num" id="f-prof" type="text" inputmode="numeric" value="+2"></div>
+          </div>
+          <div class="field">
+            <label for="f-pp">Passive Perception <span class="type-hint">number</span></label>
+            <input class="field-in num" id="f-pp" type="text" inputmode="numeric" value="12.5" aria-invalid="true" aria-describedby="pp-err">
+            <p class="err" id="pp-err" role="alert"><i data-lucide="alert-circle"></i>Enter a whole number.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-cr">Challenge <span class="type-hint">text</span></label>
+          <input class="field-in" id="f-cr" type="text" value="1/2">
+        </div>
+      </div>
+
+      <!-- Column 2: image -->
+      <div class="col">
+        <div class="col-title"><span>Image</span></div>
+        <div class="portrait"><div class="art"></div></div>
+        <div class="img-actions">
+          <button type="button" class="btn btn-ghost btn-sm"><i data-lucide="upload"></i>Upload image</button>
+          <button type="button" class="btn btn-ghost btn-sm"><i data-lucide="images"></i>From Collection</button>
+          <button type="button" class="textbtn">Remove</button>
+        </div>
+        <p class="caption">PNG, JPG or WebP. Stored inside the campaign folder.</p>
+      </div>
+
+      <!-- Column 3: description, boxes, lists -->
+      <div class="col desc-col">
+        <div class="col-title"><span>Description</span></div>
+        <div class="field">
+          <label for="f-desc">Description</label>
+          <textarea class="field-in" id="f-desc" rows="5" placeholder="Who are they, what do they want?">Maelis keeps the harbor lamps lit and the tide tables honest. She knows which ships left before the bell.</textarea>
+        </div>
+
+        <div class="col-title"><span>Extra boxes</span></div>
+        <div class="xb" style="--c: var(--cat-spell)">
+          <button type="button" class="grip" aria-label="Drag to reorder Secret"><i data-lucide="grip-vertical"></i></button>
+          <div class="body">
+            <div class="field"><label for="x1-t">Box title</label><input class="field-in" id="x1-t" type="text" value="Secret"></div>
+            <div class="field"><label for="x1-b">Box text</label><textarea class="field-in" id="x1-b">She forged the harbor writ that cleared the Wren.</textarea></div>
+            <fieldset class="swatches"><legend>Color</legend>
+              <label><input type="radio" name="c1" aria-label="Blue"><span style="--sw: var(--cat-npc)"></span></label>
+              <label><input type="radio" name="c1" aria-label="Sage"><span style="--sw: var(--cat-quest)"></span></label>
+              <label><input type="radio" name="c1" aria-label="Teal"><span style="--sw: var(--cat-place)"></span></label>
+              <label><input type="radio" name="c1" aria-label="Magenta" checked><span style="--sw: var(--cat-spell)"></span></label>
+              <label><input type="radio" name="c1" aria-label="Rose"><span style="--sw: var(--cat-item)"></span></label>
+              <label><input type="radio" name="c1" aria-label="Amber"><span style="--sw: var(--act-move)"></span></label>
+              <label><input type="radio" name="c1" aria-label="Violet"><span style="--sw: var(--act-duplicate)"></span></label>
+              <label><input type="radio" name="c1" aria-label="Green"><span style="--sw: var(--sec-gear)"></span></label>
+            </fieldset>
+          </div>
+          <button type="button" class="icon-btn rm" aria-label="Remove box Secret"><i data-lucide="trash-2"></i></button>
+        </div>
+        <div class="xb" style="--c: var(--cat-place)">
+          <button type="button" class="grip" aria-label="Drag to reorder Wants"><i data-lucide="grip-vertical"></i></button>
+          <div class="body">
+            <div class="field"><label for="x2-t">Box title</label><input class="field-in" id="x2-t" type="text" value="Wants"></div>
+            <div class="field"><label for="x2-b">Box text</label><textarea class="field-in" id="x2-b">A quiet posting inland, away from the water.</textarea></div>
+            <fieldset class="swatches"><legend>Color</legend>
+              <label><input type="radio" name="c2" aria-label="Blue"><span style="--sw: var(--cat-npc)"></span></label>
+              <label><input type="radio" name="c2" aria-label="Sage"><span style="--sw: var(--cat-quest)"></span></label>
+              <label><input type="radio" name="c2" aria-label="Teal" checked><span style="--sw: var(--cat-place)"></span></label>
+              <label><input type="radio" name="c2" aria-label="Magenta"><span style="--sw: var(--cat-spell)"></span></label>
+              <label><input type="radio" name="c2" aria-label="Rose"><span style="--sw: var(--cat-item)"></span></label>
+              <label><input type="radio" name="c2" aria-label="Amber"><span style="--sw: var(--act-move)"></span></label>
+              <label><input type="radio" name="c2" aria-label="Violet"><span style="--sw: var(--act-duplicate)"></span></label>
+              <label><input type="radio" name="c2" aria-label="Green"><span style="--sw: var(--sec-gear)"></span></label>
+            </fieldset>
+          </div>
+          <button type="button" class="icon-btn rm" aria-label="Remove box Wants"><i data-lucide="trash-2"></i></button>
+        </div>
+        <button type="button" class="btn btn-ghost" style="align-self:flex-start"><i data-lucide="plus"></i>Add box</button>
+
+        <section class="lsec attacks" aria-labelledby="att-t">
+          <h3 id="att-t"><i data-lucide="swords"></i>Attacks</h3>
+          <ul><li><a class="elink item" role="button" tabindex="0"><span class="name">Boarding cutlass</span></a><span class="tag">Weapon</span><button type="button" class="icon-btn" aria-label="Unlink Boarding cutlass"><i data-lucide="x"></i></button></li></ul>
+          <div class="add">
+            <button type="button" class="btn btn-ghost btn-sm"><i data-lucide="link"></i>Link a weapon</button>
+            <span class="or">or write it</span>
+            <input class="field-in" type="text" aria-label="Write an attack as free text" placeholder="e.g. Dagger +4, 1d4+2">
+          </div>
+        </section>
+        <section class="lsec spells" aria-labelledby="sp-t">
+          <h3 id="sp-t"><i data-lucide="sparkles"></i>Spells</h3>
+          <p class="empty">No spells yet.</p>
+          <div class="add">
+            <button type="button" class="btn btn-ghost btn-sm"><i data-lucide="link"></i>Link a spell</button>
+            <span class="or">or write it</span>
+            <input class="field-in" type="text" aria-label="Write a spell as free text" placeholder="e.g. Light, at will">
+          </div>
+        </section>
+        <section class="lsec gear" aria-labelledby="gr-t">
+          <h3 id="gr-t"><i data-lucide="backpack"></i>Gear</h3>
+          <ul>
+            <li><a class="elink item" role="button" tabindex="0"><span class="name">Tide key</span></a><span class="tag">Item</span><button type="button" class="icon-btn" aria-label="Unlink Tide key"><i data-lucide="x"></i></button></li>
+            <li><span class="name">Oilskin lamp-kit</span><span class="tag">Text</span><button type="button" class="icon-btn" aria-label="Remove Oilskin lamp-kit"><i data-lucide="x"></i></button></li>
+          </ul>
+          <div class="add">
+            <button type="button" class="btn btn-ghost btn-sm"><i data-lucide="link"></i>Link an item</button>
+            <span class="or">or write it</span>
+            <input class="field-in" type="text" aria-label="Write a gear entry as free text" placeholder="e.g. Rope, 50 ft">
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="sheet-foot">
+      <span class="dirty" role="status">Unsaved changes</span>
+      <button type="button" class="btn btn-ghost">Cancel</button>
+      <button type="submit" class="btn btn-gold"><i data-lucide="save"></i>Save</button>
+    </footer>
+  </form>
+</div>
+
+<script>lucide.createIcons();</script>
+</body>
+</html>
