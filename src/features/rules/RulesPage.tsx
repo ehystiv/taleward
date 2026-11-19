@@ -2,18 +2,10 @@ import { useLingui } from '@lingui/react/macro';
 import { sectionOfType } from '../../app/sections';
 import { SectionPage } from '../../components/section/SectionPage';
 import type { TableColumn } from '../../components/section/types';
-import { useEntity } from '../entities/api';
-import { docToText } from '../entities/doc';
 import { formatRelative } from '../entities/formatRelative';
 import { RuleSheet } from './RuleSheet';
 
 const section = sectionOfType('rule');
-
-/** Summaries carry no body, so the first line is read from the (cached) full rule. */
-function FirstLine({ id }: { id: string }) {
-  const body = useEntity(id).data?.body;
-  return <span className="line-clamp-1">{docToText(body).split('\n', 1)[0]}</span>;
-}
 
 export function RulesPage() {
   const { t, i18n } = useLingui();
@@ -34,7 +26,7 @@ export function RulesPage() {
       color={section.color}
       Icon={section.icon}
       emptyText={i18n._(section.empty)}
-      renderCardMeta={(rule) => <FirstLine id={rule.id} />}
+      renderCardMeta={(rule) => <span className="line-clamp-1">{rule.excerpt}</span>}
       columns={columns}
       renderSheet={(rule) => <RuleSheet rule={rule} />}
       newData={{ type: 'rule' }}

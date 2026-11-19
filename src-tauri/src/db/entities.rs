@@ -7,9 +7,24 @@ use rusqlite::{params, Connection, OptionalExtension, Row};
 
 const COLUMNS: &str = "id, type, name, image_asset_id, body, body_text, data, folder_id, \
                        favorite, sort, deleted_at, created_at, updated_at";
-/// Same columns without the (possibly large) body, so lists stay light.
-const SUMMARY_COLUMNS: &str = "id, type, name, image_asset_id, NULL, NULL, data, folder_id, \
+/// Same columns without the (possibly large) body, so lists stay light: only the start of the
+/// plain text is read, enough for the excerpt.
+const SUMMARY_COLUMNS: &str =
+    "id, type, name, image_asset_id, NULL, substr(body_text, 1, 1000), data, folder_id, \
                                favorite, sort, deleted_at, created_at, updated_at";
+
+const EXCERPT_CHARS: usize = 140;
+
+/// The first non-empty line of the text, trimmed and cut to `EXCERPT_CHARS` with an ellipsis.
+fn excerpt(body_text: Option<&str>) -> String {
+    let line = body_text
+        .and_then(|t| t.lines().map(str::trim).find(|l| !l.is_empty()))
+        .unwrap_or_default();
+    match line.char_indices().nth(EXCERPT_CHARS) {
+        Some((end, _)) => format!("{}…", &line[..end]),
+        None => line.into(),
+    }
+}
 
 /// A full `entities` row with `body` and `data` as stored JSON.
 #[derive(Debug, Clone, PartialEq)]
@@ -67,6 +82,7 @@ impl EntityRow {
             data: EntityData::from_json(entity_type, &self.data)?,
             deleted_at: self.deleted_at.clone(),
             updated_at: self.updated_at.clone(),
+            excerpt: excerpt(self.body_text.as_deref()),
         })
     }
 

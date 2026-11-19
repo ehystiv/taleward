@@ -370,3 +370,24 @@ fn update_sets_favorite_and_refreshes_updated_at(world: World) {
     assert_ne!(updated.updated_at, "2000-01-01T00:00:00.000Z");
     assert_eq!(npcs(&world, None)[0].updated_at, updated.updated_at);
 }
+
+#[rstest]
+#[case::no_body(None, "")]
+#[case::short_line(Some(vec!["Quiet innkeeper".into()]), "Quiet innkeeper")]
+#[case::first_non_empty_line_trimmed(Some(vec!["".into(), "  Hello  ".into(), "second".into()]), "Hello")]
+#[case::exactly_at_the_limit(Some(vec!["a".repeat(140)]), "a".repeat(140))]
+#[case::long_line_is_cut(Some(vec!["a".repeat(141)]), format!("{}…", "a".repeat(140)))]
+#[case::multibyte_cut_on_a_char_boundary(Some(vec!["è".repeat(200)]), format!("{}…", "è".repeat(140)))]
+fn list_excerpt_is_the_first_non_empty_line_cut_to_140_chars(
+    world: World,
+    #[case] lines: Option<Vec<String>>,
+    #[case] expected: impl Into<String>,
+) {
+    let mut npc = input(EntityType::Npc, "Aria");
+    npc.body = lines.map(|l| body(&l.iter().map(String::as_str).collect::<Vec<_>>()));
+    create(&world.state, npc).unwrap();
+
+    let listed = npcs(&world, None);
+
+    assert_eq!(listed[0].excerpt, expected.into());
+}

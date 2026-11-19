@@ -267,6 +267,8 @@ export type EntitySummary_Deserialize = {
 	deletedAt?: string | null,
 	/**  ISO 8601 UTC. */
 	updatedAt: string,
+	/**  First non-empty line of the body text, at most 140 characters. */
+	excerpt: string,
 };
 
 /**  An entity without its body, enough for cards, tables and the Trash. */
@@ -282,6 +284,8 @@ export type EntitySummary_Serialize = {
 	deletedAt: string | null,
 	/**  ISO 8601 UTC. */
 	updatedAt: string,
+	/**  First non-empty line of the body text, at most 140 characters. */
+	excerpt: string,
 };
 
 /**  Kind of a generic entity; one section of the app each. */

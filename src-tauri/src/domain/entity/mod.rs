@@ -140,6 +140,8 @@ pub struct EntitySummary {
     pub deleted_at: Option<String>,
     /// ISO 8601 UTC.
     pub updated_at: String,
+    /// First non-empty line of the body text, at most 140 characters.
+    pub excerpt: String,
 }
 
 /// Editable fields of an entity, for create and update.

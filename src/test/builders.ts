@@ -11,6 +11,7 @@ import type {
   EntitySummary_Serialize,
   Folder_Serialize,
 } from '../bindings';
+import { docToText } from '../features/entities/doc';
 
 let counter = 0;
 const nextId = (prefix: string) => `${prefix}${++counter}`;
@@ -76,6 +77,7 @@ export const summaryOf = ({
   data,
   deletedAt,
   updatedAt,
+  body,
 }: Entity_Serialize): EntitySummary_Serialize => ({
   id,
   type,
@@ -87,6 +89,12 @@ export const summaryOf = ({
   data,
   deletedAt,
   updatedAt,
+  // Mirrors the core: first non-empty line of the description (length cap not needed in tests).
+  excerpt:
+    docToText(body)
+      .split('\n')
+      .find((line) => line.trim())
+      ?.trim() ?? '',
 });
 
 export const fieldBuilder = (
