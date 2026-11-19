@@ -1,32 +1,67 @@
-use crate::domain::system::StatField;
+use crate::domain::system::{GameSystem, StatField, FORMAT, SUPPORTED_VERSION};
 use crate::error::AppError;
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 
-/// Inserts a stat template with the given id, name and fields.
-pub fn insert(
-    conn: &Connection,
-    id: &str,
-    name: &str,
-    fields: &[StatField],
-) -> Result<(), AppError> {
+/// Inserts a copy of a game system as a stat template with the given id.
+pub fn insert(conn: &Connection, id: &str, system: &GameSystem) -> Result<(), AppError> {
     conn.execute(
-        "INSERT INTO stat_templates (id, name, fields) VALUES (?1, ?2, ?3)",
-        params![id, name, serde_json::to_string(fields)?],
+        "INSERT INTO stat_templates (id, name, fields, system_id, version, author, license)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        params![
+            id,
+            system.name,
+            serde_json::to_string(&system.fields)?,
+            system.id,
+            system.version,
+            system.author,
+            system.license
+        ],
     )?;
     Ok(())
 }
 
 /// Returns the fields of a stat template, if it exists.
 pub fn fields(conn: &Connection, id: &str) -> Result<Option<Vec<StatField>>, AppError> {
-    use rusqlite::OptionalExtension;
-    let json: Option<String> = conn
+    Ok(system(conn, id)?.map(|s| s.fields))
+}
+
+/// Returns a stat template as the game system it was copied from, if it exists.
+pub fn system(conn: &Connection, id: &str) -> Result<Option<GameSystem>, AppError> {
+    let row = conn
         .query_row(
-            "SELECT fields FROM stat_templates WHERE id = ?1",
+            "SELECT system_id, name, version, author, license, fields FROM stat_templates WHERE id = ?1",
             [id],
-            |r| r.get(0),
+            |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get::<_, String>(5)?,
+                ))
+            },
         )
         .optional()?;
-    Ok(json.map(|j| serde_json::from_str(&j)).transpose()?)
+    row.map(|(id, name, version, author, license, fields)| {
+        Ok(GameSystem {
+            format: FORMAT.into(),
+            format_version: SUPPORTED_VERSION,
+            id,
+            name,
+            version,
+            author,
+            license,
+            fields: serde_json::from_str(&fields)?,
+        })
+    })
+    .transpose()
+}
+
+/// Deletes a stat template.
+pub fn delete(conn: &Connection, id: &str) -> Result<(), AppError> {
+    conn.execute("DELETE FROM stat_templates WHERE id = ?1", [id])?;
+    Ok(())
 }
 
 #[cfg(test)]
@@ -36,13 +71,24 @@ mod tests {
     use crate::domain::system::built_in_systems;
 
     #[test]
-    fn inserted_fields_round_trip() {
+    fn inserted_system_round_trips() {
         let conn = open_in_memory().unwrap();
-        let system = &built_in_systems()[1];
+        let dnd = built_in_systems().remove(1);
 
-        insert(&conn, "t1", &system.name, &system.fields).unwrap();
+        insert(&conn, "t1", &dnd).unwrap();
 
-        assert_eq!(fields(&conn, "t1").unwrap(), Some(system.fields.clone()));
-        assert_eq!(fields(&conn, "missing").unwrap(), None);
+        assert_eq!(system(&conn, "t1").unwrap(), Some(dnd.clone()));
+        assert_eq!(fields(&conn, "t1").unwrap(), Some(dnd.fields));
+        assert_eq!(system(&conn, "missing").unwrap(), None);
+    }
+
+    #[test]
+    fn delete_removes_the_template() {
+        let conn = open_in_memory().unwrap();
+        insert(&conn, "t1", &built_in_systems()[0]).unwrap();
+
+        delete(&conn, "t1").unwrap();
+
+        assert_eq!(system(&conn, "t1").unwrap(), None);
     }
 }

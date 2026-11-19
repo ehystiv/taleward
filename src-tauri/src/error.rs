@@ -15,6 +15,8 @@ pub enum AppError {
     UnknownSystem,
     #[error("invalid game system: {0}")]
     InvalidSystem(String),
+    #[error("built-in game systems are read-only")]
+    ReadOnlySystem,
     #[error("no campaign is open")]
     NoCampaignOpen,
     #[error("not found: {0}")]

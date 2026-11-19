@@ -21,7 +21,14 @@ pub struct World {
 pub fn world() -> World {
     let dir = tempfile::tempdir().unwrap();
     let state = AppState::default();
-    create(&state, dir.path().to_str().unwrap(), "Saga", "generic").unwrap();
+    create(
+        &state,
+        &dir.path().join("library"),
+        dir.path().to_str().unwrap(),
+        "Saga",
+        "generic",
+    )
+    .unwrap();
     World { state, dir }
 }
 
