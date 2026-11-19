@@ -94,6 +94,10 @@ msgstr "A game system decides which stat fields NPCs carry. Import community sys
 msgid "A system needs at least one field."
 msgstr "A system needs at least one field."
 
+#: src/features/spells/useKindLabels.ts:6
+msgid "Ability"
+msgstr "Ability"
+
 #: src/components/section/EntityTable.tsx:40
 msgid "Actions"
 msgstr "Actions"
@@ -135,6 +139,31 @@ msgstr "Amber"
 #: src/features/settings/FieldsTable.tsx:229
 msgid "Another field already has this role."
 msgstr "Another field already has this role."
+
+#: src/features/spells/SpellSheet.tsx:29
+#: src/features/spells/useSpellForm.tsx:96
+msgid "Area"
+msgstr "Area"
+
+#: src/features/items/useRarityLabels.ts:12
+msgid "Artifact"
+msgstr "Artifact"
+
+#: src/features/spells/SpellSheet.tsx:38
+#: src/features/spells/SpellSheet.tsx:47
+#: src/features/spells/useSpellForm.tsx:112
+msgid "At higher levels"
+msgstr "At higher levels"
+
+#: src/features/items/ItemSheet.tsx:33
+#: src/features/items/useItemForm.tsx:125
+msgid "Attack"
+msgstr "Attack"
+
+#: src/features/items/ItemSheet.tsx:35
+#: src/features/items/useItemForm.tsx:127
+msgid "Attack bonus"
+msgstr "Attack bonus"
 
 #: src/features/npcs/NpcSheet.tsx:203
 #: src/features/npcs/useNpcForm.tsx:120
@@ -242,6 +271,16 @@ msgstr "Collection"
 msgid "Color"
 msgstr "Color"
 
+#: src/features/items/useRarityLabels.ts:7
+msgid "Common"
+msgstr "Common"
+
+#: src/features/spells/KindChip.tsx:25
+#: src/features/spells/SpellsPage.tsx:47
+#: src/features/spells/useSpellForm.tsx:106
+msgid "Concentration"
+msgstr "Concentration"
+
 #: src/components/section/FolderTree.tsx:160
 #: src/components/section/MoveDialog.tsx:98
 msgid "Create"
@@ -259,6 +298,12 @@ msgstr "Created {0}"
 #: src/features/start/NewCampaignPanel.tsx:111
 msgid "Creates a folder with the campaign name here, holding the campaign file and an assets folder."
 msgstr "Creates a folder with the campaign name here, holding the campaign file and an assets folder."
+
+#: src/features/spells/SpellSheet.tsx:31
+#: src/features/spells/SpellsPage.tsx:37
+#: src/features/spells/useSpellForm.tsx:98
+msgid "Damage"
+msgstr "Damage"
 
 #: src/app/sections.ts:38
 msgid "Dashboard"
@@ -319,6 +364,7 @@ msgid "Deleted entries will appear here so you can restore them."
 msgstr "Deleted entries will appear here so you can restore them."
 
 #: src/components/section/EntityForm.tsx:209
+#: src/features/items/ItemSheet.tsx:38
 #: src/features/npcs/NpcSheet.tsx:226
 msgid "Description"
 msgstr "Description"
@@ -373,6 +419,39 @@ msgstr "Duplicate {0}"
 msgid "Duplicate to edit"
 msgstr "Duplicate to edit"
 
+#: src/features/spells/SpellSheet.tsx:30
+#: src/features/spells/useSpellForm.tsx:97
+msgid "Duration"
+msgstr "Duration"
+
+#: src/features/items/useItemForm.tsx:127
+msgid "e.g. +2"
+msgstr "e.g. +2"
+
+#: src/features/spells/useSpellForm.tsx:97
+msgid "e.g. 1 minute"
+msgstr "e.g. 1 minute"
+
+#: src/features/items/useItemForm.tsx:125
+msgid "e.g. 1d8+3 slashing"
+msgstr "e.g. 1d8+3 slashing"
+
+#: src/features/spells/useSpellForm.tsx:96
+msgid "e.g. 20 ft radius"
+msgstr "e.g. 20 ft radius"
+
+#: src/features/spells/useSpellForm.tsx:98
+msgid "e.g. 2d8 cold"
+msgstr "e.g. 2d8 cold"
+
+#: src/features/items/useItemForm.tsx:126
+msgid "e.g. 30 ft"
+msgstr "e.g. 30 ft"
+
+#: src/features/spells/useSpellForm.tsx:95
+msgid "e.g. 60 ft"
+msgstr "e.g. 60 ft"
+
 #: src/features/npcs/useNpcForm.tsx:127
 msgid "e.g. Dagger +4, 1d4+2"
 msgstr "e.g. Dagger +4, 1d4+2"
@@ -404,6 +483,10 @@ msgstr "Edit {0}"
 msgid "Edit {singular}"
 msgstr "Edit {singular}"
 
+#: src/features/spells/SpellSheet.tsx:34
+msgid "Effect"
+msgstr "Effect"
+
 #: src/features/trash/TrashPage.tsx:158
 msgid "Empty the Trash?"
 msgstr "Empty the Trash?"
@@ -412,6 +495,14 @@ msgstr "Empty the Trash?"
 #: src/features/trash/TrashPage.tsx:160
 msgid "Empty Trash"
 msgstr "Empty Trash"
+
+#: src/features/items/useItemForm.tsx:57
+msgid "Enter a number of 0 or more."
+msgstr "Enter a number of 0 or more."
+
+#: src/features/items/useItemForm.tsx:58
+msgid "Enter a whole number with a sign, like +2."
+msgstr "Enter a whole number with a sign, like +2."
 
 #: src/features/npcs/NpcStatFields.tsx:28
 msgid "Enter a whole number, like +2 or -1."
@@ -473,8 +564,10 @@ msgid "Filter by type"
 msgstr "Filter by type"
 
 #: src/components/section/EntityForm.tsx:171
+#: src/features/items/ItemsPage.tsx:54
 #: src/features/notes/NotesPage.tsx:15
 #: src/features/npcs/NpcsPage.tsx:56
+#: src/features/spells/SpellsPage.tsx:51
 msgid "Folder"
 msgstr "Folder"
 
@@ -599,6 +692,14 @@ msgstr "Init {init}"
 msgid "Initiative"
 msgstr "Initiative"
 
+#: src/features/items/ItemsPage.tsx:61
+msgid "item"
+msgstr "item"
+
+#: src/features/items/ItemSheet.tsx:26
+msgid "Item"
+msgstr "Item"
+
 #: src/app/sections.ts:92
 msgid "Items"
 msgstr "Items"
@@ -620,6 +721,11 @@ msgstr "Key already used."
 msgid "Key is required."
 msgstr "Key is required."
 
+#: src/features/spells/SpellsPage.tsx:32
+#: src/features/spells/useSpellForm.tsx:81
+msgid "Kind"
+msgstr "Kind"
+
 #: src/features/settings/FieldsTable.tsx:82
 #: src/features/settings/FieldsTable.tsx:165
 msgid "Label"
@@ -628,6 +734,10 @@ msgstr "Label"
 #: src/components/LanguageSwitch.tsx:14
 msgid "Language"
 msgstr "Language"
+
+#: src/features/items/useRarityLabels.ts:11
+msgid "Legendary"
+msgstr "Legendary"
 
 #: src/features/settings/SystemEditor.tsx:150
 msgid "License"
@@ -797,6 +907,10 @@ msgstr "No places yet."
 msgid "No quests yet."
 msgstr "No quests yet."
 
+#: src/features/items/useItemForm.tsx:115
+msgid "No rarity"
+msgstr "No rarity"
+
 #: src/app/sections.ts:102
 msgid "No weapons or spells yet."
 msgstr "No weapons or spells yet."
@@ -903,6 +1017,23 @@ msgstr "Previous {singular}"
 #: src/app/sections.ts:47
 msgid "Quests"
 msgstr "Quests"
+
+#: src/features/items/ItemSheet.tsx:34
+#: src/features/items/useItemForm.tsx:126
+#: src/features/spells/SpellSheet.tsx:28
+#: src/features/spells/SpellsPage.tsx:42
+#: src/features/spells/useSpellForm.tsx:95
+msgid "Range"
+msgstr "Range"
+
+#: src/features/items/useRarityLabels.ts:9
+msgid "Rare"
+msgstr "Rare"
+
+#: src/features/items/ItemsPage.tsx:36
+#: src/features/items/useItemForm.tsx:108
+msgid "Rarity"
+msgstr "Rarity"
 
 #: src/components/section/ImageField.tsx:53
 #: src/features/npcs/NpcStatFields.tsx:146
@@ -1052,6 +1183,10 @@ msgstr "Some values are not valid: {0}"
 msgid "Something went wrong: {0}"
 msgstr "Something went wrong: {0}"
 
+#: src/features/spells/useKindLabels.ts:6
+msgid "Spell"
+msgstr "Spell"
+
 #: src/features/npcs/NpcSheet.tsx:210
 #: src/features/npcs/useNpcForm.tsx:134
 msgid "Spells"
@@ -1164,6 +1299,10 @@ msgstr "Trash"
 msgid "Type"
 msgstr "Type"
 
+#: src/features/items/useRarityLabels.ts:8
+msgid "Uncommon"
+msgstr "Uncommon"
+
 #: src/components/section/FavoriteStar.tsx:19
 msgid "Unfavorite {name}"
 msgstr "Unfavorite {name}"
@@ -1185,8 +1324,10 @@ msgstr "untitled"
 msgid "Unused"
 msgstr "Unused"
 
+#: src/features/items/ItemsPage.tsx:55
 #: src/features/notes/NotesPage.tsx:16
 #: src/features/npcs/NpcsPage.tsx:57
+#: src/features/spells/SpellsPage.tsx:52
 msgid "Updated"
 msgstr "Updated"
 
@@ -1228,9 +1369,19 @@ msgstr "Use only letters, digits, - and _."
 msgid "used by {0}"
 msgstr "used by {0}"
 
+#: src/features/items/ItemSheet.tsx:31
+#: src/features/items/ItemsPage.tsx:44
+#: src/features/items/useItemForm.tsx:123
+msgid "Value"
+msgstr "Value"
+
 #: src/features/settings/SystemEditor.tsx:134
 msgid "Version"
 msgstr "Version"
+
+#: src/features/items/useRarityLabels.ts:10
+msgid "Very rare"
+msgstr "Very rare"
 
 #: src/components/section/SectionToolbar.tsx:59
 msgid "View"
@@ -1240,9 +1391,23 @@ msgstr "View"
 msgid "Violet"
 msgstr "Violet"
 
+#: src/features/spells/useKindLabels.ts:6
+msgid "Weapon"
+msgstr "Weapon"
+
+#: src/features/spells/SpellsPage.tsx:58
+msgid "weapon or spell"
+msgstr "weapon or spell"
+
 #: src/app/sections.ts:101
 msgid "Weapons & Spells"
 msgstr "Weapons & Spells"
+
+#: src/features/items/ItemSheet.tsx:32
+#: src/features/items/ItemsPage.tsx:50
+#: src/features/items/useItemForm.tsx:124
+msgid "Weight"
+msgstr "Weight"
 
 #: src/features/npcs/useNpcForm.tsx:154
 msgid "Write a gear entry as free text"
@@ -1257,6 +1422,7 @@ msgid "Write an attack as free text"
 msgstr "Write an attack as free text"
 
 #: src/features/npcs/useStatText.ts:9
+#: src/features/spells/SpellsPage.tsx:49
 msgid "Yes"
 msgstr "Yes"
 

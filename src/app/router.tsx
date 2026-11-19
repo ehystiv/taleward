@@ -16,6 +16,8 @@ import { SettingsLayout } from '../features/settings/SettingsLayout';
 import { SystemEditorPage } from '../features/settings/SystemEditor';
 import { SystemsPage } from '../features/settings/SystemsPage';
 import { NpcsPage } from '../features/npcs/NpcsPage';
+import { ItemsPage } from '../features/items/ItemsPage';
+import { SpellsPage } from '../features/spells/SpellsPage';
 import { TrashPage } from '../features/trash/TrashPage';
 import { Toaster } from '../components/Toaster';
 import { sectionAt } from './sections';
@@ -67,6 +69,18 @@ const npcsRoute = createRoute({
   component: NpcsPage,
 });
 
+const itemsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'items',
+  component: ItemsPage,
+});
+
+const spellsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'spells',
+  component: SpellsPage,
+});
+
 const trashRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'trash',
@@ -114,14 +128,14 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     notesRoute,
     npcsRoute,
+    itemsRoute,
+    spellsRoute,
     trashRoute,
     settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute]),
     placeholder('quests'),
     placeholder('journal'),
     placeholder('factions'),
     placeholder('places'),
-    placeholder('items'),
-    placeholder('spells'),
     placeholder('rules'),
     placeholder('map'),
     placeholder('idea'),
