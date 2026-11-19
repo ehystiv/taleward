@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Taleward Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  .when-btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); color: var(--text-secondary); text-align: left; flex-wrap: wrap; }
+  .when-btn:hover { background: var(--active-bg); color: var(--text); }
+  .when-btn .sep { color: var(--text-muted); }
+  .nav-item .lucide { color: var(--text-muted); }
+  .nav-item[aria-current="page"] .lucide { color: var(--gold); }
+
+  .dash { display: flex; flex-direction: column; gap: var(--space-5); max-width: 1080px; }
+  .dash h2 { font-size: var(--fs-sm); letter-spacing: 0.1em; font-variant: small-caps; color: var(--gold); display: flex; align-items: center; gap: var(--space-2); }
+  .dash h2 .lucide { color: var(--text-muted); }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border-faint); padding-bottom: var(--space-2); }
+  .link-more { font-family: var(--font-display); font-size: var(--fs-xs); font-variant: small-caps; letter-spacing: 0.08em; color: var(--text-muted); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-1); }
+  .link-more:hover { color: var(--gold-light); }
+
+  /* Time strip */
+  .time-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); background: var(--surface); border: 1px solid var(--border-faint); border-radius: var(--radius); background-image: radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 55%); }
+  .time-strip .date { font-family: var(--font-display); font-size: var(--fs-xl); color: var(--gold-light); letter-spacing: 0.04em; line-height: 1.15; }
+  .time-strip .meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); color: var(--text-secondary); align-items: center; }
+  .time-strip .meta span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .time-strip .meta .num { color: var(--text); }
+  .advance { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+  .advance .btn { padding: var(--space-2) var(--space-3); }
+  .advance .btn:hover { border-color: var(--gold); color: var(--gold-light); }
+
+  /* Counter tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
+  .tile { --cat: var(--gold); position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; background: var(--surface); border: 1px solid var(--border-faint); border-top: 2px solid var(--cat); border-radius: var(--radius); padding: var(--space-3); background-image: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--cat) 14%, transparent), transparent 60%); }
+  .tile:hover { border-color: color-mix(in srgb, var(--cat) 45%, var(--border-subtle)); }
+  .tile-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .tile-name { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.06em; font-size: var(--fs-sm); color: var(--text-secondary); text-decoration: none; min-width: 0; }
+  .tile-name .lucide { color: var(--cat); }
+  .tile-name:hover { color: var(--text); }
+  .tile-count { font-family: var(--font-num); font-size: var(--fs-xl); font-weight: 500; color: var(--text); line-height: 1; }
+  .tile .add { width: 28px; height: 28px; border: 1px solid color-mix(in srgb, var(--cat) 55%, var(--border-subtle)); color: var(--cat); }
+  .tile .add:hover { background: color-mix(in srgb, var(--cat) 20%, transparent); color: var(--text); }
+  .tile.empty { grid-column: span 2; border-style: dashed; border-top-style: solid; background-image: none; }
+  .tile.empty .tile-count { color: var(--text-muted); }
+  .tile.empty p { color: var(--text-secondary); font-style: italic; }
+  .tile.empty .btn { align-self: flex-start; padding: var(--space-1) var(--space-3); }
+  @media (max-width: 480px) { .tile.empty { grid-column: 1 / -1; } }
+
+  /* Two-column lower area */
+  .lower { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+  @media (max-width: 1000px) { .lower { grid-template-columns: minmax(0, 1fr); } }
+  .quest-list { display: flex; flex-direction: column; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
+  .quest { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .quest .art { --cat: var(--cat-quest); width: 56px; height: 56px; }
+  .quest-body { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .quest-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 1px var(--space-2); border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cat) 55%, transparent); background: color-mix(in srgb, var(--cat) 14%, transparent); color: var(--cat); font-family: var(--font-display); font-variant: small-caps; font-size: var(--fs-xs); letter-spacing: 0.08em; }
+  .quest-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); font-size: var(--fs-sm); color: var(--text-secondary); }
+  .quest-meta span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .progress { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .bar { width: 72px; height: 4px; border-radius: 2px; background: var(--surface-deep); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--cat); }
+
+  /* Journal */
+  .entry { --cat: var(--gold); gap: var(--space-3); padding: var(--space-4); }
+  .entry-head { display: flex; flex-direction: column; gap: var(--space-1); }
+  .entry-head .when { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-muted); }
+  .entry p.excerpt { font-size: 1.15rem; line-height: 1.6; color: var(--text); }
+  .mention { --c: var(--link-npc); display: inline-flex; align-items: baseline; gap: 5px; color: var(--c); text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1px; white-space: nowrap; }
+  .mention:hover { color: var(--text); }
+  .mention .thumb { --cat: var(--c); width: 14px; height: 14px; border-radius: 50%; align-self: center; flex: none; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+  .mention.place { --c: var(--link-place); }
+  .mention.item { --c: var(--link-item); }
+</style>
+</head>
+<body>
+<div class="mock-note">Mockup · Milestone 0 · sample data</div>
+<div class="app">
+  <header class="app-header">
+    <div class="when">
+      <button type="button" class="when-btn" aria-label="Edit in-game date, time and weather">
+        <i data-lucide="calendar-days" aria-hidden="true"></i>
+        <span>14 Frostwane 1123</span><span class="sep" aria-hidden="true">·</span>
+        <span class="num">21:40</span><span class="sep" aria-hidden="true">·</span>
+        <span><i data-lucide="cloud-sleet" aria-hidden="true" style="vertical-align:-3px"></i> Sleet, wind from the sea</span>
+      </button>
+    </div>
+    <div class="campaign">The Drowned Lantern</div>
+    <div class="tools">
+      <button type="button" class="icon-btn" aria-label="Open campaign"><i data-lucide="folder-open" aria-hidden="true"></i></button>
+      <button type="button" class="icon-btn" aria-label="Settings"><i data-lucide="settings" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <nav class="sidebar" aria-label="Sections">
+    <a class="nav-item" href="dashboard.html" aria-current="page"><i data-lucide="layout-dashboard" aria-hidden="true"></i>Dashboard</a>
+    <a class="nav-item" href="index.html"><i data-lucide="scroll-text" aria-hidden="true"></i>Quests<span class="count">7</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="book-open" aria-hidden="true"></i>Journal<span class="count">12</span></a>
+    <a class="nav-item" href="npc-sheet.html"><i data-lucide="users" aria-hidden="true"></i>NPCs<span class="count">23</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="flag" aria-hidden="true"></i>Factions<span class="count">4</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="map-pin" aria-hidden="true"></i>Places<span class="count">15</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="gem" aria-hidden="true"></i>Items<span class="count">31</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="swords" aria-hidden="true"></i>Weapons &amp; Spells<span class="count">18</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="sticky-note" aria-hidden="true"></i>Notes<span class="count">9</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="gavel" aria-hidden="true"></i>Rules<span class="count">0</span></a>
+    <div class="nav-sep" role="separator"></div>
+    <a class="nav-item" href="map-mode.html"><i data-lucide="map" aria-hidden="true"></i>Map Mode</a>
+    <a class="nav-item" href="index.html"><i data-lucide="lightbulb" aria-hidden="true"></i>Idea</a>
+  </nav>
+
+  <main class="main" id="main">
+    <div class="dash">
+      <section class="time-strip" aria-label="In-game time">
+        <div>
+          <span class="label">In-game date</span>
+          <div class="date">14 Frostwane 1123</div>
+          <div class="meta">
+            <span><i data-lucide="clock" aria-hidden="true"></i><span class="num">21:40</span></span>
+            <span><i data-lucide="cloud-sleet" aria-hidden="true"></i>Sleet, wind from the sea</span>
+          </div>
+        </div>
+        <div class="advance" role="group" aria-label="Advance time">
+          <span class="label">Advance</span>
+          <button type="button" class="btn btn-ghost"><i data-lucide="plus" aria-hidden="true"></i>1 hour</button>
+          <button type="button" class="btn btn-ghost"><i data-lucide="plus" aria-hidden="true"></i>1 day</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-counters">
+        <div class="panel-head"><h2 id="h-counters">Campaign at a glance</h2></div>
+        <ul class="tiles">
+          <li class="tile" style="--cat: var(--cat-quest)">
+            <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="scroll-text" aria-hidden="true"></i>Quests</a>
+              <button type="button" class="icon-btn add" aria-label="New quest"><i data-lucide="plus" aria-hidden="true"></i></button></div>
+            <div class="tile-count">7</div>
+          </li>
+          <li class="tile">
+            <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="book-open" aria-hidden="true"></i>Journal</a>
+              <button type="button" class="icon-btn add" aria-label="New journal entry"><i data-lucide="plus" aria-hidden="true"></i></button></div>
+            <div class="tile-count">12</div>
+          </li>
+          <li class="tile" style="--cat: var(--cat-npc)">
+            <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="users" aria-hidden="true"></i>NPCs</a>
+              <button type="button" class="icon-btn add" aria-label="New NPC"><i data-lucide="plus" aria-hidden="true"></i></button></div>
+            <div class="tile-count">23</div>
+          </li>
+          <li class="tile">
+            <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="flag" aria-hidden="true"></i>Factions</a>
+              <button type="button" class="icon-btn add" aria-label="New faction"><i data-lucide="plus" aria-hidden="true"></i></button></div>
+            <div class="tile-count">4</div>
+          </li>
+          <li class="tile" style="--cat: var(--cat-place)">
+            <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="map-pin" aria-hidden="true"></i>Places</a>
+              <button type="button" class="icon-btn add" aria-label="New place"><i data-lucide="plus" aria-hidden="true"></i></button></div>
+            <div class="tile-count">15</div>
+          </li>
+          <li class="tile" style="--cat: var(--cat-item)">
+            <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="gem" aria-hidden="true"></i>Items</a>
+              <button type="button" class="icon-btn add" aria-label="New item"><i data-lucide="plus" aria-hidden="true"></i></button></div>
+            <div class="tile-count">31</div>
+          </li>
+          <li class="tile" style="--cat: var(--cat-spell)">
+            <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="swords" aria-hidden="true"></i>Weapons &amp; Spells</a>
+              <button type="button" class="icon-btn add" aria-label="New weapon or spell"><i data-lucide="plus" aria-hidden="true"></i></button></div>
+            <div class="tile-count">18</div>
+          </li>
+          <li class="tile">
+            <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="sticky-note" aria-hidden="true"></i>Notes</a>
+              <button type="button" class="icon-btn add" aria-label="New note"><i data-lucide="plus" aria-hidden="true"></i></button></div>
+            <div class="tile-count">9</div>
+          </li>
+          <li class="tile empty">
+            <div class="tile-top"><a class="tile-name" href="#"><i data-lucide="gavel" aria-hidden="true"></i>Rules</a>
+              <span class="tile-count">0</span></div>
+            <p>No house rules yet</p>
+            <button type="button" class="btn btn-gold"><i data-lucide="plus" aria-hidden="true"></i>Write the first rule</button>
+          </li>
+        </ul>
+      </section>
+
+      <div class="lower">
+        <section aria-labelledby="h-quests">
+          <div class="panel-head">
+            <h2 id="h-quests"><i data-lucide="scroll-text" aria-hidden="true"></i>Active quests</h2>
+            <a class="link-more" href="#">All quests<i data-lucide="chevron-right" aria-hidden="true"></i></a>
+          </div>
+          <ul class="quest-list">
+            <li class="card quest" style="--cat: var(--cat-quest)">
+              <div class="art" aria-hidden="true"></div>
+              <div class="quest-body">
+                <div class="quest-head"><span class="card-title">The Lantern Below</span><span class="chip">Main</span></div>
+                <div class="quest-meta">
+                  <span class="progress"><span class="num">2/5</span><span class="bar" aria-hidden="true"><i style="width:40%"></i></span>objectives</span>
+                  <span><i data-lucide="coins" aria-hidden="true"></i>Reward: the Warden's seal</span>
+                </div>
+              </div>
+            </li>
+            <li class="card quest" style="--cat: var(--gold)">
+              <div class="art" style="--cat: var(--gold)" aria-hidden="true"></div>
+              <div class="quest-body">
+                <div class="quest-head"><span class="card-title">Debts in Saltmarket</span><span class="chip">Side</span></div>
+                <div class="quest-meta">
+                  <span class="progress"><span class="num">1/3</span><span class="bar" aria-hidden="true"><i style="width:33%"></i></span>objectives</span>
+                  <span><i data-lucide="coins" aria-hidden="true"></i>Reward: 120 silver</span>
+                </div>
+              </div>
+            </li>
+            <li class="card quest" style="--cat: var(--link-npc)">
+              <div class="art" style="--cat: var(--link-npc)" aria-hidden="true"></div>
+              <div class="quest-body">
+                <div class="quest-head"><span class="card-title">Oskin's Vow</span><span class="chip">Companion</span></div>
+                <div class="quest-meta">
+                  <span class="progress"><span class="num">3/4</span><span class="bar" aria-hidden="true"><i style="width:75%"></i></span>objectives</span>
+                  <span><i data-lucide="coins" aria-hidden="true"></i>Reward: a blessed lantern wick</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="h-journal">
+          <div class="panel-head">
+            <h2 id="h-journal"><i data-lucide="book-open" aria-hidden="true"></i>Latest journal entry</h2>
+            <a class="link-more" href="#">Journal<i data-lucide="chevron-right" aria-hidden="true"></i></a>
+          </div>
+          <article class="card entry">
+            <header class="entry-head">
+              <h3 class="card-title" style="font-size:var(--fs-lg);color:var(--gold-light)">Session 9 — The tide gate</h3>
+              <span class="when"><i data-lucide="calendar-days" aria-hidden="true"></i>13 Frostwane 1123</span>
+            </header>
+            <p class="excerpt">The party followed
+              <a class="mention npc" href="#"><span class="art thumb" aria-hidden="true"></span>Sera Vantolle</a>
+              down into <a class="mention place" href="#"><span class="art thumb" aria-hidden="true"></span>The Gullet</a>,
+              where the sea pressed against rotten timbers. Only the
+              <a class="mention item" href="#"><span class="art thumb" aria-hidden="true"></span>tide key</a>
+              held the gate shut, and
+              <a class="mention npc" href="#"><span class="art thumb" aria-hidden="true"></span>Brother Oskin</a>
+              refused to leave until it was safe in his hands.</p>
+            <div class="card-actions">
+              <button type="button"><i data-lucide="pencil" aria-hidden="true"></i>Edit</button>
+              <button type="button"><i data-lucide="book-open" aria-hidden="true"></i>Read full entry</button>
+            </div>
+          </article>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <a href="#"><i data-lucide="trash-2" aria-hidden="true"></i>Trash (3)</a>
+    <span>Saved · Campaign file local</span>
+  </footer>
+</div>
+<button type="button" class="fab" aria-label="Create"><i data-lucide="plus" aria-hidden="true"></i></button>
+<script>lucide.createIcons();</script>
+</body>
+</html>

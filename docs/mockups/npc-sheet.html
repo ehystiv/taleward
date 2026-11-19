@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Taleward NPC Sheet</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  /* ---------- Page behind the modal: NPC grid ---------- */
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-size: var(--fs-sm); color: var(--text-muted); letter-spacing: 0.04em; }
+  .crumbs b { color: var(--gold-light); font-weight: 600; }
+  .crumbs svg.lucide { width: 14px; height: 14px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block: var(--space-4); }
+  .toolbar h1 { font-size: var(--fs-xl); margin-right: auto; }
+  .search { display: flex; align-items: center; gap: var(--space-2); background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0 var(--space-3); min-width: 0; flex: 0 1 240px; color: var(--text-muted); }
+  .search input { background: none; border: 0; color: var(--text); font: inherit; font-size: var(--fs-sm); padding: var(--space-2) 0; width: 100%; min-width: 0; outline: none; }
+  .search:focus-within { border-color: var(--gold); }
+  .seg { display: inline-flex; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+  .seg button { width: 34px; height: 32px; display: grid; place-items: center; color: var(--text-muted); }
+  .seg button[aria-pressed="true"] { background: var(--active-bg); color: var(--gold-light); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: 3px var(--space-3); border: 1px solid var(--border-subtle); border-radius: 999px; font-size: var(--fs-sm); color: var(--text-secondary); background: var(--surface); }
+  .chip .num { font-size: var(--fs-xs); color: var(--text-muted); }
+  .chip svg.lucide { width: 14px; height: 14px; color: var(--gold); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--space-4); }
+  .grid .card { --cat: var(--cat-npc); }
+  .thumb { position: relative; aspect-ratio: 4 / 3; }
+  .star { position: absolute; top: var(--space-2); right: var(--space-2); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--surface-deep) 60%, transparent); color: var(--text-secondary); }
+  .star[aria-pressed="true"] { color: var(--gold-light); }
+  .star[aria-pressed="true"] svg { fill: currentColor; }
+  .meta { font-size: var(--fs-sm); color: var(--text-secondary); }
+  .card-actions .move { color: var(--act-move); }
+  .card-actions .dup { color: var(--act-duplicate); }
+  .card-actions .del { color: var(--danger); }
+  .card-actions { flex-wrap: wrap; }
+  .reopen { margin-top: var(--space-5); }
+
+  /* ---------- Modal ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--space-5) 72px; background: var(--overlay); backdrop-filter: blur(2px); }
+  .overlay[hidden] { display: none; }
+  .nav-arrow { position: fixed; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-modal); border: 1px solid var(--border-subtle); color: var(--gold-light); z-index: 2; }
+  .nav-arrow:hover { border-color: var(--gold); background: var(--active-bg); }
+  .nav-arrow svg.lucide { width: 24px; height: 24px; }
+  .nav-arrow.prev { left: max(12px, env(safe-area-inset-left, 0px)); }
+  .nav-arrow.next { right: max(12px, env(safe-area-inset-right, 0px)); }
+  .sheet { position: relative; display: flex; flex-direction: column; width: min(1120px, 100%); max-height: 100%; background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent); border-radius: var(--radius); box-shadow: 0 24px 80px color-mix(in srgb, var(--surface-deep) 90%, transparent), 0 0 0 4px color-mix(in srgb, var(--gold) 6%, transparent); outline: none; }
+  .sheet-head { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border-faint); }
+  .sheet-head .titles { margin-right: auto; min-width: 0; }
+  .sheet-head h2 { font-size: var(--fs-xl); color: var(--gold-light); line-height: 1.15; }
+  .sheet-head .sub { font-size: var(--fs-md); color: var(--text-secondary); font-style: italic; }
+  .counter { font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; }
+  .sheet-body { overflow-y: auto; padding: var(--space-5); display: grid; grid-template-columns: 250px minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-5); }
+  .col { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .col-title { font-size: var(--fs-xs); font-family: var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: var(--space-2); }
+  .col-title::after { content: ""; flex: 1; height: 1px; background: var(--border-faint); }
+  .sheet-foot { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border-faint); }
+  .sheet-foot .spacer { margin-left: auto; }
+  .btn svg.lucide { width: 15px; height: 15px; }
+  .btn-move { color: var(--act-move); border-color: color-mix(in srgb, var(--act-move) 45%, var(--border-subtle)); }
+  .btn-dup { color: var(--act-duplicate); border-color: color-mix(in srgb, var(--act-duplicate) 45%, var(--border-subtle)); }
+  .btn-del { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border-subtle)); }
+
+  /* Portrait column */
+  .portrait { --cat: var(--cat-npc); position: relative; aspect-ratio: 4 / 5; padding: 6px; border: 1px solid var(--gold); border-radius: var(--radius); box-shadow: 0 0 28px color-mix(in srgb, var(--gold) 28%, transparent), 0 0 70px color-mix(in srgb, var(--cat-npc) 18%, transparent); background: var(--surface-deep); }
+  .portrait .art { width: 100%; height: 100%; }
+  .portrait .star { width: 34px; height: 34px; top: 14px; right: 14px; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); font-size: var(--fs-md); margin: 0; }
+  .facts dt { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); padding-top: 3px; }
+  .facts dd { margin: 0; color: var(--text); }
+
+  /* Stat template + boxes */
+  .tpl { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-3); border: 1px dashed var(--border-subtle); border-radius: 999px; font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-secondary); }
+  .tpl svg.lucide { width: 13px; height: 13px; color: var(--gold); }
+  .vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+  .stat { --c: var(--gold); text-align: center; padding: var(--space-3) var(--space-2); border-radius: var(--radius); background: var(--bg-c); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+  .stat .label { display: block; color: color-mix(in srgb, var(--c) 70%, var(--text)); }
+  .stat .val { display: block; font-family: var(--font-num); font-weight: 500; font-size: 2rem; line-height: 1.15; color: var(--text); }
+  .stat .val small { font-size: var(--fs-sm); color: var(--text-muted); }
+  .stat.hp { --c: var(--sec-attacks); --bg-c: var(--stat-hp-bg); }
+  .stat.ac { --c: var(--sec-spells); --bg-c: var(--stat-ac-bg); }
+  .stat.init { --c: var(--sec-gear); --bg-c: var(--stat-init-bg); }
+  .abilities { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); }
+  .ability { text-align: center; padding: var(--space-2) var(--space-1); background: var(--surface-inset); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); }
+  .ability .num { display: block; font-size: 1.25rem; line-height: 1.2; }
+  .ability .mod { display: block; font-family: var(--font-num); font-size: var(--fs-xs); color: var(--gold); }
+  .simple { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
+  .simple dt { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); padding-top: 3px; }
+  .simple dd { margin: 0; }
+
+  /* Sheet sections (linked lists) */
+  .lsec { --c: var(--gold); background: var(--surface-deep); border: 1px solid var(--c); border-radius: var(--radius); padding: var(--space-3); }
+  .lsec.attacks { --c: var(--sec-attacks); }
+  .lsec.spells { --c: var(--sec-spells); }
+  .lsec.gear { --c: var(--sec-gear); }
+  .lsec h3 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); margin-bottom: var(--space-2); }
+  .lsec ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .lsec li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-1) 0; border-top: 1px solid var(--border-faint); }
+  .lsec li:first-child { border-top: 0; }
+  .lsec .detail { margin-left: auto; font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-secondary); }
+  .lsec .free { font-style: italic; color: var(--text-secondary); }
+  .tag { font-family: var(--font-display); font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); padding: 0 5px; }
+
+  /* Entity links (§3.13) */
+  .elink { --lc: var(--link-item); color: var(--lc); border-bottom: 1px dotted var(--lc); text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .elink::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.3em; border-radius: 50%; background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--lc) 70%, var(--text)), var(--lc)); vertical-align: -0.02em; }
+  .elink.npc { --lc: var(--link-npc); }
+  .elink.place { --lc: var(--link-place); }
+  .elink.item { --lc: var(--link-item); }
+  .elink:hover { color: color-mix(in srgb, var(--lc) 70%, var(--text)); }
+
+  /* Descriptive part */
+  .desc { font-size: 1.125rem; line-height: 1.55; }
+  .xbox { --c: var(--gold); padding: var(--space-3); border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 10%, var(--surface-modal)); }
+  .xbox h4 { font-size: var(--fs-sm); color: var(--c); margin-bottom: var(--space-1); }
+  .xbox p { font-size: var(--fs-md); }
+
+  /* Referenced by */
+  .refs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .refs li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-md); }
+  .refs li:hover { background: var(--active-bg); }
+  .refs svg.lucide { color: var(--c); }
+  .refs .role { margin-left: auto; font-size: var(--fs-xs); color: var(--text-muted); font-family: var(--font-num); }
+  .refs .kind { color: var(--c); }
+  .refs a, .refs button { text-align: left; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+  .refs button:hover { color: var(--gold-light); }
+
+  /* Other fields */
+  details.other { border: 1px solid var(--border-faint); border-radius: var(--radius); background: var(--surface-inset); }
+  details.other summary { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); cursor: pointer; list-style: none; font-size: var(--fs-sm); color: var(--text-secondary); }
+  details.other summary::-webkit-details-marker { display: none; }
+  details.other summary .chev { transition: rotate 0.15s; }
+  details.other[open] summary .chev { rotate: 90deg; }
+  details.other summary em { color: var(--text-muted); }
+  details.other .simple { padding: var(--space-2) var(--space-3) var(--space-3); }
+
+  @media (max-width: 1000px) {
+    .sheet-body { grid-template-columns: 220px minmax(0, 1fr); }
+    .col.desc-col { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .overlay { padding: 0; place-items: stretch; }
+    .sheet { width: 100%; height: 100dvh; max-height: none; border-radius: 0; border-width: 0; }
+    .sheet-head { padding: var(--space-3) var(--space-4); padding-left: calc(104px + env(safe-area-inset-left, 0px)); }
+    .sheet-head h2 { font-size: var(--fs-lg); }
+    .sheet-head .sub { display: none; }
+    .nav-arrow { top: 9px; translate: none; width: 40px; height: 40px; }
+    .nav-arrow.prev { left: max(12px, env(safe-area-inset-left, 0px)); }
+    .nav-arrow.next { right: auto; left: calc(max(12px, env(safe-area-inset-left, 0px)) + 48px); }
+    .sheet-body { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); gap: var(--space-5); }
+    .portrait { aspect-ratio: 16 / 11; max-width: 360px; }
+    .sheet-foot { padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+    .sheet-foot .btn { padding-inline: var(--space-3); }
+    .abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stat .val { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="mock-note">Mockup · Milestone 0 · sample data</div>
+
+<div class="app">
+  <header class="app-header">
+    <div class="when"><i data-lucide="moon"></i><span>14 Frostwane 1123 · 21:40 · Sleet</span></div>
+    <div class="campaign">The Drowned Lantern</div>
+    <div class="tools">
+      <button class="icon-btn" aria-label="Open campaign"><i data-lucide="folder-open"></i></button>
+      <button class="icon-btn" aria-label="Settings"><i data-lucide="settings"></i></button>
+    </div>
+  </header>
+
+  <nav class="sidebar" aria-label="Sections">
+    <a class="nav-item" href="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a class="nav-item" href="index.html"><i data-lucide="scroll"></i>Quests<span class="count">7</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="book-open"></i>Journal<span class="count">12</span></a>
+    <a class="nav-item" href="npc-sheet.html" aria-current="page"><i data-lucide="users"></i>NPCs<span class="count">23</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="shield"></i>Factions<span class="count">4</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="map-pin"></i>Places<span class="count">15</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="gem"></i>Items<span class="count">31</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="swords"></i>Weapons &amp; Spells<span class="count">18</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="sticky-note"></i>Notes<span class="count">9</span></a>
+    <a class="nav-item" href="index.html"><i data-lucide="book-marked"></i>Rules<span class="count">0</span></a>
+    <div class="nav-sep"></div>
+    <a class="nav-item" href="map-mode.html"><i data-lucide="map"></i>Map Mode</a>
+    <a class="nav-item" href="index.html"><i data-lucide="lightbulb"></i>Idea</a>
+  </nav>
+
+  <main class="main">
+    <div class="crumbs"><i data-lucide="folder"></i><span>NPCs</span><i data-lucide="chevron-right"></i><span>Port Hallow</span><i data-lucide="chevron-right"></i><b>Harbor</b></div>
+    <div class="toolbar">
+      <h1>NPCs</h1>
+      <label class="search"><i data-lucide="search"></i><input type="search" placeholder="Search NPCs by name" aria-label="Search NPCs by name"></label>
+      <div class="seg" role="group" aria-label="View">
+        <button aria-pressed="true" aria-label="Grid view"><i data-lucide="layout-grid"></i></button>
+        <button aria-pressed="false" aria-label="Table view"><i data-lucide="table"></i></button>
+      </div>
+    </div>
+    <div class="chips" aria-label="Folders">
+      <span class="chip"><i data-lucide="folder"></i>Dockhands <span class="num">6</span></span>
+      <span class="chip"><i data-lucide="folder"></i>Customs House <span class="num">4</span></span>
+      <span class="chip"><i data-lucide="folder"></i>Lantern Wardens <span class="num">3</span></span>
+    </div>
+
+    <div class="grid">
+      <article class="card"><div class="art thumb"><button class="star" aria-label="Unfavorite" aria-pressed="true"><i data-lucide="star"></i></button></div><div class="card-title">Sera Vantolle</div><div class="meta">Smuggler captain · CR 3</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="dup"><i data-lucide="copy"></i>Duplicate</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+      <article class="card"><div class="art thumb"><button class="star" aria-label="Favorite" aria-pressed="false"><i data-lucide="star"></i></button></div><div class="card-title">Brother Oskin</div><div class="meta">Tide-chapel priest · CR 1</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="dup"><i data-lucide="copy"></i>Duplicate</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+      <article class="card"><div class="art thumb"><button class="star" aria-label="Unfavorite" aria-pressed="true"><i data-lucide="star"></i></button></div><div class="card-title">Ilvra the Pale</div><div class="meta">Ledger keeper · CR 5</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="dup"><i data-lucide="copy"></i>Duplicate</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+      <article class="card"><div class="art thumb"><button class="star" aria-label="Favorite" aria-pressed="false"><i data-lucide="star"></i></button></div><div class="card-title">Corporal Dunmere</div><div class="meta">Harbor watch · CR 1/2</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="dup"><i data-lucide="copy"></i>Duplicate</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+      <article class="card"><div class="art thumb"><button class="star" aria-label="Favorite" aria-pressed="false"><i data-lucide="star"></i></button></div><div class="card-title">Old Mother Teague</div><div class="meta">Net-mender, informant</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="dup"><i data-lucide="copy"></i>Duplicate</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+      <article class="card"><div class="art thumb"><button class="star" aria-label="Favorite" aria-pressed="false"><i data-lucide="star"></i></button></div><div class="card-title">Kesh the Ferryman</div><div class="meta">Boatman · CR 1</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="dup"><i data-lucide="copy"></i>Duplicate</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+      <article class="card"><div class="art thumb"><button class="star" aria-label="Favorite" aria-pressed="false"><i data-lucide="star"></i></button></div><div class="card-title">Talia Brannoc</div><div class="meta">Dock foreman · CR 2</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="dup"><i data-lucide="copy"></i>Duplicate</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+      <article class="card"><div class="art thumb"><button class="star" aria-label="Unfavorite" aria-pressed="true"><i data-lucide="star"></i></button></div><div class="card-title">The Lamplighter</div><div class="meta">Unknown · CR ?</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="dup"><i data-lucide="copy"></i>Duplicate</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+    </div>
+    <button class="btn btn-ghost reopen" id="reopen"><i data-lucide="panel-top-open"></i>Reopen sheet</button>
+  </main>
+
+  <footer class="app-footer">
+    <a href="index.html"><i data-lucide="trash-2"></i>Trash (3)</a>
+    <span>Saved</span>
+  </footer>
+  <button class="fab" aria-label="New NPC"><i data-lucide="plus"></i></button>
+</div>
+
+<div class="overlay" id="overlay">
+  <button class="nav-arrow prev" aria-label="Previous NPC"><i data-lucide="chevron-left"></i></button>
+  <button class="nav-arrow next" aria-label="Next NPC"><i data-lucide="chevron-right"></i></button>
+
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+    <header class="sheet-head">
+      <div class="titles">
+        <h2 id="sheet-title">Sera Vantolle</h2>
+        <div class="sub">Smuggler captain · Human · leans neutral-good</div>
+      </div>
+      <span class="counter num">4 of 23</span>
+      <button class="icon-btn" id="close" aria-label="Close sheet"><i data-lucide="x"></i></button>
+    </header>
+
+    <div class="sheet-body">
+      <!-- Column 1: portrait, identity, backlinks -->
+      <div class="col">
+        <div class="portrait">
+          <div class="art"></div>
+          <button class="star" aria-label="Unfavorite" aria-pressed="true"><i data-lucide="star"></i></button>
+        </div>
+        <dl class="facts">
+          <dt>Role</dt><dd>Captain of the <i>Wren</i></dd>
+          <dt>Race</dt><dd>Human</dd>
+          <dt>Leaning</dt><dd>Neutral-good</dd>
+          <dt>Folder</dt><dd>Port Hallow › Harbor</dd>
+        </dl>
+
+        <section aria-labelledby="refs-title">
+          <div class="col-title" id="refs-title"><span>Referenced by</span></div>
+          <ul class="refs" style="margin-top: var(--space-2)">
+            <li style="--c: var(--cat-quest)"><i data-lucide="scroll"></i><button>Debts in Saltmarket</button><span class="role">Quest</span></li>
+            <li style="--c: var(--gold)"><i data-lucide="book-open"></i><button>Session 9 — The tide gate</button><span class="role">Journal</span></li>
+            <li style="--c: var(--cat-npc)"><i data-lucide="shield"></i><button>The Brine Ledger</button><span class="role">Faction · Captain</span></li>
+            <li style="--c: var(--cat-place)"><i data-lucide="map-pin"></i><button>The Gullet</button><span class="role">Place</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- Column 2: technical part -->
+      <div class="col">
+        <div class="col-title"><span>Technical</span></div>
+        <span class="tpl"><i data-lucide="layout-template"></i>Template: D&amp;D 5e</span>
+
+        <div class="vitals">
+          <div class="stat hp"><span class="label">HP</span><span class="val">58 <small>/ 58</small></span></div>
+          <div class="stat ac"><span class="label">AC</span><span class="val">15</span></div>
+          <div class="stat init"><span class="label">Initiative</span><span class="val">+3</span></div>
+        </div>
+
+        <section aria-labelledby="abil-title">
+          <div class="label" id="abil-title" style="margin-bottom: var(--space-2)">Abilities</div>
+          <div class="abilities">
+            <div class="ability"><span class="label">STR</span><span class="num">12</span><span class="mod">+1</span></div>
+            <div class="ability"><span class="label">DEX</span><span class="num">16</span><span class="mod">+3</span></div>
+            <div class="ability"><span class="label">CON</span><span class="num">14</span><span class="mod">+2</span></div>
+            <div class="ability"><span class="label">INT</span><span class="num">13</span><span class="mod">+1</span></div>
+            <div class="ability"><span class="label">WIS</span><span class="num">11</span><span class="mod">+0</span></div>
+            <div class="ability"><span class="label">CHA</span><span class="num">17</span><span class="mod">+3</span></div>
+          </div>
+        </section>
+
+        <dl class="simple">
+          <dt>Speed</dt><dd class="num">30 ft</dd>
+          <dt>Senses</dt><dd>passive Perception <span class="num">12</span></dd>
+          <dt>Languages</dt><dd>Common, Thieves' cant</dd>
+        </dl>
+
+        <section class="lsec attacks" aria-labelledby="att-title">
+          <h3 id="att-title"><i data-lucide="swords"></i>Attacks</h3>
+          <ul>
+            <li><a class="elink item" role="button" tabindex="0">Boarding cutlass</a><span class="detail">+5 · 1d8+3 slashing</span></li>
+            <li><a class="elink item" role="button" tabindex="0">Hand crossbow</a><span class="detail">+5 · 80/320 ft · 1d6+3</span></li>
+          </ul>
+        </section>
+
+        <section class="lsec spells" aria-labelledby="sp-title">
+          <h3 id="sp-title"><i data-lucide="sparkles"></i>Spells</h3>
+          <ul>
+            <li><span class="free">None — relies on her crew</span><span class="tag">Text</span></li>
+          </ul>
+        </section>
+
+        <section class="lsec gear" aria-labelledby="gear-title">
+          <h3 id="gear-title"><i data-lucide="backpack"></i>Gear</h3>
+          <ul>
+            <li><a class="elink item" role="button" tabindex="0">Tide key</a><span class="tag">Item</span></li>
+            <li><span>Captain's spyglass</span><span class="tag">Text</span></li>
+            <li><span>Forged harbor writ</span><span class="tag">Text</span></li>
+          </ul>
+        </section>
+
+        <details class="other">
+          <summary><i data-lucide="chevron-right" class="chev"></i>Other fields (2) <em>— from a previous template</em></summary>
+          <dl class="simple">
+            <dt>Wounds</dt><dd class="num">0 / 3</dd>
+            <dt>Bounty</dt><dd class="num">120</dd>
+          </dl>
+        </details>
+      </div>
+
+      <!-- Column 3: descriptive part -->
+      <div class="col desc-col">
+        <div class="col-title"><span>Description</span></div>
+        <p class="desc">Sera runs the lugger <i>Wren</i> out of the shallows below <a class="elink place" role="button" tabindex="0">Port Hallow</a>, moving cargo the customs house would rather not count. She pays her crew fairly and her debts late. Most nights she can be found in <a class="elink place" role="button" tabindex="0">The Gullet</a>, trading whispers with <a class="elink npc" role="button" tabindex="0">Brother Oskin</a>, who blesses her hull and asks no questions about what rides in it.</p>
+
+        <div class="xbox" style="--c: var(--cat-spell)">
+          <h4>Secret</h4>
+          <p>The sealed crates she ferries for the Brine Ledger hold lamp oil mixed with something that burns green. She suspects, and has not looked.</p>
+        </div>
+        <div class="xbox" style="--c: var(--cat-place)">
+          <h4>Wants</h4>
+          <p>Enough coin to buy back her father's berth, and one clean run with no one watching the tide gate.</p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sheet-foot">
+      <button class="btn btn-gold"><i data-lucide="pencil"></i>Edit</button>
+      <button class="btn btn-ghost btn-dup"><i data-lucide="copy"></i>Duplicate</button>
+      <button class="btn btn-ghost btn-move"><i data-lucide="folder-input"></i>Move</button>
+      <button class="btn btn-ghost btn-del spacer"><i data-lucide="trash-2"></i>Delete</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+  const overlay = document.getElementById('overlay');
+  const sheet = document.getElementById('sheet');
+  const reopen = document.getElementById('reopen');
+  function show() { overlay.hidden = false; sheet.focus(); }
+  function hide() { overlay.hidden = true; reopen.focus(); }
+  document.getElementById('close').addEventListener('click', hide);
+  reopen.addEventListener('click', show);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) hide(); });
+  sheet.focus();
+</script>
+</body>
+</html>

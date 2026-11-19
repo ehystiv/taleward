@@ -1,0 +1,55 @@
+<title>Taleward Mockups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* Layout: one centered column listing the three Milestone 0 screens as review cards. */
+  .wrap { max-width: 860px; margin: 0 auto; padding-block: var(--space-6); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: var(--space-5); }
+  .intro { display: grid; gap: var(--space-2); }
+  .intro h1 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .intro p { color: var(--text-secondary); max-width: 62ch; }
+  .screens { display: grid; gap: var(--space-3); }
+  .screen { text-decoration: none; color: inherit; display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; }
+  .screen:hover { border-color: var(--border-subtle); background: color-mix(in srgb, var(--surface) 70%, var(--active-bg)); }
+  .screen .art { aspect-ratio: 16 / 10; width: 100%; }
+  .screen p { color: var(--text-secondary); font-size: var(--fs-sm); }
+  .screen .go { color: var(--gold); }
+  .checks { display: grid; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-secondary); padding-left: var(--space-5); margin: 0; }
+  @media (max-width: 560px) { .screen { grid-template-columns: minmax(0, 1fr); } .screen .go { display: none; } }
+</style>
+
+<div class="mock-note">Mockup · Milestone 0 · sample data</div>
+<main class="wrap">
+  <header class="intro">
+    <span class="label">Milestone 0 · for approval</span>
+    <h1>Taleward mockups</h1>
+    <p>Three screens drawn with the night grimoire tokens and the sample campaign <em>The Drowned Lantern</em>. Every name, text and image here is a placeholder written for this review.</p>
+  </header>
+
+  <nav class="screens" aria-label="Mockups">
+    <a class="card screen" style="--cat: var(--cat-quest)" href="dashboard.html">
+      <div class="art" aria-hidden="true"></div>
+      <div><h2 class="card-title">Dashboard</h2><p>In-game date and weather, section counters with quick create, active quests, latest journal entry.</p></div>
+      <span class="go label">Open</span>
+    </a>
+    <a class="card screen" style="--cat: var(--cat-npc)" href="npc-sheet.html">
+      <div class="art" aria-hidden="true"></div>
+      <div><h2 class="card-title">NPC sheet</h2><p>Modal over the NPC grid: template-driven stats, attacks, spells and gear, extra boxes, Referenced by.</p></div>
+      <span class="go label">Open</span>
+    </a>
+    <a class="card screen" style="--cat: var(--cat-place)" href="map-mode.html">
+      <div class="art" aria-hidden="true"></div>
+      <div><h2 class="card-title">Map Mode</h2><p>Combat map with tokens, pins, fog brush, initiative panel and the panel below the map.</p></div>
+      <span class="go label">Open</span>
+    </a>
+  </nav>
+
+  <section class="intro" aria-labelledby="review">
+    <h2 id="review" class="label">What to review</h2>
+    <ul class="checks">
+      <li>Overall look: does the plum and gold palette feel right, and is the secondary text readable enough?</li>
+      <li>Density: cards and panels show enough at a glance during play.</li>
+      <li>Quest category colors: there are no tokens for them yet, so the mockups borrow existing ones.</li>
+    </ul>
+  </section>
+</main>

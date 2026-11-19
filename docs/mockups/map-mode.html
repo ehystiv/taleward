@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Taleward Map Mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  /* Map Mode: more tool than tome (PROJECT.md §9.2). Neutral, deep surfaces; colored tool buttons. */
+  body { background: var(--surface-deep); }
+  .mm {
+    min-height: 100%;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: var(--space-5);
+  }
+  .mm-top {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--border-faint);
+  }
+  .back { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-family: var(--font-display); font-size: var(--fs-sm); letter-spacing: 0.06em; color: var(--text-secondary); text-decoration: none; }
+  .back:hover { color: var(--gold-light); background: var(--active-bg); }
+  .title-block { min-width: 0; flex: 1 1 260px; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font-size: var(--fs-xs); color: var(--text-muted); font-family: var(--font-display); letter-spacing: 0.06em; }
+  .crumbs a { color: var(--text-secondary); text-decoration: none; }
+  .crumbs a:hover { color: var(--gold-light); }
+  .crumbs [data-lucide] { width: 12px; height: 12px; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  h1 { font-size: var(--fs-lg); line-height: 1.2; color: var(--gold-light); }
+  .chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 1px var(--space-2); border-radius: 999px; font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 0.06em; border: 1px solid color-mix(in srgb, var(--sec-attacks) 60%, transparent); color: var(--sec-attacks); background: color-mix(in srgb, var(--sec-attacks) 12%, transparent); }
+  .chip [data-lucide] { width: 12px; height: 12px; }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .zoom { display: inline-flex; align-items: center; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+  .zoom .num { min-width: 52px; text-align: center; font-size: var(--fs-sm); color: var(--text); }
+  .pw { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid color-mix(in srgb, var(--sec-gear) 55%, transparent); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--sec-gear) 10%, var(--surface-modal)); color: var(--text); text-align: left; }
+  .pw:hover { background: color-mix(in srgb, var(--sec-gear) 18%, var(--surface-modal)); }
+  .pw-text { display: flex; flex-direction: column; line-height: 1.2; }
+  .pw-text b { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.04em; }
+  .pw-text span { font-size: var(--fs-xs); color: var(--sec-gear); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sec-gear); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sec-gear) 25%, transparent); display: inline-block; }
+
+  .layout {
+    display: grid; gap: var(--space-4); padding-top: var(--space-4);
+    grid-template-columns: 64px minmax(0, 1fr) 340px;
+    grid-template-areas: "tools stage init" "tools below init";
+    align-items: start;
+  }
+  .toolbar { grid-area: tools; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); background: var(--surface-modal); border: 1px solid var(--border-faint); border-radius: var(--radius); }
+  .tool { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 50px; padding: var(--space-1) 0; border-radius: var(--radius-sm); background: var(--tc); color: var(--surface-deep); font-family: var(--font-display); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.05; text-align: center; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--surface-deep) 30%, transparent); transition: filter .12s, transform .12s; }
+  .tool [data-lucide] { width: 20px; height: 20px; stroke-width: 2; }
+  .tool:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .tool[aria-pressed="true"] { outline: 2px solid var(--gold-light); outline-offset: 2px; box-shadow: 0 0 14px color-mix(in srgb, var(--tc) 70%, transparent); }
+  .tool-sep { height: 1px; background: var(--border-faint); margin: 2px 0; }
+
+  .stage-col { grid-area: stage; min-width: 0; }
+  .viewport { position: relative; width: 100%; max-width: 100%; aspect-ratio: 8 / 5; background: var(--surface-deep); border: 1px solid var(--border-subtle); border-radius: var(--radius); overflow: hidden; }
+  .viewport > svg { display: block; width: 100%; height: 100%; }
+  .map-text { font-family: var(--font-body); font-weight: 600; fill: var(--text); paint-order: stroke; stroke: var(--surface-deep); stroke-width: 3px; stroke-linejoin: round; }
+  .map-text.d { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.05em; }
+  .tok-init { font-family: var(--font-display); font-weight: 700; fill: var(--text); }
+  .cond { font-family: var(--font-display); font-size: 9px; font-weight: 600; fill: var(--surface-deep); }
+  .tok.active .ring { display: inline; }
+  .ring { display: none; }
+  .tok:not(.active) .pulse { display: none; }
+
+  .popover { position: absolute; left: var(--space-3); top: var(--space-3); width: 248px; max-width: calc(100% - 24px); padding: var(--space-3); background: color-mix(in srgb, var(--surface-modal) 94%, transparent); border: 1px solid var(--border-subtle); border-radius: var(--radius); box-shadow: 0 10px 28px color-mix(in srgb, var(--surface-deep) 80%, transparent); display: flex; flex-direction: column; gap: var(--space-3); z-index: 3; }
+  .popover[hidden] { display: none; }
+  .pop-head { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-size: var(--fs-sm); color: var(--gold-light); letter-spacing: 0.06em; }
+  .pop-head .sw { width: 14px; height: 14px; border-radius: 3px; background: var(--act-duplicate); }
+  .row { display: flex; align-items: center; gap: var(--space-2); }
+  .row .label { flex: 1; }
+  .row .num { font-size: var(--fs-sm); color: var(--text); min-width: 40px; text-align: right; }
+  input[type=range] { width: 100%; accent-color: var(--gold-solid); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+  .seg button { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-1); padding: 6px var(--space-2); font-family: var(--font-display); font-size: var(--fs-sm); color: var(--text-secondary); }
+  .seg button[aria-pressed="true"] { background: var(--gold-solid); color: var(--surface-deep); font-weight: 600; }
+  .seg button:not([aria-pressed="true"]):hover { background: var(--active-bg); }
+  .pop-btns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .pop-btns .btn { justify-content: center; padding: 6px var(--space-2); font-size: var(--fs-xs); }
+  .btn-ghost:hover { background: var(--active-bg); color: var(--gold-light); }
+
+  .zoom-ctl { position: absolute; right: var(--space-3); bottom: var(--space-3); display: flex; flex-direction: column; background: color-mix(in srgb, var(--surface-modal) 90%, transparent); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); z-index: 2; }
+  .legend { position: absolute; left: var(--space-3); bottom: var(--space-3); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding: var(--space-1) var(--space-3); background: color-mix(in srgb, var(--surface-modal) 90%, transparent); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); font-size: var(--fs-xs); color: var(--text-secondary); z-index: 2; max-width: calc(100% - 80px); }
+  .legend span { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+  .legend i.k { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  /* Initiative */
+  .init { grid-area: init; background: var(--surface-modal); border: 1px solid var(--border-faint); border-radius: var(--radius); display: flex; flex-direction: column; min-width: 0; }
+  .init-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-bottom: 1px solid var(--border-faint); }
+  .round { display: flex; flex-direction: column; line-height: 1.1; }
+  .round .label { font-size: var(--fs-xs); }
+  .round h2 { font-size: var(--fs-lg); color: var(--gold-light); }
+  .round h2 .num { font-weight: 500; }
+  .init-head .btn-gold { margin-left: auto; padding: var(--space-2) var(--space-3); }
+  .init-head .btn-gold:hover { filter: brightness(1.08); }
+  kbd { font-family: var(--font-num); font-size: var(--fs-xs); padding: 0 6px; border-radius: 3px; background: color-mix(in srgb, var(--surface-deep) 25%, transparent); border: 1px solid color-mix(in srgb, var(--surface-deep) 45%, transparent); }
+  .roster { list-style: none; margin: 0; padding: var(--space-2); display: flex; flex-direction: column; gap: var(--space-2); }
+  .crow { --al: var(--sec-gear); display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px var(--space-3); align-items: center; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); background: var(--surface-inset); border: 1px solid var(--border-faint); border-left: 3px solid var(--al); border-radius: var(--radius-sm); }
+  .crow.enemy { --al: var(--sec-attacks); }
+  .crow.active { border-color: var(--gold); border-left-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--surface-inset)); box-shadow: 0 0 0 1px var(--gold), 0 0 16px color-mix(in srgb, var(--gold) 28%, transparent); }
+  .av { grid-row: 1 / span 2; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--al); display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-sm); color: var(--text); background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--al) 55%, var(--surface-inset)), var(--surface-deep) 85%); }
+  .cname { font-family: var(--font-display); font-size: var(--fs-sm); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: var(--space-2); }
+  .turn { display: none; font-size: var(--fs-xs); color: var(--surface-deep); background: var(--gold-solid); border-radius: 3px; padding: 0 5px; font-weight: 600; letter-spacing: 0.04em; }
+  .crow.active .turn { display: inline-block; }
+  .cinit { grid-row: 1; grid-column: 3; text-align: right; font-size: var(--fs-md); color: var(--gold-light); line-height: 1; }
+  .cinit small { display: block; font-family: var(--font-display); font-size: 0.625rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
+  .hp { grid-column: 2 / span 2; display: flex; align-items: center; gap: var(--space-2); }
+  .hp .num { font-size: var(--fs-sm); color: var(--text); min-width: 66px; }
+  .bar { flex: 1; height: 8px; border-radius: 999px; background: var(--stat-hp-bg); overflow: hidden; border: 1px solid var(--border-faint); }
+  .bar > i { display: block; height: 100%; border-radius: 999px; transition: width .2s, background-color .2s; }
+  .ctl { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
+  .stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-deep); }
+  .stepper button { width: 30px; display: grid; place-items: center; }
+  .stepper .dmg:hover { background: color-mix(in srgb, var(--danger) 30%, transparent); color: var(--text); }
+  .stepper .heal:hover { background: color-mix(in srgb, var(--sec-gear) 30%, transparent); color: var(--text); }
+  .stepper input { width: 52px; text-align: center; background: transparent; border: 0; border-inline: 1px solid var(--border-subtle); color: var(--text); font-family: var(--font-num); font-size: var(--fs-sm); padding: 4px 0; -moz-appearance: textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .ctl .sp { flex: 1; }
+  .ctl .icon-btn:hover { color: var(--act-duplicate); }
+  .ctl .rm:hover { color: var(--danger); }
+  .drop { margin: 0 var(--space-2) var(--space-2); padding: var(--space-3); border: 1px dashed var(--border-subtle); border-radius: var(--radius-sm); text-align: center; font-size: var(--fs-sm); color: var(--text-muted); display: flex; justify-content: center; align-items: center; gap: var(--space-2); }
+
+  /* Panel below the map */
+  .below { grid-area: below; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+  .card-p { background: var(--surface-modal); border: 1px solid var(--border-faint); border-radius: var(--radius); min-width: 0; display: flex; flex-direction: column; }
+  [role=tablist] { display: flex; overflow-x: auto; border-bottom: 1px solid var(--border-faint); }
+  [role=tab] { padding: var(--space-3) var(--space-4); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.06em; font-size: var(--fs-sm); color: var(--text-muted); border-bottom: 2px solid transparent; white-space: nowrap; display: inline-flex; gap: var(--space-2); align-items: center; }
+  [role=tab]:hover { color: var(--text); }
+  [role=tab][aria-selected="true"] { color: var(--gold-light); border-bottom-color: var(--gold); background: var(--active-bg); }
+  [role=tab] .count { font-family: var(--font-num); font-size: var(--fs-xs); }
+  [role=tabpanel] { padding: var(--space-3) var(--space-4); }
+  [role=tabpanel][hidden] { display: none; }
+  .mention { color: var(--link-place); border-bottom: 1px dotted var(--link-place); text-decoration: none; background: color-mix(in srgb, var(--link-place) 10%, transparent); padding: 0 3px; border-radius: 3px; }
+  .plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+  .plist li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--surface-inset); border-left: 3px solid var(--c, var(--gold)); border-radius: var(--radius-sm); }
+  .plist .t { font-family: var(--font-display); font-size: var(--fs-sm); }
+  .plist .m { font-size: var(--fs-xs); color: var(--text-muted); }
+  .notes-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-faint); font-family: var(--font-display); font-size: var(--fs-sm); color: var(--gold-light); letter-spacing: 0.06em; }
+  .notes-head .label { margin-left: auto; }
+  textarea { flex: 1; width: 100%; min-height: 120px; resize: vertical; background: transparent; border: 0; color: var(--text); font-family: var(--font-body); font-size: var(--fs-md); line-height: 1.45; padding: var(--space-3) var(--space-4); }
+  textarea:focus-visible { outline-offset: -2px; }
+
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 64px minmax(0, 1fr); grid-template-areas: "tools stage" "tools below" "init init"; }
+    .below { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "stage" "init" "below"; }
+    .toolbar { flex-direction: row; overflow-x: auto; }
+    .tool { flex: 0 0 60px; width: 60px; }
+    .tool-sep { width: 1px; height: auto; margin: 0 2px; flex: none; }
+    .popover { position: static; width: auto; max-width: none; margin-bottom: var(--space-3); box-shadow: none; }
+    .legend { display: none; }
+    .top-actions { width: 100%; }
+    .pw { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="mock-note">Mockup · Milestone 0 · sample data</div>
+
+<div class="mm">
+  <header class="mm-top">
+    <a class="back" href="index.html"><i data-lucide="arrow-left"></i> Maps</a>
+    <div class="title-block">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="#">World Map</a><i data-lucide="chevron-right"></i><a href="#">Brinemouth Coast</a><i data-lucide="chevron-right"></i><span>The Gullet</span>
+      </nav>
+      <div class="title-row">
+        <h1>The Gullet — Lower Caves</h1>
+        <span class="chip"><i data-lucide="swords"></i> Combat map</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button class="icon-btn" aria-label="Zoom out"><i data-lucide="minus"></i></button>
+        <span class="num" aria-live="polite">140%</span>
+        <button class="icon-btn" aria-label="Zoom in"><i data-lucide="plus"></i></button>
+      </div>
+      <button class="btn btn-ghost"><i data-lucide="image"></i> Show image to players</button>
+      <button class="pw" aria-label="Player Window: live on display 2">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="pw-text"><b>Player Window</b><span>Live on display 2</span></span>
+        <i data-lucide="monitor-play"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toolbar" aria-label="Map tools" id="tools">
+      <button class="tool" style="--tc:var(--sec-spells)" aria-pressed="false" aria-label="Pan and zoom" title="Pan and zoom"><i data-lucide="hand"></i>Pan</button>
+      <button class="tool" style="--tc:var(--cat-quest)" aria-pressed="false" aria-label="Grid settings" title="Grid settings"><i data-lucide="grid-3x3"></i>Grid</button>
+      <button class="tool" style="--tc:var(--sec-gear)" aria-pressed="false" aria-label="Add unit" title="Add unit"><i data-lucide="user-plus"></i>Add unit</button>
+      <span class="tool-sep" aria-hidden="true"></span>
+      <button class="tool" style="--tc:var(--sec-attacks)" aria-pressed="false" aria-label="Pin" title="Pin"><i data-lucide="map-pin"></i>Pin</button>
+      <button class="tool" style="--tc:var(--link-place)" aria-pressed="false" aria-label="Map link" title="Map link"><i data-lucide="door-open"></i>Map link</button>
+      <button class="tool" style="--tc:var(--act-move)" aria-pressed="false" aria-label="Text area" title="Text area"><i data-lucide="square-dashed"></i>Text area</button>
+      <span class="tool-sep" aria-hidden="true"></span>
+      <button class="tool" id="fogBrush" style="--tc:var(--act-duplicate)" aria-pressed="true" aria-label="Fog brush" title="Fog brush"><i data-lucide="paintbrush"></i>Fog brush</button>
+      <button class="tool" style="--tc:var(--cat-npc)" aria-pressed="false" aria-label="Fog rectangle" title="Fog rectangle"><i data-lucide="square"></i>Fog rect</button>
+      <button class="tool" style="--tc:var(--cat-spell)" aria-pressed="false" aria-label="Toggle reveal or cover" title="Reveal / Cover"><i data-lucide="eye"></i>Reveal</button>
+      <span class="tool-sep" aria-hidden="true"></span>
+      <button class="tool" style="--tc:var(--gold-solid)" aria-pressed="false" aria-label="Battle notes" title="Battle notes"><i data-lucide="notebook-pen"></i>Notes</button>
+    </nav>
+
+    <section class="stage-col" aria-label="Map viewport">
+      <div class="viewport">
+        <svg id="map" viewBox="0 0 1200 750" role="img" aria-label="Combat map The Gullet, Lower Caves, with tokens, pins and fog of war" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <filter id="rock" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.018 0.026" numOctaves="4" seed="7" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 -0.12"/>
+            </filter>
+            <filter id="water" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.01 0.06" numOctaves="2" seed="3" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 -0.35"/>
+            </filter>
+            <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+            <radialGradient id="g-ally" cx="35%" cy="30%" r="80%"><stop offset="0" style="stop-color:color-mix(in srgb, var(--sec-gear) 55%, var(--surface-inset))"/><stop offset="1" style="stop-color:var(--surface-deep)"/></radialGradient>
+            <radialGradient id="g-enemy" cx="35%" cy="30%" r="80%"><stop offset="0" style="stop-color:color-mix(in srgb, var(--sec-attacks) 55%, var(--surface-inset))"/><stop offset="1" style="stop-color:var(--surface-deep)"/></radialGradient>
+            <radialGradient id="g-neutral" cx="35%" cy="30%" r="80%"><stop offset="0" style="stop-color:color-mix(in srgb, var(--gold) 50%, var(--surface-inset))"/><stop offset="1" style="stop-color:var(--surface-deep)"/></radialGradient>
+            <linearGradient id="g-water" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:color-mix(in srgb, var(--sec-spells) 40%, var(--surface-deep))"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--link-place) 38%, var(--surface-deep))"/></linearGradient>
+            <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" style="stroke:var(--gold)" stroke-opacity=".22" stroke-width="1"/></pattern>
+            <mask id="fogMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="750">
+              <rect x="760" y="0" width="440" height="750" style="fill:var(--text)"/>
+              <g filter="url(#soft)" style="fill:var(--surface-deep)">
+                <circle cx="790" cy="250" r="78"/><circle cx="835" cy="305" r="70"/><circle cx="800" cy="370" r="62"/><circle cx="860" cy="230" r="46"/>
+              </g>
+            </mask>
+          </defs>
+
+          <!-- Bedrock and cave floor -->
+          <rect width="1200" height="750" style="fill:color-mix(in srgb, var(--surface-modal) 80%, var(--border-subtle))"/>
+          <rect width="1200" height="750" filter="url(#rock)" style="fill:var(--border-subtle)" opacity=".7"/>
+          <path d="M40 120 C120 40 300 60 420 80 C560 100 640 40 800 70 C960 100 1100 60 1170 140 C1200 260 1190 420 1170 560 C1150 680 1000 720 840 700 C700 685 600 725 440 705 C280 690 130 710 60 620 C20 520 60 440 30 340 C10 260 20 180 40 120 Z" style="fill:color-mix(in srgb, var(--cat-quest) 24%, var(--surface-inset))"/>
+          <path d="M40 120 C120 40 300 60 420 80 C560 100 640 40 800 70 C960 100 1100 60 1170 140 C1200 260 1190 420 1170 560 C1150 680 1000 720 840 700 C700 685 600 725 440 705 C280 690 130 710 60 620 C20 520 60 440 30 340 C10 260 20 180 40 120 Z" fill="none" style="stroke:var(--surface-deep)" stroke-width="6"/>
+          <!-- Rock outcrops -->
+          <g style="fill:color-mix(in srgb, var(--border-subtle) 80%, var(--surface-deep));stroke:var(--surface-deep)" stroke-width="3">
+            <path d="M210 150 l50 -30 55 18 25 45 -45 38 -62 -8z"/><path d="M930 600 l45 -25 60 12 20 50 -50 30 -62 -10z"/><path d="M640 120 l30 -22 38 10 10 30 -30 22 -42 -8z"/><path d="M110 560 l40 -20 40 14 8 36 -36 20 -45 -8z"/>
+          </g>
+          <!-- Water channel -->
+          <path d="M-10 410 C120 380 220 450 360 440 C500 430 560 400 700 430 C860 465 960 520 1210 490 L1210 590 C960 620 860 570 700 535 C560 505 500 535 360 545 C220 555 120 485 -10 515 Z" fill="url(#g-water)" style="stroke:color-mix(in srgb, var(--sec-spells) 45%, var(--surface-deep))" stroke-width="4"/>
+          <path d="M-10 410 C120 380 220 450 360 440 C500 430 560 400 700 430 C860 465 960 520 1210 490 L1210 590 C960 620 860 570 700 535 C560 505 500 535 360 545 C220 555 120 485 -10 515 Z" filter="url(#water)" style="fill:var(--sec-spells)" opacity=".35"/>
+          <g fill="none" style="stroke:var(--text)" stroke-opacity=".28" stroke-width="1.5" stroke-linecap="round">
+            <path d="M60 455 q20 -8 40 0 t40 0"/><path d="M250 500 q20 -8 40 0 t40 0"/><path d="M420 470 q20 -8 40 0 t40 0"/><path d="M760 500 q20 -8 40 0 t40 0"/><path d="M980 535 q20 -8 40 0 t40 0"/>
+          </g>
+          <!-- Tide gate -->
+          <g id="tideGate">
+            <rect x="618" y="395" width="26" height="170" rx="4" style="fill:color-mix(in srgb, var(--act-move) 45%, var(--surface-deep));stroke:var(--surface-deep)" stroke-width="3"/>
+            <g style="stroke:var(--act-move)" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M631 410v140"/></g>
+            <g style="stroke:var(--surface-deep)" stroke-width="2"><path d="M618 432h26M618 470h26M618 508h26M618 540h26"/></g>
+          </g>
+
+          <!-- Text area -->
+          <g id="textArea">
+            <rect x="125" y="372" width="520" height="210" rx="4" style="fill:var(--act-move)" fill-opacity=".07"/>
+            <rect x="125" y="372" width="520" height="210" rx="4" fill="none" style="stroke:var(--act-move)" stroke-dasharray="9 6" stroke-width="2"/>
+            <g transform="translate(135 586)"><rect width="236" height="22" rx="3" style="fill:var(--act-move)"/><text x="8" y="15" class="cond" style="font-size:12px">Flooded channel — difficult terrain</text></g>
+          </g>
+
+          <!-- Map link door -->
+          <g id="doorLink" transform="translate(52 150)">
+            <rect width="62" height="82" rx="31 31 4 4" style="fill:color-mix(in srgb, var(--link-place) 35%, var(--surface-deep));stroke:var(--link-place)" stroke-width="3"/>
+            <path d="M31 14v68" style="stroke:var(--link-place)" stroke-width="2"/>
+            <circle cx="42" cy="50" r="3" style="fill:var(--link-place)"/>
+            <g transform="translate(-4 90)"><rect width="188" height="22" rx="3" style="fill:var(--link-place)"/><text x="8" y="15" class="cond" style="font-size:12px">To: Saltmarket Cellars</text></g>
+          </g>
+
+          <!-- Grid -->
+          <rect width="1200" height="750" fill="url(#grid)" pointer-events="none"/>
+
+          <!-- Pins -->
+          <g id="pin-lever" transform="translate(650 380)">
+            <path d="M0 0 C-14 -16 -16 -24 -16 -30 a16 16 0 1 1 32 0 c0 6 -2 14 -16 30z" style="fill:var(--sec-attacks);stroke:var(--surface-deep)" stroke-width="2.5"/>
+            <circle cx="0" cy="-30" r="6" style="fill:var(--surface-deep)"/>
+            <text x="22" y="-26" class="map-text d">Tide gate lever</text>
+          </g>
+
+          <!-- Tokens (JS) -->
+          <g id="tokens"></g>
+
+          <!-- Hidden pin (GM only) -->
+          <g id="pin-cache" transform="translate(940 215)" opacity=".92">
+            <path d="M0 0 C-14 -16 -16 -24 -16 -30 a16 16 0 1 1 32 0 c0 6 -2 14 -16 30z" style="fill:var(--act-move);stroke:var(--surface-deep)" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <g transform="translate(0 -30)" fill="none" style="stroke:var(--surface-deep)" stroke-width="2" stroke-linecap="round"><path d="M-8 0 q8 -8 16 0 q-8 8 -16 0z"/><path d="M-9 8 L9 -8"/></g>
+            <text x="22" y="-26" class="map-text d">Ilvra's cache (GM only)</text>
+          </g>
+
+          <!-- Fog of war: GM view shows it translucent; the Player Window gets it opaque -->
+          <g id="fog">
+            <rect width="1200" height="750" mask="url(#fogMask)" style="fill:var(--surface-deep)" fill-opacity=".8"/>
+          </g>
+          <!-- Brush cursor -->
+          <circle id="brush" cx="830" cy="300" r="60" fill="none" style="stroke:var(--gold-light)" stroke-width="2" stroke-dasharray="6 5"/>
+          <circle cx="830" cy="300" r="3" style="fill:var(--gold-light)"/>
+        </svg>
+
+        <div class="popover" id="fogOptions" role="group" aria-label="Fog brush options">
+          <div class="pop-head"><span class="sw"></span> Fog brush</div>
+          <div>
+            <div class="row"><label class="label" for="brushSize">Brush size</label><span class="num" id="brushVal">60 px</span></div>
+            <input id="brushSize" type="range" min="20" max="140" value="60">
+          </div>
+          <div class="seg" role="group" aria-label="Brush mode">
+            <button aria-pressed="true" data-mode="reveal"><i data-lucide="eye"></i> Reveal</button>
+            <button aria-pressed="false" data-mode="cover"><i data-lucide="eye-off"></i> Cover</button>
+          </div>
+          <div class="pop-btns">
+            <button class="btn btn-ghost"><i data-lucide="cloud"></i> Cover all</button>
+            <button class="btn btn-ghost"><i data-lucide="sun"></i> Reveal all</button>
+          </div>
+        </div>
+
+        <div class="legend" aria-label="Legend">
+          <span><i class="k" style="background:var(--sec-gear)"></i>Ally</span>
+          <span><i class="k" style="background:var(--sec-attacks)"></i>Enemy</span>
+          <span><i class="k" style="background:var(--gold)"></i>Neutral</span>
+          <span><i data-lucide="eye-off" style="width:12px;height:12px"></i>GM only</span>
+          <span>Fog is see-through for the GM only</span>
+        </div>
+        <div class="zoom-ctl">
+          <button class="icon-btn" aria-label="Zoom in"><i data-lucide="plus"></i></button>
+          <button class="icon-btn" aria-label="Fit map to window"><i data-lucide="maximize"></i></button>
+          <button class="icon-btn" aria-label="Zoom out"><i data-lucide="minus"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="init" aria-label="Initiative">
+      <div class="init-head">
+        <div class="round"><span class="label">Initiative</span><h2>Round <span class="num" id="roundNum">3</span></h2></div>
+        <button class="btn btn-gold" id="next"><i data-lucide="skip-forward"></i> Next turn <kbd>Space</kbd></button>
+      </div>
+      <ul class="roster" id="roster"></ul>
+      <div class="drop"><i data-lucide="mouse-pointer-click"></i> Drag tokens here to add them</div>
+    </aside>
+
+    <div class="below">
+      <section class="card-p" aria-label="Place details">
+        <div role="tablist" aria-label="Place details">
+          <button role="tab" id="t1" aria-selected="true" aria-controls="p1">Place description</button>
+          <button role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Linked quests <span class="count">1</span></button>
+          <button role="tab" id="t3" aria-selected="false" aria-controls="p3" tabindex="-1">Linked notes <span class="count">2</span></button>
+        </div>
+        <div role="tabpanel" id="p1" aria-labelledby="t1">
+          <p>Seawater gulps through a narrow throat of black rock, and the tide gate rusts in the middle of it, dripping brine on the ledges. A stair at the western end climbs toward <a class="mention" href="#">Saltmarket Cellars</a>, and the far side of the cavern is still lost in the dark.</p>
+        </div>
+        <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+          <ul class="plist"><li style="--c:var(--cat-quest)"><i data-lucide="scroll-text"></i><div><div class="t">The Lantern Below</div><div class="m">Active · Find who is lighting the drowned lamps</div></div></li></ul>
+        </div>
+        <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+          <ul class="plist">
+            <li style="--c:var(--gold)"><i data-lucide="file-text"></i><div><div class="t">Smugglers' tide table</div><div class="m">Note · Gate opens at the low ebb, near midnight</div></div></li>
+            <li style="--c:var(--gold)"><i data-lucide="file-text"></i><div><div class="t">What the Drowned remember</div><div class="m">Note · They answer only to the bell</div></div></li>
+          </ul>
+        </div>
+      </section>
+      <section class="card-p" aria-label="Battle notes">
+        <div class="notes-head"><i data-lucide="notebook-pen"></i> Battle notes <span class="label">GM only</span></div>
+        <label class="sr" for="bn" style="position:absolute;left:-9999px">Battle notes</label>
+        <textarea id="bn">Tide Horror surfaces on its own turn, then submerges (hidden until it attacks).
+Pull the gate lever: channel drains in 2 rounds, Thralls lose their water cover.
+Ilvra watches from the dark side; reveal her only if Sera crosses the gate.</textarea>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Sample combatants. Initiative order is fixed, as the real panel auto-sorts.
+  var C = [
+    { n: 'Tide Horror',      i: 19, hp: 84, max: 110, al: 'enemy', ini: 'TH' },
+    { n: 'Sera Vantolle',    i: 17, hp: 41, max: 58,  al: 'ally',  ini: 'SV' },
+    { n: 'Drowned Thrall A', i: 14, hp: 9,  max: 22,  al: 'enemy', ini: 'A' },
+    { n: 'Brother Oskin',    i: 12, hp: 30, max: 30,  al: 'ally',  ini: 'BO' },
+    { n: 'Drowned Thrall B', i: 9,  hp: 22, max: 22,  al: 'enemy', ini: 'B' },
+    { n: 'Corporal Dunmere', i: 6,  hp: 12, max: 27,  al: 'ally',  ini: 'CD' }
+  ];
+  var active = 1, round = 3;
+  // Map tokens: position in cells (center), size in cells, short label, condition.
+  var T = {
+    'Tide Horror':      { x: 13, y: 9.5, s: 2, l: 'Tide Horror' },
+    'Sera Vantolle':    { x: 5.5, y: 5.5, s: 1, l: 'Sera' },
+    'Drowned Thrall A': { x: 9.5, y: 7.5, s: 1, l: 'Thrall A' },
+    'Brother Oskin':    { x: 4.5, y: 7, s: 1, l: 'Oskin', c: 'Blessed', cc: 'var(--act-move)' },
+    'Drowned Thrall B': { x: 11.5, y: 6.5, s: 1, l: 'Thrall B', c: 'Prone', cc: 'var(--act-duplicate)' },
+    'Corporal Dunmere': { x: 7.5, y: 4.5, s: 1, l: 'Dunmere' }
+  };
+  var alCol = { ally: 'var(--sec-gear)', enemy: 'var(--sec-attacks)', neutral: 'var(--gold)' };
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function tokenSvg(c, t, hidden) {
+    var r = t.s * 25 - 3, cx = t.x * 50, cy = t.y * 50, col = alCol[hidden ? 'neutral' : c.al];
+    var g = '<g class="tok" data-n="' + c.n + '" transform="translate(' + cx + ' ' + cy + ')">' +
+      '<circle class="pulse ring" r="' + (r + 9) + '" fill="none" style="stroke:var(--gold-light)" stroke-width="3"/>' +
+      '<circle class="ring" r="' + (r + 5) + '" style="fill:var(--gold)" fill-opacity=".18" stroke="none"/>' +
+      '<circle r="' + r + '" fill="url(#g-' + (hidden ? 'neutral' : c.al) + ')" style="stroke:' + col + '" stroke-width="3.5"' + (hidden ? ' stroke-dasharray="6 4" opacity=".8"' : '') + '/>' +
+      '<text class="tok-init" text-anchor="middle" dy=".35em" style="font-size:' + (t.s * 11 + 6) + 'px">' + c.ini + '</text>';
+    g += '<g transform="translate(0 ' + (r + 14) + ')"><text class="map-text" text-anchor="middle" style="font-size:13px">' + t.l + '</text></g>';
+    if (t.c) g += '<g transform="translate(' + (-r + 2) + ' ' + (-r - 4) + ')"><rect width="' + (t.c.length * 6 + 10) + '" height="14" rx="3" style="fill:' + t.cc + '"/><text class="cond" x="5" y="10.5">' + t.c + '</text></g>';
+    if (hidden) g += eyeOff(r * 0.7, -r * 0.7);
+    return g + '</g>';
+  }
+  function eyeOff(x, y) {
+    return '<g transform="translate(' + x + ' ' + y + ')"><circle r="11" style="fill:var(--surface-deep);stroke:var(--gold)" stroke-width="1.5"/>' +
+      '<g fill="none" style="stroke:var(--gold-light)" stroke-width="1.6" stroke-linecap="round"><path d="M-6 0 q6 -6 12 0 q-6 6 -12 0z"/><path d="M-6 6 L6 -6"/></g></g>';
+  }
+  function renderTokens() {
+    var h = '';
+    C.forEach(function (c) { h += tokenSvg(c, T[c.n], false); });
+    // Hidden, GM-only token: not part of initiative yet.
+    h += tokenSvg({ n: 'Ilvra the Pale', ini: 'IP', al: 'neutral' }, { x: 15.5, y: 4.5, s: 1, l: 'Ilvra the Pale' }, true);
+    document.getElementById('tokens').innerHTML = h;
+    document.querySelectorAll('.tok').forEach(function (e) { e.classList.toggle('active', e.dataset.n === C[active].n); });
+  }
+
+  function hpColor(p) {
+    var d = Math.round(Math.max(0, Math.min(1, (0.6 - p) / 0.6)) * 100);
+    return 'color-mix(in srgb, var(--danger) ' + d + '%, var(--sec-gear))';
+  }
+  function renderRoster() {
+    var ul = document.getElementById('roster'); ul.innerHTML = '';
+    C.forEach(function (c, k) {
+      var li = document.createElement('li');
+      li.className = 'crow ' + c.al + (k === active ? ' active' : '');
+      var p = c.hp / c.max;
+      li.innerHTML =
+        '<span class="av" aria-hidden="true">' + c.ini + '</span>' +
+        '<span class="cname">' + c.n + '<span class="turn">Turn</span></span>' +
+        '<span class="cinit num"><small>Init</small>' + c.i + '</span>' +
+        '<div class="hp"><span class="num">' + c.hp + ' / ' + c.max + '</span><div class="bar" role="progressbar" aria-label="' + c.n + ' hit points" aria-valuemin="0" aria-valuemax="' + c.max + '" aria-valuenow="' + c.hp + '"><i style="width:' + Math.round(p * 100) + '%;background:' + hpColor(p) + '"></i></div></div>' +
+        '<div class="ctl"><div class="stepper">' +
+          '<button class="dmg" aria-label="Damage ' + c.n + '"><i data-lucide="minus"></i></button>' +
+          '<input type="number" min="0" value="0" inputmode="numeric" aria-label="Damage or heal amount for ' + c.n + '">' +
+          '<button class="heal" aria-label="Heal ' + c.n + '"><i data-lucide="plus"></i></button></div>' +
+          '<span class="sp"></span>' +
+          '<button class="icon-btn" aria-label="Duplicate ' + c.n + '"><i data-lucide="copy"></i></button>' +
+          '<button class="icon-btn rm" aria-label="Remove ' + c.n + ' from initiative"><i data-lucide="x"></i></button></div>';
+      var inp = li.querySelector('input');
+      function apply(sign) {
+        var v = parseInt(inp.value, 10) || 0;
+        c.hp = Math.max(0, Math.min(c.max, c.hp + sign * v)); inp.value = 0;
+        renderRoster();
+      }
+      li.querySelector('.dmg').onclick = function () { apply(-1); };
+      li.querySelector('.heal').onclick = function () { apply(1); };
+      li.querySelector('.rm').onclick = function () { li.remove(); };
+      ul.appendChild(li);
+    });
+    lucide.createIcons();
+  }
+  function nextTurn() {
+    active = (active + 1) % C.length;
+    if (active === 0) { round++; document.getElementById('roundNum').textContent = round; }
+    renderRoster(); renderTokens();
+  }
+  document.getElementById('next').onclick = nextTurn;
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); nextTurn(); }
+  });
+
+  // Tools: one active at a time; options popover only for the fog brush.
+  var tools = document.querySelectorAll('.tool'), pop = document.getElementById('fogOptions');
+  tools.forEach(function (b) {
+    b.onclick = function () {
+      tools.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      var fog = b.id === 'fogBrush'; pop.hidden = !fog;
+      document.getElementById('brush').style.display = fog ? '' : 'none';
+    };
+  });
+  document.querySelectorAll('.seg button').forEach(function (b, _, all) {
+    b.onclick = function () { all.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); };
+  });
+  document.getElementById('brushSize').oninput = function (e) {
+    document.getElementById('brush').setAttribute('r', e.target.value);
+    document.getElementById('brushVal').textContent = e.target.value + ' px';
+  };
+
+  // Tabs
+  var tabs = document.querySelectorAll('[role=tab]');
+  tabs.forEach(function (t) {
+    t.onclick = function () {
+      tabs.forEach(function (o) {
+        var on = o === t; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1;
+        document.getElementById(o.getAttribute('aria-controls')).hidden = !on;
+      });
+    };
+  });
+
+  renderTokens(); renderRoster();
+</script>
+</body>
+</html>
