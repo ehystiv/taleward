@@ -11,6 +11,10 @@ pub enum AppError {
     FolderNotEmpty,
     #[error("the folder is not a campaign")]
     NotACampaign,
+    #[error("unknown game system")]
+    UnknownSystem,
+    #[error("invalid game system: {0}")]
+    InvalidSystem(String),
     #[error("no campaign is open")]
     NoCampaignOpen,
     #[error("I/O error: {0}")]

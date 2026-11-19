@@ -1,5 +1,6 @@
 use crate::db;
 use crate::domain::campaign::Campaign;
+use crate::domain::system::{built_in_systems, SystemSummary};
 use crate::error::AppError;
 use rusqlite::Connection;
 use std::fs;
@@ -41,9 +42,24 @@ fn poisoned<T>(_: T) -> AppError {
     AppError::Io("application state is poisoned".into())
 }
 
+/// Lists the built-in game systems, Generic first.
+pub fn systems() -> Vec<SystemSummary> {
+    built_in_systems().iter().map(|s| s.summary()).collect()
+}
+
 /// Creates `<parent_dir>/<name>/` with its database and assets/backups folders, and opens it.
-pub fn create(state: &AppState, parent_dir: &str, name: &str) -> Result<Campaign, AppError> {
+/// The chosen game system is copied into the campaign as its stat template.
+pub fn create(
+    state: &AppState,
+    parent_dir: &str,
+    name: &str,
+    system_id: &str,
+) -> Result<Campaign, AppError> {
     let name = validate_name(name)?;
+    let system = built_in_systems()
+        .into_iter()
+        .find(|s| s.id == system_id)
+        .ok_or(AppError::UnknownSystem)?;
     let root = Path::new(parent_dir).join(name);
     if root.exists() && fs::read_dir(&root)?.next().is_some() {
         return Err(AppError::FolderNotEmpty);
@@ -52,7 +68,9 @@ pub fn create(state: &AppState, parent_dir: &str, name: &str) -> Result<Campaign
     fs::create_dir_all(root.join("backups"))?;
     let mut conn = db::open(&root.join(DB_FILE))?;
     let tx = conn.transaction()?;
-    db::campaign::insert(&tx, &uuid::Uuid::now_v7().to_string(), name)?;
+    let template_id = uuid::Uuid::now_v7().to_string();
+    db::stat_templates::insert(&tx, &template_id, &system.name, &system.fields)?;
+    db::campaign::insert(&tx, &uuid::Uuid::now_v7().to_string(), name, &template_id)?;
     tx.commit()?;
     let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
     *state.0.lock().map_err(poisoned)? = Some(OpenCampaign { root, conn });
@@ -85,8 +103,16 @@ pub fn create_campaign(
     state: State<'_, AppState>,
     parent_dir: String,
     name: String,
+    system_id: String,
 ) -> Result<Campaign, AppError> {
-    create(&state, &parent_dir, &name)
+    create(&state, &parent_dir, &name, &system_id)
+}
+
+/// Lists the game systems available when creating a campaign.
+#[tauri::command]
+#[specta::specta]
+pub fn list_systems() -> Vec<SystemSummary> {
+    systems()
 }
 
 /// Opens an existing campaign folder.

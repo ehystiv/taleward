@@ -4,16 +4,21 @@ use rusqlite::{params, Connection, OptionalExtension};
 
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
-/// Inserts the campaign row with the given id and name and the default calendar and time.
-pub fn insert(conn: &Connection, id: &str, name: &str) -> Result<(), AppError> {
+/// Inserts the campaign row with the default calendar and time, linked to a stat template.
+pub fn insert(
+    conn: &Connection,
+    id: &str,
+    name: &str,
+    stat_template_id: &str,
+) -> Result<(), AppError> {
     let calendar = serde_json::to_string(&Calendar::gregorian())?;
     let game_time = serde_json::to_string(&GameTime::start())?;
     conn.execute(
         &format!(
-            "INSERT INTO campaign (id, name, calendar, game_time, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, {NOW}, {NOW})"
+            "INSERT INTO campaign (id, name, calendar, game_time, stat_template_id, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, {NOW}, {NOW})"
         ),
-        params![id, name, calendar, game_time],
+        params![id, name, calendar, game_time, stat_template_id],
     )?;
     Ok(())
 }
@@ -22,7 +27,7 @@ pub fn insert(conn: &Connection, id: &str, name: &str) -> Result<(), AppError> {
 pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
     let row = conn
         .query_row(
-            "SELECT id, name, locale, calendar, game_time, weather, created_at, updated_at
+            "SELECT id, name, locale, calendar, game_time, weather, stat_template_id, created_at, updated_at
              FROM campaign LIMIT 1",
             [],
             |r| {
@@ -35,12 +40,23 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
                     r.get(5)?,
                     r.get(6)?,
                     r.get(7)?,
+                    r.get(8)?,
                 ))
             },
         )
         .optional()?;
     row.map(
-        |(id, name, locale, calendar, game_time, weather, created_at, updated_at)| {
+        |(
+            id,
+            name,
+            locale,
+            calendar,
+            game_time,
+            weather,
+            stat_template_id,
+            created_at,
+            updated_at,
+        )| {
             Ok(Campaign {
                 id,
                 name,
@@ -48,6 +64,7 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
                 calendar: serde_json::from_str(&calendar)?,
                 game_time: serde_json::from_str(&game_time)?,
                 weather,
+                stat_template_id,
                 created_at,
                 updated_at,
             })
@@ -69,7 +86,7 @@ mod tests {
     #[test]
     fn get_fails_on_corrupt_json() {
         let conn = open_in_memory().unwrap();
-        insert(&conn, "id", "Saga").unwrap();
+        insert(&conn, "id", "Saga", "t").unwrap();
         conn.execute("UPDATE campaign SET calendar = 'nope'", [])
             .unwrap();
 

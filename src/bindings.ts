@@ -6,18 +6,20 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	/**  Creates a new campaign folder and opens it. */
-	createCampaign: (parentDir: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("create_campaign", { parentDir, name }, options),
+	createCampaign: (parentDir: string, name: string, systemId: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("create_campaign", { parentDir, name, systemId }, options),
 	/**  Opens an existing campaign folder. */
 	openCampaign: (dir: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("open_campaign", { dir }, options),
 	/**  Closes the open campaign. */
 	closeCampaign: (options?: InvokeOptions) => __TAURI_INVOKE<null>("close_campaign", undefined, options),
 	/**  Returns the open campaign, or `None` when none is open. */
 	getCampaign: (options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize | null>("get_campaign", undefined, options),
+	/**  Lists the game systems available when creating a campaign. */
+	listSystems: (options?: InvokeOptions) => __TAURI_INVOKE<SystemSummary[]>("list_systems", undefined, options),
 };
 
 /* Types */
 /**  Error returned by every command; the frontend maps `kind` to a translated message. */
-export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "NoCampaignOpen" } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
+export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "NoCampaignOpen" } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
 
 /**  In-game calendar, stored as JSON in `campaign.calendar`. */
 export type Calendar = {
@@ -37,6 +39,7 @@ export type Campaign_Deserialize = {
 	calendar: Calendar,
 	gameTime: GameTime,
 	weather?: string | null,
+	statTemplateId?: string | null,
 	createdAt: string,
 	updatedAt: string,
 };
@@ -49,6 +52,7 @@ export type Campaign_Serialize = {
 	calendar: Calendar,
 	gameTime: GameTime,
 	weather: string | null,
+	statTemplateId: string | null,
 	createdAt: string,
 	updatedAt: string,
 };
@@ -66,4 +70,10 @@ export type GameTime = {
 export type Month = {
 	name: string,
 	days: number,
+};
+
+/**  Id and name of a game system, as listed in the picker. */
+export type SystemSummary = {
+	id: string,
+	name: string,
 };

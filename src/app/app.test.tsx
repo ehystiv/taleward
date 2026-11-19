@@ -1,7 +1,20 @@
 import { i18n } from '@lingui/core';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { commands } from '../bindings';
+import { campaignFixture } from '../test/fixtures';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { sections } from './sections';
+
+vi.mock('../bindings');
+vi.mock('@tauri-apps/api/path', () => ({
+  documentDir: () => Promise.resolve('/docs'),
+  join: (...parts: string[]) => Promise.resolve(parts.join('/')),
+}));
+
+beforeEach(() => {
+  vi.mocked(commands.getCampaign).mockResolvedValue(campaignFixture);
+  vi.mocked(commands.listSystems).mockResolvedValue([]);
+});
 
 describe('campaign shell', () => {
   it('lists every section in the sidebar and marks the current route', async () => {
@@ -35,6 +48,31 @@ describe('campaign shell', () => {
     await renderWithProviders('/campaign');
 
     expect(screen.getByRole('button', { name })).toBeInTheDocument();
+  });
+
+  it('shows the campaign name and in-game date in the header', async () => {
+    await renderWithProviders('/campaign');
+
+    expect(screen.getByText('The Drowned Lantern')).toBeInTheDocument();
+    expect(screen.getByText('1 January 1, 08:00')).toBeInTheDocument();
+  });
+
+  it('redirects to the start page when no campaign is open', async () => {
+    vi.mocked(commands.getCampaign).mockResolvedValue(null);
+
+    const { router } = await renderWithProviders('/campaign/npcs');
+
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('closes the campaign and returns to the start page from the header', async () => {
+    vi.mocked(commands.closeCampaign).mockResolvedValue(null);
+    const { router } = await renderWithProviders('/campaign');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open campaign' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(commands.closeCampaign).toHaveBeenCalled();
   });
 
   it('shows the wordmark on the start page', async () => {

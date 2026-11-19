@@ -3,7 +3,9 @@ pub mod db;
 pub mod domain;
 pub mod error;
 
-use commands::campaign::{close_campaign, create_campaign, get_campaign, open_campaign, AppState};
+use commands::campaign::{
+    close_campaign, create_campaign, get_campaign, list_systems, open_campaign, AppState,
+};
 use tauri_specta::{collect_commands, Builder};
 
 /// Builds the specta builder holding every command exposed to the frontend.
@@ -12,7 +14,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
         create_campaign,
         open_campaign,
         close_campaign,
-        get_campaign
+        get_campaign,
+        list_systems
     ])
 }
 

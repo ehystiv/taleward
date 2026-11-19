@@ -37,6 +37,7 @@ pub struct Campaign {
     pub calendar: Calendar,
     pub game_time: GameTime,
     pub weather: Option<String>,
+    pub stat_template_id: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }

@@ -1,0 +1,33 @@
+{
+  "format": "taleward-system",
+  "formatVersion": 1,
+  "id": "generic",
+  "name": "Generic",
+  "version": "1.0.0",
+  "author": "Taleward",
+  "license": "CC-BY-4.0",
+  "fields": [
+    {
+      "key": "hp_max",
+      "label": "HP max",
+      "type": "number",
+      "role": "hp"
+    },
+    {
+      "key": "defense",
+      "label": "Defense",
+      "type": "number"
+    },
+    {
+      "key": "init",
+      "label": "Initiative",
+      "type": "modifier",
+      "role": "initiative"
+    },
+    {
+      "key": "speed",
+      "label": "Speed",
+      "type": "text"
+    }
+  ]
+}

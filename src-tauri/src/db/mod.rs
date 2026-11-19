@@ -1,4 +1,5 @@
 pub mod campaign;
+pub mod stat_templates;
 
 use crate::error::AppError;
 use rusqlite::Connection;

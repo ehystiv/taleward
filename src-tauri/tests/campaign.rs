@@ -1,5 +1,7 @@
 use rstest::{fixture, rstest};
-use taleward_lib::commands::campaign::{close, create, current, open, AppState};
+use taleward_lib::commands::campaign::{close, create, current, open, systems, AppState};
+use taleward_lib::db;
+use taleward_lib::domain::system::built_in_systems;
 use taleward_lib::error::AppError;
 use tempfile::TempDir;
 
@@ -16,7 +18,7 @@ fn path(dir: &TempDir) -> &str {
 fn create_builds_the_campaign_folder(parent: TempDir) {
     let state = AppState::default();
 
-    let campaign = create(&state, path(&parent), "  Lost Mines ").unwrap();
+    let campaign = create(&state, path(&parent), "  Lost Mines ", "generic").unwrap();
 
     let root = parent.path().join("Lost Mines");
     assert!(root.join("campaign.sqlite").is_file());
@@ -29,6 +31,38 @@ fn create_builds_the_campaign_folder(parent: TempDir) {
 }
 
 #[rstest]
+#[case::generic(0)]
+#[case::dnd5e(1)]
+fn create_copies_the_chosen_system_into_a_linked_template(parent: TempDir, #[case] index: usize) {
+    let system = &built_in_systems()[index];
+
+    let campaign = create(&AppState::default(), path(&parent), "Saga", &system.id).unwrap();
+
+    let conn = db::open(&parent.path().join("Saga").join("campaign.sqlite")).unwrap();
+    let template_id = campaign.stat_template_id.unwrap();
+    let fields = db::stat_templates::fields(&conn, &template_id).unwrap();
+    assert_eq!(fields, Some(system.fields.clone()));
+}
+
+#[rstest]
+fn create_rejects_an_unknown_system_without_touching_disk(parent: TempDir) {
+    let result = create(&AppState::default(), path(&parent), "Saga", "gurps");
+
+    assert_eq!(result.unwrap_err(), AppError::UnknownSystem);
+    assert!(!parent.path().join("Saga").exists());
+}
+
+#[test]
+fn systems_lists_generic_then_dnd5e() {
+    let listed: Vec<_> = systems().into_iter().map(|s| (s.id, s.name)).collect();
+
+    assert_eq!(
+        listed,
+        [("generic", "Generic"), ("dnd5e", "D&D 5e")].map(|(i, n)| (i.into(), n.into()))
+    );
+}
+
+#[rstest]
 #[case::empty("")]
 #[case::blank("   ")]
 #[case::slash("a/b")]
@@ -38,7 +72,7 @@ fn create_builds_the_campaign_folder(parent: TempDir) {
 #[case::control("a\u{7}b")]
 #[case::trailing_dot("name.")]
 fn create_rejects_invalid_names(parent: TempDir, #[case] name: &str) {
-    let result = create(&AppState::default(), path(&parent), name);
+    let result = create(&AppState::default(), path(&parent), name, "generic");
 
     assert_eq!(result.unwrap_err(), AppError::InvalidName);
 }
@@ -49,7 +83,7 @@ fn create_rejects_a_non_empty_folder(parent: TempDir) {
     std::fs::create_dir(&root).unwrap();
     std::fs::write(root.join("file.txt"), "x").unwrap();
 
-    let result = create(&AppState::default(), path(&parent), "Taken");
+    let result = create(&AppState::default(), path(&parent), "Taken", "generic");
 
     assert_eq!(result.unwrap_err(), AppError::FolderNotEmpty);
 }
@@ -58,12 +92,12 @@ fn create_rejects_a_non_empty_folder(parent: TempDir) {
 fn create_accepts_an_existing_empty_folder(parent: TempDir) {
     std::fs::create_dir(parent.path().join("Empty")).unwrap();
 
-    assert!(create(&AppState::default(), path(&parent), "Empty").is_ok());
+    assert!(create(&AppState::default(), path(&parent), "Empty", "generic").is_ok());
 }
 
 #[rstest]
 fn reopening_returns_the_same_campaign(parent: TempDir) {
-    let created = create(&AppState::default(), path(&parent), "Saga").unwrap();
+    let created = create(&AppState::default(), path(&parent), "Saga", "generic").unwrap();
     let dir = parent.path().join("Saga");
 
     let reopened = open(&AppState::default(), dir.to_str().unwrap()).unwrap();
@@ -90,7 +124,7 @@ fn open_rejects_a_database_without_campaign_row(parent: TempDir) {
 #[rstest]
 fn get_is_none_after_close(parent: TempDir) {
     let state = AppState::default();
-    let created = create(&state, path(&parent), "Saga").unwrap();
+    let created = create(&state, path(&parent), "Saga", "generic").unwrap();
     assert_eq!(current(&state).unwrap(), Some(created));
 
     close(&state).unwrap();

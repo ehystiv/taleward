@@ -9,13 +9,15 @@ import { createAppRouter } from '../app/router';
 /** Renders the app at `path` with English active, and waits for the first route to load. */
 export async function renderWithProviders(path: string) {
   useLocaleStore.getState().setLocale('en');
-  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
   await router.load();
-  return render(
+  const view = render(
     <I18nProvider i18n={i18n}>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>
     </I18nProvider>,
   );
+  return { ...view, router };
 }

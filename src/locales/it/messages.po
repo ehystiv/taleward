@@ -7,27 +7,64 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: it\n"
 
-#: src/app/sections.ts:32
+#: src/features/campaign/errors.ts:17
+msgid "A folder with this name already exists here and is not empty. Pick another name or location."
+msgstr "Qui esiste già una cartella con questo nome e non è vuota. Scegli un altro nome o un'altra posizione."
+
+#: src/features/start/NewCampaignPanel.tsx:52
+msgid "Campaign name"
+msgstr "Nome della campagna"
+
+#: src/features/start/OpenCampaignPanel.tsx:15
+msgid "Choose a campaign folder"
+msgstr "Scegli la cartella di una campagna"
+
+#: src/features/start/NewCampaignPanel.tsx:31
+#: src/features/start/NewCampaignPanel.tsx:103
+msgid "Choose a folder"
+msgstr "Scegli una cartella"
+
+#: src/features/start/OpenCampaignPanel.tsx:36
+msgid "Choose folder…"
+msgstr "Scegli cartella…"
+
+#: src/features/start/NewCampaignPanel.tsx:125
+msgid "Create campaign"
+msgstr "Crea campagna"
+
+#: src/features/start/NewCampaignPanel.tsx:111
+msgid "Creates a folder with the campaign name here, holding the campaign file and an assets folder."
+msgstr "Crea qui una cartella con il nome della campagna, che contiene il file della campagna e una cartella assets."
+
+#: src/app/sections.ts:35
 msgid "Dashboard"
 msgstr "Panoramica"
 
-#: src/app/sections.ts:36
+#: src/features/start/StartPage.tsx:31
+msgid "Everything stays on this computer. No account needed."
+msgstr "Tutto resta su questo computer. Nessun account necessario."
+
+#: src/app/sections.ts:67
 msgid "Factions"
 msgstr "Fazioni"
 
-#: src/app/sections.ts:43
+#: src/features/start/NewCampaignPanel.tsx:65
+msgid "Game system"
+msgstr "Sistema di gioco"
+
+#: src/app/sections.ts:124
 msgid "Idea"
 msgstr "Idee"
 
 #: src/components/Header.tsx:15
-msgid "In-game date"
-msgstr "Data di gioco"
+#~ msgid "In-game date"
+#~ msgstr "Data di gioco"
 
-#: src/app/sections.ts:38
+#: src/app/sections.ts:83
 msgid "Items"
 msgstr "Oggetti"
 
-#: src/app/sections.ts:34
+#: src/app/sections.ts:51
 msgid "Journal"
 msgstr "Diario"
 
@@ -35,79 +72,103 @@ msgstr "Diario"
 msgid "Language"
 msgstr "Lingua"
 
-#: src/app/sections.ts:42
+#: src/features/start/NewCampaignPanel.tsx:92
+msgid "Location"
+msgstr "Posizione"
+
+#: src/app/sections.ts:115
 msgid "Map Mode"
 msgstr "Modalità mappa"
 
-#: src/app/sections.ts:36
+#: src/features/start/NewCampaignPanel.tsx:48
+msgid "New campaign"
+msgstr "Nuova campagna"
+
+#: src/features/campaign/errors.ts:19
+msgid "No campaign found in this folder. Choose the folder that holds campaign.sqlite."
+msgstr "Nessuna campagna in questa cartella. Scegli la cartella che contiene campaign.sqlite."
+
+#: src/features/campaign/errors.ts:23
+msgid "No campaign is open."
+msgstr "Nessuna campagna aperta."
+
+#: src/app/sections.ts:68
 msgid "No factions yet."
 msgstr "Nessuna fazione per ora."
 
-#: src/app/sections.ts:41
+#: src/app/sections.ts:108
 msgid "No house rules yet."
 msgstr "Nessuna regola della casa per ora."
 
-#: src/app/sections.ts:43
+#: src/app/sections.ts:125
 msgid "No ideas yet."
 msgstr "Nessuna idea per ora."
 
-#: src/app/sections.ts:38
+#: src/app/sections.ts:84
 msgid "No items yet."
 msgstr "Nessun oggetto per ora."
 
-#: src/app/sections.ts:34
+#: src/app/sections.ts:52
 msgid "No journal entries yet."
 msgstr "Nessuna voce di diario per ora."
 
-#: src/app/sections.ts:42
+#: src/app/sections.ts:116
 msgid "No maps yet."
 msgstr "Nessuna mappa per ora."
 
-#: src/app/sections.ts:40
+#: src/app/sections.ts:100
 msgid "No notes yet."
 msgstr "Nessuna nota per ora."
 
-#: src/app/sections.ts:35
+#: src/app/sections.ts:60
 msgid "No NPCs yet."
 msgstr "Nessun PNG per ora."
 
-#: src/app/sections.ts:37
+#: src/app/sections.ts:76
 msgid "No places yet."
 msgstr "Nessun luogo per ora."
 
-#: src/app/sections.ts:33
+#: src/app/sections.ts:44
 msgid "No quests yet."
 msgstr "Nessuna missione per ora."
 
-#: src/app/sections.ts:39
+#: src/app/sections.ts:92
 msgid "No weapons or spells yet."
 msgstr "Nessuna arma o incantesimo per ora."
 
-#: src/app/sections.ts:40
+#: src/app/sections.ts:99
 msgid "Notes"
 msgstr "Note"
 
-#: src/app/sections.ts:32
+#: src/app/sections.ts:36
 msgid "Nothing to show yet."
 msgstr "Ancora niente da mostrare."
 
-#: src/app/sections.ts:35
+#: src/app/sections.ts:59
 msgid "NPCs"
 msgstr "PNG"
 
-#: src/components/Header.tsx:23
+#: src/features/start/OpenCampaignPanel.tsx:24
+msgid "Open a campaign"
+msgstr "Apri una campagna"
+
+#: src/components/Header.tsx:33
 msgid "Open campaign"
 msgstr "Apri campagna"
 
-#: src/app/sections.ts:37
+#: src/features/start/OpenCampaignPanel.tsx:27
+msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
+msgstr "Scegli la cartella di una campagna. Può arrivare da un altro computer: una campagna è solo una cartella che puoi copiare."
+
+#: src/app/sections.ts:75
 msgid "Places"
 msgstr "Luoghi"
 
-#: src/app/sections.ts:33
+#: src/app/sections.ts:43
 msgid "Quests"
 msgstr "Missioni"
 
-#: src/app/sections.ts:41
+#: src/app/sections.ts:107
 msgid "Rules"
 msgstr "Regole"
 
@@ -115,18 +176,45 @@ msgstr "Regole"
 msgid "Sections"
 msgstr "Sezioni"
 
-#: src/components/Header.tsx:26
+#: src/features/start/NewCampaignPanel.tsx:87
+msgid "Sets the NPC stat fields."
+msgstr "Imposta i campi delle statistiche degli PNG."
+
+#: src/components/Header.tsx:38
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: src/features/start/StartPage.tsx:7
+#. placeholder {0}: String(error)
+#. placeholder {0}: error.detail
+#: src/features/campaign/errors.ts:12
+#: src/features/campaign/errors.ts:27
+msgid "Something went wrong: {0}"
+msgstr "Qualcosa è andato storto: {0}"
+
+#: src/features/start/StartPage.tsx:15
 msgid "Taleward"
 msgstr "Taleward"
+
+#: src/features/campaign/errors.ts:21
+msgid "This game system is not available."
+msgstr "Questo sistema di gioco non è disponibile."
+
+#: src/features/campaign/errors.ts:15
+#~ msgid "This name cannot be used as a folder name. Avoid characters such as /  : ? and a trailing dot."
+#~ msgstr ""
+
+#: src/features/campaign/errors.ts:15
+msgid "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
+msgstr "Questo nome non può essere usato come nome di cartella. Evita barre, due punti, punti interrogativi e il punto finale."
 
 #: src/components/Footer.tsx:9
 msgid "Trash"
 msgstr "Cestino"
 
-#: src/app/sections.ts:39
+#: src/app/sections.ts:91
 msgid "Weapons & Spells"
 msgstr "Armi e incantesimi"
+
+#: src/features/start/StartPage.tsx:22
+msgid "Your campaign, kept in one place."
+msgstr "La tua campagna, tutta in un posto."

@@ -1,0 +1,84 @@
+{
+  "format": "taleward-system",
+  "formatVersion": 1,
+  "id": "dnd5e",
+  "name": "D&D 5e",
+  "version": "1.0.0",
+  "author": "Taleward",
+  "license": "CC-BY-4.0",
+  "fields": [
+    {
+      "key": "hp_max",
+      "label": "HP max",
+      "type": "number",
+      "role": "hp"
+    },
+    {
+      "key": "ac",
+      "label": "AC",
+      "type": "number"
+    },
+    {
+      "key": "init",
+      "label": "Initiative",
+      "type": "modifier",
+      "role": "initiative"
+    },
+    {
+      "key": "speed",
+      "label": "Speed",
+      "type": "text"
+    },
+    {
+      "key": "str",
+      "label": "STR",
+      "type": "number",
+      "group": "Abilities"
+    },
+    {
+      "key": "dex",
+      "label": "DEX",
+      "type": "number",
+      "group": "Abilities"
+    },
+    {
+      "key": "con",
+      "label": "CON",
+      "type": "number",
+      "group": "Abilities"
+    },
+    {
+      "key": "int",
+      "label": "INT",
+      "type": "number",
+      "group": "Abilities"
+    },
+    {
+      "key": "wis",
+      "label": "WIS",
+      "type": "number",
+      "group": "Abilities"
+    },
+    {
+      "key": "cha",
+      "label": "CHA",
+      "type": "number",
+      "group": "Abilities"
+    },
+    {
+      "key": "prof",
+      "label": "Proficiency bonus",
+      "type": "modifier"
+    },
+    {
+      "key": "passive_perception",
+      "label": "Passive Perception",
+      "type": "number"
+    },
+    {
+      "key": "cr",
+      "label": "Challenge",
+      "type": "text"
+    }
+  ]
+}
