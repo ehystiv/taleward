@@ -24,14 +24,18 @@ export const config = {
   framework: 'mocha',
   mochaOpts: { ui: 'bdd', timeout: 120_000 },
 
-  // The frontend is built with the E2E folder-picker seam enabled (see pickFolder.ts).
+  // The overlay lets msedgedriver attach to WebView2; VITE_E2E enables the folder-picker seam (see pickFolder.ts).
   onPrepare: () => {
-    const build = spawnSync('pnpm', ['tauri', 'build', '--debug', '--no-bundle'], {
-      cwd: root,
-      stdio: 'inherit',
-      shell: true,
-      env: { ...process.env, VITE_E2E: '1' },
-    });
+    const build = spawnSync(
+      'pnpm',
+      ['tauri', 'build', '--debug', '--no-bundle', '--config', 'e2e/tauri.e2e.conf.json'],
+      {
+        cwd: root,
+        stdio: 'inherit',
+        shell: true,
+        env: { ...process.env, VITE_E2E: '1' },
+      },
+    );
     if (build.status !== 0) throw new Error('App build failed');
   },
 
