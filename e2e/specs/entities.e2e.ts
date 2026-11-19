@@ -20,15 +20,20 @@ async function cardTitles() {
   return titles;
 }
 
+// `aria/` matches substrings ("Edit A" also hits "Edit A copy"), so match labels exactly.
+const byLabel = (label: string) => $(`//*[@aria-label="${label}"]`);
+const dialogButton = (text: string) =>
+  $(`//*[@role="dialog"]//button[normalize-space()="${text}"]`);
+
 async function createEntry(singular: string, name: string) {
-  await $(`aria/New ${singular}`).click();
+  await byLabel(`New ${singular}`).click();
   await $('#entity-name').setValue(name);
-  await $('aria/Save').click();
+  await dialogButton('Save').click();
   await expect($(`//article//button[@title="${name}"]`)).toBeDisplayed();
 }
 
 async function trashEntry(name: string) {
-  await $(`aria/Delete ${name}`).click();
+  await byLabel(`Delete ${name}`).click();
   await expect($(`//article//button[@title="${name}"]`)).not.toBeExisting();
 }
 
@@ -52,28 +57,28 @@ describe('entities', () => {
     await goToSection('Notes');
     for (const name of ['A', 'B', 'C']) await createEntry('note', name);
 
-    await $('aria/Edit B').click();
+    await byLabel('Edit B').click();
     await $('#entity-name').setValue('B2');
-    await $('aria/Save').click();
+    await dialogButton('Save').click();
     await expect($('//article//button[@title="B2"]')).toBeDisplayed();
 
-    await $('aria/Duplicate A').click();
+    await byLabel('Duplicate A').click();
     await browser.waitUntil(async () => (await cardTitles()).length === 4);
 
-    await $('aria/Favorite C').click();
-    await expect($('aria/Unfavorite C')).toBeDisplayed();
+    await byLabel('Favorite C').click();
+    await expect(byLabel('Unfavorite C')).toBeDisplayed();
 
     await $('//button[normalize-space()="New folder"]').click();
-    await $('aria/Folder name').setValue('Plans');
-    await $('aria/Create').click();
-    await $('aria/Move C').click();
+    await $('#folder-name').setValue('Plans');
+    await dialogButton('Create').click();
+    await byLabel('Move C').click();
     await $('//button[@role="radio" and normalize-space()="Plans"]').click();
-    await $('aria/Move').click();
+    await dialogButton('Move').click();
     await expect($('//*[@role="treeitem"][contains(., "Plans")]')).toBeDisplayed();
 
     // Pick up the first card, move it one place right, drop it.
     const before = await cardTitles();
-    await $(`aria/Reorder ${before[0]}`).click();
+    await byLabel(`Reorder ${before[0]}`).click();
     await browser.keys([' ']);
     await browser.pause(300);
     await browser.keys(['ArrowRight']);
@@ -87,9 +92,9 @@ describe('entities', () => {
     expect(order).not.toEqual(before.filter((title) => title !== 'B2'));
 
     await pickFiles([imagePath]);
-    await $('aria/Edit A').click();
+    await byLabel('Edit A').click();
     await $('//button[normalize-space()="Upload image"]').click();
-    await $('aria/Save').click();
+    await dialogButton('Save').click();
     const img = $('//article[.//button[@title="A"]]//img');
     await expect(img).toBeDisplayed();
     // Loaded for real: proves the CSP and the asset-protocol scope allow campaign files.
@@ -112,7 +117,7 @@ describe('entities', () => {
     await $('//*[@role="treeitem"][contains(., "All Notes")]').click();
 
     await $('//footer//a[contains(., "Trash")]').click();
-    await $('aria/Restore B2').click();
+    await byLabel('Restore B2').click();
     await goToSection('Notes');
     await expect($('//article//button[@title="B2"]')).toBeDisplayed();
   });
