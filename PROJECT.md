@@ -37,6 +37,7 @@ Out of scope (for now): cloud sync, multi-user, online VTT play, bundled third-p
 | Pin | Map marker with a note and an optional link |
 | Collection | The campaign's image gallery, reusable from any image field |
 | Player Window | Second window meant for a table-facing screen |
+| Game system | A campaign's ruleset as Taleward sees it; in version 1 its NPC stat template. Shareable as a file |
 
 ---
 
@@ -86,7 +87,7 @@ AC: completing a quest with "continue" creates the next one already linked and n
 
 ### 3.5 NPCs
 
-- Technical part: fields defined by the campaign **stat template** (see §5.3). Built-in templates: D&D 5e and Generic.
+- Technical part: fields defined by the campaign **stat template** (see §5.3), shown to users as the **game system**. Built-in systems: D&D 5e and Generic. The system is chosen when the campaign is created and can be switched later.
 - Linked lists: attacks, spells, gear (links to Weapons/Spells and Items), with free-text fallback.
 - Descriptive part: description + extra boxes with title, text and color (8 colors).
 - "Referenced by" panel (backlinks) **[+]**.
@@ -191,6 +192,7 @@ Map Mode AC:
 - Export: zip with `.sqlite` + `assets/`; Obsidian-compatible markdown export (`[[Name]]`) **[+]**; zip import.
 - Rotating automatic backups (e.g. last 10) in the campaign folder **[+]**.
 - **Content pack import [+]**: zip with `manifest.json`, entities, maps and images (ready-to-run one-shots).
+- **Game system files [+]**: import and export a game system as a versioned JSON file (§5.3) so the community can share systems; the built-in presets ship in the same format.
 - Custom background, language, keyboard shortcuts, built-in help.
 - Undo/redo (at least 20 steps) for data actions.
 - Unobtrusive toasts; themed confirmation dialogs; `Esc` always closes the topmost dialog.
@@ -401,6 +403,26 @@ Stat template (`stat_templates.fields`):
 
 `role` tells Map Mode which field to use for HP and initiative. Allowed types: `number`, `modifier`, `text`, `dice`, `bool`.
 
+Game system file (`*.taleward-system.json`), format version 1:
+
+```json
+{
+  "format": "taleward-system",
+  "formatVersion": 1,
+  "id": "dnd5e",
+  "name": "D&D 5e",
+  "version": "1.0.0",
+  "author": "Taleward",
+  "license": "CC-BY-4.0",
+  "fields": [ /* same shape as stat_templates.fields */ ]
+}
+```
+
+- Built-in presets live in `src-tauri/systems/` in this format and are embedded in the core.
+- Creating a campaign copies the chosen system into `stat_templates`, so a campaign never depends on an external file.
+- Import validates `format`, `formatVersion` and every field; unknown future versions are rejected with a clear error. New parts (conditions, currency, rarities) bump `formatVersion`.
+- Files contain field labels only, never rules text from published books.
+
 ### 5.4 Undo/redo
 
 Every write command in the core pushes its inverse onto an in-memory stack (at least 20 steps), cleared when the campaign closes. Text edits inside an editor use the editor's own undo, not this stack.
@@ -584,8 +606,8 @@ One milestone at a time. A milestone is done only when it is usable at the table
 | # | Milestone | Scope | Definition of done |
 | --- | --- | --- | --- |
 | 0 | Mockups | Dashboard, NPC sheet modal, Map Mode with initiative | Mockups approved in `docs/mockups/` |
-| 1 | Skeleton | Tauri + React + Vite, core with migrations, `tauri-specta`, create/open campaign, layout, theme, i18n | App starts, creates and reopens an empty campaign on all three OSes in CI |
-| 2 | Generic entities | Cards, grid, nested folders, drag and drop, prev/next modal, Duplicate, Trash, image Collection, stat templates; NPCs first, then Places, Items, Weapons/Spells, Notes, Rules | Full CRUD for every type, persistent ordering, restorable Trash |
+| 1 | Skeleton | Tauri + React + Vite, core with migrations, `tauri-specta`, create/open campaign with game system selector (built-in Generic and D&D 5e), layout, theme, i18n | App starts, creates and reopens an empty campaign on all three OSes in CI |
+| 2 | Generic entities | Cards, grid, nested folders, drag and drop, prev/next modal, Duplicate, Trash, image Collection, stat templates with game system file import/export; NPCs first, then Places, Items, Weapons/Spells, Notes, Rules | Full CRUD for every type, persistent ordering, restorable Trash |
 | 3 | Editor and links | TipTap, `@` with type filter, quick view, "Referenced by", global FTS5 search | Renaming keeps links intact; search < 100 ms on 2,000 entities |
 | 4 | Quests and factions | Categories, objectives, reward, XP, status, "continue", chain view; factions with roles and relations | 3-quest chain navigable; faction with 5 members and roles |
 | 5 | Time | Configurable calendar, time and weather in the header, events, Journal list and timeline | Time advance works; timeline sorted correctly |

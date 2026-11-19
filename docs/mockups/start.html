@@ -33,6 +33,10 @@
   .input { display: flex; align-items: center; gap: var(--space-2); background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0 var(--space-3); min-width: 0; }
   .input:focus-within { border-color: var(--gold); }
   .input input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--text); font: inherit; padding: var(--space-2) 0; }
+  .select { position: relative; }
+  .select select { appearance: none; flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--text); font: inherit; padding: var(--space-2) 0; cursor: pointer; }
+  .select select option { background: var(--surface-modal); color: var(--text); }
+  .select svg.lucide { color: var(--text-muted); pointer-events: none; }
   .path { font-family: var(--font-num); font-size: var(--fs-sm); color: var(--text-secondary); overflow-wrap: anywhere; padding: var(--space-2) 0; flex: 1; min-width: 0; }
   .hint { font-size: var(--fs-sm); color: var(--text-muted); }
   .hint code { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-secondary); }
@@ -68,6 +72,19 @@
         <div class="field">
           <label for="name">Campaign name</label>
           <div class="input"><input id="name" value="The Drowned Lantern"></div>
+        </div>
+        <div class="field">
+          <label for="system">Game system</label>
+          <div class="input select">
+            <select id="system">
+              <option>Generic</option>
+              <option selected>D&amp;D 5e</option>
+              <option disabled>──────────</option>
+              <option>Import a system file…</option>
+            </select>
+            <i data-lucide="chevron-down" aria-hidden="true"></i>
+          </div>
+          <p class="hint">Sets the NPC stat fields. You can switch it later without losing data, or import a system shared by other players.</p>
         </div>
         <div class="field">
           <label for="where">Location</label>
