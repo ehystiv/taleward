@@ -1,5 +1,34 @@
 use crate::error::AppError;
-use rusqlite::Connection;
+use rusqlite::{params, Connection, OptionalExtension};
+
+/// An `assets` row plus how many live entities use it.
+pub struct AssetRow {
+    pub id: String,
+    pub sha256: String,
+    pub file_name: String,
+    pub mime: String,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    pub created_at: String,
+    pub used_by: u32,
+}
+
+const SELECT: &str = "SELECT a.id, a.sha256, a.file_name, a.mime, a.width, a.height, a.created_at,
+    (SELECT count(*) FROM entities e WHERE e.image_asset_id = a.id AND e.deleted_at IS NULL)
+    FROM assets a";
+
+fn map(r: &rusqlite::Row) -> rusqlite::Result<AssetRow> {
+    Ok(AssetRow {
+        id: r.get(0)?,
+        sha256: r.get(1)?,
+        file_name: r.get(2)?,
+        mime: r.get(3)?,
+        width: r.get(4)?,
+        height: r.get(5)?,
+        created_at: r.get(6)?,
+        used_by: r.get(7)?,
+    })
+}
 
 /// Whether an asset with this id exists.
 pub fn exists(conn: &Connection, id: &str) -> Result<bool, AppError> {
@@ -8,4 +37,41 @@ pub fn exists(conn: &Connection, id: &str) -> Result<bool, AppError> {
         [id],
         |r| r.get(0),
     )?)
+}
+
+/// The asset with this content hash, if already imported.
+pub fn find_by_sha(conn: &Connection, sha256: &str) -> Result<Option<AssetRow>, AppError> {
+    let sql = format!("{SELECT} WHERE a.sha256 = ?1");
+    Ok(conn.query_row(&sql, [sha256], map).optional()?)
+}
+
+/// Collection assets, newest first; `unused_only` keeps those no live entity uses.
+pub fn list(conn: &Connection, unused_only: bool) -> Result<Vec<AssetRow>, AppError> {
+    let sql = format!("{SELECT} WHERE a.in_collection = 1 ORDER BY a.created_at DESC, a.id DESC");
+    let rows = conn
+        .prepare(&sql)?
+        .query_map([], map)?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(rows
+        .into_iter()
+        .filter(|a| !unused_only || a.used_by == 0)
+        .collect())
+}
+
+/// Inserts a new Collection asset.
+pub fn insert(conn: &Connection, row: &AssetRow) -> Result<(), AppError> {
+    conn.execute(
+        "INSERT INTO assets (id, sha256, file_name, mime, width, height, in_collection, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7)",
+        params![
+            row.id,
+            row.sha256,
+            row.file_name,
+            row.mime,
+            row.width,
+            row.height,
+            row.created_at
+        ],
+    )?;
+    Ok(())
 }

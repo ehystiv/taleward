@@ -1,0 +1,173 @@
+mod common;
+
+use common::*;
+use image::{ImageFormat, RgbImage};
+use rstest::rstest;
+use std::fs;
+use std::path::Path;
+use taleward_lib::commands::assets::{import, import_images, list, list_assets};
+use taleward_lib::commands::campaign::{close_campaign, create_campaign, open_campaign, AppState};
+use taleward_lib::commands::{entities, trash};
+use taleward_lib::domain::asset::AssetFilter;
+use taleward_lib::domain::entity::EntityType;
+use taleward_lib::error::AppError;
+use tauri::Manager;
+
+/// Writes a solid-color image of the given format and returns its path as a string.
+fn picture(dir: &Path, name: &str, w: u32, h: u32, shade: u8) -> String {
+    let path = dir.join(name);
+    let format = ImageFormat::from_path(&path).unwrap();
+    RgbImage::from_pixel(w, h, image::Rgb([shade, 0, 0]))
+        .save_with_format(&path, format)
+        .unwrap();
+    path.to_str().unwrap().into()
+}
+
+fn import_one(w: &World, path: String) -> taleward_lib::domain::asset::ImportResult {
+    import(&w.state, &[path]).unwrap().remove(0)
+}
+
+fn asset_files(w: &World) -> Vec<String> {
+    let mut names: Vec<String> = ["assets", "assets/thumbs"]
+        .iter()
+        .flat_map(|d| fs::read_dir(w.dir.path().join("Saga").join(d)).unwrap())
+        .filter(|e| e.as_ref().unwrap().path().is_file())
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
+#[rstest]
+#[case::png("a.png", "image/png")]
+#[case::jpeg("a.JPG", "image/jpeg")]
+fn import_stores_file_thumbnails_and_row(world: World, #[case] name: &str, #[case] mime: &str) {
+    let src = tempfile::tempdir().unwrap();
+
+    let result = import_one(&world, picture(src.path(), name, 1000, 500, 9));
+
+    let asset = result.asset;
+    assert!(!result.reused);
+    assert_eq!((asset.width, asset.height), (Some(1000), Some(500)));
+    assert_eq!(asset.mime, mime);
+    assert_eq!(asset.sha256.len(), 64);
+    assert!(asset.size_bytes > 0);
+    for path in [&asset.path, &asset.thumb256, &asset.thumb768] {
+        assert!(Path::new(path).is_file(), "{path} missing");
+    }
+    assert_eq!(
+        image::image_dimensions(&asset.thumb256).unwrap(),
+        (256, 128)
+    );
+    assert_eq!(
+        image::image_dimensions(&asset.thumb768).unwrap(),
+        (768, 384)
+    );
+}
+
+#[rstest]
+fn small_images_are_never_upscaled(world: World) {
+    let src = tempfile::tempdir().unwrap();
+
+    let asset = import_one(&world, picture(src.path(), "tiny.png", 40, 30, 1)).asset;
+
+    assert_eq!(image::image_dimensions(&asset.thumb256).unwrap(), (40, 30));
+    assert_eq!(image::image_dimensions(&asset.thumb768).unwrap(), (40, 30));
+}
+
+#[rstest]
+fn same_bytes_under_another_name_are_reused(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let first = picture(src.path(), "a.png", 50, 50, 3);
+    let copy = src.path().join("copy.png");
+    fs::copy(&first, &copy).unwrap();
+
+    let a = import_one(&world, first);
+    let b = import_one(&world, copy.to_str().unwrap().into());
+
+    assert!(b.reused);
+    assert_eq!(a.asset, b.asset);
+    assert_eq!(list(&world.state, AssetFilter::All).unwrap().len(), 1);
+}
+
+#[rstest]
+fn unsupported_extension_is_rejected(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let path = src.path().join("notes.txt");
+    fs::write(&path, "hello").unwrap();
+
+    let err = import(&world.state, &[path.to_str().unwrap().into()]).unwrap_err();
+
+    assert!(matches!(err, AppError::InvalidInput(_)));
+}
+
+#[rstest]
+fn failed_import_leaves_no_files_or_rows(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let path = src.path().join("broken.png");
+    fs::write(&path, "not an image").unwrap();
+
+    let err = import(&world.state, &[path.to_str().unwrap().into()]).unwrap_err();
+
+    assert!(matches!(err, AppError::InvalidInput(_)));
+    assert!(asset_files(&world).is_empty());
+    assert!(list(&world.state, AssetFilter::All).unwrap().is_empty());
+}
+
+#[rstest]
+fn missing_source_file_is_an_io_error(world: World) {
+    let err = import(&world.state, &["/nonexistent/x.png".into()]).unwrap_err();
+
+    assert!(matches!(err, AppError::Io(_)));
+}
+
+#[rstest]
+fn list_is_newest_first_and_tracks_usage(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let old = import_one(&world, picture(src.path(), "old.png", 10, 10, 1)).asset;
+    let new = import_one(&world, picture(src.path(), "new.png", 10, 10, 2)).asset;
+    let mut input = input(EntityType::Npc, "Aria");
+    input.image_asset_id = Some(old.id.clone());
+    let npc = entities::create(&world.state, input).unwrap();
+
+    let all = list(&world.state, AssetFilter::All).unwrap();
+    let unused = list(&world.state, AssetFilter::Unused).unwrap();
+    assert_eq!(
+        all.iter().map(|a| (&a.id, a.used_by)).collect::<Vec<_>>(),
+        [(&new.id, 0), (&old.id, 1)]
+    );
+    assert_eq!(unused.len(), 1);
+    assert_eq!(unused[0].id, new.id);
+
+    trash::trash(&world.state, &npc.id).unwrap();
+
+    assert_eq!(list(&world.state, AssetFilter::Unused).unwrap().len(), 2);
+}
+
+#[test]
+fn opening_a_campaign_allows_its_assets_in_the_asset_protocol() {
+    let app = tauri::test::mock_app();
+    app.manage(AppState::default());
+    let parent = tempfile::tempdir().unwrap();
+    let src = tempfile::tempdir().unwrap();
+    let parent_dir = parent.path().to_str().unwrap().to_string();
+
+    create_campaign(
+        app.handle().clone(),
+        app.state(),
+        parent_dir,
+        "Saga".into(),
+        "generic".into(),
+    )
+    .unwrap();
+    let imported =
+        import_images(app.state(), vec![picture(src.path(), "a.png", 10, 10, 1)]).unwrap();
+    close_campaign(app.state()).unwrap();
+    let campaign_dir = parent.path().join("Saga").to_str().unwrap().to_string();
+    open_campaign(app.handle().clone(), app.state(), campaign_dir).unwrap();
+
+    assert!(app
+        .asset_protocol_scope()
+        .is_allowed(&imported[0].asset.thumb256));
+    assert_eq!(list_assets(app.state(), AssetFilter::All).unwrap().len(), 1);
+}

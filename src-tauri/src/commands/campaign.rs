@@ -7,7 +7,7 @@ use rusqlite::{Connection, Transaction};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use tauri::State;
+use tauri::{AppHandle, Manager, Runtime, State};
 
 const DB_FILE: &str = "campaign.sqlite";
 
@@ -131,16 +131,27 @@ pub fn close(state: &AppState) -> Result<(), AppError> {
     Ok(())
 }
 
+/// Lets the webview load the open campaign's images through the asset protocol.
+fn allow_assets<R: Runtime>(app: &AppHandle<R>, state: &AppState) -> Result<(), AppError> {
+    let dir = with_open(state, |open| Ok(open.root.join("assets")))?;
+    app.asset_protocol_scope()
+        .allow_directory(dir, true)
+        .map_err(|e| AppError::Io(e.to_string()))
+}
+
 /// Creates a new campaign folder and opens it.
 #[tauri::command]
 #[specta::specta]
-pub fn create_campaign(
+pub fn create_campaign<R: Runtime>(
+    app: AppHandle<R>,
     state: State<'_, AppState>,
     parent_dir: String,
     name: String,
     system_id: String,
 ) -> Result<Campaign, AppError> {
-    create(&state, &parent_dir, &name, &system_id)
+    let campaign = create(&state, &parent_dir, &name, &system_id)?;
+    allow_assets(&app, &state)?;
+    Ok(campaign)
 }
 
 /// Lists the game systems available when creating a campaign.
@@ -153,8 +164,14 @@ pub fn list_systems() -> Vec<SystemSummary> {
 /// Opens an existing campaign folder.
 #[tauri::command]
 #[specta::specta]
-pub fn open_campaign(state: State<'_, AppState>, dir: String) -> Result<Campaign, AppError> {
-    open(&state, &dir)
+pub fn open_campaign<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_, AppState>,
+    dir: String,
+) -> Result<Campaign, AppError> {
+    let campaign = open(&state, &dir)?;
+    allow_assets(&app, &state)?;
+    Ok(campaign)
 }
 
 /// Closes the open campaign.
