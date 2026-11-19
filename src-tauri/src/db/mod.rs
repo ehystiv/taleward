@@ -1,0 +1,131 @@
+pub mod campaign;
+
+use crate::error::AppError;
+use rusqlite::Connection;
+use rusqlite_migration::{Migrations, M};
+use std::path::Path;
+use std::sync::LazyLock;
+
+/// Forward-only migrations, in order; never edit a released one.
+pub static MIGRATIONS: LazyLock<Migrations<'static>> =
+    LazyLock::new(|| Migrations::new(vec![M::up(include_str!("../../migrations/0001_init.sql"))]));
+
+/// Opens (or creates) the database at `path` and migrates it to the latest version.
+pub fn open(path: &Path) -> Result<Connection, AppError> {
+    prepare(Connection::open(path)?)
+}
+
+/// Opens an in-memory database, fully migrated; used by tests.
+pub fn open_in_memory() -> Result<Connection, AppError> {
+    prepare(Connection::open_in_memory()?)
+}
+
+fn prepare(mut conn: Connection) -> Result<Connection, AppError> {
+    // Off by default in SQLite; the schema relies on cascades.
+    conn.pragma_update(None, "foreign_keys", "ON")?;
+    MIGRATIONS.to_latest(&mut conn)?;
+    Ok(conn)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rstest::{fixture, rstest};
+
+    #[fixture]
+    pub fn conn() -> Connection {
+        open_in_memory().unwrap()
+    }
+
+    fn exec(conn: &Connection, sql: &str) -> rusqlite::Result<usize> {
+        conn.execute(sql, [])
+    }
+
+    fn fts_hits(conn: &Connection, word: &str) -> i64 {
+        conn.query_row(
+            "SELECT count(*) FROM entities_fts WHERE entities_fts MATCH ?1",
+            [word],
+            |r| r.get(0),
+        )
+        .unwrap()
+    }
+
+    const NPC: &str = "INSERT INTO entities (id, type, name, body_text, created_at, updated_at)
+        VALUES ('a', 'npc', 'Aria', 'loves dragons', 'now', 'now')";
+
+    #[test]
+    fn migrations_are_valid() {
+        MIGRATIONS.validate().unwrap();
+    }
+
+    #[rstest]
+    fn migrations_apply_on_empty_db(conn: Connection) {
+        let tables: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'campaign'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(tables, 1);
+    }
+
+    #[rstest]
+    #[case::bad_entity_type(
+        "INSERT INTO entities (id, type, name, created_at, updated_at) VALUES ('a','dragon','x','n','n')"
+    )]
+    #[case::bad_link_kind("INSERT INTO links (from_id, to_id, kind) VALUES ('a','a','friend')")]
+    fn check_constraints_reject_invalid_values(conn: Connection, #[case] sql: &str) {
+        exec(&conn, NPC).unwrap();
+        assert!(exec(&conn, sql).is_err());
+    }
+
+    #[rstest]
+    fn only_one_world_map_is_allowed(conn: Connection) {
+        exec(&conn, NPC).unwrap();
+        exec(&conn, "INSERT INTO assets (id, sha256, file_name, mime, created_at) VALUES ('i','h','f','image/png','n')").unwrap();
+        let map = |id: &str| {
+            format!(
+                "INSERT INTO maps (id, place_id, kind, image_asset_id, width, height, grid)
+                 VALUES ('{id}','a','world','i',1,1,'{{}}')"
+            )
+        };
+        exec(&conn, &map("m1")).unwrap();
+        assert!(exec(&conn, &map("m2")).is_err());
+    }
+
+    #[rstest]
+    fn deleting_an_entity_cascades_its_links(conn: Connection) {
+        exec(&conn, NPC).unwrap();
+        exec(&conn, "INSERT INTO entities (id, type, name, created_at, updated_at) VALUES ('b','place','Inn','n','n')").unwrap();
+        exec(
+            &conn,
+            "INSERT INTO links (from_id, to_id, kind) VALUES ('a','b','located_in')",
+        )
+        .unwrap();
+
+        exec(&conn, "DELETE FROM entities WHERE id = 'b'").unwrap();
+
+        let left: i64 = conn
+            .query_row("SELECT count(*) FROM links", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(left, 0);
+    }
+
+    #[rstest]
+    fn fts_follows_insert_update_and_delete(conn: Connection) {
+        exec(&conn, NPC).unwrap();
+        assert_eq!(fts_hits(&conn, "dragons"), 1);
+
+        exec(
+            &conn,
+            "UPDATE entities SET body_text = 'hates owls' WHERE id = 'a'",
+        )
+        .unwrap();
+        assert_eq!(fts_hits(&conn, "dragons"), 0);
+        assert_eq!(fts_hits(&conn, "owls"), 1);
+
+        exec(&conn, "DELETE FROM entities WHERE id = 'a'").unwrap();
+        assert_eq!(fts_hits(&conn, "owls"), 0);
+    }
+}

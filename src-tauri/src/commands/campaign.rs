@@ -1,0 +1,111 @@
+use crate::db;
+use crate::domain::campaign::Campaign;
+use crate::error::AppError;
+use rusqlite::Connection;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use tauri::State;
+
+const DB_FILE: &str = "campaign.sqlite";
+
+/// The campaign currently open: its folder and database connection.
+pub struct OpenCampaign {
+    pub root: PathBuf,
+    pub conn: Connection,
+}
+
+/// Tauri-managed state holding the open campaign, if any.
+#[derive(Default)]
+pub struct AppState(pub Mutex<Option<OpenCampaign>>);
+
+/// Rejects names that are empty or invalid as a folder name on any supported OS.
+fn validate_name(name: &str) -> Result<&str, AppError> {
+    let name = name.trim();
+    let bad_char = |c: char| c.is_control() || "<>:\"/\\|?*".contains(c);
+    if name.is_empty() || name.chars().any(bad_char) || name.ends_with('.') {
+        return Err(AppError::InvalidName);
+    }
+    Ok(name)
+}
+
+/// Returns the open campaign, or `None` when none is open.
+pub fn current(state: &AppState) -> Result<Option<Campaign>, AppError> {
+    match state.0.lock().map_err(poisoned)?.as_ref() {
+        Some(open) => db::campaign::get(&open.conn),
+        None => Ok(None),
+    }
+}
+
+fn poisoned<T>(_: T) -> AppError {
+    AppError::Io("application state is poisoned".into())
+}
+
+/// Creates `<parent_dir>/<name>/` with its database and assets/backups folders, and opens it.
+pub fn create(state: &AppState, parent_dir: &str, name: &str) -> Result<Campaign, AppError> {
+    let name = validate_name(name)?;
+    let root = Path::new(parent_dir).join(name);
+    if root.exists() && fs::read_dir(&root)?.next().is_some() {
+        return Err(AppError::FolderNotEmpty);
+    }
+    fs::create_dir_all(root.join("assets"))?;
+    fs::create_dir_all(root.join("backups"))?;
+    let mut conn = db::open(&root.join(DB_FILE))?;
+    let tx = conn.transaction()?;
+    db::campaign::insert(&tx, &uuid::Uuid::now_v7().to_string(), name)?;
+    tx.commit()?;
+    let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
+    *state.0.lock().map_err(poisoned)? = Some(OpenCampaign { root, conn });
+    Ok(campaign)
+}
+
+/// Opens an existing campaign folder, closing any previous one.
+pub fn open(state: &AppState, dir: &str) -> Result<Campaign, AppError> {
+    let root = PathBuf::from(dir);
+    let db_path = root.join(DB_FILE);
+    if !db_path.is_file() {
+        return Err(AppError::NotACampaign);
+    }
+    let conn = db::open(&db_path)?;
+    let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
+    *state.0.lock().map_err(poisoned)? = Some(OpenCampaign { root, conn });
+    Ok(campaign)
+}
+
+/// Closes the open campaign, if any.
+pub fn close(state: &AppState) -> Result<(), AppError> {
+    *state.0.lock().map_err(poisoned)? = None;
+    Ok(())
+}
+
+/// Creates a new campaign folder and opens it.
+#[tauri::command]
+#[specta::specta]
+pub fn create_campaign(
+    state: State<'_, AppState>,
+    parent_dir: String,
+    name: String,
+) -> Result<Campaign, AppError> {
+    create(&state, &parent_dir, &name)
+}
+
+/// Opens an existing campaign folder.
+#[tauri::command]
+#[specta::specta]
+pub fn open_campaign(state: State<'_, AppState>, dir: String) -> Result<Campaign, AppError> {
+    open(&state, &dir)
+}
+
+/// Closes the open campaign.
+#[tauri::command]
+#[specta::specta]
+pub fn close_campaign(state: State<'_, AppState>) -> Result<(), AppError> {
+    close(&state)
+}
+
+/// Returns the open campaign, or `None` when none is open.
+#[tauri::command]
+#[specta::specta]
+pub fn get_campaign(state: State<'_, AppState>) -> Result<Option<Campaign>, AppError> {
+    current(&state)
+}

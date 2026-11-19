@@ -1,8 +1,19 @@
+pub mod commands;
+pub mod db;
+pub mod domain;
+pub mod error;
+
+use commands::campaign::{close_campaign, create_campaign, get_campaign, open_campaign, AppState};
 use tauri_specta::{collect_commands, Builder};
 
 /// Builds the specta builder holding every command exposed to the frontend.
 fn specta_builder() -> Builder<tauri::Wry> {
-    Builder::<tauri::Wry>::new().commands(collect_commands![])
+    Builder::<tauri::Wry>::new().commands(collect_commands![
+        create_campaign,
+        open_campaign,
+        close_campaign,
+        get_campaign
+    ])
 }
 
 /// Starts the Tauri application.
@@ -19,6 +30,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(AppState::default())
         .invoke_handler(builder.invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running Taleward");
