@@ -1,0 +1,31 @@
+[package]
+name = "taleward"
+version = "0.1.0"
+description = "Offline campaign manager for tabletop RPG game masters"
+edition = "2021"
+
+[lib]
+name = "taleward_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+specta = "=2.0.0-rc.28"
+specta-typescript = "0.0.15"
+rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite_migration = "2.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v7"] }
+thiserror = "2"
+image = "0.25"
+zip = "9"
+
+[dev-dependencies]
+rstest = "0.28"
+tempfile = "3"

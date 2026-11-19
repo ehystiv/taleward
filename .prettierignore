@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+src-tauri/target
+src-tauri/gen
+src/bindings.ts
+src/locales
+pnpm-lock.yaml
+docs
+CLAUDE.md
+PROJECT.md
+.claude

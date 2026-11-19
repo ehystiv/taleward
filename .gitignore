@@ -5,3 +5,8 @@ coverage/
 .DS_Store
 *.local
 .claude/settings.local.json
+lcov.info
+src/locales/*/messages.ts
+src-tauri/gen/android
+src-tauri/gen/apple
+*.tsbuildinfo
