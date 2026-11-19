@@ -451,7 +451,7 @@ Every write command in the core pushes its inverse onto an in-memory stack (at l
 
 | Piece | Choice |
 | --- | --- |
-| Shell | Tauri 2 |
+| Shell | Tauri 2, `tauri-plugin-dialog` (native folder picker) |
 | Core | Rust: `rusqlite` (`bundled`, FTS5), `rusqlite_migration`, `serde`, `serde_json`, `uuid` (v7), `image`, `zip`, `thiserror` |
 | Core ↔ UI contract | `tauri-specta` + `specta` |
 | Frontend | React + TypeScript (strict) + Vite, SPA without SSR |
