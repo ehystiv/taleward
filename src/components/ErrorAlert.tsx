@@ -1,5 +1,5 @@
 import { CircleAlert } from 'lucide-react';
-import { useErrorMessage } from '../campaign/errors';
+import { useErrorMessage } from '../features/campaign/errors';
 
 /** Inline error of a panel; renders nothing when there is no error. */
 export function ErrorAlert({ error }: { error: unknown }) {

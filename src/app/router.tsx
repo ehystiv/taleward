@@ -11,10 +11,18 @@ import { AppShell } from '../components/AppShell';
 import { EmptySection } from '../components/EmptySection';
 import { campaignQuery } from '../features/campaign/api';
 import { StartPage } from '../features/start/StartPage';
-import { sections } from './sections';
+import { NotesPage } from '../features/notes/NotesPage';
+import { TrashPage } from '../features/trash/TrashPage';
+import { Toaster } from '../components/Toaster';
+import { sectionAt } from './sections';
 
 const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  component: Outlet,
+  component: () => (
+    <>
+      <Outlet />
+      <Toaster />
+    </>
+  ),
 });
 
 const startRoute = createRoute({
@@ -37,15 +45,50 @@ const campaignRoute = createRoute({
   ),
 });
 
-const sectionRoutes = sections.map((section) =>
+const dashboardRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: '/',
+  component: () => <EmptySection section={sectionAt('')} />,
+});
+
+const notesRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'notes',
+  component: NotesPage,
+});
+
+const trashRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'trash',
+  component: TrashPage,
+});
+
+/** Sections that have no screen yet; each is replaced by its own route as it is built. */
+const placeholder = <P extends string>(path: P) =>
   createRoute({
     getParentRoute: () => campaignRoute,
-    ...(section.path === '' ? { path: '/' } : { path: section.path }),
-    component: () => <EmptySection section={section} />,
-  }),
-);
+    path,
+    component: () => <EmptySection section={sectionAt(path)} />,
+  });
 
-const routeTree = rootRoute.addChildren([startRoute, campaignRoute.addChildren(sectionRoutes)]);
+const routeTree = rootRoute.addChildren([
+  startRoute,
+  campaignRoute.addChildren([
+    dashboardRoute,
+    notesRoute,
+    trashRoute,
+    placeholder('quests'),
+    placeholder('journal'),
+    placeholder('npcs'),
+    placeholder('factions'),
+    placeholder('places'),
+    placeholder('items'),
+    placeholder('spells'),
+    placeholder('rules'),
+    placeholder('map'),
+    placeholder('idea'),
+  ]),
+]);
 
 export function createAppRouter(queryClient: QueryClient, history?: RouterHistory) {
   return createRouter({ routeTree, history, context: { queryClient } });

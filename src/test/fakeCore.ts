@@ -1,0 +1,142 @@
+import { commands } from '../bindings';
+import type {
+  Asset_Serialize,
+  Entity_Serialize,
+  EntityInput_Deserialize,
+  Folder_Serialize,
+} from '../bindings';
+import { assetBuilder, noteBuilder, summaryOf } from './builders';
+import { campaignFixture } from './fixtures';
+
+export interface FakeCore {
+  /** Entities in sort order, trashed ones included. */
+  entities: Entity_Serialize[];
+  folders: Folder_Serialize[];
+  assets: Asset_Serialize[];
+  /** Paths the next `importImages` call reports as already in the Collection. */
+  knownPaths: Set<string>;
+}
+
+const error = (kind: string) => Promise.reject({ kind });
+
+/** Routes the mocked `commands` to a small in-memory core, so UI tests exercise real flows. */
+export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
+  const core: FakeCore = {
+    entities: [],
+    folders: [],
+    assets: [],
+    knownPaths: new Set(),
+    ...seed,
+  };
+  const find = (id: string) => core.entities.find((e) => e.id === id);
+  const live = (type: string) => core.entities.filter((e) => e.type === type && !e.deletedAt);
+  const fromInput = (input: EntityInput_Deserialize, base: Partial<Entity_Serialize>) =>
+    noteBuilder({
+      type: input.type,
+      name: input.name,
+      imageAssetId: input.imageAssetId ?? null,
+      folderId: input.folderId ?? null,
+      body: input.body ? JSON.parse(JSON.stringify(input.body)) : null,
+      ...base,
+    });
+  const replace = (id: string, changes: Partial<Entity_Serialize>) => {
+    const index = core.entities.findIndex((e) => e.id === id);
+    const next = { ...core.entities[index]!, ...changes };
+    core.entities[index] = next;
+    return Promise.resolve(next);
+  };
+
+  vi.mocked(commands.getCampaign).mockResolvedValue(campaignFixture);
+  vi.mocked(commands.listSystems).mockResolvedValue({ systems: [], broken: [] });
+  vi.mocked(commands.listEntities).mockImplementation((type) =>
+    Promise.resolve(live(type).map(summaryOf)),
+  );
+  vi.mocked(commands.listTrash).mockImplementation(() =>
+    Promise.resolve(core.entities.filter((e) => e.deletedAt).map(summaryOf)),
+  );
+  vi.mocked(commands.getEntity).mockImplementation((id) => {
+    const entity = find(id);
+    return entity ? Promise.resolve(entity) : error('NotFound');
+  });
+  vi.mocked(commands.createEntity).mockImplementation((input) => {
+    const entity = fromInput(input, {});
+    core.entities.push(entity);
+    return Promise.resolve(entity);
+  });
+  vi.mocked(commands.updateEntity).mockImplementation((id, input) =>
+    replace(id, fromInput(input, { id, favorite: find(id)?.favorite })),
+  );
+  vi.mocked(commands.duplicateEntity).mockImplementation((id) => {
+    const original = find(id)!;
+    const copy = noteBuilder({
+      ...original,
+      id: `${original.id}-copy`,
+      name: `${original.name} (copy)`,
+    });
+    core.entities.splice(core.entities.indexOf(original) + 1, 0, copy);
+    return Promise.resolve(copy);
+  });
+  vi.mocked(commands.setFavorite).mockImplementation((id, favorite) => replace(id, { favorite }));
+  vi.mocked(commands.moveEntity).mockImplementation((id, folderId, afterId, beforeId) => {
+    const moved = find(id)!;
+    core.entities.splice(core.entities.indexOf(moved), 1);
+    const anchor = afterId ? find(afterId) : undefined;
+    const before = beforeId ? find(beforeId) : undefined;
+    const at = anchor
+      ? core.entities.indexOf(anchor) + 1
+      : before
+        ? core.entities.indexOf(before)
+        : core.entities.length;
+    const next = { ...moved, folderId };
+    core.entities.splice(at, 0, next);
+    return Promise.resolve(next);
+  });
+  vi.mocked(commands.trashEntity).mockImplementation((id) =>
+    replace(id, { deletedAt: '2026-11-19T10:00:00Z' }),
+  );
+  vi.mocked(commands.restoreEntity).mockImplementation((id) => replace(id, { deletedAt: null }));
+  vi.mocked(commands.purgeEntity).mockImplementation((id) => {
+    core.entities = core.entities.filter((e) => e.id !== id);
+    return Promise.resolve(null);
+  });
+  vi.mocked(commands.emptyTrash).mockImplementation(() => {
+    const count = core.entities.filter((e) => e.deletedAt).length;
+    core.entities = core.entities.filter((e) => !e.deletedAt);
+    return Promise.resolve(count);
+  });
+
+  vi.mocked(commands.listFolders).mockImplementation((scope) =>
+    Promise.resolve(core.folders.filter((f) => f.scope === scope)),
+  );
+  vi.mocked(commands.createFolder).mockImplementation((scope, name, parentId) => {
+    const folder = { id: `new-${name}`, scope, name, parentId, sort: null };
+    core.folders.push(folder);
+    return Promise.resolve(folder);
+  });
+  vi.mocked(commands.renameFolder).mockImplementation((id, name) => {
+    const folder = core.folders.find((f) => f.id === id)!;
+    folder.name = name;
+    return Promise.resolve(folder);
+  });
+  vi.mocked(commands.deleteFolder).mockImplementation((id) => {
+    const used =
+      core.entities.some((e) => e.folderId === id) || core.folders.some((f) => f.parentId === id);
+    if (used) return error('FolderInUse');
+    core.folders = core.folders.filter((f) => f.id !== id);
+    return Promise.resolve(null);
+  });
+
+  vi.mocked(commands.listAssets).mockImplementation(() => Promise.resolve(core.assets));
+  vi.mocked(commands.importImages).mockImplementation((paths) => {
+    const imported = paths.map((path) => {
+      const reused = core.knownPaths.has(path);
+      const asset =
+        core.assets.find((a) => a.path === path) ??
+        assetBuilder({ id: `asset-${path}`, fileName: path.split('/').pop()!, path });
+      if (!core.assets.includes(asset)) core.assets.push(asset);
+      return { asset, reused };
+    });
+    return Promise.resolve(imported);
+  });
+  return core;
+}

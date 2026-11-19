@@ -1,0 +1,96 @@
+import { useLingui } from '@lingui/react/macro';
+import { ArrowDownUp, Info, LayoutGrid, Search, Table } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+export type SectionView = 'grid' | 'table';
+
+interface SectionToolbarProps {
+  title: string;
+  Icon: LucideIcon;
+  color: string;
+  total: number;
+  search: string;
+  onSearch: (value: string) => void;
+  view: SectionView;
+  onView: (view: SectionView) => void;
+  reorderable: boolean;
+}
+
+export function SectionToolbar({
+  title,
+  Icon,
+  color,
+  total,
+  search,
+  onSearch,
+  view,
+  onView,
+  reorderable,
+}: SectionToolbarProps) {
+  const { t } = useLingui();
+  const seg = (active: boolean) =>
+    `grid size-8 place-items-center rounded-sm ${
+      active ? 'bg-active-bg text-gold-light' : 'text-text-secondary hover:text-text'
+    }`;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 id="section-title" className="flex items-center gap-3 text-xl">
+          <Icon aria-hidden="true" size={20} style={{ color }} />
+          {title}
+        </h2>
+        <span className="font-num text-sm text-text-muted">{t`${total} total`}</span>
+        <label className="flex min-w-48 flex-1 items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-3 focus-within:border-gold sm:max-w-sm">
+          <Search aria-hidden="true" size={16} className="text-text-muted" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => onSearch(e.target.value)}
+            placeholder={t`Search ${title}`}
+            aria-label={t`Search ${title}`}
+            className="w-full bg-transparent py-2 placeholder:text-text-muted focus:outline-none"
+          />
+        </label>
+        <div
+          role="group"
+          aria-label={t`View`}
+          className="flex rounded-sm border border-border-subtle p-0.5"
+        >
+          <button
+            type="button"
+            aria-pressed={view === 'grid'}
+            aria-label={t`Grid view`}
+            className={seg(view === 'grid')}
+            onClick={() => onView('grid')}
+          >
+            <LayoutGrid aria-hidden="true" size={16} />
+          </button>
+          <button
+            type="button"
+            aria-pressed={view === 'table'}
+            aria-label={t`Table view`}
+            className={seg(view === 'table')}
+            onClick={() => onView('table')}
+          >
+            <Table aria-hidden="true" size={16} />
+          </button>
+        </div>
+        {reorderable && (
+          <span
+            className="inline-flex items-center gap-1 text-sm text-text-muted"
+            title={t`Drag cards to reorder`}
+          >
+            <ArrowDownUp aria-hidden="true" size={14} />
+            {t`Manual order`}
+          </span>
+        )}
+      </div>
+      {search.trim() !== '' && (
+        <p className="flex items-center gap-1 text-sm text-text-muted">
+          <Info aria-hidden="true" size={14} />
+          {t`Matches open the folders that hold them.`}
+        </p>
+      )}
+    </div>
+  );
+}

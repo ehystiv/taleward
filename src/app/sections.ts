@@ -1,4 +1,5 @@
 import { msg } from '@lingui/core/macro';
+import type { EntityType } from '../bindings';
 import {
   BookOpen,
   Flag,
@@ -24,6 +25,8 @@ export interface Section {
   icon: LucideIcon;
   /** CSS variable of the category color. */
   color: string;
+  /** Entity type shown in this section; tools and the dashboard have none. */
+  type?: EntityType;
   /** Rendered after a separator in the sidebar. */
   tool?: boolean;
 }
@@ -40,6 +43,7 @@ export const sections: Section[] = [
   {
     to: '/campaign/quests',
     path: 'quests',
+    type: 'quest',
     label: msg`Quests`,
     empty: msg`No quests yet.`,
     icon: ScrollText,
@@ -48,6 +52,7 @@ export const sections: Section[] = [
   {
     to: '/campaign/journal',
     path: 'journal',
+    type: 'journal',
     label: msg`Journal`,
     empty: msg`No journal entries yet.`,
     icon: BookOpen,
@@ -56,6 +61,7 @@ export const sections: Section[] = [
   {
     to: '/campaign/npcs',
     path: 'npcs',
+    type: 'npc',
     label: msg`NPCs`,
     empty: msg`No NPCs yet.`,
     icon: Users,
@@ -64,6 +70,7 @@ export const sections: Section[] = [
   {
     to: '/campaign/factions',
     path: 'factions',
+    type: 'faction',
     label: msg`Factions`,
     empty: msg`No factions yet.`,
     icon: Flag,
@@ -72,6 +79,7 @@ export const sections: Section[] = [
   {
     to: '/campaign/places',
     path: 'places',
+    type: 'place',
     label: msg`Places`,
     empty: msg`No places yet.`,
     icon: MapPin,
@@ -80,6 +88,7 @@ export const sections: Section[] = [
   {
     to: '/campaign/items',
     path: 'items',
+    type: 'item',
     label: msg`Items`,
     empty: msg`No items yet.`,
     icon: Gem,
@@ -88,6 +97,7 @@ export const sections: Section[] = [
   {
     to: '/campaign/spells',
     path: 'spells',
+    type: 'spell',
     label: msg`Weapons & Spells`,
     empty: msg`No weapons or spells yet.`,
     icon: Swords,
@@ -96,6 +106,7 @@ export const sections: Section[] = [
   {
     to: '/campaign/notes',
     path: 'notes',
+    type: 'note',
     label: msg`Notes`,
     empty: msg`No notes yet.`,
     icon: StickyNote,
@@ -104,6 +115,7 @@ export const sections: Section[] = [
   {
     to: '/campaign/rules',
     path: 'rules',
+    type: 'rule',
     label: msg`Rules`,
     empty: msg`No house rules yet.`,
     icon: Gavel,
@@ -128,3 +140,12 @@ export const sections: Section[] = [
     tool: true,
   },
 ];
+
+export const sectionOfType = (type: EntityType) => sections.find((s) => s.type === type);
+
+/** The section served at `/campaign/<path>`; the path must exist in `sections`. */
+export function sectionAt(path: string): Section {
+  const section = sections.find((s) => s.path === path);
+  if (!section) throw new Error(`Unknown section: ${path}`);
+  return section;
+}

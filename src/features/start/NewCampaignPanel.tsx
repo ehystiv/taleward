@@ -4,9 +4,9 @@ import { documentDir, join } from '@tauri-apps/api/path';
 import { BookPlus, ChevronDown, FolderSearch, Sparkles } from 'lucide-react';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { useCreateCampaign, useSystems } from '../campaign/api';
-import { ErrorAlert } from './ErrorAlert';
+import { ErrorAlert } from '../../components/ErrorAlert';
 import { pickFolder } from './pickFolder';
-import { field, goldButton, hint, label, panel, panelTitle } from './styles';
+import { field, goldButton, hint, label, panel, panelTitle } from '../../components/styles';
 
 export function NewCampaignPanel() {
   const { t } = useLingui();
@@ -36,7 +36,7 @@ export function NewCampaignPanel() {
     event.preventDefault();
     create.mutate(
       { parentDir: location, name: trimmedName, systemId },
-      { onSuccess: () => navigate({ to: '/campaign' as string }) },
+      { onSuccess: () => navigate({ to: '/campaign' }) },
     );
   }
 
