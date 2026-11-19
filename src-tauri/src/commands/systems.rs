@@ -137,77 +137,89 @@ pub fn switch(state: &AppState, lib: &Path, system_id: &str) -> Result<Campaign,
 /// Tauri-managed state holding the system library folder.
 pub struct LibraryDir(pub PathBuf);
 
-// Short names keep the one-line command wrappers on one line.
-type Lib<'a> = State<'a, LibraryDir>;
-type St<'a> = State<'a, AppState>;
-type Res<T> = Result<T, AppError>;
-
 /// Lists the game systems available when creating a campaign, and broken library files.
 #[tauri::command]
 #[specta::specta]
-pub fn list_systems(lib: Lib) -> Res<SystemList> {
+pub fn list_systems(lib: State<'_, LibraryDir>) -> Result<SystemList, AppError> {
     Ok(list(&lib.0))
 }
 
 /// Returns a built-in or library system.
 #[tauri::command]
 #[specta::specta]
-pub fn get_system(lib: Lib, id: String) -> Res<GameSystem> {
+pub fn get_system(lib: State<'_, LibraryDir>, id: String) -> Result<GameSystem, AppError> {
     find(&lib.0, &id)
 }
 
 /// Imports a system file into the library.
 #[tauri::command]
 #[specta::specta]
-pub fn import_system(lib: Lib, path: String) -> Res<ImportResult> {
+pub fn import_system(lib: State<'_, LibraryDir>, path: String) -> Result<ImportResult, AppError> {
     import(&lib.0, Path::new(&path))
 }
 
 /// Exports a system to a file.
 #[tauri::command]
 #[specta::specta]
-pub fn export_system(lib: Lib, id: String, dest_path: String) -> Res<()> {
+pub fn export_system(
+    lib: State<'_, LibraryDir>,
+    id: String,
+    dest_path: String,
+) -> Result<(), AppError> {
     export(&lib.0, &id, Path::new(&dest_path))
 }
 
 /// Saves an edited library system.
 #[tauri::command]
 #[specta::specta]
-pub fn save_system(lib: Lib, system: GameSystem) -> Res<()> {
+pub fn save_system(lib: State<'_, LibraryDir>, system: GameSystem) -> Result<(), AppError> {
     save(&lib.0, &system)
 }
 
 /// Copies a system into the library under a new id and name.
 #[tauri::command]
 #[specta::specta]
-pub fn duplicate_system(lib: Lib, id: String, new_id: String, new_name: String) -> Res<GameSystem> {
+pub fn duplicate_system(
+    lib: State<'_, LibraryDir>,
+    id: String,
+    new_id: String,
+    new_name: String,
+) -> Result<GameSystem, AppError> {
     duplicate(&lib.0, &id, &new_id, &new_name)
 }
 
 /// Removes a system from the library.
 #[tauri::command]
 #[specta::specta]
-pub fn remove_system(lib: Lib, id: String) -> Res<()> {
+pub fn remove_system(lib: State<'_, LibraryDir>, id: String) -> Result<(), AppError> {
     remove(&lib.0, &id)
 }
 
 /// Returns the open campaign's copy of its game system.
 #[tauri::command]
 #[specta::specta]
-pub fn get_campaign_system(state: St) -> Res<GameSystem> {
+pub fn get_campaign_system(state: State<'_, AppState>) -> Result<GameSystem, AppError> {
     campaign_system(&state)
 }
 
 /// Shows how switching the open campaign to another system would treat its fields.
 #[tauri::command]
 #[specta::specta]
-pub fn preview_system_switch(lib: Lib, state: St, system_id: String) -> Res<SwitchPreview> {
+pub fn preview_system_switch(
+    lib: State<'_, LibraryDir>,
+    state: State<'_, AppState>,
+    system_id: String,
+) -> Result<SwitchPreview, AppError> {
     preview_switch(&state, &lib.0, &system_id)
 }
 
 /// Switches the open campaign to another game system.
 #[tauri::command]
 #[specta::specta]
-pub fn switch_campaign_system(lib: Lib, state: St, system_id: String) -> Res<Campaign> {
+pub fn switch_campaign_system(
+    lib: State<'_, LibraryDir>,
+    state: State<'_, AppState>,
+    system_id: String,
+) -> Result<Campaign, AppError> {
     switch(&state, &lib.0, &system_id)
 }
