@@ -84,3 +84,44 @@ jobs:
       - run: pnpm tauri build --debug --no-bundle
       - name: Campaign create-and-reopen integration test
         run: cargo test --manifest-path src-tauri/Cargo.toml --test campaign
+
+  # tauri-driver does not support macOS; the `build` job's `cargo test --test campaign` covers create/reopen there.
+  e2e:
+    needs: [frontend, rust]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev webkit2gtk-driver xvfb
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc -p e2e --noEmit
+      - run: cargo install tauri-driver --locked
+      - name: Install msedgedriver
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cargo install --git https://github.com/chippers/msedgedriver-tool
+          & "$HOME/.cargo/bin/msedgedriver-tool.exe"
+          "$PWD" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - name: E2E (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run pnpm test:e2e
+      - name: E2E (Windows)
+        if: runner.os == 'Windows'
+        run: pnpm test:e2e

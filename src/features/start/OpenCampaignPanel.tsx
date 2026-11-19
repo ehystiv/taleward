@@ -1,9 +1,9 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
-import { open } from '@tauri-apps/plugin-dialog';
 import { FolderOpen } from 'lucide-react';
 import { useOpenCampaign } from '../campaign/api';
 import { ErrorAlert } from './ErrorAlert';
+import { pickFolder } from './pickFolder';
 import { ghostButton, panel, panelTitle } from './styles';
 
 export function OpenCampaignPanel() {
@@ -12,7 +12,7 @@ export function OpenCampaignPanel() {
   const openCampaign = useOpenCampaign();
 
   async function choose() {
-    const dir = await open({ directory: true, title: t`Choose a campaign folder` });
+    const dir = await pickFolder(t`Choose a campaign folder`);
     if (!dir) return;
     openCampaign.mutate(dir, { onSuccess: () => navigate({ to: '/campaign' as string }) });
   }

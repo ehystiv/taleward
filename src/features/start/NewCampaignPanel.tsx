@@ -1,11 +1,11 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
 import { documentDir, join } from '@tauri-apps/api/path';
-import { open } from '@tauri-apps/plugin-dialog';
 import { BookPlus, ChevronDown, FolderSearch, Sparkles } from 'lucide-react';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { useCreateCampaign, useSystems } from '../campaign/api';
 import { ErrorAlert } from './ErrorAlert';
+import { pickFolder } from './pickFolder';
 import { field, goldButton, hint, label, panel, panelTitle } from './styles';
 
 export function NewCampaignPanel() {
@@ -28,7 +28,7 @@ export function NewCampaignPanel() {
   const trimmedName = name.trim();
 
   async function chooseLocation() {
-    const dir = await open({ directory: true, title: t`Choose a folder` });
+    const dir = await pickFolder(t`Choose a folder`);
     if (dir) setLocation(dir);
   }
 

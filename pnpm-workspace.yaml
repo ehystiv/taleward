@@ -1,0 +1,5 @@
+# Build scripts we skip: drivers come from tauri-driver/msedgedriver-tool, esbuild ships prebuilt binaries.
+allowBuilds:
+  edgedriver: false
+  esbuild: false
+  geckodriver: false
