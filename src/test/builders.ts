@@ -1,5 +1,9 @@
 import type {
   Asset_Serialize,
+  BrokenSystem,
+  GameSystem_Serialize,
+  StatField_Serialize,
+  SystemSummary,
   Entity_Serialize,
   EntitySummary_Serialize,
   Folder_Serialize,
@@ -80,4 +84,34 @@ export const summaryOf = ({
   data,
   deletedAt,
   updatedAt,
+});
+
+export const fieldBuilder = (
+  key: string,
+  overrides: Partial<StatField_Serialize> = {},
+): StatField_Serialize => ({ key, label: key.toUpperCase(), type: 'number', ...overrides });
+
+export function systemBuilder(overrides: Partial<GameSystem_Serialize> = {}): GameSystem_Serialize {
+  return {
+    format: 'taleward-system',
+    formatVersion: 1,
+    id: 'seventh-tide',
+    name: 'Seventh Tide 2e',
+    version: '0.3.1',
+    author: 'lantern_crew',
+    license: 'CC-BY-SA-4.0',
+    fields: [fieldBuilder('wounds', { role: 'hp' }), fieldBuilder('panache'), fieldBuilder('wits')],
+    ...overrides,
+  };
+}
+
+export const summaryOfSystem = (
+  { id, name, version, author, license }: GameSystem_Serialize,
+  origin: SystemSummary['origin'] = 'library',
+): SystemSummary => ({ id, name, version, author, license, origin });
+
+export const brokenBuilder = (overrides: Partial<BrokenSystem> = {}): BrokenSystem => ({
+  file: 'old.taleward-system.json',
+  reason: 'Not valid JSON.',
+  ...overrides,
 });

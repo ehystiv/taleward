@@ -12,6 +12,9 @@ import { EmptySection } from '../components/EmptySection';
 import { campaignQuery } from '../features/campaign/api';
 import { StartPage } from '../features/start/StartPage';
 import { NotesPage } from '../features/notes/NotesPage';
+import { SettingsLayout } from '../features/settings/SettingsLayout';
+import { SystemEditorPage } from '../features/settings/SystemEditor';
+import { SystemsPage } from '../features/settings/SystemsPage';
 import { TrashPage } from '../features/trash/TrashPage';
 import { Toaster } from '../components/Toaster';
 import { sectionAt } from './sections';
@@ -63,6 +66,33 @@ const trashRoute = createRoute({
   component: TrashPage,
 });
 
+const settingsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'settings',
+  component: SettingsLayout,
+});
+
+// Only the Game systems page exists so far, so the settings index goes straight to it.
+const settingsIndexRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: '/',
+  beforeLoad: () => {
+    throw redirect({ to: '/campaign/settings/systems' });
+  },
+});
+
+const systemsRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'systems',
+  component: SystemsPage,
+});
+
+const systemEditorRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'systems/$systemId',
+  component: SystemEditorPage,
+});
+
 /** Sections that have no screen yet; each is replaced by its own route as it is built. */
 const placeholder = <P extends string>(path: P) =>
   createRoute({
@@ -77,6 +107,7 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     notesRoute,
     trashRoute,
+    settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute]),
     placeholder('quests'),
     placeholder('journal'),
     placeholder('npcs'),
