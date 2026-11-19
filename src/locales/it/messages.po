@@ -7,6 +7,126 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: it\n"
 
-#: src/App.tsx:6
+#: src/app/sections.ts:32
+msgid "Dashboard"
+msgstr "Panoramica"
+
+#: src/app/sections.ts:36
+msgid "Factions"
+msgstr "Fazioni"
+
+#: src/app/sections.ts:43
+msgid "Idea"
+msgstr "Idee"
+
+#: src/components/Header.tsx:15
+msgid "In-game date"
+msgstr "Data di gioco"
+
+#: src/app/sections.ts:38
+msgid "Items"
+msgstr "Oggetti"
+
+#: src/app/sections.ts:34
+msgid "Journal"
+msgstr "Diario"
+
+#: src/components/LanguageSwitch.tsx:14
+msgid "Language"
+msgstr "Lingua"
+
+#: src/app/sections.ts:42
+msgid "Map Mode"
+msgstr "Modalità mappa"
+
+#: src/app/sections.ts:36
+msgid "No factions yet."
+msgstr "Nessuna fazione per ora."
+
+#: src/app/sections.ts:41
+msgid "No house rules yet."
+msgstr "Nessuna regola della casa per ora."
+
+#: src/app/sections.ts:43
+msgid "No ideas yet."
+msgstr "Nessuna idea per ora."
+
+#: src/app/sections.ts:38
+msgid "No items yet."
+msgstr "Nessun oggetto per ora."
+
+#: src/app/sections.ts:34
+msgid "No journal entries yet."
+msgstr "Nessuna voce di diario per ora."
+
+#: src/app/sections.ts:42
+msgid "No maps yet."
+msgstr "Nessuna mappa per ora."
+
+#: src/app/sections.ts:40
+msgid "No notes yet."
+msgstr "Nessuna nota per ora."
+
+#: src/app/sections.ts:35
+msgid "No NPCs yet."
+msgstr "Nessun PNG per ora."
+
+#: src/app/sections.ts:37
+msgid "No places yet."
+msgstr "Nessun luogo per ora."
+
+#: src/app/sections.ts:33
+msgid "No quests yet."
+msgstr "Nessuna missione per ora."
+
+#: src/app/sections.ts:39
+msgid "No weapons or spells yet."
+msgstr "Nessuna arma o incantesimo per ora."
+
+#: src/app/sections.ts:40
+msgid "Notes"
+msgstr "Note"
+
+#: src/app/sections.ts:32
+msgid "Nothing to show yet."
+msgstr "Ancora niente da mostrare."
+
+#: src/app/sections.ts:35
+msgid "NPCs"
+msgstr "PNG"
+
+#: src/components/Header.tsx:23
+msgid "Open campaign"
+msgstr "Apri campagna"
+
+#: src/app/sections.ts:37
+msgid "Places"
+msgstr "Luoghi"
+
+#: src/app/sections.ts:33
+msgid "Quests"
+msgstr "Missioni"
+
+#: src/app/sections.ts:41
+msgid "Rules"
+msgstr "Regole"
+
+#: src/components/Sidebar.tsx:14
+msgid "Sections"
+msgstr "Sezioni"
+
+#: src/components/Header.tsx:26
+msgid "Settings"
+msgstr "Impostazioni"
+
+#: src/features/start/StartPage.tsx:7
 msgid "Taleward"
-msgstr ""
+msgstr "Taleward"
+
+#: src/components/Footer.tsx:9
+msgid "Trash"
+msgstr "Cestino"
+
+#: src/app/sections.ts:39
+msgid "Weapons & Spells"
+msgstr "Armi e incantesimi"

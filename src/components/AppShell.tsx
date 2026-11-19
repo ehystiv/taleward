@@ -1,0 +1,28 @@
+import type { ReactNode } from 'react';
+import { Footer } from './Footer';
+import { Header } from './Header';
+import { Sidebar } from './Sidebar';
+
+interface AppShellProps {
+  campaignName?: string;
+  children: ReactNode;
+}
+
+export function AppShell({ campaignName = '', children }: AppShellProps) {
+  return (
+    <div className="grid min-h-full grid-cols-[216px_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] [grid-template-areas:'header_header'_'sidebar_main'_'footer_footer'] max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:[grid-template-areas:'header'_'sidebar'_'main'_'footer']">
+      <div className="[grid-area:header]">
+        <Header campaignName={campaignName} />
+      </div>
+      <div className="[grid-area:sidebar]">
+        <Sidebar />
+      </div>
+      <main id="main" className="min-w-0 px-4 py-6 [grid-area:main]">
+        {children}
+      </main>
+      <div className="[grid-area:footer]">
+        <Footer />
+      </div>
+    </div>
+  );
+}

@@ -14,8 +14,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "format": "prettier --write .",
-    "i18n:extract": "lingui extract",
-    "i18n:compile": "lingui compile --typescript"
+    "i18n:extract": "lingui extract"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.0",

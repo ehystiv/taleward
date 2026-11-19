@@ -1,0 +1,95 @@
+/* Design tokens (PROJECT.md §9.1). Single dark look by design. */
+:root {
+  --bg-top: #1a0a16;
+  --bg-bottom: #1e0e12;
+  --surface: #1a0e0a;
+  --surface-inset: #160a12;
+  --surface-modal: #0e0a06;
+  --surface-deep: #060602;
+  --border-subtle: #342920;
+  --gold: #d0ab6c;
+  --gold-light: #e7ce92;
+  --gold-solid: #d6aa56;
+  --text: #e8dcc4;
+  --text-muted: #7e6d5d;
+  --active-bg: #261616;
+  --danger: #e34640;
+  --link-item: #d77d7f;
+  --link-place: #3fa7a3;
+  --link-npc: #9e8fe0;
+  --cat-npc: #788de0;
+  --cat-quest: #94997b;
+  --cat-place: #3fa7a3;
+  --cat-spell: #c0508a;
+  --cat-item: #b8706f;
+  --cat-journal: #b8956a;
+  --cat-faction: #7d9cc0;
+  --cat-note: #b0a48c;
+  --cat-rule: #74a88e;
+  --quest-main: #e08a4f;
+  --quest-side: #9fae7e;
+  --quest-companion: #c78fc2;
+  --act-duplicate: #9e78d2;
+  --act-move: #d7a42c;
+  --stat-hp-bg: #2e0a0a;
+  --stat-ac-bg: #161a32;
+  --stat-init-bg: #0a220e;
+  --sec-attacks: #d94c4d;
+  --sec-spells: #68a0e9;
+  --sec-gear: #2fbc64;
+
+  /* Derived shades, not new colors. */
+  --text-secondary: color-mix(in srgb, var(--text) 72%, var(--text-muted));
+  --border-faint: color-mix(in srgb, var(--border-subtle) 55%, transparent);
+  --overlay: color-mix(in srgb, var(--surface-deep) 78%, transparent);
+  color-scheme: dark;
+}
+
+/* Tailwind utilities (bg-surface, text-gold, font-display, ...). The font tokens
+   live here because @theme also emits them as :root variables. */
+@theme {
+  --color-*: initial;
+  --color-bg-top: var(--bg-top);
+  --color-bg-bottom: var(--bg-bottom);
+  --color-surface: var(--surface);
+  --color-surface-inset: var(--surface-inset);
+  --color-surface-modal: var(--surface-modal);
+  --color-surface-deep: var(--surface-deep);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-faint: var(--border-faint);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-solid: var(--gold-solid);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-active-bg: var(--active-bg);
+  --color-danger: var(--danger);
+  --color-overlay: var(--overlay);
+  --color-link-item: var(--link-item);
+  --color-link-place: var(--link-place);
+  --color-link-npc: var(--link-npc);
+  --color-cat-npc: var(--cat-npc);
+  --color-cat-quest: var(--cat-quest);
+  --color-cat-place: var(--cat-place);
+  --color-cat-spell: var(--cat-spell);
+  --color-cat-item: var(--cat-item);
+  --color-cat-journal: var(--cat-journal);
+  --color-cat-faction: var(--cat-faction);
+  --color-cat-note: var(--cat-note);
+  --color-cat-rule: var(--cat-rule);
+  --color-quest-main: var(--quest-main);
+  --color-quest-side: var(--quest-side);
+  --color-quest-companion: var(--quest-companion);
+  --color-act-duplicate: var(--act-duplicate);
+  --color-act-move: var(--act-move);
+  --color-stat-hp-bg: var(--stat-hp-bg);
+  --color-stat-ac-bg: var(--stat-ac-bg);
+  --color-stat-init-bg: var(--stat-init-bg);
+  --color-sec-attacks: var(--sec-attacks);
+  --color-sec-spells: var(--sec-spells);
+  --color-sec-gear: var(--sec-gear);
+  --font-display: 'Cinzel', serif;
+  --font-body: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}

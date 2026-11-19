@@ -7,6 +7,126 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: src/App.tsx:6
+#: src/app/sections.ts:32
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: src/app/sections.ts:36
+msgid "Factions"
+msgstr "Factions"
+
+#: src/app/sections.ts:43
+msgid "Idea"
+msgstr "Idea"
+
+#: src/components/Header.tsx:15
+msgid "In-game date"
+msgstr "In-game date"
+
+#: src/app/sections.ts:38
+msgid "Items"
+msgstr "Items"
+
+#: src/app/sections.ts:34
+msgid "Journal"
+msgstr "Journal"
+
+#: src/components/LanguageSwitch.tsx:14
+msgid "Language"
+msgstr "Language"
+
+#: src/app/sections.ts:42
+msgid "Map Mode"
+msgstr "Map Mode"
+
+#: src/app/sections.ts:36
+msgid "No factions yet."
+msgstr "No factions yet."
+
+#: src/app/sections.ts:41
+msgid "No house rules yet."
+msgstr "No house rules yet."
+
+#: src/app/sections.ts:43
+msgid "No ideas yet."
+msgstr "No ideas yet."
+
+#: src/app/sections.ts:38
+msgid "No items yet."
+msgstr "No items yet."
+
+#: src/app/sections.ts:34
+msgid "No journal entries yet."
+msgstr "No journal entries yet."
+
+#: src/app/sections.ts:42
+msgid "No maps yet."
+msgstr "No maps yet."
+
+#: src/app/sections.ts:40
+msgid "No notes yet."
+msgstr "No notes yet."
+
+#: src/app/sections.ts:35
+msgid "No NPCs yet."
+msgstr "No NPCs yet."
+
+#: src/app/sections.ts:37
+msgid "No places yet."
+msgstr "No places yet."
+
+#: src/app/sections.ts:33
+msgid "No quests yet."
+msgstr "No quests yet."
+
+#: src/app/sections.ts:39
+msgid "No weapons or spells yet."
+msgstr "No weapons or spells yet."
+
+#: src/app/sections.ts:40
+msgid "Notes"
+msgstr "Notes"
+
+#: src/app/sections.ts:32
+msgid "Nothing to show yet."
+msgstr "Nothing to show yet."
+
+#: src/app/sections.ts:35
+msgid "NPCs"
+msgstr "NPCs"
+
+#: src/components/Header.tsx:23
+msgid "Open campaign"
+msgstr "Open campaign"
+
+#: src/app/sections.ts:37
+msgid "Places"
+msgstr "Places"
+
+#: src/app/sections.ts:33
+msgid "Quests"
+msgstr "Quests"
+
+#: src/app/sections.ts:41
+msgid "Rules"
+msgstr "Rules"
+
+#: src/components/Sidebar.tsx:14
+msgid "Sections"
+msgstr "Sections"
+
+#: src/components/Header.tsx:26
+msgid "Settings"
+msgstr "Settings"
+
+#: src/features/start/StartPage.tsx:7
 msgid "Taleward"
 msgstr "Taleward"
+
+#: src/components/Footer.tsx:9
+msgid "Trash"
+msgstr "Trash"
+
+#: src/app/sections.ts:39
+msgid "Weapons & Spells"
+msgstr "Weapons & Spells"
