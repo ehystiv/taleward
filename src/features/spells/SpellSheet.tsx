@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { ChevronsUp } from 'lucide-react';
-import { DescriptionText } from '../../components/section/DescriptionText';
+import { RichText } from '../../editor/RichText';
 import { EntityImage } from '../../components/section/EntityImage';
 import { SheetTitle, StatBoxes } from '../../components/section/SheetParts';
 import type { Entity } from '../entities/types';
@@ -32,7 +32,7 @@ export function SpellSheet({ spell, color }: { spell: Entity; color: string }) {
           ]}
         />
         <SheetTitle>{t`Effect`}</SheetTitle>
-        <DescriptionText doc={spell.body} />
+        <RichText doc={spell.body} />
         {higher && (
           <section
             aria-label={t`At higher levels`}

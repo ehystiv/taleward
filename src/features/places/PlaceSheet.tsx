@@ -1,5 +1,5 @@
 import type { Entity } from '../entities/types';
-import { DescriptionText } from '../../components/section/DescriptionText';
+import { RichText } from '../../editor/RichText';
 import { EntityImage } from '../../components/section/EntityImage';
 
 export function PlaceSheet({ place, color }: { place: Entity; color: string }) {
@@ -10,7 +10,7 @@ export function PlaceSheet({ place, color }: { place: Entity; color: string }) {
         color={color}
         className="aspect-[3/4] w-full border border-gold/30 shadow-[0_0_24px_color-mix(in_srgb,var(--gold)_20%,transparent)]"
       />
-      <DescriptionText doc={place.body} />
+      <RichText doc={place.body} />
     </div>
   );
 }

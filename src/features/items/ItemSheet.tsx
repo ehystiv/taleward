@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Gem } from 'lucide-react';
-import { DescriptionText } from '../../components/section/DescriptionText';
+import { RichText } from '../../editor/RichText';
 import { EntityImage } from '../../components/section/EntityImage';
 import { Chip, SheetTitle, StatBoxes } from '../../components/section/SheetParts';
 import type { Entity } from '../entities/types';
@@ -36,7 +36,7 @@ export function ItemSheet({ item, color }: { item: Entity; color: string }) {
           ]}
         />
         <SheetTitle>{t`Description`}</SheetTitle>
-        <DescriptionText doc={item.body} />
+        <RichText doc={item.body} />
       </div>
     </div>
   );

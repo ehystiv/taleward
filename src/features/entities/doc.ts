@@ -1,16 +1,4 @@
-import type { Doc, Doc_Deserialize } from '../../bindings';
-
-/** Plain text to a minimal ProseMirror document, one paragraph per line (ADR 0010). */
-export function textToDoc(text: string): Doc_Deserialize {
-  const paragraphs = text
-    .split(/\r?\n/)
-    .map((line): Doc_Deserialize =>
-      line === ''
-        ? { type: 'paragraph' }
-        : { type: 'paragraph', content: [{ type: 'text', text: line }] },
-    );
-  return { type: 'doc', content: paragraphs };
-}
+import type { Doc } from '../../bindings';
 
 function nodeText(node: Doc): string {
   if (node.type === 'text') return node.text ?? '';
@@ -21,7 +9,7 @@ function nodeText(node: Doc): string {
   return children.map(nodeText).join(inline ? '' : '\n');
 }
 
-/** Plain text of a document, one line per block; the inverse of `textToDoc`. */
+/** Plain text of a document, one line per block. */
 export function docToText(doc: Doc | null | undefined): string {
   return doc ? nodeText(doc) : '';
 }
