@@ -98,7 +98,7 @@ AC: switching the campaign template loses no data (unused fields stay in `data` 
 
 - Members (NPCs) with a free-text role (e.g. "Captain", "Spy").
 - Add members from a grid picker of existing NPCs, or create a new NPC directly in the faction.
-- Faction relations (allied, hostile, neutral) **[+]**.
+- Faction relations (allied, hostile, neutral) **[+]**. Relations are symmetric (one link per pair, shown on both factions), and an NPC can belong to several factions, each with its own role.
 
 ### 3.7 Places
 
@@ -382,7 +382,7 @@ CREATE TABLE scratchpad (
 | --- | --- |
 | `quest` | `category` (main, side, companion), `status` (active, completed, failed), `objectives[] {id, text, done}`, `reward`, `xp` |
 | `npc` | `stats {<template key>: value}`, `extra_boxes[] {id, title, text, color}`, `notes_attacks`, `notes_spells`, `notes_gear` (text fallbacks) |
-| `faction` | `color`, `motto` |
+| `faction` | `color` (one of the 8 extra-box swatches, `BoxColor`), `motto` |
 | `place` | `place_kind` (standard, map) |
 | `item` | `rarity`, `value` (number, currency from settings), `weight`, `attack`, `range`, `attack_bonus`, `in_party_chest` |
 | `spell` | `spell_kind` (weapon, spell, ability), `range`, `area`, `duration`, `damage`, `concentration`, `higher_levels` |
@@ -575,6 +575,9 @@ A "night grimoire" look: near-black plum background, antique gold for headings a
   --quest-main: #e08a4f;
   --quest-side: #9fae7e;
   --quest-companion: #c78fc2;
+  --rel-allied: var(--sec-gear);    /* alias: allied faction relation */
+  --rel-hostile: var(--danger);     /* alias: hostile faction relation */
+  --rel-neutral: var(--text-muted); /* alias: neutral faction relation */
   --rarity-common: #a8a090;
   --rarity-uncommon: #63b98b;
   --rarity-rare: #4f9fd8;
