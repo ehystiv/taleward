@@ -27,6 +27,11 @@ msgstr "\"{0}\" will be deleted for good. This can't be undone."
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
+#. placeholder {0}: selected.size
+#: src/features/factions/MemberPicker.tsx:91
+msgid "{0, plural, one {Add # member} other {Add # members}}"
+msgstr "{0, plural, one {Add # member} other {Add # members}}"
+
 #. placeholder {0}: source.name
 #: src/features/settings/DuplicateDialog.tsx:21
 msgid "{0} (copy)"
@@ -111,13 +116,29 @@ msgstr "Ability"
 msgid "Actions"
 msgstr "Actions"
 
-#: src/features/npcs/ExtraBoxesEditor.tsx:163
+#: src/features/factions/RelationsPanel.tsx:87
+msgid "Add"
+msgstr "Add"
+
+#: src/features/npcs/ExtraBoxesEditor.tsx:150
 msgid "Add box"
 msgstr "Add box"
+
+#: src/features/factions/MembersPanel.tsx:85
+msgid "Add existing NPCs"
+msgstr "Add existing NPCs"
 
 #: src/features/settings/SystemEditor.tsx:193
 msgid "Add field"
 msgstr "Add field"
+
+#: src/features/factions/MemberPicker.tsx:78
+msgid "Add members"
+msgstr "Add members"
+
+#: src/features/factions/RelationsPanel.tsx:154
+msgid "Add relation"
+msgstr "Add relation"
 
 #: src/features/settings/CampaignSystemPanel.tsx:101
 msgid "Added, empty until filled"
@@ -137,6 +158,14 @@ msgstr "All"
 #: src/components/section/SectionPage.tsx:146
 msgid "All {title}"
 msgstr "All {title}"
+
+#: src/features/factions/RelationsPanel.tsx:20
+msgid "Allied"
+msgstr "Allied"
+
+#: src/features/factions/MemberPicker.tsx:70
+msgid "already a member"
+msgstr "already a member"
 
 #: src/components/section/useReuseNotice.ts:10
 msgid "Already in the Collection: reused the existing image."
@@ -203,7 +232,7 @@ msgstr "before {0}"
 msgid "Blue"
 msgstr "Blue"
 
-#: src/editor/Toolbar.tsx:27
+#: src/editor/Toolbar.tsx:40
 msgid "Bold"
 msgstr "Bold"
 
@@ -211,15 +240,15 @@ msgstr "Bold"
 msgid "Bonus"
 msgstr "Bonus"
 
-#: src/features/npcs/ExtraBoxesEditor.tsx:52
+#: src/features/npcs/ExtraBoxesEditor.tsx:53
 msgid "Box {name}"
 msgstr "Box {name}"
 
-#: src/features/npcs/ExtraBoxesEditor.tsx:78
+#: src/features/npcs/ExtraBoxesEditor.tsx:79
 msgid "Box text"
 msgstr "Box text"
 
-#: src/features/npcs/ExtraBoxesEditor.tsx:68
+#: src/features/npcs/ExtraBoxesEditor.tsx:69
 msgid "Box title"
 msgstr "Box title"
 
@@ -231,7 +260,7 @@ msgstr "Built-in"
 msgid "Built-in systems can't be changed. Duplicate it to make your own version."
 msgstr "Built-in systems can't be changed. Duplicate it to make your own version."
 
-#: src/editor/Toolbar.tsx:45
+#: src/editor/Toolbar.tsx:58
 msgid "Bullet list"
 msgstr "Bullet list"
 
@@ -253,9 +282,11 @@ msgstr "Campaigns that use it keep their own copy."
 
 #: src/components/ConfirmDialog.tsx:45
 #: src/components/section/CollectionDialog.tsx:88
-#: src/components/section/EntityForm.tsx:146
+#: src/components/section/EntityForm.tsx:153
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:59
+#: src/features/factions/MemberPicker.tsx:83
+#: src/features/factions/RelationsPanel.tsx:90
 #: src/features/settings/CampaignSystemPanel.tsx:131
 #: src/features/settings/DuplicateDialog.tsx:50
 msgid "Cancel"
@@ -290,7 +321,7 @@ msgstr "Collapse {name}"
 msgid "Collection"
 msgstr "Collection"
 
-#: src/features/npcs/ExtraBoxesEditor.tsx:88
+#: src/components/section/ColorSwatches.tsx:18
 msgid "Color"
 msgstr "Color"
 
@@ -387,7 +418,9 @@ msgstr "Deleted entries stay here until you empty the Trash."
 msgid "Deleted entries will appear here so you can restore them."
 msgstr "Deleted entries will appear here so you can restore them."
 
-#: src/components/section/EntityForm.tsx:217
+#: src/components/section/EntityForm.tsx:224
+#: src/features/factions/FactionSheet.tsx:36
+#: src/features/factions/FactionSheet.tsx:37
 #: src/features/items/ItemSheet.tsx:38
 #: src/features/npcs/NpcSheet.tsx:226
 msgid "Description"
@@ -397,17 +430,17 @@ msgstr "Description"
 msgid "Destination folder"
 msgstr "Destination folder"
 
-#: src/components/section/EntityForm.tsx:233
-#: src/components/section/EntityForm.tsx:242
+#: src/components/section/EntityForm.tsx:240
+#: src/components/section/EntityForm.tsx:249
 #: src/features/settings/SystemEditor.tsx:222
 msgid "Discard"
 msgstr "Discard"
 
-#: src/components/section/EntityForm.tsx:231
+#: src/components/section/EntityForm.tsx:238
 msgid "Discard changes?"
 msgstr "Discard changes?"
 
-#: src/components/section/EntityForm.tsx:240
+#: src/components/section/EntityForm.tsx:247
 #: src/features/settings/SystemEditor.tsx:220
 msgid "Discard unsaved changes?"
 msgstr "Discard unsaved changes?"
@@ -505,7 +538,7 @@ msgstr "Edit"
 msgid "Edit {0}"
 msgstr "Edit {0}"
 
-#: src/components/section/EntityForm.tsx:136
+#: src/components/section/EntityForm.tsx:143
 msgid "Edit {singular}"
 msgstr "Edit {singular}"
 
@@ -556,15 +589,24 @@ msgstr "Export"
 msgid "Exported {0}"
 msgstr "Exported {0}"
 
-#: src/features/npcs/ExtraBoxesEditor.tsx:142
+#: src/features/npcs/ExtraBoxesEditor.tsx:129
 msgid "Extra boxes"
 msgstr "Extra boxes"
+
+#: src/features/factions/FactionsPage.tsx:31
+msgid "faction"
+msgstr "faction"
+
+#: src/editor/typeLabels.ts:14
+#: src/features/factions/RelationsPanel.tsx:67
+msgid "Faction"
+msgstr "Faction"
 
 #: src/app/sections.ts:74
 msgid "Factions"
 msgstr "Factions"
 
-#: src/components/section/EntityForm.tsx:203
+#: src/components/section/EntityForm.tsx:210
 #: src/components/section/EntityTable.tsx:38
 msgid "Favorite"
 msgstr "Favorite"
@@ -590,7 +632,8 @@ msgstr "Filter"
 msgid "Filter by type"
 msgstr "Filter by type"
 
-#: src/components/section/EntityForm.tsx:179
+#: src/components/section/EntityForm.tsx:186
+#: src/features/factions/FactionsPage.tsx:20
 #: src/features/items/ItemsPage.tsx:54
 #: src/features/notes/NotesPage.tsx:15
 #: src/features/npcs/NpcsPage.tsx:56
@@ -614,7 +657,7 @@ msgstr "Folders"
 msgid "Format version 1 · <0>.taleward-system.json</0>"
 msgstr "Format version 1 · <0>.taleward-system.json</0>"
 
-#: src/editor/Toolbar.tsx:71
+#: src/editor/Toolbar.tsx:84
 msgid "Formatting"
 msgstr "Formatting"
 
@@ -661,9 +704,13 @@ msgstr "Grid view"
 msgid "Group"
 msgstr "Group"
 
-#: src/editor/Toolbar.tsx:39
+#: src/editor/Toolbar.tsx:52
 msgid "Heading"
 msgstr "Heading"
+
+#: src/features/factions/RelationsPanel.tsx:20
+msgid "Hostile"
+msgstr "Hostile"
 
 #: src/features/npcs/NpcsPage.tsx:50
 #: src/features/settings/FieldsTable.tsx:195
@@ -682,7 +729,7 @@ msgstr "Id"
 msgid "Idea"
 msgstr "Idea"
 
-#: src/components/section/EntityForm.tsx:208
+#: src/components/section/EntityForm.tsx:215
 msgid "Image"
 msgstr "Image"
 
@@ -733,7 +780,7 @@ msgstr "Init {init}"
 msgid "Initiative"
 msgstr "Initiative"
 
-#: src/editor/Toolbar.tsx:33
+#: src/editor/Toolbar.tsx:46
 msgid "Italic"
 msgstr "Italic"
 
@@ -754,7 +801,7 @@ msgstr "Items"
 msgid "Journal"
 msgstr "Journal"
 
-#: src/components/section/EntityForm.tsx:243
+#: src/components/section/EntityForm.tsx:250
 msgid "Keep editing"
 msgstr "Keep editing"
 
@@ -810,7 +857,7 @@ msgid "Link a weapon"
 msgstr "Link a weapon"
 
 #: src/editor/MentionPopup.tsx:120
-#: src/editor/Toolbar.tsx:89
+#: src/editor/Toolbar.tsx:102
 msgid "Link an entity"
 msgstr "Link an entity"
 
@@ -838,6 +885,15 @@ msgstr "Map Mode"
 msgid "Matches open the folders that hold them."
 msgstr "Matches open the folders that hold them."
 
+#: src/features/factions/MembersPanel.tsx:75
+msgid "Members"
+msgstr "Members"
+
+#. placeholder {0}: members.length
+#: src/features/factions/MembersPanel.tsx:76
+msgid "Members · {0}"
+msgstr "Members · {0}"
+
 #: src/components/section/ReferencedBy.tsx:15
 msgid "mention"
 msgstr "mention"
@@ -845,6 +901,11 @@ msgstr "mention"
 #: src/components/Toaster.tsx:14
 msgid "Message"
 msgstr "Message"
+
+#: src/features/factions/FactionsPage.tsx:19
+#: src/features/factions/useFactionForm.tsx:21
+msgid "Motto"
+msgstr "Motto"
 
 #: src/components/section/EntityActionsBar.tsx:35
 #: src/components/section/EntityModal.tsx:107
@@ -879,14 +940,18 @@ msgstr "Moving {0}"
 msgid "Moving {0} was cancelled."
 msgstr "Moving {0} was cancelled."
 
-#: src/components/section/EntityForm.tsx:163
+#: src/components/section/EntityForm.tsx:170
 #: src/components/section/EntityTable.tsx:32
 #: src/features/settings/DuplicateDialog.tsx:58
 #: src/features/settings/SystemEditor.tsx:126
 msgid "Name"
 msgstr "Name"
 
-#: src/components/section/EntityForm.tsx:136
+#: src/features/factions/RelationsPanel.tsx:20
+msgid "Neutral"
+msgstr "Neutral"
+
+#: src/components/section/EntityForm.tsx:143
 #: src/components/section/SectionPage.tsx:295
 msgid "New {singular}"
 msgstr "New {singular}"
@@ -901,6 +966,10 @@ msgstr "New campaign"
 #: src/components/section/MoveDialog.tsx:97
 msgid "New folder"
 msgstr "New folder"
+
+#: src/features/factions/MembersPanel.tsx:89
+msgid "New NPC in faction"
+msgstr "New NPC in faction"
 
 #: src/components/section/EntityModal.tsx:87
 msgid "Next {singular}"
@@ -926,7 +995,7 @@ msgstr "No campaign is open."
 msgid "No factions yet."
 msgstr "No factions yet."
 
-#: src/components/section/EntityForm.tsx:186
+#: src/components/section/EntityForm.tsx:193
 msgid "No folder"
 msgstr "No folder"
 
@@ -963,9 +1032,17 @@ msgstr "No matches"
 msgid "No notes yet."
 msgstr "No notes yet."
 
+#: src/features/factions/MemberPicker.tsx:109
+msgid "No NPCs match your search."
+msgstr "No NPCs match your search."
+
 #: src/app/sections.ts:66
 msgid "No NPCs yet."
 msgstr "No NPCs yet."
+
+#: src/features/factions/RelationsPanel.tsx:62
+msgid "No other factions to relate to."
+msgstr "No other factions to relate to."
 
 #: src/app/sections.ts:84
 msgid "No places yet."
@@ -978,6 +1055,10 @@ msgstr "No quests yet."
 #: src/features/items/useItemForm.tsx:115
 msgid "No rarity"
 msgstr "No rarity"
+
+#: src/features/factions/RelationsPanel.tsx:111
+msgid "No relations yet."
+msgstr "No relations yet."
 
 #: src/app/sections.ts:102
 msgid "No weapons or spells yet."
@@ -1024,15 +1105,17 @@ msgid "Nothing yet."
 msgstr "Nothing yet."
 
 #: src/editor/typeLabels.ts:8
+#: src/features/factions/MembersPanel.tsx:102
 #: src/features/npcs/NpcsPage.tsx:63
 msgid "NPC"
 msgstr "NPC"
 
 #: src/app/sections.ts:65
+#: src/features/factions/MemberPicker.tsx:111
 msgid "NPCs"
 msgstr "NPCs"
 
-#: src/editor/Toolbar.tsx:51
+#: src/editor/Toolbar.tsx:64
 msgid "Numbered list"
 msgstr "Numbered list"
 
@@ -1111,7 +1194,7 @@ msgstr "Previous {singular}"
 msgid "Quests"
 msgstr "Quests"
 
-#: src/editor/Toolbar.tsx:57
+#: src/editor/Toolbar.tsx:70
 msgid "Quote"
 msgstr "Quote"
 
@@ -1138,6 +1221,20 @@ msgstr "Rarity"
 msgid "Referenced by"
 msgstr "Referenced by"
 
+#: src/features/factions/RelationsPanel.tsx:78
+msgid "Relation"
+msgstr "Relation"
+
+#. placeholder {0}: other.name
+#: src/features/factions/RelationsPanel.tsx:126
+msgid "Relation with {0}"
+msgstr "Relation with {0}"
+
+#: src/features/factions/RelationsPanel.tsx:108
+#: src/features/factions/RelationsPanel.tsx:109
+msgid "Relations"
+msgstr "Relations"
+
 #: src/components/section/ImageField.tsx:54
 #: src/features/npcs/NpcStatFields.tsx:146
 #: src/features/settings/FieldsTable.tsx:95
@@ -1145,6 +1242,11 @@ msgstr "Referenced by"
 #: src/features/settings/SystemsList.tsx:127
 msgid "Remove"
 msgstr "Remove"
+
+#. placeholder {0}: npc.name
+#: src/features/factions/MembersPanel.tsx:40
+msgid "Remove {0}"
+msgstr "Remove {0}"
 
 #. placeholder {0}: removing.name
 #: src/features/settings/SystemsList.tsx:125
@@ -1155,13 +1257,18 @@ msgstr "Remove {0}?"
 msgid "Remove {key}"
 msgstr "Remove {key}"
 
-#: src/features/npcs/ExtraBoxesEditor.tsx:110
+#: src/features/npcs/ExtraBoxesEditor.tsx:97
 msgid "Remove box {name}"
 msgstr "Remove box {name}"
 
 #: src/features/settings/FieldsTable.tsx:212
 msgid "Remove field {name}"
 msgstr "Remove field {name}"
+
+#. placeholder {0}: other.name
+#: src/features/factions/RelationsPanel.tsx:132
+msgid "Remove relation with {0}"
+msgstr "Remove relation with {0}"
 
 #. placeholder {0}: removing.name
 #: src/features/settings/SystemsList.tsx:131
@@ -1194,7 +1301,7 @@ msgstr "Reorder {0}"
 msgid "Reorder {name}"
 msgstr "Reorder {name}"
 
-#: src/features/npcs/ExtraBoxesEditor.tsx:61
+#: src/features/npcs/ExtraBoxesEditor.tsx:62
 msgid "Reorder box {name}"
 msgstr "Reorder box {name}"
 
@@ -1211,10 +1318,16 @@ msgstr "Restore {0}"
 msgid "Results"
 msgstr "Results"
 
+#: src/features/factions/MembersPanel.tsx:56
 #: src/features/settings/FieldsTable.tsx:88
 #: src/features/settings/FieldsTable.tsx:187
 msgid "Role"
 msgstr "Role"
+
+#. placeholder {0}: npc.name
+#: src/features/factions/MembersPanel.tsx:55
+msgid "Role of {0}"
+msgstr "Role of {0}"
 
 #: src/features/npcs/boxColors.ts:9
 msgid "Rose"
@@ -1236,7 +1349,7 @@ msgstr "Rules"
 msgid "Sage"
 msgstr "Sage"
 
-#: src/components/section/EntityForm.tsx:150
+#: src/components/section/EntityForm.tsx:157
 #: src/features/settings/SystemEditor.tsx:211
 msgid "Save"
 msgstr "Save"
@@ -1274,6 +1387,11 @@ msgstr "Search everything"
 #: src/features/search/SearchPalette.tsx:100
 msgid "Search names and descriptions across the campaign"
 msgstr "Search names and descriptions across the campaign"
+
+#: src/features/factions/MemberPicker.tsx:101
+#: src/features/factions/MemberPicker.tsx:102
+msgid "Search NPCs"
+msgstr "Search NPCs"
 
 #: src/components/Sidebar.tsx:14
 msgid "Sections"
@@ -1432,7 +1550,7 @@ msgstr "Trash"
 msgid "Type"
 msgstr "Type"
 
-#: src/editor/Toolbar.tsx:95
+#: src/editor/Toolbar.tsx:108
 msgid "type @ to link"
 msgstr "type @ to link"
 
@@ -1453,11 +1571,11 @@ msgstr "Unknown entity"
 msgid "Unlink {0}"
 msgstr "Unlink {0}"
 
-#: src/components/section/EntityForm.tsx:140
+#: src/components/section/EntityForm.tsx:147
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
-#: src/features/npcs/ExtraBoxesEditor.tsx:42
+#: src/features/npcs/ExtraBoxesEditor.tsx:43
 msgid "untitled"
 msgstr "untitled"
 
@@ -1465,6 +1583,7 @@ msgstr "untitled"
 msgid "Unused"
 msgstr "Unused"
 
+#: src/features/factions/FactionsPage.tsx:23
 #: src/features/items/ItemsPage.tsx:55
 #: src/features/notes/NotesPage.tsx:16
 #: src/features/npcs/NpcsPage.tsx:57
@@ -1579,8 +1698,8 @@ msgstr "Yes"
 msgid "Your campaign, kept in one place."
 msgstr "Your campaign, kept in one place."
 
-#: src/components/section/EntityForm.tsx:232
-#: src/components/section/EntityForm.tsx:241
+#: src/components/section/EntityForm.tsx:239
+#: src/components/section/EntityForm.tsx:248
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Your changes to this {singular} have not been saved."
 

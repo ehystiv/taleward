@@ -39,6 +39,7 @@ describe('opening an entity from anywhere', () => {
     ['rule', '/campaign/rules'],
     ['item', '/campaign/items'],
     ['spell', '/campaign/spells'],
+    ['faction', '/campaign/factions'],
   ])('navigates a %s to %s with ?open', async (type, path) => {
     installFakeCore({ entities: [noteBuilder({ id: 'e1', type, name: 'Target' })] });
     const { router } = await renderWithProviders('/campaign');
@@ -54,7 +55,7 @@ describe('opening an entity from anywhere', () => {
     expect(router.state.location.pathname).toBe(path);
   });
 
-  it.each<EntityType>(['quest', 'faction', 'journal'])(
+  it.each<EntityType>(['quest', 'journal'])(
     'stays put for a %s, which has no screen yet',
     async (type) => {
       installFakeCore();

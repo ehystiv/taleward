@@ -11,5 +11,6 @@ export function useTypeLabels(): Partial<Record<EntityType, string>> {
     spell: t`Weapon or spell`,
     note: t`Note`,
     rule: t`Rule`,
+    faction: t`Faction`,
   };
 }

@@ -185,3 +185,11 @@ export const placeBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
 
 export const ruleBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
   noteBuilder({ type: 'rule', name: 'Flanking', data: { type: 'rule' }, ...overrides });
+
+export const factionBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
+  noteBuilder({
+    type: 'faction',
+    name: 'Lantern Wardens',
+    data: { type: 'faction', color: 'blue', motto: '' },
+    ...overrides,
+  });

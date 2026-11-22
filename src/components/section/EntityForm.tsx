@@ -29,6 +29,8 @@ interface EntityFormProps {
   extras?: ReactNode;
   /** Type-specific state: its fields, validity and the `data` and `links` to save. */
   useTypeForm?: UseTypeForm;
+  /** Replaces the default create/update call, e.g. to create an NPC as a faction member. */
+  onSave?: (input: EntityInput) => Promise<unknown>;
   onClose: () => void;
 }
 
@@ -86,6 +88,7 @@ function FormBody({
   data,
   extras,
   useTypeForm,
+  onSave,
   entity,
   onClose,
 }: EntityFormProps & { entity: Entity | null }) {
@@ -123,7 +126,11 @@ function FormBody({
       links: typeForm?.value.links ?? entity?.links ?? [],
     };
     try {
-      await (entity ? update.mutateAsync({ id: entity.id, input }) : create.mutateAsync(input));
+      await (onSave
+        ? onSave(input)
+        : entity
+          ? update.mutateAsync({ id: entity.id, input })
+          : create.mutateAsync(input));
       onClose();
     } catch {
       // The mutation hooks already showed the error; keep the form open.
