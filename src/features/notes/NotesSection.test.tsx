@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../../bindings';
 import { folderBuilder, noteBuilder } from '../../test/builders';
+import { descriptionEditor, pasteText } from '../../test/editor';
 import { installFakeCore, type FakeCore } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
@@ -29,7 +30,7 @@ describe('notes: create, edit, duplicate, favorite', () => {
 
     click('New note');
     type(NAME, 'Smuggler tunnels');
-    type('Description', 'Under the docks.\nEntrance behind the net loft.');
+    pasteText(descriptionEditor(), 'Under the docks.\n\nEntrance behind the net loft.');
     click('Save');
 
     expect(await screen.findByRole('button', { name: 'Smuggler tunnels' })).toBeInTheDocument();

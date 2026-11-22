@@ -3,12 +3,12 @@ import { useBlocker } from '@tanstack/react-router';
 import { Check } from 'lucide-react';
 import { Switch } from 'radix-ui';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
-import type { EntityData, EntityInput, EntityLink, EntityType } from '../../bindings';
+import type { Doc, EntityData, EntityInput, EntityLink, EntityType } from '../../bindings';
 import type { Entity } from '../../features/entities/types';
 import { useCreateEntity, useEntity, useUpdateEntity } from '../../features/entities/api';
-import { docToText, textToDoc } from '../../features/entities/doc';
 import { useFolders } from '../../features/entities/folders';
 import { flattenFolders } from '../../features/entities/folderTree';
+import { RichTextEditor } from '../../editor/RichTextEditor';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { Modal } from '../Modal';
 import { ghostButton, goldButton, label, textInput } from '../styles';
@@ -50,7 +50,8 @@ interface Draft {
   folderId: string | null;
   favorite: boolean;
   imageAssetId: string | null;
-  description: string;
+  /** Compared by reference: only a user edit produces a new document. */
+  description: Doc | null;
 }
 
 const useNoTypeForm: UseTypeForm = () => null;
@@ -60,7 +61,7 @@ const draftOf = (entity: Entity | null, folderId: string | null): Draft => ({
   folderId: entity ? entity.folderId : folderId,
   favorite: entity?.favorite ?? false,
   imageAssetId: entity?.imageAssetId ?? null,
-  description: docToText(entity?.body),
+  description: entity?.body ?? null,
 });
 
 const sameDraft = (a: Draft, b: Draft) =>
@@ -117,7 +118,7 @@ function FormBody({
       imageAssetId: draft.imageAssetId,
       folderId: draft.folderId,
       favorite: draft.favorite,
-      body: draft.description.trim() === '' ? null : textToDoc(draft.description),
+      body: draft.description,
       data: typeForm?.value.data ?? entity?.data ?? data,
       links: typeForm?.value.links ?? entity?.links ?? [],
     };
@@ -213,13 +214,12 @@ function FormBody({
         </div>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <label htmlFor="entity-description" className={label}>{t`Description`}</label>
-            <textarea
-              id="entity-description"
-              rows={8}
-              className={textInput}
-              value={draft.description}
-              onChange={(e) => patch({ description: e.target.value })}
+            <span id="entity-description" className={label}>{t`Description`}</span>
+            <RichTextEditor
+              value={entity?.body ?? null}
+              labelledBy="entity-description"
+              excludeId={entity?.id}
+              onChange={(description) => patch({ description })}
             />
           </div>
           {extras}

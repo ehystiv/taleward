@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Backpack, ChevronRight, LayoutTemplate, Sparkles, Swords } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { GameSystem, StatField } from '../../bindings';
-import { DescriptionText } from '../../components/section/DescriptionText';
+import { RichText } from '../../editor/RichText';
 import { EntityImage } from '../../components/section/EntityImage';
 import { EntityLinkChip } from '../../components/section/EntityLinkChip';
 import type { Entity, EntitySummary } from '../entities/types';
@@ -224,7 +224,7 @@ export function NpcSheet({ npc, color }: { npc: Entity; color: string }) {
       </div>
       <div className="flex min-w-0 flex-col gap-4">
         <div className={colTitle}>{t`Description`}</div>
-        <DescriptionText doc={npc.body} />
+        <RichText doc={npc.body} />
         {data.extra_boxes.map((box) => (
           <div
             key={box.id}
