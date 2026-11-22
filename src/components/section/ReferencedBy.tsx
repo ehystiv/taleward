@@ -3,12 +3,9 @@ import type { CSSProperties } from 'react';
 import { sectionOfType } from '../../app/sections';
 import type { Backlink } from '../../bindings';
 import { useBacklinks } from '../../features/entities/api';
-import { useOpenEntity } from '../../features/entities/useOpenEntity';
+import { hasScreen, useOpenEntity } from '../../features/entities/useOpenEntity';
 import { ErrorAlert } from '../ErrorAlert';
 import { SheetTitle } from './SheetParts';
-
-// These types have no screen yet, so their names are plain text.
-const WITHOUT_SCREEN: Backlink['type'][] = ['quest', 'faction', 'journal'];
 
 function useKindLabel() {
   const { t } = useLingui();
@@ -70,7 +67,7 @@ export function ReferencedBy({ id }: { id: string }) {
                 className="flex items-center gap-2 rounded-sm px-2 py-1 hover:bg-active-bg"
               >
                 {Icon && <Icon aria-hidden="true" size={16} className="shrink-0 text-(--c)" />}
-                {WITHOUT_SCREEN.includes(source.type) ? (
+                {!hasScreen(source.type) ? (
                   <span className="min-w-0 break-words">{source.name}</span>
                 ) : (
                   <button
