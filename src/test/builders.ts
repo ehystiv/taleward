@@ -6,6 +6,7 @@ import type {
   SystemSummary,
   ExtraBox,
   NpcData_Serialize,
+  QuestData_Serialize,
   SpellKind,
   Entity_Serialize,
   EntitySummary_Serialize,
@@ -185,3 +186,22 @@ export const placeBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
 
 export const ruleBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
   noteBuilder({ type: 'rule', name: 'Flanking', data: { type: 'rule' }, ...overrides });
+
+export const questBuilder = (
+  data: Partial<QuestData_Serialize> = {},
+  overrides: Partial<Entity_Serialize> = {},
+) =>
+  noteBuilder({
+    type: 'quest',
+    name: 'Debts in Saltmarket',
+    data: {
+      type: 'quest',
+      category: 'main',
+      status: 'active',
+      objectives: [],
+      reward: '',
+      xp: null,
+      ...data,
+    },
+    ...overrides,
+  });

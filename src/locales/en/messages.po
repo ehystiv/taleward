@@ -8,7 +8,7 @@ msgstr ""
 "Language: en\n"
 
 #. placeholder {0}: e.name
-#: src/components/section/SectionPage.tsx:162
+#: src/components/section/SectionPage.tsx:179
 msgid "\"{0}\" moved to the Trash."
 msgstr "\"{0}\" moved to the Trash."
 
@@ -27,6 +27,11 @@ msgstr "\"{0}\" will be deleted for good. This can't be undone."
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
+#. placeholder {0}: quest.name
+#: src/features/quests/CompleteDialog.tsx:59
+msgid "{0} (continued)"
+msgstr "{0} (continued)"
+
 #. placeholder {0}: source.name
 #: src/features/settings/DuplicateDialog.tsx:21
 msgid "{0} (copy)"
@@ -44,7 +49,7 @@ msgstr "{0} fields"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:218
+#: src/components/section/SectionPage.tsx:251
 msgid "{0} is over {1}."
 msgstr "{0} is over {1}."
 
@@ -66,20 +71,25 @@ msgstr "{0} to fix before saving"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:227
+#: src/components/section/SectionPage.tsx:260
 msgid "{0} was dropped on {1}."
 msgstr "{0} was dropped on {1}."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:228
+#: src/components/section/SectionPage.tsx:261
 msgid "{0} was dropped."
 msgstr "{0} was dropped."
 
-#: src/components/section/SectionPage.tsx:286
+#. placeholder {0}: data.xp
+#: src/features/quests/QuestSheet.tsx:112
+msgid "{0} XP"
+msgstr "{0} XP"
+
+#: src/components/section/SectionPage.tsx:325
 msgid "{title} table"
 msgstr "{title} table"
 
-#: src/components/section/SectionToolbar.tsx:45
+#: src/components/section/SectionToolbar.tsx:54
 msgid "{total} total"
 msgstr "{total} total"
 
@@ -111,6 +121,10 @@ msgstr "Ability"
 msgid "Actions"
 msgstr "Actions"
 
+#: src/features/quests/useQuestLabels.ts:11
+msgid "Active"
+msgstr "Active"
+
 #: src/features/npcs/ExtraBoxesEditor.tsx:163
 msgid "Add box"
 msgstr "Add box"
@@ -119,12 +133,16 @@ msgstr "Add box"
 msgid "Add field"
 msgstr "Add field"
 
+#: src/features/quests/useQuestForm.tsx:141
+msgid "Add objective"
+msgstr "Add objective"
+
 #: src/features/settings/CampaignSystemPanel.tsx:101
 msgid "Added, empty until filled"
 msgstr "Added, empty until filled"
 
 #. placeholder {0}: folderName(key.slice('folder-after:'.length))
-#: src/components/section/SectionPage.tsx:205
+#: src/components/section/SectionPage.tsx:238
 msgid "after {0}"
 msgstr "after {0}"
 
@@ -134,7 +152,7 @@ msgstr "after {0}"
 msgid "All"
 msgstr "All"
 
-#: src/components/section/SectionPage.tsx:146
+#: src/components/section/SectionPage.tsx:163
 msgid "All {title}"
 msgstr "All {title}"
 
@@ -195,7 +213,7 @@ msgid "Back to game systems"
 msgstr "Back to game systems"
 
 #. placeholder {0}: folderName(key.slice('folder-before:'.length))
-#: src/components/section/SectionPage.tsx:203
+#: src/components/section/SectionPage.tsx:236
 msgid "before {0}"
 msgstr "before {0}"
 
@@ -203,7 +221,7 @@ msgstr "before {0}"
 msgid "Blue"
 msgstr "Blue"
 
-#: src/editor/Toolbar.tsx:27
+#: src/editor/Toolbar.tsx:40
 msgid "Bold"
 msgstr "Bold"
 
@@ -231,7 +249,7 @@ msgstr "Built-in"
 msgid "Built-in systems can't be changed. Duplicate it to make your own version."
 msgstr "Built-in systems can't be changed. Duplicate it to make your own version."
 
-#: src/editor/Toolbar.tsx:45
+#: src/editor/Toolbar.tsx:58
 msgid "Bullet list"
 msgstr "Bullet list"
 
@@ -253,13 +271,27 @@ msgstr "Campaigns that use it keep their own copy."
 
 #: src/components/ConfirmDialog.tsx:45
 #: src/components/section/CollectionDialog.tsx:88
-#: src/components/section/EntityForm.tsx:146
+#: src/components/section/EntityForm.tsx:151
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:59
+#: src/features/quests/CompleteDialog.tsx:38
 #: src/features/settings/CampaignSystemPanel.tsx:131
 #: src/features/settings/DuplicateDialog.tsx:50
 msgid "Cancel"
 msgstr "Cancel"
+
+#: src/features/quests/QuestsPage.tsx:81
+#: src/features/quests/useQuestForm.tsx:59
+msgid "Category"
+msgstr "Category"
+
+#: src/features/quests/ChainPanel.tsx:43
+msgid "Chain"
+msgstr "Chain"
+
+#: src/features/quests/QuestsPage.tsx:113
+msgid "Chains view"
+msgstr "Chains view"
 
 #: src/features/npcs/NpcStatFields.tsx:111
 msgid "Change in Settings"
@@ -298,11 +330,37 @@ msgstr "Color"
 msgid "Common"
 msgstr "Common"
 
+#: src/features/quests/useQuestLabels.ts:6
+msgid "Companion"
+msgstr "Companion"
+
+#: src/features/quests/QuestsPage.tsx:71
+msgid "Complete"
+msgstr "Complete"
+
+#. placeholder {0}: quest.name
+#: src/features/quests/CompleteDialog.tsx:34
+msgid "Complete \"{0}\""
+msgstr "Complete \"{0}\""
+
+#. placeholder {0}: quest.name
+#: src/features/quests/QuestsPage.tsx:66
+msgid "Complete {0}"
+msgstr "Complete {0}"
+
+#: src/features/quests/useQuestLabels.ts:11
+msgid "Completed"
+msgstr "Completed"
+
 #: src/features/spells/KindChip.tsx:25
 #: src/features/spells/SpellsPage.tsx:47
 #: src/features/spells/useSpellForm.tsx:106
 msgid "Concentration"
 msgstr "Concentration"
+
+#: src/features/quests/CompleteDialog.tsx:63
+msgid "Continue"
+msgstr "Continue"
 
 #: src/components/section/FolderTree.tsx:160
 #: src/components/section/MoveDialog.tsx:98
@@ -387,9 +445,10 @@ msgstr "Deleted entries stay here until you empty the Trash."
 msgid "Deleted entries will appear here so you can restore them."
 msgstr "Deleted entries will appear here so you can restore them."
 
-#: src/components/section/EntityForm.tsx:217
+#: src/components/section/EntityForm.tsx:222
 #: src/features/items/ItemSheet.tsx:38
 #: src/features/npcs/NpcSheet.tsx:226
+#: src/features/quests/QuestSheet.tsx:115
 msgid "Description"
 msgstr "Description"
 
@@ -397,17 +456,17 @@ msgstr "Description"
 msgid "Destination folder"
 msgstr "Destination folder"
 
-#: src/components/section/EntityForm.tsx:233
-#: src/components/section/EntityForm.tsx:242
+#: src/components/section/EntityForm.tsx:238
+#: src/components/section/EntityForm.tsx:247
 #: src/features/settings/SystemEditor.tsx:222
 msgid "Discard"
 msgstr "Discard"
 
-#: src/components/section/EntityForm.tsx:231
+#: src/components/section/EntityForm.tsx:236
 msgid "Discard changes?"
 msgstr "Discard changes?"
 
-#: src/components/section/EntityForm.tsx:240
+#: src/components/section/EntityForm.tsx:245
 #: src/features/settings/SystemEditor.tsx:220
 msgid "Discard unsaved changes?"
 msgstr "Discard unsaved changes?"
@@ -416,7 +475,11 @@ msgstr "Discard unsaved changes?"
 msgid "Dismiss message"
 msgstr "Dismiss message"
 
-#: src/components/section/SectionToolbar.tsx:90
+#: src/features/quests/CompleteDialog.tsx:51
+msgid "Done"
+msgstr "Done"
+
+#: src/components/section/SectionToolbar.tsx:110
 msgid "Drag cards to reorder"
 msgstr "Drag cards to reorder"
 
@@ -505,7 +568,7 @@ msgstr "Edit"
 msgid "Edit {0}"
 msgstr "Edit {0}"
 
-#: src/components/section/EntityForm.tsx:136
+#: src/components/section/EntityForm.tsx:141
 msgid "Edit {singular}"
 msgstr "Edit {singular}"
 
@@ -525,6 +588,10 @@ msgstr "Empty Trash"
 #: src/features/items/useItemForm.tsx:57
 msgid "Enter a number of 0 or more."
 msgstr "Enter a number of 0 or more."
+
+#: src/features/quests/useQuestForm.tsx:97
+msgid "Enter a whole number of 0 or more."
+msgstr "Enter a whole number of 0 or more."
 
 #: src/features/items/useItemForm.tsx:58
 msgid "Enter a whole number with a sign, like +2."
@@ -564,7 +631,11 @@ msgstr "Extra boxes"
 msgid "Factions"
 msgstr "Factions"
 
-#: src/components/section/EntityForm.tsx:203
+#: src/features/quests/useQuestLabels.ts:11
+msgid "Failed"
+msgstr "Failed"
+
+#: src/components/section/EntityForm.tsx:208
 #: src/components/section/EntityTable.tsx:38
 msgid "Favorite"
 msgstr "Favorite"
@@ -590,11 +661,12 @@ msgstr "Filter"
 msgid "Filter by type"
 msgstr "Filter by type"
 
-#: src/components/section/EntityForm.tsx:179
+#: src/components/section/EntityForm.tsx:184
 #: src/features/items/ItemsPage.tsx:54
 #: src/features/notes/NotesPage.tsx:15
 #: src/features/npcs/NpcsPage.tsx:56
 #: src/features/places/PlacesPage.tsx:15
+#: src/features/quests/QuestsPage.tsx:91
 #: src/features/rules/RulesPage.tsx:14
 #: src/features/spells/SpellsPage.tsx:51
 msgid "Folder"
@@ -614,7 +686,7 @@ msgstr "Folders"
 msgid "Format version 1 · <0>.taleward-system.json</0>"
 msgstr "Format version 1 · <0>.taleward-system.json</0>"
 
-#: src/editor/Toolbar.tsx:71
+#: src/editor/Toolbar.tsx:84
 msgid "Formatting"
 msgstr "Formatting"
 
@@ -652,7 +724,7 @@ msgstr "Gear"
 msgid "Green"
 msgstr "Green"
 
-#: src/components/section/SectionToolbar.tsx:65
+#: src/components/section/SectionToolbar.tsx:74
 msgid "Grid view"
 msgstr "Grid view"
 
@@ -661,7 +733,7 @@ msgstr "Grid view"
 msgid "Group"
 msgstr "Group"
 
-#: src/editor/Toolbar.tsx:39
+#: src/editor/Toolbar.tsx:52
 msgid "Heading"
 msgstr "Heading"
 
@@ -682,7 +754,7 @@ msgstr "Id"
 msgid "Idea"
 msgstr "Idea"
 
-#: src/components/section/EntityForm.tsx:208
+#: src/components/section/EntityForm.tsx:213
 msgid "Image"
 msgstr "Image"
 
@@ -733,7 +805,7 @@ msgstr "Init {init}"
 msgid "Initiative"
 msgstr "Initiative"
 
-#: src/editor/Toolbar.tsx:33
+#: src/editor/Toolbar.tsx:46
 msgid "Italic"
 msgstr "Italic"
 
@@ -754,7 +826,7 @@ msgstr "Items"
 msgid "Journal"
 msgstr "Journal"
 
-#: src/components/section/EntityForm.tsx:243
+#: src/components/section/EntityForm.tsx:248
 msgid "Keep editing"
 msgstr "Keep editing"
 
@@ -810,7 +882,7 @@ msgid "Link a weapon"
 msgstr "Link a weapon"
 
 #: src/editor/MentionPopup.tsx:120
-#: src/editor/Toolbar.tsx:89
+#: src/editor/Toolbar.tsx:102
 msgid "Link an entity"
 msgstr "Link an entity"
 
@@ -826,7 +898,11 @@ msgstr "Location"
 msgid "Magenta"
 msgstr "Magenta"
 
-#: src/components/section/SectionToolbar.tsx:93
+#: src/features/quests/useQuestLabels.ts:6
+msgid "Main"
+msgstr "Main"
+
+#: src/components/section/SectionToolbar.tsx:113
 msgid "Manual order"
 msgstr "Manual order"
 
@@ -834,7 +910,7 @@ msgstr "Manual order"
 msgid "Map Mode"
 msgstr "Map Mode"
 
-#: src/components/section/SectionToolbar.tsx:100
+#: src/components/section/SectionToolbar.tsx:120
 msgid "Matches open the folders that hold them."
 msgstr "Matches open the folders that hold them."
 
@@ -875,19 +951,19 @@ msgid "Moving {0}"
 msgstr "Moving {0}"
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:230
+#: src/components/section/SectionPage.tsx:263
 msgid "Moving {0} was cancelled."
 msgstr "Moving {0} was cancelled."
 
-#: src/components/section/EntityForm.tsx:163
+#: src/components/section/EntityForm.tsx:168
 #: src/components/section/EntityTable.tsx:32
 #: src/features/settings/DuplicateDialog.tsx:58
 #: src/features/settings/SystemEditor.tsx:126
 msgid "Name"
 msgstr "Name"
 
-#: src/components/section/EntityForm.tsx:136
-#: src/components/section/SectionPage.tsx:295
+#: src/components/section/EntityForm.tsx:141
+#: src/components/section/SectionPage.tsx:335
 msgid "New {singular}"
 msgstr "New {singular}"
 
@@ -902,6 +978,14 @@ msgstr "New campaign"
 msgid "New folder"
 msgstr "New folder"
 
+#: src/features/quests/ChainPanel.tsx:55
+msgid "New sub-quest"
+msgstr "New sub-quest"
+
+#: src/features/quests/ChainPanel.tsx:45
+msgid "Next"
+msgstr "Next"
+
 #: src/components/section/EntityModal.tsx:87
 msgid "Next {singular}"
 msgstr "Next {singular}"
@@ -910,7 +994,7 @@ msgstr "Next {singular}"
 msgid "No"
 msgstr "No"
 
-#: src/components/section/SectionPage.tsx:271
+#: src/components/section/SectionPage.tsx:310
 msgid "No {title} match your search."
 msgstr "No {title} match your search."
 
@@ -922,11 +1006,15 @@ msgstr "No campaign found in this folder. Choose the folder that holds campaign.
 msgid "No campaign is open."
 msgstr "No campaign is open."
 
+#: src/features/quests/ChainsView.tsx:44
+msgid "No chains yet. Continue a quest or add a sub-quest to start one."
+msgstr "No chains yet. Continue a quest or add a sub-quest to start one."
+
 #: src/app/sections.ts:75
 msgid "No factions yet."
 msgstr "No factions yet."
 
-#: src/components/section/EntityForm.tsx:186
+#: src/components/section/EntityForm.tsx:191
 msgid "No folder"
 msgstr "No folder"
 
@@ -1032,9 +1120,20 @@ msgstr "NPC"
 msgid "NPCs"
 msgstr "NPCs"
 
-#: src/editor/Toolbar.tsx:51
+#: src/editor/Toolbar.tsx:64
 msgid "Numbered list"
 msgstr "Numbered list"
+
+#. placeholder {0}: index + 1
+#: src/features/quests/useQuestForm.tsx:113
+msgid "Objective {0}"
+msgstr "Objective {0}"
+
+#: src/features/quests/QuestSheet.tsx:76
+#: src/features/quests/QuestsPage.tsx:84
+#: src/features/quests/useQuestForm.tsx:105
+msgid "Objectives"
+msgstr "Objectives"
 
 #: src/features/campaign/errors.ts:29
 msgid "Only entries in the Trash can be deleted for good."
@@ -1048,7 +1147,7 @@ msgstr "Open"
 msgid "Open a campaign"
 msgstr "Open a campaign"
 
-#: src/components/section/SectionToolbar.tsx:84
+#: src/components/section/SectionToolbar.tsx:104
 msgid "Open a single folder to reorder by hand."
 msgstr "Open a single folder to reorder by hand."
 
@@ -1078,12 +1177,16 @@ msgstr "Other stats"
 msgid "Other…"
 msgstr "Other…"
 
+#: src/features/quests/ChainPanel.tsx:46
+msgid "Parent quest"
+msgstr "Parent quest"
+
 #: src/features/start/OpenCampaignPanel.tsx:27
 msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:211
+#: src/components/section/SectionPage.tsx:244
 msgid "Picked up {0}."
 msgstr "Picked up {0}."
 
@@ -1103,15 +1206,31 @@ msgstr "Places"
 msgid "PNG, JPG, WebP or GIF. Stored inside the campaign folder."
 msgstr "PNG, JPG, WebP or GIF. Stored inside the campaign folder."
 
+#: src/features/quests/ChainPanel.tsx:44
+msgid "Previous"
+msgstr "Previous"
+
 #: src/components/section/EntityModal.tsx:78
 msgid "Previous {singular}"
 msgstr "Previous {singular}"
+
+#: src/features/quests/QuestsPage.tsx:99
+msgid "quest"
+msgstr "quest"
+
+#: src/editor/typeLabels.ts:14
+msgid "Quest"
+msgstr "Quest"
+
+#: src/features/quests/ChainsView.tsx:49
+msgid "Quest chains"
+msgstr "Quest chains"
 
 #: src/app/sections.ts:47
 msgid "Quests"
 msgstr "Quests"
 
-#: src/editor/Toolbar.tsx:57
+#: src/editor/Toolbar.tsx:70
 msgid "Quote"
 msgstr "Quote"
 
@@ -1163,6 +1282,11 @@ msgstr "Remove box {name}"
 msgid "Remove field {name}"
 msgstr "Remove field {name}"
 
+#. placeholder {0}: index + 1
+#: src/features/quests/useQuestForm.tsx:125
+msgid "Remove objective {0}"
+msgstr "Remove objective {0}"
+
 #. placeholder {0}: removing.name
 #: src/features/settings/SystemsList.tsx:131
 msgid "Removed {0}"
@@ -1211,6 +1335,11 @@ msgstr "Restore {0}"
 msgid "Results"
 msgstr "Results"
 
+#: src/features/quests/QuestSheet.tsx:108
+#: src/features/quests/useQuestForm.tsx:74
+msgid "Reward"
+msgstr "Reward"
+
 #: src/features/settings/FieldsTable.tsx:88
 #: src/features/settings/FieldsTable.tsx:187
 msgid "Role"
@@ -1236,7 +1365,7 @@ msgstr "Rules"
 msgid "Sage"
 msgstr "Sage"
 
-#: src/components/section/EntityForm.tsx:150
+#: src/components/section/EntityForm.tsx:155
 #: src/features/settings/SystemEditor.tsx:211
 msgid "Save"
 msgstr "Save"
@@ -1250,8 +1379,8 @@ msgstr "Saved {0}"
 msgid "Search"
 msgstr "Search"
 
-#: src/components/section/SectionToolbar.tsx:52
-#: src/components/section/SectionToolbar.tsx:53
+#: src/components/section/SectionToolbar.tsx:61
+#: src/components/section/SectionToolbar.tsx:62
 msgid "Search {title}"
 msgstr "Search {title}"
 
@@ -1300,6 +1429,10 @@ msgstr "Settings pages"
 msgid "SHA-256 of the file contents"
 msgstr "SHA-256 of the file contents"
 
+#: src/features/quests/useQuestLabels.ts:6
+msgid "Side"
+msgstr "Side"
+
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:31
 msgid "Some values are not valid: {0}"
@@ -1325,9 +1458,27 @@ msgstr "Spell"
 msgid "Spells"
 msgstr "Spells"
 
+#: src/features/quests/CompleteDialog.tsx:65
+msgid "Start the next quest in this chain."
+msgstr "Start the next quest in this chain."
+
 #: src/features/npcs/NpcStatFields.tsx:100
 msgid "Stats"
 msgstr "Stats"
+
+#: src/features/quests/QuestSheet.tsx:54
+#: src/features/quests/QuestsPage.tsx:109
+msgid "Status"
+msgstr "Status"
+
+#: src/features/quests/ChainPanel.tsx:51
+msgid "Sub-quests"
+msgstr "Sub-quests"
+
+#. placeholder {0}: quest.name
+#: src/features/quests/ChainsView.tsx:64
+msgid "Sub-quests of {0}"
+msgstr "Sub-quests of {0}"
 
 #: src/features/settings/CampaignSystemPanel.tsx:128
 msgid "Switch"
@@ -1361,7 +1512,7 @@ msgstr "System editor · {0}"
 msgid "System fields"
 msgstr "System fields"
 
-#: src/components/section/SectionToolbar.tsx:74
+#: src/components/section/SectionToolbar.tsx:83
 msgid "Table view"
 msgstr "Table view"
 
@@ -1385,6 +1536,10 @@ msgstr "Text"
 #: src/components/section/FolderTree.tsx:169
 msgid "The folder \"{0}\" will be deleted. Folders that still hold entries cannot be deleted."
 msgstr "The folder \"{0}\" will be deleted. Folders that still hold entries cannot be deleted."
+
+#: src/features/quests/CompleteDialog.tsx:53
+msgid "The story ends here."
+msgstr "The story ends here."
 
 #: src/features/trash/TrashPage.tsx:73
 msgid "The Trash is empty."
@@ -1414,7 +1569,7 @@ msgstr "This kind of entry is not available yet."
 msgid "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 msgstr "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 
-#: src/components/section/SectionPage.tsx:254
+#: src/components/section/SectionPage.tsx:292
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 
@@ -1432,7 +1587,7 @@ msgstr "Trash"
 msgid "Type"
 msgstr "Type"
 
-#: src/editor/Toolbar.tsx:95
+#: src/editor/Toolbar.tsx:108
 msgid "type @ to link"
 msgstr "type @ to link"
 
@@ -1453,7 +1608,7 @@ msgstr "Unknown entity"
 msgid "Unlink {0}"
 msgstr "Unlink {0}"
 
-#: src/components/section/EntityForm.tsx:140
+#: src/components/section/EntityForm.tsx:145
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
@@ -1469,6 +1624,7 @@ msgstr "Unused"
 #: src/features/notes/NotesPage.tsx:16
 #: src/features/npcs/NpcsPage.tsx:57
 #: src/features/places/PlacesPage.tsx:16
+#: src/features/quests/QuestsPage.tsx:92
 #: src/features/rules/RulesPage.tsx:17
 #: src/features/spells/SpellsPage.tsx:52
 msgid "Updated"
@@ -1528,7 +1684,7 @@ msgstr "Version"
 msgid "Very rare"
 msgstr "Very rare"
 
-#: src/components/section/SectionToolbar.tsx:59
+#: src/components/section/SectionToolbar.tsx:68
 msgid "View"
 msgstr "View"
 
@@ -1570,6 +1726,11 @@ msgstr "Write a spell as free text"
 msgid "Write an attack as free text"
 msgstr "Write an attack as free text"
 
+#: src/features/quests/QuestsPage.tsx:87
+#: src/features/quests/useQuestForm.tsx:84
+msgid "XP"
+msgstr "XP"
+
 #: src/features/npcs/useStatText.ts:9
 #: src/features/spells/SpellsPage.tsx:49
 msgid "Yes"
@@ -1579,8 +1740,8 @@ msgstr "Yes"
 msgid "Your campaign, kept in one place."
 msgstr "Your campaign, kept in one place."
 
-#: src/components/section/EntityForm.tsx:232
-#: src/components/section/EntityForm.tsx:241
+#: src/components/section/EntityForm.tsx:237
+#: src/components/section/EntityForm.tsx:246
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Your changes to this {singular} have not been saved."
 

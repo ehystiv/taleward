@@ -4,7 +4,15 @@ import { entitiesQuery, useTrash } from '../features/entities/api';
 import type { EntitySummary } from '../features/entities/types';
 
 /** Types a description can link to: the ones with a section screen. */
-export const MENTION_TYPES: EntityType[] = ['npc', 'place', 'item', 'spell', 'note', 'rule'];
+export const MENTION_TYPES: EntityType[] = [
+  'npc',
+  'place',
+  'item',
+  'spell',
+  'note',
+  'rule',
+  'quest',
+];
 
 /** Live entities of every linkable type, from the query cache. */
 export function useMentionTargets(): EntitySummary[] {

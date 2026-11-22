@@ -29,6 +29,8 @@ interface EntityFormProps {
   extras?: ReactNode;
   /** Type-specific state: its fields, validity and the `data` and `links` to save. */
   useTypeForm?: UseTypeForm;
+  /** Replaces the plain create when saving a new entity, e.g. to link it to a parent. */
+  createWith?: (input: EntityInput) => Promise<unknown>;
   onClose: () => void;
 }
 
@@ -86,6 +88,7 @@ function FormBody({
   data,
   extras,
   useTypeForm,
+  createWith,
   entity,
   onClose,
 }: EntityFormProps & { entity: Entity | null }) {
@@ -123,7 +126,9 @@ function FormBody({
       links: typeForm?.value.links ?? entity?.links ?? [],
     };
     try {
-      await (entity ? update.mutateAsync({ id: entity.id, input }) : create.mutateAsync(input));
+      await (entity
+        ? update.mutateAsync({ id: entity.id, input })
+        : (createWith ?? create.mutateAsync)(input));
       onClose();
     } catch {
       // The mutation hooks already showed the error; keep the form open.

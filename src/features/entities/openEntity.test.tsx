@@ -54,7 +54,7 @@ describe('opening an entity from anywhere', () => {
     expect(router.state.location.pathname).toBe(path);
   });
 
-  it.each<EntityType>(['quest', 'faction', 'journal'])(
+  it.each<EntityType>(['faction', 'journal'])(
     'stays put for a %s, which has no screen yet',
     async (type) => {
       installFakeCore();

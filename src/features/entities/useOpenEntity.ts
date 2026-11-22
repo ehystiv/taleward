@@ -3,7 +3,7 @@ import type { EntityType } from '../../bindings';
 import { sectionOfType } from '../../app/sections';
 
 // These types have no section screen yet (milestones 4 and 5), so there is nothing to open.
-const WITHOUT_SCREEN: EntityType[] = ['quest', 'faction', 'journal'];
+const WITHOUT_SCREEN: EntityType[] = ['faction', 'journal'];
 
 /** Whether entities of this type have a sheet that can be opened. */
 export const hasScreen = (type: EntityType) => !WITHOUT_SCREEN.includes(type);

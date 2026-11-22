@@ -22,6 +22,8 @@ export interface FakeCore {
   system: GameSystem_Serialize;
   /** Paths the next `importImages` call reports as already in the Collection. */
   knownPaths: Set<string>;
+  /** Chain and sub-quest links, kept apart from `entity.links` as in the core. */
+  questLinks: { from: string; to: string; kind: 'follows' | 'sub_quest_of' }[];
   /** Systems by origin. */
   builtIn: GameSystem_Serialize[];
   library: GameSystem_Serialize[];
@@ -36,6 +38,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     entities: [],
     folders: [],
     backlinks: {},
+    questLinks: [],
     assets: [],
     knownPaths: new Set(),
     builtIn: [genericSystem],
@@ -52,6 +55,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     ],
     broken: core.broken,
   });
+  const { questLinks } = core;
   const find = (id: string) => core.entities.find((e) => e.id === id);
   const live = (type: string) => core.entities.filter((e) => e.type === type && !e.deletedAt);
   const fromInput = (input: EntityInput_Deserialize, base: Partial<Entity_Serialize>) =>
@@ -159,6 +163,89 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     const count = core.entities.filter((e) => e.deletedAt).length;
     core.entities = core.entities.filter((e) => !e.deletedAt);
     return Promise.resolve(count);
+  });
+
+  const patchQuest = (id: string, changes: Record<string, unknown>) => {
+    const data = find(id)!.data;
+    return replace(id, { data: { ...data, ...changes } as Entity_Serialize['data'] });
+  };
+  const linked = (id: string, kind: string, side: 'from' | 'to') =>
+    questLinks
+      .filter((l) => l.kind === kind && l[side === 'from' ? 'to' : 'from'] === id)
+      .map((l) => find(l[side])!)
+      .filter((e) => !e.deletedAt)
+      .map(summaryOf);
+  const createQuest = (
+    input: EntityInput_Deserialize,
+    from: string,
+    kind: 'follows' | 'sub_quest_of',
+  ) => {
+    const entity = fromInput(input, {});
+    core.entities.push(entity);
+    questLinks.push({ from: entity.id, to: from, kind });
+    return entity;
+  };
+  vi.mocked(commands.setQuestStatus).mockImplementation((id, status) => patchQuest(id, { status }));
+  vi.mocked(commands.toggleObjective).mockImplementation((id, objectiveId) => {
+    const data = find(id)!.data as { objectives: { id: string; done: boolean }[] };
+    const objectives = data.objectives.map((o) =>
+      o.id === objectiveId ? { ...o, done: !o.done } : o,
+    );
+    return patchQuest(id, { objectives });
+  });
+  vi.mocked(commands.completeQuest).mockImplementation(async (id, nextName) => {
+    const done = await patchQuest(id, { status: 'completed' });
+    if (nextName === null) return null;
+    const { category } = done.data as { category: string };
+    const next = noteBuilder({
+      type: 'quest',
+      name: nextName,
+      folderId: done.folderId,
+      data: {
+        type: 'quest',
+        category,
+        status: 'active',
+        objectives: [],
+        reward: '',
+        xp: null,
+      } as Entity_Serialize['data'],
+    });
+    core.entities.push(next);
+    questLinks.push({ from: next.id, to: id, kind: 'follows' });
+    return next;
+  });
+  vi.mocked(commands.createSubQuest).mockImplementation((parentId, input) =>
+    Promise.resolve(createQuest(input, parentId, 'sub_quest_of')),
+  );
+  vi.mocked(commands.questChain).mockImplementation((id) =>
+    Promise.resolve({
+      previous: linked(id, 'follows', 'to'),
+      next: linked(id, 'follows', 'from'),
+      parent: linked(id, 'sub_quest_of', 'to')[0] ?? null,
+      subQuests: linked(id, 'sub_quest_of', 'from'),
+    }),
+  );
+  vi.mocked(commands.questChains).mockImplementation(() => {
+    const isSub = (id: string) =>
+      questLinks.some((l) => l.kind === 'sub_quest_of' && l.from === id);
+    const follows = (id: string) => questLinks.some((l) => l.kind === 'follows' && l.from === id);
+    const hasChain = (e: Entity_Serialize) =>
+      follows(e.id) ||
+      linked(e.id, 'follows', 'from').length > 0 ||
+      linked(e.id, 'sub_quest_of', 'from').length > 0;
+    const heads = live('quest').filter((e) => !isSub(e.id) && !follows(e.id) && hasChain(e));
+    const walk = (e: Entity_Serialize): Entity_Serialize[] => {
+      const next = linked(e.id, 'follows', 'from')[0];
+      return [e, ...(next ? walk(find(next.id)!) : [])];
+    };
+    return Promise.resolve(
+      heads.map((head) => ({
+        quests: walk(head).map((quest) => ({
+          quest: summaryOf(quest),
+          subQuests: linked(quest.id, 'sub_quest_of', 'from'),
+        })),
+      })),
+    );
   });
 
   vi.mocked(commands.listFolders).mockImplementation((scope) =>

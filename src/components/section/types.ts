@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { EntityInput } from '../../bindings';
 import type { Entity, EntitySummary } from '../../features/entities/types';
 
 /** What the section UI can do to an entity; every callback acts on the summary it was given. */
@@ -20,3 +21,12 @@ export interface TableColumn {
 }
 
 export type RenderSheet = (entity: Entity) => ReactNode;
+
+/** What a section's own sheet, cards and views can ask of the section page. */
+export interface SectionApi {
+  /** Shows the entity's sheet, whatever filter was hiding it. */
+  open: (id: string) => void;
+  edit: (id: string) => void;
+  /** Opens the new-entity form; `createWith` replaces the plain create. */
+  create: (createWith?: (input: EntityInput) => Promise<unknown>) => void;
+}
