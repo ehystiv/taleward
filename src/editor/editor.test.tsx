@@ -137,6 +137,16 @@ describe('@ popup', () => {
     );
   });
 
+  it('opens from the toolbar button right after a word', async () => {
+    await openNewNote();
+    pasteText(descriptionEditor(), 'Meet');
+
+    click('Link an entity');
+
+    expect(await screen.findByRole('listbox', { name: 'Link an entity' })).toBeInTheDocument();
+    expect(descriptionEditor()).toHaveTextContent('Meet @');
+  });
+
   it('closes on Esc without inserting', async () => {
     await openNewNote();
     pasteText(descriptionEditor(), 'Meet @lan');

@@ -19,6 +19,19 @@ interface Tool {
   run: (editor: Editor) => void;
 }
 
+/** Inserts "@", preceded by a space when needed: the popup only opens on "@" after a space. */
+function insertTrigger(editor: Editor) {
+  const { $from } = editor.state.selection;
+  const before = $from.parent.textBetween(
+    Math.max(0, $from.parentOffset - 1),
+    $from.parentOffset,
+    '',
+    ' ',
+  );
+  const trigger = before === '' || /\s/.test(before) ? '@' : ' @';
+  editor.chain().focus().insertContent(trigger).run();
+}
+
 /** Formatting buttons; the "@" button inserts the trigger character, which opens the popup. */
 export function Toolbar({ editor }: { editor: Editor }) {
   const { t } = useLingui();
@@ -88,7 +101,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
         type="button"
         aria-label={t`Link an entity`}
         className={iconButton}
-        onClick={() => editor.chain().focus().insertContent('@').run()}
+        onClick={() => insertTrigger(editor)}
       >
         <AtSign aria-hidden="true" size={16} />
       </button>
