@@ -22,6 +22,11 @@ msgstr "«{0}» ripristinata."
 msgid "\"{0}\" will be deleted for good. This can't be undone."
 msgstr "«{0}» verrà eliminata per sempre. L'operazione non può essere annullata."
 
+#. placeholder {0}: hits.length
+#: src/features/search/SearchPalette.tsx:92
+msgid "{0, plural, one {# result} other {# results}}"
+msgstr "{0, plural, one {# risultato} other {# risultati}}"
+
 #. placeholder {0}: source.name
 #: src/features/settings/DuplicateDialog.tsx:21
 msgid "{0} (copy)"
@@ -610,7 +615,7 @@ msgstr "Sistema di gioco: {0}"
 msgid "Game systems"
 msgstr "Sistemi di gioco"
 
-#: src/components/section/ReferencedBy.tsx:20
+#: src/components/section/ReferencedBy.tsx:17
 msgid "gear"
 msgstr "equipaggiamento"
 
@@ -759,7 +764,7 @@ msgstr "Licenza"
 msgid "License identifier"
 msgstr "Identificatore della licenza"
 
-#: src/components/section/ReferencedBy.tsx:24
+#: src/components/section/ReferencedBy.tsx:21
 msgid "link"
 msgstr "collegamento"
 
@@ -795,7 +800,7 @@ msgstr "Modalità mappa"
 msgid "Matches open the folders that hold them."
 msgstr "I risultati aprono le cartelle che li contengono."
 
-#: src/components/section/ReferencedBy.tsx:18
+#: src/components/section/ReferencedBy.tsx:15
 msgid "mention"
 msgstr "menzione"
 
@@ -911,6 +916,10 @@ msgstr "Nessuna voce di diario per ora."
 msgid "No maps yet."
 msgstr "Nessuna mappa per ora."
 
+#: src/features/search/SearchPalette.tsx:103
+msgid "No matches"
+msgstr "Nessun risultato"
+
 #: src/app/sections.ts:111
 msgid "No notes yet."
 msgstr "Nessuna nota per ora."
@@ -955,7 +964,7 @@ msgstr "Non viene eliminato nulla: i valori dei campi che il nuovo sistema non h
 msgid "Nothing linked yet."
 msgstr "Ancora nulla di collegato."
 
-#: src/components/section/ReferencedBy.tsx:59
+#: src/components/section/ReferencedBy.tsx:56
 msgid "Nothing links here yet. Type @ in any description to link it."
 msgstr "Nessun collegamento per ora. Scrivi @ in una descrizione per collegarlo."
 
@@ -991,7 +1000,7 @@ msgstr "Apri una campagna"
 msgid "Open a single folder to reorder by hand."
 msgstr "Apri una sola cartella per riordinare a mano."
 
-#: src/components/Header.tsx:33
+#: src/components/Header.tsx:36
 msgid "Open campaign"
 msgstr "Apri campagna"
 
@@ -1063,7 +1072,7 @@ msgstr "Raro"
 msgid "Rarity"
 msgstr "Rarità"
 
-#: src/components/section/ReferencedBy.tsx:55
+#: src/components/section/ReferencedBy.tsx:52
 msgid "Referenced by"
 msgstr "Citato da"
 
@@ -1136,6 +1145,10 @@ msgstr "Ripristina"
 msgid "Restore {0}"
 msgstr "Ripristina {0}"
 
+#: src/features/search/SearchPalette.tsx:105
+msgid "Results"
+msgstr "Risultati"
+
 #: src/features/settings/FieldsTable.tsx:88
 #: src/features/settings/FieldsTable.tsx:187
 msgid "Role"
@@ -1167,6 +1180,10 @@ msgstr "Salva"
 msgid "Saved {0}"
 msgstr "Salvato {0}"
 
+#: src/features/search/SearchButton.tsx:18
+msgid "Search"
+msgstr "Cerca"
+
 #: src/components/section/SectionToolbar.tsx:52
 #: src/components/section/SectionToolbar.tsx:53
 msgid "Search {title}"
@@ -1182,6 +1199,16 @@ msgstr "Cerca per nome del file"
 msgid "Search by name"
 msgstr "Cerca per nome"
 
+#: src/features/search/SearchButton.tsx:13
+#: src/features/search/SearchPalette.tsx:73
+#: src/features/search/SearchPalette.tsx:82
+msgid "Search everything"
+msgstr "Cerca ovunque"
+
+#: src/features/search/SearchPalette.tsx:99
+msgid "Search names and descriptions across the campaign"
+msgstr "Cerca nomi e descrizioni in tutta la campagna"
+
 #: src/components/Sidebar.tsx:14
 msgid "Sections"
 msgstr "Sezioni"
@@ -1194,7 +1221,7 @@ msgstr "Seleziona un'immagine."
 msgid "Sets the NPC stat fields."
 msgstr "Imposta i campi delle statistiche degli PNG."
 
-#: src/components/Header.tsx:41
+#: src/components/Header.tsx:44
 #: src/features/settings/SettingsLayout.tsx:17
 msgid "Settings"
 msgstr "Impostazioni"
@@ -1219,7 +1246,7 @@ msgstr "Alcuni valori non sono validi: {0}"
 msgid "Something went wrong: {0}"
 msgstr "Qualcosa è andato storto: {0}"
 
-#: src/components/section/ReferencedBy.tsx:22
+#: src/components/section/ReferencedBy.tsx:19
 msgid "spell"
 msgstr "incantesimo"
 

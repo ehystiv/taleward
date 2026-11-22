@@ -22,6 +22,11 @@ msgstr "\"{0}\" restored."
 msgid "\"{0}\" will be deleted for good. This can't be undone."
 msgstr "\"{0}\" will be deleted for good. This can't be undone."
 
+#. placeholder {0}: hits.length
+#: src/features/search/SearchPalette.tsx:92
+msgid "{0, plural, one {# result} other {# results}}"
+msgstr "{0, plural, one {# result} other {# results}}"
+
 #. placeholder {0}: source.name
 #: src/features/settings/DuplicateDialog.tsx:21
 msgid "{0} (copy)"
@@ -610,7 +615,7 @@ msgstr "Game system: {0}"
 msgid "Game systems"
 msgstr "Game systems"
 
-#: src/components/section/ReferencedBy.tsx:20
+#: src/components/section/ReferencedBy.tsx:17
 msgid "gear"
 msgstr "gear"
 
@@ -759,7 +764,7 @@ msgstr "License"
 msgid "License identifier"
 msgstr "License identifier"
 
-#: src/components/section/ReferencedBy.tsx:24
+#: src/components/section/ReferencedBy.tsx:21
 msgid "link"
 msgstr "link"
 
@@ -795,7 +800,7 @@ msgstr "Map Mode"
 msgid "Matches open the folders that hold them."
 msgstr "Matches open the folders that hold them."
 
-#: src/components/section/ReferencedBy.tsx:18
+#: src/components/section/ReferencedBy.tsx:15
 msgid "mention"
 msgstr "mention"
 
@@ -911,6 +916,10 @@ msgstr "No journal entries yet."
 msgid "No maps yet."
 msgstr "No maps yet."
 
+#: src/features/search/SearchPalette.tsx:103
+msgid "No matches"
+msgstr "No matches"
+
 #: src/app/sections.ts:111
 msgid "No notes yet."
 msgstr "No notes yet."
@@ -955,7 +964,7 @@ msgstr "Nothing is deleted: values for fields the new system doesn't have stay o
 msgid "Nothing linked yet."
 msgstr "Nothing linked yet."
 
-#: src/components/section/ReferencedBy.tsx:59
+#: src/components/section/ReferencedBy.tsx:56
 msgid "Nothing links here yet. Type @ in any description to link it."
 msgstr "Nothing links here yet. Type @ in any description to link it."
 
@@ -991,7 +1000,7 @@ msgstr "Open a campaign"
 msgid "Open a single folder to reorder by hand."
 msgstr "Open a single folder to reorder by hand."
 
-#: src/components/Header.tsx:33
+#: src/components/Header.tsx:36
 msgid "Open campaign"
 msgstr "Open campaign"
 
@@ -1063,7 +1072,7 @@ msgstr "Rare"
 msgid "Rarity"
 msgstr "Rarity"
 
-#: src/components/section/ReferencedBy.tsx:55
+#: src/components/section/ReferencedBy.tsx:52
 msgid "Referenced by"
 msgstr "Referenced by"
 
@@ -1136,6 +1145,10 @@ msgstr "Restore"
 msgid "Restore {0}"
 msgstr "Restore {0}"
 
+#: src/features/search/SearchPalette.tsx:105
+msgid "Results"
+msgstr "Results"
+
 #: src/features/settings/FieldsTable.tsx:88
 #: src/features/settings/FieldsTable.tsx:187
 msgid "Role"
@@ -1167,6 +1180,10 @@ msgstr "Save"
 msgid "Saved {0}"
 msgstr "Saved {0}"
 
+#: src/features/search/SearchButton.tsx:18
+msgid "Search"
+msgstr "Search"
+
 #: src/components/section/SectionToolbar.tsx:52
 #: src/components/section/SectionToolbar.tsx:53
 msgid "Search {title}"
@@ -1182,6 +1199,16 @@ msgstr "Search by file name"
 msgid "Search by name"
 msgstr "Search by name"
 
+#: src/features/search/SearchButton.tsx:13
+#: src/features/search/SearchPalette.tsx:73
+#: src/features/search/SearchPalette.tsx:82
+msgid "Search everything"
+msgstr "Search everything"
+
+#: src/features/search/SearchPalette.tsx:99
+msgid "Search names and descriptions across the campaign"
+msgstr "Search names and descriptions across the campaign"
+
 #: src/components/Sidebar.tsx:14
 msgid "Sections"
 msgstr "Sections"
@@ -1194,7 +1221,7 @@ msgstr "Select an image."
 msgid "Sets the NPC stat fields."
 msgstr "Sets the NPC stat fields."
 
-#: src/components/Header.tsx:41
+#: src/components/Header.tsx:44
 #: src/features/settings/SettingsLayout.tsx:17
 msgid "Settings"
 msgstr "Settings"
@@ -1219,7 +1246,7 @@ msgstr "Some values are not valid: {0}"
 msgid "Something went wrong: {0}"
 msgstr "Something went wrong: {0}"
 
-#: src/components/section/ReferencedBy.tsx:22
+#: src/components/section/ReferencedBy.tsx:19
 msgid "spell"
 msgstr "spell"
 
