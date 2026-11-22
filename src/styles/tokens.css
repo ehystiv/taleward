@@ -48,6 +48,9 @@
   --sec-attacks: #d94c4d;
   --sec-spells: #68a0e9;
   --sec-gear: #2fbc64;
+  --rel-allied: var(--sec-gear);
+  --rel-hostile: var(--danger);
+  --rel-neutral: var(--text-muted);
 
   /* Derived shades, not new colors. */
   --text-secondary: color-mix(in srgb, var(--text) 72%, var(--text-muted));
@@ -103,6 +106,9 @@
   --color-rarity-very-rare: var(--rarity-very-rare);
   --color-rarity-legendary: var(--rarity-legendary);
   --color-rarity-artifact: var(--rarity-artifact);
+  --color-rel-allied: var(--rel-allied);
+  --color-rel-hostile: var(--rel-hostile);
+  --color-rel-neutral: var(--rel-neutral);
   --color-act-duplicate: var(--act-duplicate);
   --color-act-move: var(--act-move);
   --color-stat-hp-bg: var(--stat-hp-bg);

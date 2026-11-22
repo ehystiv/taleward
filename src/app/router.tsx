@@ -18,6 +18,7 @@ import { SystemsPage } from '../features/settings/SystemsPage';
 import { PlacesPage } from '../features/places/PlacesPage';
 import { RulesPage } from '../features/rules/RulesPage';
 import { NpcsPage } from '../features/npcs/NpcsPage';
+import { FactionsPage } from '../features/factions/FactionsPage';
 import { ItemsPage } from '../features/items/ItemsPage';
 import { SpellsPage } from '../features/spells/SpellsPage';
 import { TrashPage } from '../features/trash/TrashPage';
@@ -105,6 +106,13 @@ const spellsRoute = createRoute({
   component: SpellsPage,
 });
 
+const factionsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'factions',
+  validateSearch: validateOpen,
+  component: FactionsPage,
+});
+
 const trashRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'trash',
@@ -156,11 +164,11 @@ const routeTree = rootRoute.addChildren([
     rulesRoute,
     itemsRoute,
     spellsRoute,
+    factionsRoute,
     trashRoute,
     settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute]),
     placeholder('quests'),
     placeholder('journal'),
-    placeholder('factions'),
     placeholder('map'),
     placeholder('idea'),
   ]),

@@ -7,6 +7,7 @@ import type {
   EntityInput_Deserialize,
   Folder_Serialize,
   Backlink_Serialize,
+  RelationKind,
 } from '../bindings';
 import { assetBuilder, noteBuilder, summaryOf, summaryOfSystem } from './builders';
 import { campaignFixture, genericSystem } from './fixtures';
@@ -22,6 +23,10 @@ export interface FakeCore {
   system: GameSystem_Serialize;
   /** Paths the next `importImages` call reports as already in the Collection. */
   knownPaths: Set<string>;
+  /** NPC ids with their role, by faction id. */
+  members: Record<string, { npcId: string; role: string }[]>;
+  /** One entry per related pair, as the core stores it. */
+  relations: { a: string; b: string; kind: RelationKind }[];
   /** Systems by origin. */
   builtIn: GameSystem_Serialize[];
   library: GameSystem_Serialize[];
@@ -38,6 +43,8 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     backlinks: {},
     assets: [],
     knownPaths: new Set(),
+    members: {},
+    relations: [],
     builtIn: [genericSystem],
     library: [],
     broken: [],
@@ -210,6 +217,53 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
       return { asset, reused };
     });
     return Promise.resolve(imported);
+  });
+
+  const membersOf = (factionId: string) => (core.members[factionId] ??= []);
+  vi.mocked(commands.factionMembers).mockImplementation((factionId) =>
+    Promise.resolve(
+      membersOf(factionId).map(({ npcId, role }) => ({
+        npc: summaryOf(find(npcId)!),
+        role,
+        sort: null,
+      })),
+    ),
+  );
+  vi.mocked(commands.addFactionMembers).mockImplementation((factionId, npcIds) => {
+    const members = membersOf(factionId);
+    npcIds
+      .filter((id) => !members.some((m) => m.npcId === id))
+      .forEach((npcId) => members.push({ npcId, role: '' }));
+    return Promise.resolve(null);
+  });
+  vi.mocked(commands.removeFactionMember).mockImplementation((factionId, npcId) => {
+    core.members[factionId] = membersOf(factionId).filter((m) => m.npcId !== npcId);
+    return Promise.resolve(null);
+  });
+  vi.mocked(commands.setFactionMemberRole).mockImplementation((factionId, npcId, role) => {
+    membersOf(factionId).find((m) => m.npcId === npcId)!.role = role;
+    return Promise.resolve(null);
+  });
+  vi.mocked(commands.createFactionMember).mockImplementation((factionId, input) => {
+    const entity = fromInput(input, {});
+    core.entities.push(entity);
+    membersOf(factionId).push({ npcId: entity.id, role: '' });
+    return Promise.resolve(entity);
+  });
+  vi.mocked(commands.factionRelations).mockImplementation((factionId) =>
+    Promise.resolve(
+      core.relations.flatMap(({ a, b, kind }) => {
+        const other = a === factionId ? b : b === factionId ? a : null;
+        return other ? [{ other: summaryOf(find(other)!), kind }] : [];
+      }),
+    ),
+  );
+  vi.mocked(commands.setFactionRelation).mockImplementation((a, b, kind) => {
+    const pair = (r: { a: string; b: string }) =>
+      (r.a === a && r.b === b) || (r.a === b && r.b === a);
+    core.relations = core.relations.filter((r) => !pair(r));
+    if (kind) core.relations.push({ a, b, kind });
+    return Promise.resolve(null);
   });
   return core;
 }

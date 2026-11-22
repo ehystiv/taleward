@@ -19,8 +19,9 @@ import { useLingui } from '@lingui/react/macro';
 import { GripVertical, Plus, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { BoxColor, ExtraBox } from '../../bindings';
+import { ColorSwatches } from '../../components/section/ColorSwatches';
 import { ghostButton, iconButton, label, textInput } from '../../components/styles';
-import { boxColors, boxToken } from './boxColors';
+import { boxToken } from './boxColors';
 
 interface ExtraBoxesEditorProps {
   boxes: ExtraBox[];
@@ -36,7 +37,7 @@ function BoxRow({
   onChange: (changes: Partial<ExtraBox>) => void;
   onRemove: () => void;
 }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition } =
     useSortable({ id: box.id });
   const name = box.title.trim() || t`untitled`;
@@ -84,25 +85,11 @@ function BoxRow({
             onChange={(e) => onChange({ text: e.target.value })}
           />
         </div>
-        <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
-          <legend className={`${label} mb-1 p-0`}>{t`Color`}</legend>
-          {boxColors.map(({ color, name: colorName, token }) => (
-            <label key={color} className="cursor-pointer">
-              <input
-                type="radio"
-                name={`box-color-${box.id}`}
-                className="peer sr-only"
-                aria-label={i18n._(colorName)}
-                checked={box.color === color}
-                onChange={() => onChange({ color })}
-              />
-              <span
-                style={{ background: token }}
-                className="block size-6 rounded-full border-2 border-transparent peer-checked:border-text peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-gold"
-              />
-            </label>
-          ))}
-        </fieldset>
+        <ColorSwatches
+          name={`box-color-${box.id}`}
+          value={box.color}
+          onChange={(color) => onChange({ color })}
+        />
       </div>
       <button
         type="button"
