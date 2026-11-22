@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taleward Quests and Factions</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  /* Proposed: relation colors reuse existing tokens. */
+  :root { --rel-allied: var(--sec-gear); --rel-hostile: var(--danger); --rel-neutral: var(--text-muted); }
+  .page { max-width: 1120px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page > header h1 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page > header p { color: var(--text-secondary); max-width: 75ch; }
+  section.panel { display: flex; flex-direction: column; gap: var(--space-3); }
+  section.panel > h2 { font-size: var(--fs-lg); }
+  p.why { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 78ch; margin: 0; }
+  .stage { position: relative; background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--radius); padding: var(--space-5); }
+  .stage.page-bg { background: var(--bg-top); }
+  svg.lucide { width: 16px; height: 16px; }
+  .col-title { font-size: var(--fs-xs); font-family: var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .col-title::after { content: ""; flex: 1; height: 1px; background: var(--border-faint); }
+  .col-title .act { order: 2; text-transform: none; letter-spacing: 0.02em; font-family: var(--font-body); font-size: var(--fs-sm); color: var(--gold); display: inline-flex; align-items: center; gap: var(--space-1); }
+  .btn svg.lucide { width: 15px; height: 15px; }
+  .btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
+
+  /* Chips and shared bits */
+  .qchip { --q: var(--quest-main); display: inline-flex; align-items: center; gap: var(--space-1); padding: 1px var(--space-2); border-radius: 999px; border: 1px solid color-mix(in srgb, var(--q) 55%, transparent); background: color-mix(in srgb, var(--q) 14%, transparent); color: var(--q); font-family: var(--font-display); font-variant: small-caps; font-size: var(--fs-xs); letter-spacing: 0.08em; white-space: nowrap; }
+  .qchip.side { --q: var(--quest-side); } .qchip.companion { --q: var(--quest-companion); }
+  .bar { width: 72px; height: 4px; border-radius: 2px; background: var(--surface-deep); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--q, var(--gold)); }
+  .xp { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--gold); }
+
+  /* 1. Quests section */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .toolbar h3 { font-size: var(--fs-xl); margin-right: auto; }
+  .tabs { display: inline-flex; border-bottom: 1px solid var(--border-faint); gap: var(--space-4); margin-bottom: var(--space-4); }
+  .tabs button { padding: var(--space-2) 0; font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.06em; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--gold-light); border-bottom-color: var(--gold); }
+  .tabs .n { font-family: var(--font-num); font-size: var(--fs-xs); margin-left: var(--space-1); }
+  .seg { display: inline-flex; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+  .seg button { width: 34px; height: 32px; display: grid; place-items: center; color: var(--text-muted); }
+  .seg button[aria-pressed="true"] { background: var(--active-bg); color: var(--gold-light); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); }
+  .grid .card { --cat: var(--cat-quest); }
+  .grid .art { aspect-ratio: 16 / 9; }
+  .card .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--text-secondary); }
+  .card .chainmark { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--text-muted); }
+  .status-btn { display: inline-flex; align-items: center; gap: 4px; color: var(--sec-gear); }
+
+  /* 2. Quest sheet */
+  .sheet { display: grid; grid-template-columns: 250px minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-5); }
+  .sheet-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-bottom: var(--space-4); margin-bottom: var(--space-4); border-bottom: 1px solid var(--border-faint); }
+  .sheet-head h3 { font-size: var(--fs-xl); color: var(--gold-light); margin-right: auto; }
+  .cover { --cat: var(--quest-main); aspect-ratio: 4 / 5; padding: 6px; border: 1px solid var(--gold); border-radius: var(--radius); background: var(--surface-deep); }
+  .cover .art { width: 100%; height: 100%; }
+  .status { display: inline-flex; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+  .status button { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); color: var(--text-muted); }
+  .status button + button { border-left: 1px solid var(--border-subtle); }
+  .status button[aria-pressed="true"].active { background: var(--active-bg); color: var(--gold-light); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: 0; }
+  .facts dt { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); padding-top: 3px; }
+  .facts dd { margin: 0; }
+  .chain { display: flex; flex-direction: column; gap: var(--space-2); }
+  .chain a { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); color: var(--text); text-decoration: none; font-size: var(--fs-sm); }
+  .chain a:hover { border-color: var(--gold); background: var(--active-bg); }
+  .chain .dir { font-family: var(--font-display); font-size: 0.625rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+  .objectives { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .objectives li { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+  .objectives li:hover { background: var(--active-bg); }
+  .box { flex: none; width: 18px; height: 18px; margin-top: 3px; border: 1px solid var(--gold); border-radius: 3px; display: grid; place-items: center; color: var(--surface-deep); }
+  .box.on { background: var(--gold-solid); }
+  .box svg.lucide { width: 13px; height: 13px; stroke-width: 3; }
+  .objectives li.done span { color: var(--text-muted); text-decoration: line-through; }
+  .reward { padding: var(--space-3); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); border-left: 3px solid var(--gold); border-radius: var(--radius); background: color-mix(in srgb, var(--gold) 8%, var(--surface-modal)); display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+  .reward .xp { font-size: var(--fs-md); }
+  .subs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .subs li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-md); }
+  .subs li:hover { background: var(--active-bg); }
+  .subs .st { margin-left: auto; font-size: var(--fs-xs); color: var(--text-muted); font-family: var(--font-num); }
+  .desc { font-size: 1.125rem; line-height: 1.55; }
+  .foot { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--border-faint); }
+  .foot .spacer { margin-left: auto; }
+
+  /* 3. Complete dialog */
+  .dialog { width: min(440px, 100%); margin: 0 auto; background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: 0 24px 80px color-mix(in srgb, var(--surface-deep) 90%, transparent); }
+  .dialog h3 { color: var(--gold-light); display: flex; align-items: center; gap: var(--space-2); }
+  .dialog .choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .choice { text-align: left; padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius); display: flex; flex-direction: column; gap: var(--space-1); }
+  .choice:hover, .choice:focus-visible { border-color: var(--gold); background: var(--active-bg); }
+  .choice b { font-family: var(--font-display); color: var(--gold-light); font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
+  .choice small { color: var(--text-secondary); font-size: var(--fs-sm); }
+
+  /* 4. Chains view */
+  .tree { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+  .chainrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .node { --q: var(--quest-main); display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid color-mix(in srgb, var(--q) 55%, transparent); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--fs-md); }
+  .node.side { --q: var(--quest-side); } .node.companion { --q: var(--quest-companion); }
+  .node.completed { opacity: 0.7; } .node.completed .ic { color: var(--sec-gear); }
+  .node.failed { opacity: 0.7; } .node.failed .ic { color: var(--danger); }
+  .node.current { box-shadow: 0 0 0 2px var(--gold); }
+  .node .ic { color: var(--q); }
+  .arrow { color: var(--text-muted); }
+  .subtree { list-style: none; margin: var(--space-2) 0 0 var(--space-6); padding-left: var(--space-4); border-left: 1px dashed var(--border-subtle); display: flex; flex-direction: column; gap: var(--space-2); }
+
+  /* 5. Faction sheet */
+  .fhead { --fc: #6fa3c0; display: flex; gap: var(--space-4); align-items: center; padding: var(--space-4); border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--fc) 50%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--fc) 22%, var(--surface-modal)), var(--surface-modal) 70%); margin-bottom: var(--space-5); }
+  .crest { flex: none; width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--fc); display: grid; place-items: center; color: var(--fc); background: var(--surface-deep); }
+  .crest svg.lucide { width: 34px; height: 34px; }
+  .fhead h3 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .motto { font-style: italic; color: var(--text-secondary); }
+  .fbody { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-5); }
+  .members { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+  .member { --cat: var(--cat-npc); background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: var(--space-2); display: flex; flex-direction: column; gap: var(--space-1); position: relative; }
+  .member .art { aspect-ratio: 1; }
+  .member .nm { font-family: var(--font-display); font-size: var(--fs-sm); color: var(--text); }
+  .member input { background: var(--surface-inset); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); color: var(--gold); font: inherit; font-size: var(--fs-sm); font-style: italic; padding: 2px var(--space-2); width: 100%; min-width: 0; }
+  .member input:focus { outline: none; border-color: var(--gold); }
+  .member .rm { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--surface-deep) 70%, transparent); color: var(--text-secondary); }
+  .member .rm svg.lucide { width: 13px; height: 13px; }
+  .member.add { border-style: dashed; align-items: center; justify-content: center; color: var(--text-muted); gap: var(--space-2); min-height: 200px; text-align: center; font-size: var(--fs-sm); }
+  .member.add button { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--gold); }
+  .rels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rels li { --r: var(--rel-neutral); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+  .rels li:hover { background: var(--active-bg); }
+  .rels li.allied { --r: var(--rel-allied); } .rels li.hostile { --r: var(--rel-hostile); }
+  .rels .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--r); flex: none; }
+  .rels button.nm { color: var(--text); text-align: left; }
+  .rels select { margin-left: auto; background: var(--surface-inset); color: var(--r); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); font: inherit; font-size: var(--fs-sm); padding: 1px var(--space-2); }
+
+  /* 6. Member picker */
+  .picker { width: min(720px, 100%); margin: 0 auto; background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); display: flex; flex-direction: column; box-shadow: 0 24px 80px color-mix(in srgb, var(--surface-deep) 90%, transparent); }
+  .picker header { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-faint); }
+  .picker header h3 { margin-right: auto; color: var(--gold-light); }
+  .search { display: flex; align-items: center; gap: var(--space-2); background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0 var(--space-3); color: var(--text-muted); flex: 0 1 220px; }
+  .search input { background: none; border: 0; color: var(--text); font: inherit; font-size: var(--fs-sm); padding: var(--space-2) 0; width: 100%; outline: none; }
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-3); padding: var(--space-4); }
+  .pick { --cat: var(--cat-npc); position: relative; border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: var(--space-2); display: flex; flex-direction: column; gap: var(--space-1); text-align: left; font-size: var(--fs-sm); }
+  .pick .art { aspect-ratio: 1; }
+  .pick[aria-checked="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); background: var(--active-bg); }
+  .pick .tick { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--gold); background: var(--surface-deep); display: grid; place-items: center; color: var(--surface-deep); }
+  .pick[aria-checked="true"] .tick { background: var(--gold-solid); }
+  .pick .tick svg.lucide { width: 12px; height: 12px; stroke-width: 3; }
+  .pick.member-already { opacity: 0.45; }
+  .pick .already { font-size: var(--fs-xs); color: var(--text-muted); font-style: italic; }
+  .picker footer { display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-faint); }
+
+  @media (max-width: 900px) {
+    .sheet, .fbody { grid-template-columns: minmax(0, 1fr); }
+    .cover { max-width: 240px; }
+  }
+  @media (max-width: 480px) { .dialog .choices { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Milestone 4: quests and factions</h1>
+    <p>Quests section with status tabs and a chain view, quest sheet with objectives, reward, XP and "continue", factions with member roles and relations. Static mockup; dialogs are shown inline.</p>
+  </header>
+
+  <!-- 1 -->
+  <section class="panel" aria-labelledby="p1">
+    <h2 id="p1">1 · Quests section</h2>
+    <p class="why">The shared section layout (folders, search, grid/table) plus status tabs. Cards show the category chip, objective progress and XP. A third view, <em>Chains</em>, shows panel 4. The card's check icon completes the quest in one click (it opens panel 3).</p>
+    <div class="stage page-bg">
+      <div class="toolbar">
+        <h3>Quests</h3>
+        <label class="search"><i data-lucide="search"></i><input type="search" placeholder="Search quests" aria-label="Search quests"></label>
+        <div class="seg" role="group" aria-label="View">
+          <button aria-pressed="true" aria-label="Grid view"><i data-lucide="layout-grid"></i></button>
+          <button aria-pressed="false" aria-label="Table view"><i data-lucide="table"></i></button>
+          <button aria-pressed="false" aria-label="Chains view"><i data-lucide="git-branch"></i></button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Status">
+        <button role="tab" aria-selected="true">Active<span class="n">4</span></button>
+        <button role="tab" aria-selected="false">Completed<span class="n">2</span></button>
+        <button role="tab" aria-selected="false">Failed<span class="n">1</span></button>
+      </div>
+      <div class="grid">
+        <article class="card" style="--q: var(--quest-main)">
+          <div class="art"></div>
+          <div class="row"><span class="qchip">Main</span><span class="chainmark"><i data-lucide="link-2"></i>Part 2</span></div>
+          <div class="card-title">Debts in Saltmarket</div>
+          <div class="row"><span style="display:inline-flex;gap:8px;align-items:center"><span class="bar"><i style="width:66%"></i></span>2/3</span><span class="xp">450 XP</span></div>
+          <div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="status-btn"><i data-lucide="circle-check"></i>Complete</button></div>
+        </article>
+        <article class="card" style="--q: var(--quest-side)">
+          <div class="art"></div>
+          <div class="row"><span class="qchip side">Side</span></div>
+          <div class="card-title">The Drowned Bell</div>
+          <div class="row"><span style="display:inline-flex;gap:8px;align-items:center"><span class="bar"><i style="width:0%"></i></span>0/2</span><span class="xp">120 XP</span></div>
+          <div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="status-btn"><i data-lucide="circle-check"></i>Complete</button></div>
+        </article>
+        <article class="card" style="--q: var(--quest-companion)">
+          <div class="art"></div>
+          <div class="row"><span class="qchip companion">Companion</span><span class="chainmark"><i data-lucide="corner-down-right"></i>Sub-quest</span></div>
+          <div class="card-title">Maren's Brother</div>
+          <div class="row"><span style="display:inline-flex;gap:8px;align-items:center"><span class="bar"><i style="width:50%"></i></span>1/2</span><span class="xp">—</span></div>
+          <div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="status-btn"><i data-lucide="circle-check"></i>Complete</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="panel" aria-labelledby="p2">
+    <h2 id="p2">2 · Quest sheet</h2>
+    <p class="why">Status is a one-click segmented control. Objectives can be ticked straight from the sheet. "Previous / Next in chain" follow the <code>follows</code> links both ways; sub-quests use <code>sub_quest_of</code>. Prev/next arrows on the sides of the modal still move within the section, as in every sheet.</p>
+    <div class="stage">
+      <div class="sheet-head">
+        <h3>Debts in Saltmarket</h3>
+        <span class="qchip">Main</span>
+        <div class="status" role="group" aria-label="Status">
+          <button class="active" aria-pressed="true"><i data-lucide="circle-dot"></i>Active</button>
+          <button aria-pressed="false"><i data-lucide="circle-check"></i>Completed</button>
+          <button aria-pressed="false"><i data-lucide="circle-x"></i>Failed</button>
+        </div>
+      </div>
+      <div class="sheet">
+        <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+          <div class="cover"><div class="art"></div></div>
+          <div>
+            <div class="col-title">Chain</div>
+            <div class="chain">
+              <a href="#"><i data-lucide="arrow-left"></i><span><span class="dir">Previous</span><br>A Ledger of Ash</span></a>
+              <a href="#"><span style="margin-right:auto"><span class="dir">Next</span><br>The Harbormaster's Price</span><i data-lucide="arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+          <div>
+            <div class="col-title">Objectives <span class="act"><i data-lucide="plus"></i>Add</span></div>
+            <ul class="objectives">
+              <li class="done"><span class="box on" role="checkbox" aria-checked="true"><i data-lucide="check"></i></span><span>Find who holds Maren's debt</span></li>
+              <li class="done"><span class="box on" role="checkbox" aria-checked="true"><i data-lucide="check"></i></span><span>Steal the ledger from the customs house</span></li>
+              <li><span class="box" role="checkbox" aria-checked="false"></span><span>Burn the ledger before the tide turns</span></li>
+            </ul>
+          </div>
+          <div class="reward">
+            <div><div class="label">Reward</div>300 gp and a favor from the Lantern Wardens</div>
+            <div style="text-align:right"><div class="label">XP</div><span class="xp">450</span></div>
+          </div>
+          <div>
+            <div class="col-title">Description</div>
+            <p class="desc">The harbormaster keeps a ledger of every debt in Saltmarket…</p>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+          <div>
+            <div class="col-title">Sub-quests <span class="act"><i data-lucide="plus"></i>New</span></div>
+            <ul class="subs">
+              <li><i data-lucide="corner-down-right" style="color:var(--quest-companion)"></i>Maren's Brother<span class="st">active · 1/2</span></li>
+              <li><i data-lucide="corner-down-right" style="color:var(--quest-side)"></i>A Key in the Tide<span class="st">completed</span></li>
+            </ul>
+          </div>
+          <div>
+            <div class="col-title">Referenced by</div>
+            <p style="font-style:italic;color:var(--text-muted);font-size:var(--fs-sm);margin:0">Nothing links here yet.</p>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <button class="btn btn-ghost"><i data-lucide="pencil"></i>Edit</button>
+        <button class="btn btn-ghost"><i data-lucide="folder-input"></i>Move</button>
+        <button class="btn btn-ghost"><i data-lucide="copy"></i>Duplicate</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" style="color:var(--danger)"><i data-lucide="trash-2"></i>Delete</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="panel" aria-labelledby="p3">
+    <h2 id="p3">3 · Completing a quest</h2>
+    <p class="why">Choosing Completed (in the sheet or on the card) asks how to close it. <b>Continue</b> marks it completed and creates the next quest in one step: same category and folder, active, linked with <code>follows</code>; its edit form opens so the GM can name it. Undo reverts both.</p>
+    <div class="stage">
+      <div class="dialog" role="dialog" aria-labelledby="cq">
+        <h3 id="cq"><i data-lucide="circle-check"></i>Complete "Debts in Saltmarket"</h3>
+        <div class="choices">
+          <button class="choice"><b><i data-lucide="check"></i>Done</b><small>The story ends here.</small></button>
+          <button class="choice"><b><i data-lucide="arrow-right"></i>Continue</b><small>Start the next quest in this chain.</small></button>
+        </div>
+        <div style="display:flex;justify-content:flex-end"><button class="btn btn-ghost btn-sm">Cancel</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="panel" aria-labelledby="p4">
+    <h2 id="p4">4 · Chains view</h2>
+    <p class="why">Third view of the Quests section, across all status tabs: each chain is a row following <code>follows</code>, sub-quests hang below their parent. Quests in no chain and with no sub-quests are not listed. Click opens the sheet.</p>
+    <div class="stage page-bg">
+      <ul class="tree">
+        <li>
+          <div class="chainrow">
+            <span class="node completed"><i data-lucide="circle-check" class="ic"></i>A Ledger of Ash</span><i data-lucide="arrow-right" class="arrow"></i>
+            <span class="node current"><i data-lucide="scroll-text" class="ic"></i>Debts in Saltmarket</span><i data-lucide="arrow-right" class="arrow"></i>
+            <span class="node"><i data-lucide="scroll-text" class="ic"></i>The Harbormaster's Price</span>
+          </div>
+          <ul class="subtree">
+            <li><span class="node companion"><i data-lucide="corner-down-right" class="ic"></i>Maren's Brother</span></li>
+            <li><span class="node side completed"><i data-lucide="circle-check" class="ic"></i>A Key in the Tide</span></li>
+          </ul>
+        </li>
+        <li>
+          <div class="chainrow">
+            <span class="node side failed"><i data-lucide="circle-x" class="ic"></i>Smugglers' Cove</span><i data-lucide="arrow-right" class="arrow"></i>
+            <span class="node side"><i data-lucide="scroll-text" class="ic"></i>Return to the Cove</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="panel" aria-labelledby="p5">
+    <h2 id="p5">5 · Faction sheet</h2>
+    <p class="why">Header in the faction's color with motto. Members are NPC cards with an inline role field (saved on blur, <code>member_of</code> link role). Relations are symmetric: setting Allied here also shows on the other faction. Description and Referenced by sit below, as in other sheets.</p>
+    <div class="stage">
+      <div class="fhead">
+        <div class="crest"><i data-lucide="shield"></i></div>
+        <div><h3>Lantern Wardens</h3><div class="motto">"No light goes out unseen."</div></div>
+      </div>
+      <div class="fbody">
+        <div>
+          <div class="col-title">Members · 5 <span class="act"><i data-lucide="user-plus"></i>Add</span></div>
+          <div class="members">
+            <div class="member"><button class="rm" aria-label="Remove Maren Holt"><i data-lucide="x"></i></button><div class="art"></div><div class="nm">Maren Holt</div><input value="Captain" aria-label="Role of Maren Holt"></div>
+            <div class="member"><button class="rm" aria-label="Remove Old Lanny"><i data-lucide="x"></i></button><div class="art"></div><div class="nm">Old Lanny</div><input value="Spy" aria-label="Role of Old Lanny"></div>
+            <div class="member"><button class="rm" aria-label="Remove Ysolde"><i data-lucide="x"></i></button><div class="art"></div><div class="nm">Ysolde</div><input value="Quartermaster" aria-label="Role of Ysolde"></div>
+            <div class="member"><button class="rm" aria-label="Remove Brann"><i data-lucide="x"></i></button><div class="art"></div><div class="nm">Brann</div><input value="" placeholder="Role" aria-label="Role of Brann"></div>
+            <div class="member add">
+              <button><i data-lucide="users"></i>Add existing NPCs</button>
+              <button><i data-lucide="user-plus"></i>New NPC in faction</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="col-title">Relations <span class="act"><i data-lucide="plus"></i>Add</span></div>
+          <ul class="rels">
+            <li class="allied"><span class="dot"></span><button class="nm">Harbor Guild</button><select aria-label="Relation with Harbor Guild"><option selected>Allied</option><option>Neutral</option><option>Hostile</option></select></li>
+            <li class="hostile"><span class="dot"></span><button class="nm">The Undertow</button><select aria-label="Relation with The Undertow"><option>Allied</option><option>Neutral</option><option selected>Hostile</option></select></li>
+            <li><span class="dot"></span><button class="nm">Customs House</button><select aria-label="Relation with Customs House"><option>Allied</option><option selected>Neutral</option><option>Hostile</option></select></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="panel" aria-labelledby="p6">
+    <h2 id="p6">6 · Member picker</h2>
+    <p class="why">Grid of existing NPCs with multi-select and name search; NPCs already in the faction are dimmed and not selectable. "New NPC in faction" opens the normal NPC form and adds the new NPC as a member on save.</p>
+    <div class="stage">
+      <div class="picker" role="dialog" aria-labelledby="pk">
+        <header><h3 id="pk">Add members</h3><label class="search"><i data-lucide="search"></i><input type="search" placeholder="Search NPCs" aria-label="Search NPCs"></label></header>
+        <div class="pgrid" role="group" aria-label="NPCs">
+          <button class="pick" role="checkbox" aria-checked="true"><span class="tick"><i data-lucide="check"></i></span><div class="art"></div>Captain Ilse</button>
+          <button class="pick" role="checkbox" aria-checked="false"><span class="tick"></span><div class="art"></div>Dockhand Peg</button>
+          <button class="pick" role="checkbox" aria-checked="true"><span class="tick"><i data-lucide="check"></i></span><div class="art"></div>Tobin Reeve</button>
+          <button class="pick member-already" role="checkbox" aria-checked="false" aria-disabled="true"><span class="tick"></span><div class="art"></div>Maren Holt<span class="already">already a member</span></button>
+          <button class="pick" role="checkbox" aria-checked="false"><span class="tick"></span><div class="art"></div>Sister Avel</button>
+        </div>
+        <footer><button class="btn btn-ghost">Cancel</button><button class="btn btn-gold">Add 2 members</button></footer>
+      </div>
+    </div>
+  </section>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
