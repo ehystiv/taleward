@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taleward Editor and Links</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    /* Proposed: types without a --link-* token reuse their --cat-* color. */
+    --link-quest: var(--cat-quest);
+    --link-faction: var(--cat-faction);
+    --link-journal: var(--cat-journal);
+    --link-note: var(--cat-note);
+    --link-rule: var(--cat-rule);
+  }
+  .page { max-width: 1120px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page > header h1 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page > header p { color: var(--text-secondary); max-width: 70ch; }
+  section.panel { display: flex; flex-direction: column; gap: var(--space-3); }
+  section.panel > h2 { font-size: var(--fs-lg); }
+  section.panel > p.why { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 75ch; margin: 0; }
+  .stage { position: relative; background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--radius); padding: var(--space-5); }
+  .col-title { font-size: var(--fs-xs); font-family: var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .col-title::after { content: ""; flex: 1; height: 1px; background: var(--border-faint); }
+  svg.lucide { width: 16px; height: 16px; }
+
+  /* ---------- Editor ---------- */
+  .editor { border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--surface-inset); }
+  .editor:focus-within { border-color: var(--gold); }
+  .tb { display: flex; flex-wrap: wrap; gap: 2px; padding: var(--space-1); border-bottom: 1px solid var(--border-faint); }
+  .tb button { width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--text-secondary); }
+  .tb button:hover { background: var(--active-bg); color: var(--gold-light); }
+  .tb button[aria-pressed="true"] { background: var(--active-bg); color: var(--gold-light); }
+  .tb .sep { width: 1px; margin: 4px var(--space-1); background: var(--border-faint); }
+  .tb .hint { margin-left: auto; align-self: center; padding-right: var(--space-2); font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-muted); }
+  .doc { padding: var(--space-3) var(--space-4); font-size: 1.125rem; line-height: 1.55; min-height: 180px; }
+  .doc h3 { font-size: var(--fs-md); margin: var(--space-2) 0 var(--space-1); }
+  .doc p { margin: 0 0 var(--space-2); }
+  .doc blockquote { margin: 0 0 var(--space-2); padding-left: var(--space-3); border-left: 2px solid var(--gold); color: var(--text-secondary); font-style: italic; }
+  .doc ul { margin: 0 0 var(--space-2); padding-left: 1.3em; }
+  .typing { color: var(--gold-light); border-bottom: 1px solid var(--gold); }
+  .caret { display: inline-block; width: 1px; height: 1.1em; background: var(--gold-light); vertical-align: -0.15em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Entity link chip (§3.13, §9.2) */
+  .elink { --lc: var(--link-item); color: var(--lc); border-bottom: 1px dotted var(--lc); white-space: nowrap; cursor: pointer; }
+  .elink .th { display: inline-block; width: 1em; height: 1em; margin-right: 0.3em; border-radius: 50%; vertical-align: -0.12em; border: 1px solid var(--lc); background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--lc) 70%, var(--text)), var(--lc)); }
+  .elink.npc { --lc: var(--link-npc); }
+  .elink.place { --lc: var(--link-place); }
+  .elink.item, .elink.spell { --lc: var(--link-item); }
+  .elink.quest { --lc: var(--link-quest); }
+  .elink.faction { --lc: var(--link-faction); }
+  .elink.missing { --lc: var(--text-muted); text-decoration: line-through; cursor: default; }
+  .elink.selected { outline: 1px solid var(--gold-light); outline-offset: 1px; border-radius: 2px; }
+
+  /* Mention popup */
+  .popup { position: absolute; width: min(340px, calc(100% - 32px)); background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); box-shadow: 0 12px 40px color-mix(in srgb, var(--surface-deep) 85%, transparent); overflow: hidden; z-index: 3; }
+  .filters { display: flex; flex-wrap: wrap; gap: 4px; padding: var(--space-2); border-bottom: 1px solid var(--border-faint); }
+  .filters button { padding: 1px var(--space-2); border-radius: 999px; border: 1px solid var(--border-faint); font-family: var(--font-display); font-size: 0.6875rem; letter-spacing: 0.06em; color: var(--text-muted); }
+  .filters button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-light); background: var(--active-bg); }
+  .opts { list-style: none; margin: 0; padding: var(--space-1); max-height: 260px; overflow: auto; }
+  .opts li { --lc: var(--gold); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+  .opts li[aria-selected="true"] { background: var(--active-bg); }
+  .opts .th { flex: none; width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--lc); background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--lc) 55%, transparent), var(--surface-deep)); }
+  .opts .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .opts .nm b { color: var(--gold-light); font-weight: 600; }
+  .opts .ty { margin-left: auto; font-family: var(--font-display); font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lc); }
+  .opts li.npc { --lc: var(--link-npc); } .opts li.place { --lc: var(--link-place); } .opts li.item { --lc: var(--link-item); } .opts li.quest { --lc: var(--link-quest); }
+  .popfoot { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) var(--space-3); border-top: 1px solid var(--border-faint); font-family: var(--font-num); font-size: 0.6875rem; color: var(--text-muted); }
+  kbd { font-family: var(--font-num); font-size: 0.6875rem; padding: 0 4px; border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--text-secondary); }
+
+  /* ---------- Quick view ---------- */
+  .readonly { font-size: 1.125rem; line-height: 1.55; max-width: 60ch; }
+  .quick { position: absolute; width: min(320px, calc(100% - 32px)); background: var(--surface-modal); border: 1px solid var(--lc, var(--gold)); border-radius: var(--radius); box-shadow: 0 12px 40px color-mix(in srgb, var(--surface-deep) 85%, transparent); z-index: 3; }
+  .quick.item { --lc: var(--link-item); }
+  .quick::before { content: ""; position: absolute; top: -7px; left: 40px; width: 12px; height: 12px; rotate: 45deg; background: var(--surface-modal); border-left: 1px solid var(--lc); border-top: 1px solid var(--lc); }
+  .qhead { display: flex; gap: var(--space-3); padding: var(--space-3); }
+  .qhead .art { flex: none; width: 64px; height: 64px; --cat: var(--cat-item); }
+  .qhead h3 { font-size: var(--fs-md); color: var(--gold-light); }
+  .qhead .ty { font-family: var(--font-display); font-size: 0.625rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lc); }
+  .rar { display: inline-block; margin-top: 2px; font-size: var(--fs-xs); font-style: italic; color: var(--rarity-rare, #6fa3e0); }
+  .qstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+  .qstats div { text-align: center; padding: var(--space-1); background: var(--surface-inset); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); }
+  .qstats .label { display: block; }
+  .qstats .num { font-size: var(--fs-sm); }
+  .qtext { padding: 0 var(--space-3) var(--space-3); font-size: var(--fs-sm); color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .qfoot { display: flex; justify-content: flex-end; padding: var(--space-2) var(--space-3); border-top: 1px solid var(--border-faint); }
+  .btn svg.lucide { width: 15px; height: 15px; }
+
+  /* ---------- Referenced by ---------- */
+  .two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--space-5); }
+  .refs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .refs li { --c: var(--gold); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+  .refs li:hover { background: var(--active-bg); }
+  .refs li svg.lucide { color: var(--c); flex: none; }
+  .refs button { text-align: left; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+  .refs .kind { margin-left: auto; font-size: var(--fs-xs); color: var(--text-muted); font-family: var(--font-num); white-space: nowrap; }
+  .refs li.npc { --c: var(--cat-npc); } .refs li.place { --c: var(--cat-place); } .refs li.quest { --c: var(--cat-quest); } .refs li.note { --c: var(--cat-note); }
+  .empty { font-style: italic; color: var(--text-muted); font-size: var(--fs-sm); }
+
+  /* ---------- Global search ---------- */
+  .hdr { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-faint); background: var(--surface-deep); border-radius: var(--radius) var(--radius) 0 0; }
+  .hdr .campaign { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--gold-light); letter-spacing: 0.06em; }
+  .hdr .tools { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); }
+  .gs-btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: 4px var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-muted); font-size: var(--fs-sm); background: var(--surface-inset); }
+  .gs-btn:hover { border-color: var(--gold); color: var(--text-secondary); }
+  .search-stage { padding: 0; overflow: hidden; }
+  .search-stage .dim { position: relative; min-height: 470px; background: var(--overlay); display: flex; justify-content: center; padding: var(--space-6) var(--space-4); }
+  .palette { width: min(620px, 100%); align-self: flex-start; background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); box-shadow: 0 24px 80px color-mix(in srgb, var(--surface-deep) 90%, transparent); overflow: hidden; }
+  .palette .q { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-faint); }
+  .palette .q svg.lucide { color: var(--gold); width: 20px; height: 20px; }
+  .palette .q input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--text); font: inherit; font-size: var(--fs-lg); }
+  .palette .meta { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; }
+  .group { padding: var(--space-2) var(--space-2) 0; }
+  .group h4 { font-size: 0.625rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); padding: 0 var(--space-2) var(--space-1); }
+  .res { list-style: none; margin: 0; padding: 0; }
+  .res li { --lc: var(--gold); display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 2px var(--space-3); padding: var(--space-2); border-radius: var(--radius-sm); }
+  .res li[aria-selected="true"] { background: var(--active-bg); box-shadow: inset 2px 0 0 var(--gold); }
+  .res .th { grid-row: span 2; width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--lc); background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--lc) 55%, transparent), var(--surface-deep)); }
+  .res .nm { color: var(--text); }
+  .res .nm b, .res .sn b { color: var(--gold-light); font-weight: 600; }
+  .res .sn { font-size: var(--fs-sm); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res li.npc { --lc: var(--link-npc); } .res li.place { --lc: var(--link-place); } .res li.item { --lc: var(--link-item); } .res li.note { --lc: var(--link-note); }
+  .palette .popfoot { margin-top: var(--space-2); }
+
+  @media (max-width: 760px) {
+    .two { grid-template-columns: 1fr; }
+    .hdr { grid-template-columns: minmax(0, 1fr) auto; }
+    .hdr .when { display: none; }
+    .gs-btn span.lbl { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Milestone 3: editor and links</h1>
+    <p>Rich-text Description with <code>@</code> mentions, entity link chips, quick view, Referenced by and global search. Static mockup; the popups are shown open.</p>
+  </header>
+
+  <!-- 1. Editor -->
+  <section class="panel" aria-labelledby="p1">
+    <h2 id="p1">1 · Description editor with <code>@</code> autocomplete</h2>
+    <p class="why">Replaces the plain Description field in every entity form. Toolbar: bold, italic, heading, bullet and numbered list, quote, insert link. Typing <code>@</code> (or the toolbar button) opens the popup; type filters narrow it; ↑/↓ and Enter insert a chip that stores only the entity id.</p>
+    <div class="stage">
+      <div class="col-title">Description</div>
+      <div class="editor">
+        <div class="tb" role="toolbar" aria-label="Formatting">
+          <button aria-label="Bold" aria-pressed="false"><i data-lucide="bold"></i></button>
+          <button aria-label="Italic" aria-pressed="true"><i data-lucide="italic"></i></button>
+          <span class="sep"></span>
+          <button aria-label="Heading" aria-pressed="false"><i data-lucide="heading"></i></button>
+          <button aria-label="Bullet list" aria-pressed="false"><i data-lucide="list"></i></button>
+          <button aria-label="Numbered list" aria-pressed="false"><i data-lucide="list-ordered"></i></button>
+          <button aria-label="Quote" aria-pressed="false"><i data-lucide="quote"></i></button>
+          <span class="sep"></span>
+          <button aria-label="Link an entity"><i data-lucide="at-sign"></i></button>
+          <span class="hint">type @ to link</span>
+        </div>
+        <div class="doc">
+          <h3>Arrival at the docks</h3>
+          <p>The harbormaster <span class="elink npc"><span class="th"></span>Maren Holt</span> keeps the ledger of every ship moored at <span class="elink place"><span class="th"></span>Port Hallow</span>. She owes a debt to the <span class="elink faction"><span class="th"></span>Lantern Wardens</span>.</p>
+          <blockquote>"No cargo leaves without my seal."</blockquote>
+          <p>She hides the stolen key in <span class="typing">@lan</span><span class="caret"></span></p>
+        </div>
+      </div>
+      <div class="popup" style="left: 200px; top: 330px;" role="listbox" aria-label="Link an entity">
+        <div class="filters" role="group" aria-label="Filter by type">
+          <button aria-pressed="true">All</button>
+          <button aria-pressed="false">NPCs</button>
+          <button aria-pressed="false">Places</button>
+          <button aria-pressed="false">Items</button>
+          <button aria-pressed="false">Quests</button>
+          <button aria-pressed="false">…</button>
+        </div>
+        <ul class="opts">
+          <li class="item" aria-selected="true"><span class="th"></span><span class="nm"><b>Lan</b>tern of the Drowned</span><span class="ty">Item</span></li>
+          <li class="place" aria-selected="false"><span class="th"></span><span class="nm"><b>Lan</b>tern Tower</span><span class="ty">Place</span></li>
+          <li class="npc" aria-selected="false"><span class="th"></span><span class="nm">Old <b>Lan</b>ny Breck</span><span class="ty">NPC</span></li>
+          <li class="quest" aria-selected="false"><span class="th"></span><span class="nm">The <b>Lan</b>tern Oath</span><span class="ty">Quest</span></li>
+        </ul>
+        <div class="popfoot"><span><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>↵</kbd> insert</span><span><kbd>Tab</kbd> type · <kbd>Esc</kbd> close</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Quick view -->
+  <section class="panel" aria-labelledby="p2">
+    <h2 id="p2">2 · Chips in the sheet and quick view</h2>
+    <p class="why">In a read-only sheet each chip shows the target's thumbnail and its <em>current</em> name, so renaming never breaks it. Click opens a quick view popover with key facts (attack stats for weapons and items) and an Open button that switches to the full sheet. A chip pointing to an entity in the Trash is struck through and does nothing.</p>
+    <div class="stage" style="min-height: 330px;">
+      <div class="col-title">Description</div>
+      <p class="readonly">She hides the stolen key in the <span class="elink item selected"><span class="th"></span>Lantern of the Drowned</span>, a gift from <span class="elink npc"><span class="th"></span>Maren Holt</span>. The old map points to <span class="elink missing"><span class="th"></span>Sunken Chapel</span>.</p>
+      <div class="quick item" style="left: 210px; top: 120px;" role="dialog" aria-label="Lantern of the Drowned">
+        <div class="qhead">
+          <div class="art"></div>
+          <div>
+            <div class="ty">Item</div>
+            <h3>Lantern of the Drowned</h3>
+            <span class="rar">Rare</span>
+          </div>
+        </div>
+        <div class="qstats">
+          <div><span class="label">Attack</span><span class="num">1d6 fire</span></div>
+          <div><span class="label">Bonus</span><span class="num">+2</span></div>
+          <div><span class="label">Range</span><span class="num">30 ft</span></div>
+        </div>
+        <p class="qtext">A brass lantern whose flame burns blue under water. Those who drowned holding it are said to still whisper through the glass.</p>
+        <div class="qfoot"><button class="btn btn-ghost"><i data-lucide="external-link"></i>Open</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Referenced by -->
+  <section class="panel" aria-labelledby="p3">
+    <h2 id="p3">3 · Referenced by</h2>
+    <p class="why">Every sheet lists the entities that point to it: text mentions and the structured links from milestone 2 (an NPC carrying this item). Trashed sources are hidden. Click opens that entity's sheet.</p>
+    <div class="stage two">
+      <div>
+        <div class="col-title">Referenced by</div>
+        <ul class="refs">
+          <li class="npc"><i data-lucide="user"></i><button>Maren Holt</button><span class="kind">gear</span></li>
+          <li class="place"><i data-lucide="map-pin"></i><button>Lantern Tower</button><span class="kind">mention</span></li>
+          <li class="note"><i data-lucide="sticky-note"></i><button>Session 4 recap</button><span class="kind">mention</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="col-title">Referenced by</div>
+        <p class="empty">Nothing links here yet. Type @ in any description to link it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Global search -->
+  <section class="panel" aria-labelledby="p4">
+    <h2 id="p4">4 · Global search</h2>
+    <p class="why">A search button in the header (also <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) opens a palette that searches names and description text across every section with FTS5 (prefix match, best first). Results are grouped by type, with the matching passage highlighted. Enter opens the entity's sheet in its section.</p>
+    <div class="stage search-stage">
+      <div class="hdr">
+        <div class="when muted num" style="font-size: var(--fs-sm);">14 Highsun 1492 · 09:30</div>
+        <div class="campaign">Ashes of Innocence</div>
+        <div class="tools">
+          <button class="gs-btn" aria-label="Search everything"><i data-lucide="search"></i><span class="lbl">Search</span><kbd>Ctrl K</kbd></button>
+          <button class="icon-btn" aria-label="Settings"><i data-lucide="settings"></i></button>
+        </div>
+      </div>
+      <div class="dim">
+        <div class="palette" role="dialog" aria-label="Search everything">
+          <div class="q"><i data-lucide="search"></i><input value="drown" aria-label="Search everything"><span class="meta">5 results</span></div>
+          <div class="group">
+            <h4>Items</h4>
+            <ul class="res">
+              <li class="item" aria-selected="true"><span class="th"></span><span class="nm">Lantern of the <b>Drown</b>ed</span><span class="sn">A brass lantern… those who <b>drown</b>ed holding it are said to…</span></li>
+            </ul>
+          </div>
+          <div class="group">
+            <h4>Places</h4>
+            <ul class="res">
+              <li class="place"><span class="th"></span><span class="nm">Sunken Chapel</span><span class="sn">…the bells still ring at low tide for the <b>drown</b>ed sailors…</span></li>
+              <li class="place"><span class="th"></span><span class="nm">Port Hallow</span><span class="sn">…a harbor town built on the bones of a <b>drown</b>ed city…</span></li>
+            </ul>
+          </div>
+          <div class="group">
+            <h4>NPCs</h4>
+            <ul class="res">
+              <li class="npc"><span class="th"></span><span class="nm">Maren Holt</span><span class="sn">…lost her brother when the Gull <b>drown</b>ed off the reef…</span></li>
+            </ul>
+          </div>
+          <div class="group">
+            <h4>Notes</h4>
+            <ul class="res">
+              <li class="note"><span class="th"></span><span class="nm">Session 4 recap</span><span class="sn">…the party nearly <b>drown</b>ed in the flooded crypt…</span></li>
+            </ul>
+          </div>
+          <div class="popfoot"><span><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
