@@ -27,6 +27,12 @@ function MemberCard({ factionId, member }: { factionId: string; member: Member }
   const setRole = useSetMemberRole(factionId);
   const { npc } = member;
   const [role, setRoleText] = useState(member.role);
+  // A refetch can bring a newer role (e.g. a save that landed after the sheet reopened).
+  const [savedRole, setSavedRole] = useState(member.role);
+  if (member.role !== savedRole) {
+    setSavedRole(member.role);
+    setRoleText(member.role);
+  }
 
   const commit = () => {
     if (role !== member.role) setRole.mutate({ npcId: npc.id, role });

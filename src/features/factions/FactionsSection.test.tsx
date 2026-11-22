@@ -135,6 +135,28 @@ describe('faction members', () => {
     );
   });
 
+  it('shows a role that arrives with a refetch after the sheet opened', async () => {
+    const { core } = await renderFactions({
+      members: {
+        wardens: [
+          { npcId: 'npc0', role: '' },
+          { npcId: 'npc1', role: '' },
+        ],
+      },
+    });
+    const sheet = await openSheet('Lantern Wardens');
+    const other = await within(sheet).findByLabelText('Role of Old Lanny');
+    // A save that lands after the sheet read its members.
+    core.members['wardens']![0]!.role = 'Captain';
+
+    fireEvent.change(other, { target: { value: 'Spy' } });
+    fireEvent.blur(other);
+
+    await waitFor(() =>
+      expect(within(sheet).getByLabelText('Role of Maren Holt')).toHaveValue('Captain'),
+    );
+  });
+
   it('removes a member', async () => {
     await renderFactions({ members: { wardens: [{ npcId: 'npc0', role: '' }] } });
     const sheet = await openSheet('Lantern Wardens');
