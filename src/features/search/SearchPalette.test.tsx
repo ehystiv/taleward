@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { commands, type SearchHit } from '../../bindings';
+import { commands, type SearchHit_Serialize } from '../../bindings';
 import { noteBuilder, npcBuilder, placeBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -12,10 +12,11 @@ vi.mock('@tauri-apps/api/path', () => ({
   join: (...parts: string[]) => Promise.resolve(parts.join('/')),
 }));
 
-const hit = (overrides: Partial<SearchHit>): SearchHit => ({
+const hit = (overrides: Partial<SearchHit_Serialize>): SearchHit_Serialize => ({
   id: 'x',
   type: 'note',
   name: 'Name',
+  imageAssetId: null,
   snippet: '',
   ...overrides,
 });
@@ -27,7 +28,7 @@ const hits = [
   hit({ id: 'p1', type: 'place', name: 'Port Hallow', snippet: 'a drowned city' }),
 ];
 
-async function setup(found: SearchHit[] = hits) {
+async function setup(found: SearchHit_Serialize[] = hits) {
   installFakeCore({
     entities: [
       noteBuilder({ id: 'n1', name: 'Session recap' }),
