@@ -558,6 +558,11 @@ A "night grimoire" look: near-black plum background, antique gold for headings a
   --link-item: #d77d7f;      /* items, weapons, spells */
   --link-place: #3fa7a3;     /* places and maps */
   --link-npc: #9e8fe0;       /* NPCs */
+  --link-quest: var(--cat-quest);       /* alias: mention chips for quests */
+  --link-faction: var(--cat-faction);   /* alias: mention chips for factions */
+  --link-journal: var(--cat-journal);   /* alias: mention chips for journal entries */
+  --link-note: var(--cat-note);         /* alias: mention chips for notes */
+  --link-rule: var(--cat-rule);         /* alias: mention chips for rules */
   --cat-npc: #788de0;
   --cat-quest: #94997b;
   --cat-place: #3fa7a3;
