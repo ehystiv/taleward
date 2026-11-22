@@ -8,10 +8,11 @@ pub mod undo;
 use commands::assets::{import_images, list_assets};
 use commands::campaign::{close_campaign, create_campaign, get_campaign, open_campaign, AppState};
 use commands::entities::{
-    create_entity, duplicate_entity, get_entity, list_entities, move_entity, set_favorite,
-    update_entity,
+    create_entity, duplicate_entity, entity_backlinks, get_entity, list_entities, move_entity,
+    set_favorite, update_entity,
 };
 use commands::folders::{create_folder, delete_folder, list_folders, move_folder, rename_folder};
+use commands::search::search_entities;
 use commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
     preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
@@ -44,6 +45,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
         duplicate_entity,
         set_favorite,
         move_entity,
+        entity_backlinks,
+        search_entities,
         trash_entity,
         restore_entity,
         list_trash,

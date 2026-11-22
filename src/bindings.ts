@@ -47,6 +47,10 @@ export const commands = {
 	setFavorite: (id: string, favorite: boolean, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("set_favorite", { id, favorite }, options),
 	/**  Moves an entity to a folder and position. */
 	moveEntity: (id: string, folderId: string | null, afterId: string | null, beforeId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("move_entity", { id, folderId, afterId, beforeId }, options),
+	/**  Lists the entities that link to an entity ("Referenced by"). */
+	entityBacklinks: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Backlink_Serialize[]>("entity_backlinks", { id }, options),
+	/**  Searches names and texts of all entities outside the Trash. */
+	searchEntities: (query: string, options?: InvokeOptions) => __TAURI_INVOKE<SearchHit_Serialize[]>("search_entities", { query }, options),
 	/**  Moves an entity to the Trash. */
 	trashEntity: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("trash_entity", { id }, options),
 	/**  Restores an entity from the Trash. */
@@ -117,8 +121,47 @@ export type Asset_Serialize = {
 	thumb768: string,
 };
 
-/**  Value of a ProseMirror node attribute. */
-export type AttrValue = boolean | number | null | string;
+/**  Node attributes the editor uses: heading level, ordered-list start and mention target. */
+export type Attrs = Attrs_Serialize | Attrs_Deserialize;
+
+/**  Node attributes the editor uses: heading level, ordered-list start and mention target. */
+export type Attrs_Deserialize = {
+	level?: number | null,
+	start?: number | null,
+	/**  Id of the mentioned entity. */
+	id?: string | null,
+};
+
+/**  Node attributes the editor uses: heading level, ordered-list start and mention target. */
+export type Attrs_Serialize = {
+	level?: number,
+	start?: number,
+	/**  Id of the mentioned entity. */
+	id?: string,
+};
+
+/**  An entity that links to another one ("Referenced by"). */
+export type Backlink = Backlink_Serialize | Backlink_Deserialize;
+
+/**  An entity that links to another one ("Referenced by"). */
+export type Backlink_Deserialize = {
+	id: string,
+	type: EntityType,
+	name: string,
+	imageAssetId?: string | null,
+	/**  The `links.kind` of the incoming link, e.g. `mention` or `has_item`. */
+	kind: string,
+};
+
+/**  An entity that links to another one ("Referenced by"). */
+export type Backlink_Serialize = {
+	id: string,
+	type: EntityType,
+	name: string,
+	imageAssetId: string | null,
+	/**  The `links.kind` of the incoming link, e.g. `mention` or `has_item`. */
+	kind: string,
+};
 
 /**  Swatches available to NPC extra boxes. */
 export type BoxColor = "blue" | "sage" | "teal" | "magenta" | "rose" | "amber" | "violet" | "green";
@@ -165,23 +208,25 @@ export type Campaign_Serialize = {
 	updatedAt: string,
 };
 
-/**  A minimal typed ProseMirror node; marks are not kept until the editor arrives (milestone 3). */
+/**  A typed ProseMirror node (TipTap JSON). */
 export type Doc = Doc_Serialize | Doc_Deserialize;
 
-/**  A minimal typed ProseMirror node; marks are not kept until the editor arrives (milestone 3). */
+/**  A typed ProseMirror node (TipTap JSON). */
 export type Doc_Deserialize = {
 	type: string,
 	content?: Doc_Deserialize[] | null,
 	text?: string | null,
-	attrs?: { [key in string]: AttrValue } | null,
+	attrs?: Attrs_Deserialize | null,
+	marks?: Mark[] | null,
 };
 
-/**  A minimal typed ProseMirror node; marks are not kept until the editor arrives (milestone 3). */
+/**  A typed ProseMirror node (TipTap JSON). */
 export type Doc_Serialize = {
 	type: string,
 	content?: Doc_Serialize[],
 	text?: string,
-	attrs?: { [key in string]: AttrValue },
+	attrs?: Attrs_Serialize,
+	marks?: Mark[],
 };
 
 /**  `data` of types that have no type-specific fields. */
@@ -455,6 +500,11 @@ export type ItemData_Serialize = {
 /**  Kind of an NPC's linked list. */
 export type LinkKind = "has_spell" | "has_item";
 
+/**  An inline mark such as `bold` or `italic`. */
+export type Mark = {
+	type: string,
+};
+
 /**  One month of the in-game calendar. */
 export type Month = {
 	name: string,
@@ -500,6 +550,27 @@ export type PlaceKind = "standard" | "map";
 
 /**  Item rarity, from common to artifact. */
 export type Rarity = "common" | "uncommon" | "rare" | "very_rare" | "legendary" | "artifact";
+
+/**  A global search result; `snippet` wraps matches in U+E000 / U+E001 (private-use markers). */
+export type SearchHit = SearchHit_Serialize | SearchHit_Deserialize;
+
+/**  A global search result; `snippet` wraps matches in U+E000 / U+E001 (private-use markers). */
+export type SearchHit_Deserialize = {
+	id: string,
+	type: EntityType,
+	name: string,
+	imageAssetId?: string | null,
+	snippet: string,
+};
+
+/**  A global search result; `snippet` wraps matches in U+E000 / U+E001 (private-use markers). */
+export type SearchHit_Serialize = {
+	id: string,
+	type: EntityType,
+	name: string,
+	imageAssetId: string | null,
+	snippet: string,
+};
 
 /**  Weapon/spell `data`. */
 export type SpellData = SpellData_Serialize | SpellData_Deserialize;

@@ -2,7 +2,7 @@ use crate::commands::campaign::{with_open, AppState};
 use crate::db::entities::{self, EntityRow};
 use crate::db::links::{self, LinkRow};
 use crate::db::{self, assets, folders};
-use crate::domain::entity::{Entity, EntityInput, EntitySummary, EntityType};
+use crate::domain::entity::{Backlink, Doc, Entity, EntityInput, EntitySummary, EntityType};
 use crate::domain::ordering;
 use crate::error::AppError;
 use crate::undo::Recorder;
@@ -99,11 +99,31 @@ fn place(
     Ok(placement.sort)
 }
 
-/// Serializes the body and derives its plain text.
-fn body_columns(input: &EntityInput) -> Result<(Option<String>, Option<String>), AppError> {
-    let body = input.body.as_ref();
-    let json = body.map(serde_json::to_string).transpose()?;
-    Ok((json, body.map(|b| b.plain_text())))
+/// Serializes the body and derives its plain text, with mentions spelled as the target names.
+fn body_columns(
+    conn: &Connection,
+    input: &EntityInput,
+) -> Result<(Option<String>, Option<String>), AppError> {
+    let Some(body) = &input.body else {
+        return Ok((None, None));
+    };
+    let names = entities::names_of(conn, &body.mention_ids())?;
+    Ok((
+        Some(serde_json::to_string(body)?),
+        Some(body.plain_text(&names)),
+    ))
+}
+
+/// Replaces the NPC links and the body mentions of an entity.
+fn save_links(conn: &Connection, id: &str, input: &EntityInput) -> Result<(), AppError> {
+    let mentions = input
+        .body
+        .as_ref()
+        .map(Doc::mention_ids)
+        .unwrap_or_default();
+    let mut rows = links::rows_for(id, &input.links);
+    rows.extend(links::mention_rows(conn, id, &mentions)?);
+    links::replace(conn, id, &rows)
 }
 
 fn create_in(
@@ -118,7 +138,7 @@ fn create_in(
     rec.track_links(conn, &id)?;
     let folder_id = input.folder_id.as_deref();
     let sort = place(conn, rec, input.entity_type, folder_id, &id, (None, None))?;
-    let (body, body_text) = body_columns(&input)?;
+    let (body, body_text) = body_columns(conn, &input)?;
     let row = EntityRow {
         id: id.clone(),
         entity_type: input.entity_type.as_str().into(),
@@ -135,7 +155,7 @@ fn create_in(
         updated_at: now,
     };
     entities::upsert(conn, &row)?;
-    links::replace(conn, &id, &links::rows_for(&id, &input.links))?;
+    save_links(conn, &id, &input)?;
     fetch(conn, &id)
 }
 
@@ -159,7 +179,7 @@ fn update_in(
         let folder_id = input.folder_id.as_deref();
         place(conn, rec, input.entity_type, folder_id, id, (None, None))?
     };
-    let (body, body_text) = body_columns(&input)?;
+    let (body, body_text) = body_columns(conn, &input)?;
     let row = EntityRow {
         name,
         image_asset_id: input.image_asset_id.clone(),
@@ -173,7 +193,7 @@ fn update_in(
         ..existing
     };
     entities::upsert(conn, &row)?;
-    links::replace(conn, id, &links::rows_for(id, &input.links))?;
+    save_links(conn, id, &input)?;
     fetch(conn, id)
 }
 
@@ -268,6 +288,11 @@ pub fn list(
 /// Returns one entity with its body and links.
 pub fn get(state: &AppState, id: &str) -> Result<Entity, AppError> {
     with_open(state, |open| fetch(&open.conn, id))
+}
+
+/// Entities that link to this one and are not in the Trash.
+pub fn backlinks(state: &AppState, id: &str) -> Result<Vec<Backlink>, AppError> {
+    with_open(state, |open| links::backlinks(&open.conn, id))
 }
 
 /// Creates an entity at the end of its folder.
@@ -389,4 +414,11 @@ pub fn move_entity(
         after_id.as_deref(),
         before_id.as_deref(),
     )
+}
+
+/// Lists the entities that link to an entity ("Referenced by").
+#[tauri::command]
+#[specta::specta]
+pub fn entity_backlinks(state: State<'_, AppState>, id: String) -> Result<Vec<Backlink>, AppError> {
+    backlinks(&state, &id)
 }

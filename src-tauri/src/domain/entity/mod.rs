@@ -1,8 +1,10 @@
 mod data;
 mod doc;
+mod reference;
 
 pub use data::*;
 pub use doc::*;
+pub use reference::*;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;

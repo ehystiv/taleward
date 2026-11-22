@@ -4,6 +4,7 @@ use crate::domain::entity::{
 };
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension, Row};
+use std::collections::HashMap;
 
 const COLUMNS: &str = "id, type, name, image_asset_id, body, body_text, data, folder_id, \
                        favorite, sort, deleted_at, created_at, updated_at";
@@ -270,4 +271,20 @@ pub fn set_sort(conn: &Connection, id: &str, sort: f64) -> Result<(), AppError> 
         params![id, sort],
     )?;
     Ok(())
+}
+
+/// Current names of the given entities, by id; unknown ids are absent.
+pub fn names_of(conn: &Connection, ids: &[String]) -> Result<HashMap<String, String>, AppError> {
+    let mut names = HashMap::new();
+    for id in ids {
+        if let Some(name) = conn
+            .query_row("SELECT name FROM entities WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })
+            .optional()?
+        {
+            names.insert(id.clone(), name);
+        }
+    }
+    Ok(names)
 }

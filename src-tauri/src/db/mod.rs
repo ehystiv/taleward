@@ -3,6 +3,7 @@ pub mod campaign;
 pub mod entities;
 pub mod folders;
 pub mod links;
+pub mod search;
 pub mod stat_templates;
 
 use crate::error::AppError;
