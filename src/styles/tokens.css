@@ -17,6 +17,11 @@
   --link-item: #d77d7f;
   --link-place: #3fa7a3;
   --link-npc: #9e8fe0;
+  --link-quest: var(--cat-quest);
+  --link-faction: var(--cat-faction);
+  --link-journal: var(--cat-journal);
+  --link-note: var(--cat-note);
+  --link-rule: var(--cat-rule);
   --cat-npc: #788de0;
   --cat-quest: #94997b;
   --cat-place: #3fa7a3;
@@ -75,6 +80,11 @@
   --color-link-item: var(--link-item);
   --color-link-place: var(--link-place);
   --color-link-npc: var(--link-npc);
+  --color-link-quest: var(--link-quest);
+  --color-link-faction: var(--link-faction);
+  --color-link-journal: var(--link-journal);
+  --color-link-note: var(--link-note);
+  --color-link-rule: var(--link-rule);
   --color-cat-npc: var(--cat-npc);
   --color-cat-quest: var(--cat-quest);
   --color-cat-place: var(--cat-place);

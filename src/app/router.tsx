@@ -24,6 +24,10 @@ import { TrashPage } from '../features/trash/TrashPage';
 import { Toaster } from '../components/Toaster';
 import { sectionAt } from './sections';
 
+/** Every entity section accepts `?open=<id>` to show that entity's sheet. */
+const validateOpen = (search: Record<string, unknown>): { open?: string } =>
+  typeof search.open === 'string' ? { open: search.open } : {};
+
 const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: () => (
     <>
@@ -62,36 +66,42 @@ const dashboardRoute = createRoute({
 const notesRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'notes',
+  validateSearch: validateOpen,
   component: NotesPage,
 });
 
 const npcsRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'npcs',
+  validateSearch: validateOpen,
   component: NpcsPage,
 });
 
 const placesRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'places',
+  validateSearch: validateOpen,
   component: PlacesPage,
 });
 
 const rulesRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'rules',
+  validateSearch: validateOpen,
   component: RulesPage,
 });
 
 const itemsRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'items',
+  validateSearch: validateOpen,
   component: ItemsPage,
 });
 
 const spellsRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'spells',
+  validateSearch: validateOpen,
   component: SpellsPage,
 });
 

@@ -12,8 +12,9 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { useLingui } from '@lingui/react/macro';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { EntityData, EntityType } from '../../bindings';
 import type { EntitySummary } from '../../features/entities/types';
 import {
@@ -102,6 +103,19 @@ export function SectionPage(props: SectionPageProps) {
   const [search, setSearch] = useState('');
   const [folderId, setFolderId] = useState<string | null>(null);
   const [sheetId, setSheetId] = useState<string | null>(null);
+  const open = useSearch({ strict: false }).open;
+  const [seenOpen, setSeenOpen] = useState<string | undefined>();
+  const navigate = useNavigate();
+  // `?open=<id>` is a one-shot request from another screen: take it, then clear it.
+  if (open !== seenOpen) {
+    setSeenOpen(open);
+    if (open) setSheetId(open);
+  }
+  useEffect(() => {
+    if (open) {
+      void navigate({ to: '.', search: (prev) => ({ ...prev, open: undefined }), replace: true });
+    }
+  }, [open, navigate]);
   const [form, setForm] = useState<{ entityId: string | null } | null>(null);
   const [moving, setMoving] = useState<EntitySummary | null>(null);
 

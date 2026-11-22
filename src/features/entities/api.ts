@@ -1,6 +1,7 @@
 import {
   queryOptions,
   useMutation,
+  keepPreviousData,
   useQuery,
   useQueryClient,
   type QueryKey,
@@ -24,10 +25,23 @@ export const trashQuery = queryOptions({
   queryFn: () => commands.listTrash(null),
 });
 
+export const backlinksQuery = (id: string) =>
+  queryOptions({ queryKey: ['backlinks', id], queryFn: () => commands.entityBacklinks(id) });
+
+export const searchQuery = (query: string) =>
+  queryOptions({ queryKey: ['search', query], queryFn: () => commands.searchEntities(query) });
+
 export const useEntities = (type: EntityType) => useQuery(entitiesQuery(type));
 export const useEntity = (id: string | null) =>
   useQuery({ ...entityQuery(id ?? ''), enabled: id !== null });
 export const useTrash = () => useQuery(trashQuery);
+export const useBacklinks = (id: string) => useQuery(backlinksQuery(id));
+export const useSearchEntities = (query: string) =>
+  useQuery({
+    ...searchQuery(query.trim()),
+    enabled: query.trim() !== '',
+    placeholderData: keepPreviousData,
+  });
 
 /** Mutation that reports failures as a toast and refreshes the given queries on success. */
 export function useCoreMutation<V, R>(run: (v: V) => Promise<R>, invalidate: QueryKey[]) {
@@ -41,7 +55,7 @@ export function useCoreMutation<V, R>(run: (v: V) => Promise<R>, invalidate: Que
   });
 }
 
-const entityKeys = [['entities'], ['entity'], ['trash']];
+const entityKeys = [['entities'], ['entity'], ['trash'], ['backlinks'], ['search']];
 
 export const useCreateEntity = () =>
   useCoreMutation((input: EntityInput) => commands.createEntity(input), entityKeys);
