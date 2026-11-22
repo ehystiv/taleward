@@ -9,7 +9,7 @@ import { hint } from '../../components/styles';
 import { useSearchEntities } from '../entities/api';
 import { linkColorVar } from '../entities/linkColor';
 import { splitSnippet } from '../entities/snippet';
-import { useOpenEntity } from '../entities/useOpenEntity';
+import { hasScreen, useOpenEntity } from '../entities/useOpenEntity';
 import { groupHits } from './groupHits';
 import { useSearchStore } from './search-store';
 import { useSearchShortcut } from './useSearchShortcut';
@@ -42,6 +42,7 @@ function PaletteContent() {
   const current = Math.min(active, hits.length - 1);
 
   const choose = (hit: SearchHit) => {
+    if (!hasScreen(hit.type)) return;
     setOpen(false);
     openEntity(hit);
   };

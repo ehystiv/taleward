@@ -23,9 +23,9 @@ msgid "\"{0}\" will be deleted for good. This can't be undone."
 msgstr "«{0}» verrà eliminata per sempre. L'operazione non può essere annullata."
 
 #. placeholder {0}: hits.length
-#: src/features/search/SearchPalette.tsx:86
+#: src/features/search/SearchPalette.tsx:92
 msgid "{0, plural, one {# result} other {# results}}"
-msgstr ""
+msgstr "{0, plural, one {# risultato} other {# risultati}}"
 
 #. placeholder {0}: source.name
 #: src/features/settings/DuplicateDialog.tsx:21
@@ -50,7 +50,7 @@ msgstr "{0} è sopra {1}."
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: entities.length
-#: src/components/section/EntityModal.tsx:63
+#: src/components/section/EntityModal.tsx:64
 msgid "{0} of {1}"
 msgstr "{0} di {1}"
 
@@ -315,7 +315,7 @@ msgid "Dashboard"
 msgstr "Panoramica"
 
 #: src/components/section/EntityActionsBar.tsx:53
-#: src/components/section/EntityModal.tsx:114
+#: src/components/section/EntityModal.tsx:115
 msgid "Delete"
 msgstr "Elimina"
 
@@ -410,7 +410,7 @@ msgid "Drop a <0>.taleward-system.json</0> file"
 msgstr "Trascina un file <0>.taleward-system.json</0>"
 
 #: src/components/section/EntityActionsBar.tsx:44
-#: src/components/section/EntityModal.tsx:102
+#: src/components/section/EntityModal.tsx:103
 #: src/features/settings/DuplicateDialog.tsx:47
 msgid "Duplicate"
 msgstr "Duplica"
@@ -476,7 +476,7 @@ msgid "Each role (HP, Initiative) can be used by one field only. Fields without 
 msgstr "Ogni ruolo (PF, Iniziativa) può essere usato da un solo campo. I campi senza ruolo appaiono nel loro gruppo nella scheda PNG."
 
 #: src/components/section/EntityActionsBar.tsx:26
-#: src/components/section/EntityModal.tsx:98
+#: src/components/section/EntityModal.tsx:99
 #: src/features/settings/SystemsList.tsx:82
 msgid "Edit"
 msgstr "Modifica"
@@ -614,6 +614,10 @@ msgstr "Sistema di gioco: {0}"
 #: src/features/settings/SystemsPage.tsx:11
 msgid "Game systems"
 msgstr "Sistemi di gioco"
+
+#: src/components/section/ReferencedBy.tsx:17
+msgid "gear"
+msgstr "equipaggiamento"
 
 #: src/features/npcs/NpcSheet.tsx:217
 #: src/features/npcs/useNpcForm.tsx:148
@@ -760,6 +764,10 @@ msgstr "Licenza"
 msgid "License identifier"
 msgstr "Identificatore della licenza"
 
+#: src/components/section/ReferencedBy.tsx:21
+msgid "link"
+msgstr "collegamento"
+
 #: src/features/npcs/useNpcForm.tsx:139
 msgid "Link a spell"
 msgstr "Collega un incantesimo"
@@ -792,12 +800,16 @@ msgstr "Modalità mappa"
 msgid "Matches open the folders that hold them."
 msgstr "I risultati aprono le cartelle che li contengono."
 
+#: src/components/section/ReferencedBy.tsx:15
+msgid "mention"
+msgstr "menzione"
+
 #: src/components/Toaster.tsx:14
 msgid "Message"
 msgstr "Messaggio"
 
 #: src/components/section/EntityActionsBar.tsx:35
-#: src/components/section/EntityModal.tsx:106
+#: src/components/section/EntityModal.tsx:107
 #: src/components/section/MoveDialog.tsx:63
 msgid "Move"
 msgstr "Sposta"
@@ -852,7 +864,7 @@ msgstr "Nuova campagna"
 msgid "New folder"
 msgstr "Nuova cartella"
 
-#: src/components/section/EntityModal.tsx:86
+#: src/components/section/EntityModal.tsx:87
 msgid "Next {singular}"
 msgstr "{singular} successiva"
 
@@ -904,9 +916,9 @@ msgstr "Nessuna voce di diario per ora."
 msgid "No maps yet."
 msgstr "Nessuna mappa per ora."
 
-#: src/features/search/SearchPalette.tsx:97
+#: src/features/search/SearchPalette.tsx:103
 msgid "No matches"
-msgstr ""
+msgstr "Nessun risultato"
 
 #: src/app/sections.ts:111
 msgid "No notes yet."
@@ -951,6 +963,10 @@ msgstr "Non viene eliminato nulla: i valori dei campi che il nuovo sistema non h
 #: src/features/npcs/LinkedListEditor.tsx:108
 msgid "Nothing linked yet."
 msgstr "Ancora nulla di collegato."
+
+#: src/components/section/ReferencedBy.tsx:56
+msgid "Nothing links here yet. Type @ in any description to link it."
+msgstr "Nessun collegamento per ora. Scrivi @ in una descrizione per collegarlo."
 
 #: src/features/npcs/LinkedListEditor.tsx:66
 msgid "Nothing to link."
@@ -1031,7 +1047,7 @@ msgstr "Luoghi"
 msgid "PNG, JPG, WebP or GIF. Stored inside the campaign folder."
 msgstr "PNG, JPG, WebP o GIF. Salvata nella cartella della campagna."
 
-#: src/components/section/EntityModal.tsx:77
+#: src/components/section/EntityModal.tsx:78
 msgid "Previous {singular}"
 msgstr "{singular} precedente"
 
@@ -1055,6 +1071,10 @@ msgstr "Raro"
 #: src/features/items/useItemForm.tsx:108
 msgid "Rarity"
 msgstr "Rarità"
+
+#: src/components/section/ReferencedBy.tsx:52
+msgid "Referenced by"
+msgstr "Citato da"
 
 #: src/components/section/ImageField.tsx:54
 #: src/features/npcs/NpcStatFields.tsx:146
@@ -1125,9 +1145,9 @@ msgstr "Ripristina"
 msgid "Restore {0}"
 msgstr "Ripristina {0}"
 
-#: src/features/search/SearchPalette.tsx:99
+#: src/features/search/SearchPalette.tsx:105
 msgid "Results"
-msgstr ""
+msgstr "Risultati"
 
 #: src/features/settings/FieldsTable.tsx:88
 #: src/features/settings/FieldsTable.tsx:187
@@ -1162,7 +1182,7 @@ msgstr "Salvato {0}"
 
 #: src/features/search/SearchButton.tsx:18
 msgid "Search"
-msgstr ""
+msgstr "Cerca"
 
 #: src/components/section/SectionToolbar.tsx:52
 #: src/components/section/SectionToolbar.tsx:53
@@ -1180,14 +1200,14 @@ msgid "Search by name"
 msgstr "Cerca per nome"
 
 #: src/features/search/SearchButton.tsx:13
-#: src/features/search/SearchPalette.tsx:67
-#: src/features/search/SearchPalette.tsx:76
+#: src/features/search/SearchPalette.tsx:73
+#: src/features/search/SearchPalette.tsx:82
 msgid "Search everything"
-msgstr ""
+msgstr "Cerca ovunque"
 
-#: src/features/search/SearchPalette.tsx:93
+#: src/features/search/SearchPalette.tsx:99
 msgid "Search names and descriptions across the campaign"
-msgstr ""
+msgstr "Cerca nomi e descrizioni in tutta la campagna"
 
 #: src/components/Sidebar.tsx:14
 msgid "Sections"
@@ -1225,6 +1245,10 @@ msgstr "Alcuni valori non sono validi: {0}"
 #: src/features/campaign/errors.ts:39
 msgid "Something went wrong: {0}"
 msgstr "Qualcosa è andato storto: {0}"
+
+#: src/components/section/ReferencedBy.tsx:19
+msgid "spell"
+msgstr "incantesimo"
 
 #: src/features/spells/useKindLabels.ts:6
 msgid "Spell"

@@ -6,6 +6,7 @@ import { useEntity } from '../../features/entities/api';
 import { Modal } from '../Modal';
 import { ghostButton, goldButton } from '../styles';
 import { FavoriteStar } from './FavoriteStar';
+import { ReferencedBy } from './ReferencedBy';
 import type { EntityActions, RenderSheet } from './types';
 
 interface EntityModalProps {
@@ -117,6 +118,7 @@ export function EntityModal({
       }
     >
       {entity && renderSheet(entity)}
+      <ReferencedBy id={id} />
     </Modal>
   );
 }

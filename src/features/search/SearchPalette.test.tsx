@@ -143,4 +143,15 @@ describe('global search palette', () => {
     fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
     expect(await screen.findByRole('combobox')).toHaveValue('');
   });
+
+  it('keeps the palette open for a result whose type has no screen yet', async () => {
+    const { router } = await setup([hit({ id: 'q1', type: 'quest', name: 'The Lantern Oath' })]);
+    openFromButton();
+    search('lantern');
+
+    fireEvent.click(await screen.findByRole('option', { name: /Lantern Oath/ }));
+
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/campaign');
+  });
 });

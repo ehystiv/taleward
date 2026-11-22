@@ -6,6 +6,7 @@ import type {
   Entity_Serialize,
   EntityInput_Deserialize,
   Folder_Serialize,
+  Backlink_Serialize,
 } from '../bindings';
 import { assetBuilder, noteBuilder, summaryOf, summaryOfSystem } from './builders';
 import { campaignFixture, genericSystem } from './fixtures';
@@ -14,6 +15,8 @@ export interface FakeCore {
   /** Entities in sort order, trashed ones included. */
   entities: Entity_Serialize[];
   folders: Folder_Serialize[];
+  /** Incoming links by target entity id. */
+  backlinks: Record<string, Backlink_Serialize[]>;
   assets: Asset_Serialize[];
   /** The campaign's game system; defaults to the first built-in. */
   system: GameSystem_Serialize;
@@ -32,6 +35,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
   const core: FakeCore = {
     entities: [],
     folders: [],
+    backlinks: {},
     assets: [],
     knownPaths: new Set(),
     builtIn: [genericSystem],
@@ -102,6 +106,9 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
   );
   vi.mocked(commands.listTrash).mockImplementation(() =>
     Promise.resolve(core.entities.filter((e) => e.deletedAt).map(summaryOf)),
+  );
+  vi.mocked(commands.entityBacklinks).mockImplementation((id) =>
+    Promise.resolve(core.backlinks[id] ?? []),
   );
   vi.mocked(commands.getEntity).mockImplementation((id) => {
     const entity = find(id);
