@@ -3,6 +3,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { CalendarDays, FolderOpen, Settings } from 'lucide-react';
 import { useCampaign, useCloseCampaign } from '../features/campaign/api';
 import { formatGameTime } from '../features/campaign/formatGameTime';
+import { SearchButton } from '../features/search/SearchButton';
+import { SearchPalette } from '../features/search/SearchPalette';
 import { LanguageSwitch } from './LanguageSwitch';
 
 const iconButton =
@@ -26,6 +28,7 @@ export function Header() {
         {campaign?.name}
       </div>
       <div className="flex items-center justify-end gap-2 max-[760px]:row-start-2">
+        <SearchButton />
         <LanguageSwitch />
         <button
           type="button"
@@ -44,6 +47,7 @@ export function Header() {
           <Settings aria-hidden="true" size={16} />
         </button>
       </div>
+      <SearchPalette />
     </header>
   );
 }

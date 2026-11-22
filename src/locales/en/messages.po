@@ -8,7 +8,7 @@ msgstr ""
 "Language: en\n"
 
 #. placeholder {0}: e.name
-#: src/components/section/SectionPage.tsx:148
+#: src/components/section/SectionPage.tsx:162
 msgid "\"{0}\" moved to the Trash."
 msgstr "\"{0}\" moved to the Trash."
 
@@ -21,6 +21,11 @@ msgstr "\"{0}\" restored."
 #: src/features/trash/TrashPage.tsx:168
 msgid "\"{0}\" will be deleted for good. This can't be undone."
 msgstr "\"{0}\" will be deleted for good. This can't be undone."
+
+#. placeholder {0}: hits.length
+#: src/features/search/SearchPalette.tsx:86
+msgid "{0, plural, one {# result} other {# results}}"
+msgstr "{0, plural, one {# result} other {# results}}"
 
 #. placeholder {0}: source.name
 #: src/features/settings/DuplicateDialog.tsx:21
@@ -39,7 +44,7 @@ msgstr "{0} fields"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:204
+#: src/components/section/SectionPage.tsx:218
 msgid "{0} is over {1}."
 msgstr "{0} is over {1}."
 
@@ -61,16 +66,16 @@ msgstr "{0} to fix before saving"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:213
+#: src/components/section/SectionPage.tsx:227
 msgid "{0} was dropped on {1}."
 msgstr "{0} was dropped on {1}."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:214
+#: src/components/section/SectionPage.tsx:228
 msgid "{0} was dropped."
 msgstr "{0} was dropped."
 
-#: src/components/section/SectionPage.tsx:272
+#: src/components/section/SectionPage.tsx:286
 msgid "{title} table"
 msgstr "{title} table"
 
@@ -115,16 +120,16 @@ msgid "Added, empty until filled"
 msgstr "Added, empty until filled"
 
 #. placeholder {0}: folderName(key.slice('folder-after:'.length))
-#: src/components/section/SectionPage.tsx:191
+#: src/components/section/SectionPage.tsx:205
 msgid "after {0}"
 msgstr "after {0}"
 
-#: src/components/section/CollectionDialog.tsx:121
+#: src/components/section/CollectionDialog.tsx:122
 #: src/features/trash/TrashPage.tsx:85
 msgid "All"
 msgstr "All"
 
-#: src/components/section/SectionPage.tsx:132
+#: src/components/section/SectionPage.tsx:146
 msgid "All {title}"
 msgstr "All {title}"
 
@@ -184,7 +189,7 @@ msgid "Back to game systems"
 msgstr "Back to game systems"
 
 #. placeholder {0}: folderName(key.slice('folder-before:'.length))
-#: src/components/section/SectionPage.tsx:189
+#: src/components/section/SectionPage.tsx:203
 msgid "before {0}"
 msgstr "before {0}"
 
@@ -229,7 +234,7 @@ msgid "Campaigns that use it keep their own copy."
 msgstr "Campaigns that use it keep their own copy."
 
 #: src/components/ConfirmDialog.tsx:45
-#: src/components/section/CollectionDialog.tsx:87
+#: src/components/section/CollectionDialog.tsx:88
 #: src/components/section/EntityForm.tsx:145
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:59
@@ -263,7 +268,7 @@ msgstr "Close"
 msgid "Collapse {name}"
 msgstr "Collapse {name}"
 
-#: src/components/section/CollectionDialog.tsx:57
+#: src/components/section/CollectionDialog.tsx:58
 msgid "Collection"
 msgstr "Collection"
 
@@ -557,7 +562,7 @@ msgstr "Fields kept"
 msgid "Files that could not be loaded"
 msgstr "Files that could not be loaded"
 
-#: src/components/section/CollectionDialog.tsx:114
+#: src/components/section/CollectionDialog.tsx:115
 msgid "Filter"
 msgstr "Filter"
 
@@ -589,7 +594,7 @@ msgstr "Folders"
 msgid "Format version 1 · <0>.taleward-system.json</0>"
 msgstr "Format version 1 · <0>.taleward-system.json</0>"
 
-#: src/components/section/ImageField.tsx:45
+#: src/components/section/ImageField.tsx:46
 msgid "From Collection"
 msgstr "From Collection"
 
@@ -649,7 +654,7 @@ msgstr "Idea"
 msgid "Image"
 msgstr "Image"
 
-#: src/components/section/CollectionDialog.tsx:137
+#: src/components/section/CollectionDialog.tsx:138
 msgid "Images"
 msgstr "Images"
 
@@ -665,7 +670,7 @@ msgstr "Import a system file"
 msgid "Import a system file…"
 msgstr "Import a system file…"
 
-#: src/components/section/CollectionDialog.tsx:62
+#: src/components/section/CollectionDialog.tsx:63
 msgid "Import images…"
 msgstr "Import images…"
 
@@ -820,7 +825,7 @@ msgid "Moving {0}"
 msgstr "Moving {0}"
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:216
+#: src/components/section/SectionPage.tsx:230
 msgid "Moving {0} was cancelled."
 msgstr "Moving {0} was cancelled."
 
@@ -832,7 +837,7 @@ msgid "Name"
 msgstr "Name"
 
 #: src/components/section/EntityForm.tsx:135
-#: src/components/section/SectionPage.tsx:281
+#: src/components/section/SectionPage.tsx:295
 msgid "New {singular}"
 msgstr "New {singular}"
 
@@ -855,7 +860,7 @@ msgstr "Next {singular}"
 msgid "No"
 msgstr "No"
 
-#: src/components/section/SectionPage.tsx:257
+#: src/components/section/SectionPage.tsx:271
 msgid "No {title} match your search."
 msgstr "No {title} match your search."
 
@@ -883,7 +888,7 @@ msgstr "No house rules yet."
 msgid "No ideas yet."
 msgstr "No ideas yet."
 
-#: src/components/section/CollectionDialog.tsx:134
+#: src/components/section/CollectionDialog.tsx:135
 msgid "No images found."
 msgstr "No images found."
 
@@ -898,6 +903,10 @@ msgstr "No journal entries yet."
 #: src/app/sections.ts:128
 msgid "No maps yet."
 msgstr "No maps yet."
+
+#: src/features/search/SearchPalette.tsx:97
+msgid "No matches"
+msgstr "No matches"
 
 #: src/app/sections.ts:111
 msgid "No notes yet."
@@ -975,7 +984,7 @@ msgstr "Open a campaign"
 msgid "Open a single folder to reorder by hand."
 msgstr "Open a single folder to reorder by hand."
 
-#: src/components/Header.tsx:33
+#: src/components/Header.tsx:36
 msgid "Open campaign"
 msgstr "Open campaign"
 
@@ -1006,7 +1015,7 @@ msgid "Pick a campaign folder. It can come from another computer: a campaign is 
 msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:197
+#: src/components/section/SectionPage.tsx:211
 msgid "Picked up {0}."
 msgstr "Picked up {0}."
 
@@ -1018,7 +1027,7 @@ msgstr "place"
 msgid "Places"
 msgstr "Places"
 
-#: src/components/section/ImageField.tsx:57
+#: src/components/section/ImageField.tsx:58
 msgid "PNG, JPG, WebP or GIF. Stored inside the campaign folder."
 msgstr "PNG, JPG, WebP or GIF. Stored inside the campaign folder."
 
@@ -1047,7 +1056,7 @@ msgstr "Rare"
 msgid "Rarity"
 msgstr "Rarity"
 
-#: src/components/section/ImageField.tsx:53
+#: src/components/section/ImageField.tsx:54
 #: src/features/npcs/NpcStatFields.tsx:146
 #: src/features/settings/FieldsTable.tsx:95
 #: src/features/settings/SystemsList.tsx:91
@@ -1116,6 +1125,10 @@ msgstr "Restore"
 msgid "Restore {0}"
 msgstr "Restore {0}"
 
+#: src/features/search/SearchPalette.tsx:99
+msgid "Results"
+msgstr "Results"
+
 #: src/features/settings/FieldsTable.tsx:88
 #: src/features/settings/FieldsTable.tsx:187
 msgid "Role"
@@ -1147,13 +1160,17 @@ msgstr "Save"
 msgid "Saved {0}"
 msgstr "Saved {0}"
 
+#: src/features/search/SearchButton.tsx:18
+msgid "Search"
+msgstr "Search"
+
 #: src/components/section/SectionToolbar.tsx:52
 #: src/components/section/SectionToolbar.tsx:53
 msgid "Search {title}"
 msgstr "Search {title}"
 
-#: src/components/section/CollectionDialog.tsx:108
 #: src/components/section/CollectionDialog.tsx:109
+#: src/components/section/CollectionDialog.tsx:110
 msgid "Search by file name"
 msgstr "Search by file name"
 
@@ -1162,11 +1179,21 @@ msgstr "Search by file name"
 msgid "Search by name"
 msgstr "Search by name"
 
+#: src/features/search/SearchButton.tsx:13
+#: src/features/search/SearchPalette.tsx:67
+#: src/features/search/SearchPalette.tsx:76
+msgid "Search everything"
+msgstr "Search everything"
+
+#: src/features/search/SearchPalette.tsx:93
+msgid "Search names and descriptions across the campaign"
+msgstr "Search names and descriptions across the campaign"
+
 #: src/components/Sidebar.tsx:14
 msgid "Sections"
 msgstr "Sections"
 
-#: src/components/section/CollectionDialog.tsx:83
+#: src/components/section/CollectionDialog.tsx:84
 msgid "Select an image."
 msgstr "Select an image."
 
@@ -1174,7 +1201,7 @@ msgstr "Select an image."
 msgid "Sets the NPC stat fields."
 msgstr "Sets the NPC stat fields."
 
-#: src/components/Header.tsx:41
+#: src/components/Header.tsx:44
 #: src/features/settings/SettingsLayout.tsx:17
 msgid "Settings"
 msgstr "Settings"
@@ -1183,7 +1210,7 @@ msgstr "Settings"
 msgid "Settings pages"
 msgstr "Settings pages"
 
-#: src/components/section/CollectionDialog.tsx:76
+#: src/components/section/CollectionDialog.tsx:77
 msgid "SHA-256 of the file contents"
 msgstr "SHA-256 of the file contents"
 
@@ -1297,7 +1324,7 @@ msgstr "This kind of entry is not available yet."
 msgid "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 msgstr "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 
-#: src/components/section/SectionPage.tsx:240
+#: src/components/section/SectionPage.tsx:254
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 
@@ -1336,7 +1363,7 @@ msgstr "Unsaved changes"
 msgid "untitled"
 msgstr "untitled"
 
-#: src/components/section/CollectionDialog.tsx:129
+#: src/components/section/CollectionDialog.tsx:130
 msgid "Unused"
 msgstr "Unused"
 
@@ -1362,7 +1389,7 @@ msgstr "Updated {0}"
 msgid "Updated {0} {1}"
 msgstr "Updated {0} {1}"
 
-#: src/components/section/ImageField.tsx:41
+#: src/components/section/ImageField.tsx:42
 msgid "Upload image"
 msgstr "Upload image"
 
@@ -1370,7 +1397,7 @@ msgstr "Upload image"
 msgid "Use dice notation like 2d6+3."
 msgstr "Use dice notation like 2d6+3."
 
-#: src/components/section/CollectionDialog.tsx:96
+#: src/components/section/CollectionDialog.tsx:97
 msgid "Use image"
 msgstr "Use image"
 
@@ -1384,8 +1411,8 @@ msgstr "Use only letters, digits, - and _."
 
 #. placeholder {0}: a.usedBy
 #. placeholder {0}: picked.usedBy
-#: src/components/section/CollectionDialog.tsx:79
-#: src/components/section/CollectionDialog.tsx:161
+#: src/components/section/CollectionDialog.tsx:80
+#: src/components/section/CollectionDialog.tsx:162
 msgid "used by {0}"
 msgstr "used by {0}"
 
