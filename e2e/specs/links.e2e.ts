@@ -56,7 +56,8 @@ describe('links', () => {
       $('//*[@role="listbox"]//*[@role="option"][contains(., "Lantern Tower")]'),
     ).toBeDisplayed();
     await browser.keys(['Enter']);
-    await expect($('//*[@role="textbox"]//*[contains(., "Lantern Tower")]')).toBeDisplayed();
+    // Match the chip itself (its own text node), not every ancestor that contains it.
+    await expect($('//*[@role="textbox"]//span[text()="Lantern Tower"]')).toBeDisplayed();
     await browser.keys([' ', 's', 'e', 'n', 't', 'i', 'n', 'e', 'l']);
     await dialogButton('Save').click();
     await expect(card('Watch Log')).toBeDisplayed();
