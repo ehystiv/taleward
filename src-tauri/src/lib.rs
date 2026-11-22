@@ -11,7 +11,14 @@ use commands::entities::{
     create_entity, duplicate_entity, entity_backlinks, get_entity, list_entities, move_entity,
     set_favorite, update_entity,
 };
+use commands::factions::{
+    add_faction_members, create_faction_member, faction_members, faction_relations,
+    remove_faction_member, set_faction_member_role, set_faction_relation,
+};
 use commands::folders::{create_folder, delete_folder, list_folders, move_folder, rename_folder};
+use commands::quests::{
+    complete_quest, create_sub_quest, quest_chain, quest_chains, set_quest_status, toggle_objective,
+};
 use commands::search::search_entities;
 use commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
@@ -47,6 +54,19 @@ fn specta_builder() -> Builder<tauri::Wry> {
         move_entity,
         entity_backlinks,
         search_entities,
+        set_quest_status,
+        toggle_objective,
+        complete_quest,
+        create_sub_quest,
+        quest_chain,
+        quest_chains,
+        faction_members,
+        add_faction_members,
+        remove_faction_member,
+        set_faction_member_role,
+        create_faction_member,
+        faction_relations,
+        set_faction_relation,
         trash_entity,
         restore_entity,
         list_trash,

@@ -112,6 +112,63 @@ pub struct SpellData {
     pub higher_levels: Option<String>,
 }
 
+/// Quest category; each has its own color.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum QuestCategory {
+    Main,
+    #[default]
+    Side,
+    Companion,
+}
+
+/// Quest progress.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum QuestStatus {
+    #[default]
+    Active,
+    Completed,
+    Failed,
+}
+
+/// One checklist line of a quest.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct Objective {
+    pub id: String,
+    pub text: String,
+    pub done: bool,
+}
+
+/// Quest `data`; chain and sub-quest relations live in `links`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(default, deny_unknown_fields)]
+pub struct QuestData {
+    pub category: QuestCategory,
+    pub status: QuestStatus,
+    pub objectives: Vec<Objective>,
+    pub reward: String,
+    pub xp: Option<u32>,
+}
+
+/// Faction `data`; members and relations live in `links`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(default, deny_unknown_fields)]
+pub struct FactionData {
+    pub color: BoxColor,
+    pub motto: String,
+}
+
+impl Default for FactionData {
+    fn default() -> Self {
+        Self {
+            color: BoxColor::Blue,
+            motto: String::new(),
+        }
+    }
+}
+
 /// `data` of types that have no type-specific fields.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
@@ -121,7 +178,9 @@ pub struct EmptyData {}
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum EntityData {
+    Quest(QuestData),
     Npc(NpcData),
+    Faction(FactionData),
     Place(PlaceData),
     Item(ItemData),
     Spell(SpellData),
@@ -133,6 +192,8 @@ impl EntityData {
     /// The entity type this data belongs to.
     pub fn entity_type(&self) -> EntityType {
         match self {
+            Self::Quest(_) => EntityType::Quest,
+            Self::Faction(_) => EntityType::Faction,
             Self::Npc(_) => EntityType::Npc,
             Self::Place(_) => EntityType::Place,
             Self::Item(_) => EntityType::Item,
@@ -149,6 +210,15 @@ impl EntityData {
                 let mut seen = HashSet::new();
                 if npc.extra_boxes.iter().any(|b| !seen.insert(b.id.as_str())) {
                     return Err(AppError::InvalidInput("duplicate extra box id".into()));
+                }
+            }
+            Self::Quest(quest) => {
+                let mut seen = HashSet::new();
+                if quest.objectives.iter().any(|o| !seen.insert(o.id.as_str())) {
+                    return Err(AppError::InvalidInput("duplicate objective id".into()));
+                }
+                if quest.objectives.iter().any(|o| o.text.trim().is_empty()) {
+                    return Err(AppError::InvalidInput("an objective is empty".into()));
                 }
             }
             Self::Item(item) => {
@@ -200,6 +270,11 @@ mod tests {
     #[case::spell(json!({"type":"spell","spell_kind":"weapon","concentration":true,"damage":"2d6"}))]
     #[case::note(json!({"type":"note"}))]
     #[case::rule(json!({"type":"rule"}))]
+    #[case::quest_empty(json!({"type":"quest"}))]
+    #[case::quest_full(json!({"type":"quest","category":"main","status":"failed",
+        "objectives":[{"id":"o","text":"Find it","done":true}],"reward":"Gold","xp":250}))]
+    #[case::faction_empty(json!({"type":"faction"}))]
+    #[case::faction_full(json!({"type":"faction","color":"rose","motto":"Onward"}))]
     fn accepts_valid_payloads(#[case] payload: Value) {
         let data: EntityData = serde_json::from_value(payload).unwrap();
 
@@ -215,7 +290,12 @@ mod tests {
     #[case::string_value(json!({"type":"item","value":"cheap"}))]
     #[case::bad_spell_kind(json!({"type":"spell","spell_kind":"potion"}))]
     #[case::fields_on_note(json!({"type":"note","range":"x"}))]
-    #[case::quest_not_supported(json!({"type":"quest"}))]
+    #[case::bad_quest_category(json!({"type":"quest","category":"epic"}))]
+    #[case::bad_quest_status(json!({"type":"quest","status":"paused"}))]
+    #[case::negative_xp(json!({"type":"quest","xp":-5}))]
+    #[case::objective_missing_text(json!({"type":"quest","objectives":[{"id":"o","done":false}]}))]
+    #[case::bad_faction_color(json!({"type":"faction","color":"mauve"}))]
+    #[case::unknown_faction_field(json!({"type":"faction","leader":"x"}))]
     fn rejects_invalid_payloads(#[case] payload: Value) {
         assert!(serde_json::from_value::<EntityData>(payload).is_err());
     }
@@ -226,6 +306,9 @@ mod tests {
     #[case::duplicate_box_ids(json!({"type":"npc","extra_boxes":[
         {"id":"b","title":"","text":"","color":"sage"},
         {"id":"b","title":"","text":"","color":"blue"}]}))]
+    #[case::duplicate_objective_ids(json!({"type":"quest","objectives":[
+        {"id":"o","text":"a","done":false},{"id":"o","text":"b","done":false}]}))]
+    #[case::blank_objective(json!({"type":"quest","objectives":[{"id":"o","text":"  ","done":false}]}))]
     fn validation_rejects_rule_violations(#[case] payload: Value) {
         let data: EntityData = serde_json::from_value(payload).unwrap();
 

@@ -51,6 +51,32 @@ export const commands = {
 	entityBacklinks: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Backlink_Serialize[]>("entity_backlinks", { id }, options),
 	/**  Searches names and texts of all entities outside the Trash. */
 	searchEntities: (query: string, options?: InvokeOptions) => __TAURI_INVOKE<SearchHit_Serialize[]>("search_entities", { query }, options),
+	/**  Changes the status of a quest. */
+	setQuestStatus: (id: string, status: QuestStatus, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("set_quest_status", { id, status }, options),
+	/**  Checks or unchecks one objective of a quest. */
+	toggleObjective: (id: string, objectiveId: string, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("toggle_objective", { id, objectiveId }, options),
+	/**  Completes a quest; with a name for the next quest, "continue" creates and returns it. */
+	completeQuest: (id: string, nextName: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize | null>("complete_quest", { id, nextName }, options),
+	/**  Creates a sub-quest of a quest. */
+	createSubQuest: (parentId: string, input: EntityInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("create_sub_quest", { parentId, input }, options),
+	/**  Returns the chain neighbours and sub-quests of a quest. */
+	questChain: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<QuestChain_Serialize>("quest_chain", { id }, options),
+	/**  Returns every quest chain with its sub-quests. */
+	questChains: (options?: InvokeOptions) => __TAURI_INVOKE<ChainTree_Serialize[]>("quest_chains", undefined, options),
+	/**  Lists the members of a faction with their roles. */
+	factionMembers: (factionId: string, options?: InvokeOptions) => __TAURI_INVOKE<Member_Serialize[]>("faction_members", { factionId }, options),
+	/**  Adds NPCs to a faction, skipping the ones already in it. */
+	addFactionMembers: (factionId: string, npcIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("add_faction_members", { factionId, npcIds }, options),
+	/**  Removes an NPC from a faction. */
+	removeFactionMember: (factionId: string, npcId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_faction_member", { factionId, npcId }, options),
+	/**  Sets the role of a faction member. */
+	setFactionMemberRole: (factionId: string, npcId: string, role: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_faction_member_role", { factionId, npcId, role }, options),
+	/**  Creates an NPC directly as a member of a faction. */
+	createFactionMember: (factionId: string, input: EntityInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("create_faction_member", { factionId, input }, options),
+	/**  Lists the relations of a faction. */
+	factionRelations: (factionId: string, options?: InvokeOptions) => __TAURI_INVOKE<Relation_Serialize[]>("faction_relations", { factionId }, options),
+	/**  Sets or removes (`None`) the relation between two factions. */
+	setFactionRelation: (a: string, b: string, kind: RelationKind | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_faction_relation", { a, b, kind }, options),
 	/**  Moves an entity to the Trash. */
 	trashEntity: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("trash_entity", { id }, options),
 	/**  Restores an entity from the Trash. */
@@ -208,6 +234,34 @@ export type Campaign_Serialize = {
 	updatedAt: string,
 };
 
+/**  A quest of a chain with its sub-quests. */
+export type ChainNode = ChainNode_Serialize | ChainNode_Deserialize;
+
+/**  A quest of a chain with its sub-quests. */
+export type ChainNode_Deserialize = {
+	quest: EntitySummary_Deserialize,
+	subQuests: EntitySummary_Deserialize[],
+};
+
+/**  A quest of a chain with its sub-quests. */
+export type ChainNode_Serialize = {
+	quest: EntitySummary_Serialize,
+	subQuests: EntitySummary_Serialize[],
+};
+
+/**  One chain of quests, first to last. */
+export type ChainTree = ChainTree_Serialize | ChainTree_Deserialize;
+
+/**  One chain of quests, first to last. */
+export type ChainTree_Deserialize = {
+	quests: ChainNode_Deserialize[],
+};
+
+/**  One chain of quests, first to last. */
+export type ChainTree_Serialize = {
+	quests: ChainNode_Serialize[],
+};
+
 /**  A typed ProseMirror node (TipTap JSON). */
 export type Doc = Doc_Serialize | Doc_Deserialize;
 
@@ -240,8 +294,12 @@ export type EntityData = EntityData_Serialize | EntityData_Deserialize;
 
 /**  Typed `data` of an entity, tagged by its entity type (the tag is not stored in the database). */
 export type EntityData_Deserialize = {
+	type: "quest",
+} & QuestData_Deserialize | {
 	type: "npc",
 } & NpcData_Deserialize | {
+	type: "faction",
+} & FactionData_Deserialize | {
 	type: "place",
 } & PlaceData_Deserialize | {
 	type: "item",
@@ -251,8 +309,12 @@ export type EntityData_Deserialize = {
 
 /**  Typed `data` of an entity, tagged by its entity type (the tag is not stored in the database). */
 export type EntityData_Serialize = {
+	type: "quest",
+} & QuestData_Serialize | {
 	type: "npc",
 } & NpcData_Serialize | {
+	type: "faction",
+} & FactionData_Serialize | {
 	type: "place",
 } & PlaceData_Serialize | {
 	type: "item",
@@ -380,6 +442,21 @@ export type ExtraBox = {
 	color: BoxColor,
 };
 
+/**  Faction `data`; members and relations live in `links`. */
+export type FactionData = FactionData_Serialize | FactionData_Deserialize;
+
+/**  Faction `data`; members and relations live in `links`. */
+export type FactionData_Deserialize = {
+	color?: BoxColor,
+	motto?: string,
+};
+
+/**  Faction `data`; members and relations live in `links`. */
+export type FactionData_Serialize = {
+	color: BoxColor,
+	motto: string,
+};
+
 /**  A field identified by key, with its label for display. */
 export type FieldRef = {
 	key: string,
@@ -505,6 +582,23 @@ export type Mark = {
 	type: string,
 };
 
+/**  An NPC in a faction, with the role it plays there. */
+export type Member = Member_Serialize | Member_Deserialize;
+
+/**  An NPC in a faction, with the role it plays there. */
+export type Member_Deserialize = {
+	npc: EntitySummary_Deserialize,
+	role: string,
+	sort: number | null,
+};
+
+/**  An NPC in a faction, with the role it plays there. */
+export type Member_Serialize = {
+	npc: EntitySummary_Serialize,
+	role: string,
+	sort: number | null,
+};
+
 /**  One month of the in-game calendar. */
 export type Month = {
 	name: string,
@@ -532,6 +626,13 @@ export type NpcData_Serialize = {
 	notes_gear: string,
 };
 
+/**  One checklist line of a quest. */
+export type Objective = {
+	id: string,
+	text: string,
+	done: boolean,
+};
+
 /**  Place `data`. */
 export type PlaceData = PlaceData_Serialize | PlaceData_Deserialize;
 
@@ -548,8 +649,72 @@ export type PlaceData_Serialize = {
 /**  Whether a place is a plain location or has maps. */
 export type PlaceKind = "standard" | "map";
 
+/**  Quest category; each has its own color. */
+export type QuestCategory = "main" | "side" | "companion";
+
+/**  Quests around one quest, for the arrows and sub-quest list of its sheet. */
+export type QuestChain = QuestChain_Serialize | QuestChain_Deserialize;
+
+/**  Quests around one quest, for the arrows and sub-quest list of its sheet. */
+export type QuestChain_Deserialize = {
+	previous: EntitySummary_Deserialize[],
+	next: EntitySummary_Deserialize[],
+	parent?: EntitySummary_Deserialize | null,
+	subQuests: EntitySummary_Deserialize[],
+};
+
+/**  Quests around one quest, for the arrows and sub-quest list of its sheet. */
+export type QuestChain_Serialize = {
+	previous: EntitySummary_Serialize[],
+	next: EntitySummary_Serialize[],
+	parent: EntitySummary_Serialize | null,
+	subQuests: EntitySummary_Serialize[],
+};
+
+/**  Quest `data`; chain and sub-quest relations live in `links`. */
+export type QuestData = QuestData_Serialize | QuestData_Deserialize;
+
+/**  Quest `data`; chain and sub-quest relations live in `links`. */
+export type QuestData_Deserialize = {
+	category?: QuestCategory,
+	status?: QuestStatus,
+	objectives?: Objective[],
+	reward?: string,
+	xp?: number | null,
+};
+
+/**  Quest `data`; chain and sub-quest relations live in `links`. */
+export type QuestData_Serialize = {
+	category: QuestCategory,
+	status: QuestStatus,
+	objectives: Objective[],
+	reward: string,
+	xp: number | null,
+};
+
+/**  Quest progress. */
+export type QuestStatus = "active" | "completed" | "failed";
+
 /**  Item rarity, from common to artifact. */
 export type Rarity = "common" | "uncommon" | "rare" | "very_rare" | "legendary" | "artifact";
+
+/**  A faction's relation with another faction, seen from the first one. */
+export type Relation = Relation_Serialize | Relation_Deserialize;
+
+/**  How two factions get along. */
+export type RelationKind = "allied" | "hostile" | "neutral";
+
+/**  A faction's relation with another faction, seen from the first one. */
+export type Relation_Deserialize = {
+	other: EntitySummary_Deserialize,
+	kind: RelationKind,
+};
+
+/**  A faction's relation with another faction, seen from the first one. */
+export type Relation_Serialize = {
+	other: EntitySummary_Serialize,
+	kind: RelationKind,
+};
 
 /**  A global search result; `snippet` wraps matches in U+E000 / U+E001 (private-use markers). */
 export type SearchHit = SearchHit_Serialize | SearchHit_Deserialize;

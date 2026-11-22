@@ -1,10 +1,14 @@
 use crate::db::entities;
 use crate::domain::entity::{Backlink, EntityLink, EntityType};
 use crate::error::AppError;
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension, Row};
 
 /// Kinds written by the entity commands; other kinds are owned by later milestones.
 const OWNED_KINDS: &str = "('has_spell', 'has_item', 'mention')";
+
+/// Kinds the quest and faction commands write; entity form saves never touch them.
+/// The owner is `from_id` (for relations, the smaller faction id: one row per pair).
+const STRUCTURE_KINDS: &str = "('member_of', 'follows', 'sub_quest_of', 'faction_relation')";
 
 /// A full `links` row.
 #[derive(Debug, Clone, PartialEq)]
@@ -22,16 +26,18 @@ pub fn of(conn: &Connection, from_id: &str) -> Result<Vec<LinkRow>, AppError> {
         "SELECT from_id, to_id, kind, role, sort FROM links
          WHERE from_id = ?1 AND kind IN {OWNED_KINDS} ORDER BY kind, sort, to_id"
     ))?;
-    let rows = stmt.query_map([from_id], |r| {
-        Ok(LinkRow {
-            from_id: r.get(0)?,
-            to_id: r.get(1)?,
-            kind: r.get(2)?,
-            role: r.get(3)?,
-            sort: r.get(4)?,
-        })
-    })?;
+    let rows = stmt.query_map([from_id], map_row)?;
     Ok(rows.collect::<Result<_, _>>()?)
+}
+
+fn map_row(r: &Row) -> rusqlite::Result<LinkRow> {
+    Ok(LinkRow {
+        from_id: r.get(0)?,
+        to_id: r.get(1)?,
+        kind: r.get(2)?,
+        role: r.get(3)?,
+        sort: r.get(4)?,
+    })
 }
 
 /// Replaces the has_spell / has_item / mention links of `from_id` with `rows`.
@@ -40,13 +46,105 @@ pub fn replace(conn: &Connection, from_id: &str, rows: &[LinkRow]) -> Result<(),
         &format!("DELETE FROM links WHERE from_id = ?1 AND kind IN {OWNED_KINDS}"),
         [from_id],
     )?;
-    let mut stmt = conn.prepare(
-        "INSERT INTO links (from_id, to_id, kind, role, sort) VALUES (?1, ?2, ?3, ?4, ?5)",
+    rows.iter().try_for_each(|row| {
+        insert(
+            conn,
+            &LinkRow {
+                from_id: from_id.into(),
+                ..row.clone()
+            },
+        )
+    })
+}
+
+/// Outgoing member_of / follows / sub_quest_of / faction_relation links of an entity.
+pub fn structure_of(conn: &Connection, from_id: &str) -> Result<Vec<LinkRow>, AppError> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT from_id, to_id, kind, role, sort FROM links
+         WHERE from_id = ?1 AND kind IN {STRUCTURE_KINDS} ORDER BY kind, to_id"
+    ))?;
+    let rows = stmt.query_map([from_id], map_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// Replaces the member_of / follows / sub_quest_of / faction_relation links of `from_id`.
+pub fn replace_structure(
+    conn: &Connection,
+    from_id: &str,
+    rows: &[LinkRow],
+) -> Result<(), AppError> {
+    conn.execute(
+        &format!("DELETE FROM links WHERE from_id = ?1 AND kind IN {STRUCTURE_KINDS}"),
+        [from_id],
     )?;
-    for row in rows {
-        stmt.execute(params![from_id, row.to_id, row.kind, row.role, row.sort])?;
-    }
+    rows.iter().try_for_each(|row| insert(conn, row))
+}
+
+fn insert(conn: &Connection, row: &LinkRow) -> Result<(), AppError> {
+    conn.execute(
+        "INSERT INTO links (from_id, to_id, kind, role, sort) VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![row.from_id, row.to_id, row.kind, row.role, row.sort],
+    )?;
     Ok(())
+}
+
+/// Adds a link, or updates its role and sort when it exists.
+pub fn upsert(conn: &Connection, row: &LinkRow) -> Result<(), AppError> {
+    conn.execute(
+        "INSERT INTO links (from_id, to_id, kind, role, sort) VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT(from_id, to_id, kind) DO UPDATE SET role = excluded.role, sort = excluded.sort",
+        params![row.from_id, row.to_id, row.kind, row.role, row.sort],
+    )?;
+    Ok(())
+}
+
+/// One link by its key, trashed ends included.
+pub fn get(
+    conn: &Connection,
+    from_id: &str,
+    to_id: &str,
+    kind: &str,
+) -> Result<Option<LinkRow>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT from_id, to_id, kind, role, sort FROM links
+             WHERE from_id = ?1 AND to_id = ?2 AND kind = ?3",
+            params![from_id, to_id, kind],
+            map_row,
+        )
+        .optional()?)
+}
+
+/// Removes one link.
+pub fn remove(conn: &Connection, from_id: &str, to_id: &str, kind: &str) -> Result<(), AppError> {
+    conn.execute(
+        "DELETE FROM links WHERE from_id = ?1 AND to_id = ?2 AND kind = ?3",
+        params![from_id, to_id, kind],
+    )?;
+    Ok(())
+}
+
+/// Links of `kind` leaving `id` (`outgoing`) or arriving at it, whose other end is not in the
+/// Trash, by sort then other id.
+pub fn linked(
+    conn: &Connection,
+    id: &str,
+    kind: &str,
+    outgoing: bool,
+) -> Result<Vec<LinkRow>, AppError> {
+    let (mine, other) = if outgoing {
+        ("from_id", "to_id")
+    } else {
+        ("to_id", "from_id")
+    };
+    let mut stmt = conn.prepare(&format!(
+        "SELECT l.from_id, l.to_id, l.kind, l.role, l.sort FROM links l
+         JOIN entities e ON e.id = l.{other}
+         WHERE l.{mine} = ?1 AND l.kind = ?2 AND e.deleted_at IS NULL
+         ORDER BY l.sort, l.{other}"
+    ))?;
+    let rows = stmt.query_map(params![id, kind], map_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
 }
 
 /// Converts domain links into rows owned by `from_id`.

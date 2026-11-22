@@ -19,7 +19,9 @@ fn body(lines: &[&str]) -> Doc {
 }
 
 #[rstest]
+#[case::quest(EntityType::Quest)]
 #[case::npc(EntityType::Npc)]
+#[case::faction(EntityType::Faction)]
 #[case::place(EntityType::Place)]
 #[case::item(EntityType::Item)]
 #[case::spell(EntityType::Spell)]
@@ -38,15 +40,12 @@ fn creates_every_supported_type(world: World, #[case] entity_type: EntityType) {
 }
 
 #[rstest]
-#[case::quest(EntityType::Quest)]
-#[case::faction(EntityType::Faction)]
-#[case::journal(EntityType::Journal)]
-fn later_milestone_types_are_unsupported(world: World, #[case] entity_type: EntityType) {
-    let result = create(&world.state, input(entity_type, "Soon"));
+fn the_journal_is_not_creatable_yet(world: World) {
+    let result = create(&world.state, input(EntityType::Journal, "Soon"));
 
     assert_eq!(
         result.unwrap_err(),
-        AppError::UnsupportedType(entity_type.as_str().into())
+        AppError::UnsupportedType("journal".into())
     );
 }
 

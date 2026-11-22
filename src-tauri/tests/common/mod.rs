@@ -5,8 +5,8 @@ use rstest::fixture;
 use taleward_lib::commands::campaign::{create, with_open, AppState};
 use taleward_lib::commands::{entities, folders};
 use taleward_lib::domain::entity::{
-    EmptyData, Entity, EntityData, EntityInput, EntityLink, EntitySummary, EntityType, ItemData,
-    LinkKind, NpcData, PlaceData, SpellData,
+    EmptyData, Entity, EntityData, EntityInput, EntityLink, EntitySummary, EntityType, FactionData,
+    ItemData, LinkKind, NpcData, PlaceData, QuestData, SpellData,
 };
 use taleward_lib::domain::folder::Folder;
 use tempfile::TempDir;
@@ -41,6 +41,8 @@ impl World {
 /// Default (valid) input of an entity of the given type.
 pub fn input(entity_type: EntityType, name: &str) -> EntityInput {
     let data = match entity_type {
+        EntityType::Quest => EntityData::Quest(QuestData::default()),
+        EntityType::Faction => EntityData::Faction(FactionData::default()),
         EntityType::Place => EntityData::Place(PlaceData::default()),
         EntityType::Item => EntityData::Item(ItemData::default()),
         EntityType::Spell => EntityData::Spell(SpellData::default()),

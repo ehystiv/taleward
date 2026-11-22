@@ -19,6 +19,8 @@ pub enum RowImage {
     Folder(String, Option<Folder>),
     /// The has_spell / has_item links owned by an entity.
     Links(String, Vec<LinkRow>),
+    /// The member_of / follows / sub_quest_of / faction_relation links leaving an entity.
+    Structure(String, Vec<LinkRow>),
 }
 
 impl RowImage {
@@ -27,6 +29,7 @@ impl RowImage {
             Self::Entity(id, _) => Self::Entity(id.clone(), entities::row(conn, id)?),
             Self::Folder(id, _) => Self::Folder(id.clone(), folders::get(conn, id)?),
             Self::Links(id, _) => Self::Links(id.clone(), links::of(conn, id)?),
+            Self::Structure(id, _) => Self::Structure(id.clone(), links::structure_of(conn, id)?),
         })
     }
 
@@ -34,7 +37,8 @@ impl RowImage {
         match (self, other) {
             (Self::Entity(a, _), Self::Entity(b, _))
             | (Self::Folder(a, _), Self::Folder(b, _))
-            | (Self::Links(a, _), Self::Links(b, _)) => a == b,
+            | (Self::Links(a, _), Self::Links(b, _))
+            | (Self::Structure(a, _), Self::Structure(b, _)) => a == b,
             _ => false,
         }
     }
@@ -78,6 +82,15 @@ impl Recorder {
         Ok(())
     }
 
+    /// Call before adding or removing chain, sub-quest, membership or relation links of an entity.
+    pub fn track_structure(&mut self, conn: &Connection, owner_id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Structure(
+            owner_id.into(),
+            links::structure_of(conn, owner_id)?,
+        ));
+        Ok(())
+    }
+
     /// Captures the "after" images once the write is done.
     pub fn finish(self, conn: &Connection) -> Result<Change, AppError> {
         let after = self
@@ -117,6 +130,9 @@ fn apply(conn: &mut Connection, images: &[RowImage]) -> Result<(), AppError> {
     for image in images {
         if let RowImage::Links(owner, rows) = image {
             links::replace(&tx, owner, rows)?;
+        }
+        if let RowImage::Structure(owner, rows) = image {
+            links::replace_structure(&tx, owner, rows)?;
         }
     }
     tx.commit()?;

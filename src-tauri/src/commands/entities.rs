@@ -25,6 +25,19 @@ pub(crate) fn live_row(conn: &Connection, id: &str) -> Result<EntityRow, AppErro
         .ok_or_else(|| not_found(id))
 }
 
+/// Row of a live entity that must be of the given type.
+pub(crate) fn live_typed(
+    conn: &Connection,
+    id: &str,
+    entity_type: EntityType,
+) -> Result<EntityRow, AppError> {
+    let row = live_row(conn, id)?;
+    if row.parsed_type()? != entity_type {
+        return Err(invalid("the entity has the wrong type"));
+    }
+    Ok(row)
+}
+
 /// Full entity by id, in the Trash or not.
 pub(crate) fn fetch(conn: &Connection, id: &str) -> Result<Entity, AppError> {
     entities::get(conn, id)?.ok_or_else(|| not_found(id))
@@ -126,7 +139,7 @@ fn save_links(conn: &Connection, id: &str, input: &EntityInput) -> Result<(), Ap
     links::replace(conn, id, &rows)
 }
 
-fn create_in(
+pub(crate) fn create_in(
     conn: &Connection,
     rec: &mut Recorder,
     input: EntityInput,

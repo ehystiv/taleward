@@ -1,10 +1,12 @@
 mod data;
 mod doc;
 mod reference;
+mod story;
 
 pub use data::*;
 pub use doc::*;
 pub use reference::*;
+pub use story::*;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -57,9 +59,9 @@ impl EntityType {
         Self::ALL.into_iter().find(|t| t.as_str() == name)
     }
 
-    /// Whether entities of this type can be created yet (quests, factions and journal come later).
+    /// Whether entities of this type can be created yet (the journal comes later).
     pub fn is_supported(self) -> bool {
-        !matches!(self, Self::Quest | Self::Faction | Self::Journal)
+        self != Self::Journal
     }
 }
 

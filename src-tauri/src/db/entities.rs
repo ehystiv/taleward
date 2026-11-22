@@ -129,6 +129,18 @@ pub fn row(conn: &Connection, id: &str) -> Result<Option<EntityRow>, AppError> {
         .optional()?)
 }
 
+/// Summary of an entity (trashed or not).
+pub fn summary(conn: &Connection, id: &str) -> Result<Option<EntitySummary>, AppError> {
+    conn.query_row(
+        &format!("SELECT {SUMMARY_COLUMNS} FROM entities WHERE id = ?1"),
+        [id],
+        map_row,
+    )
+    .optional()?
+    .map(|r| r.summary())
+    .transpose()
+}
+
 /// Returns a full entity with its links (trashed or not).
 pub fn get(conn: &Connection, id: &str) -> Result<Option<Entity>, AppError> {
     row(conn, id)?
