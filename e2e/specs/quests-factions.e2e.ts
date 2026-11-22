@@ -77,6 +77,9 @@ describe('quests and factions', () => {
     await expect(sheetTitle('Part Two')).toBeDisplayed();
     await chainLink('Next').click();
     await expect(sheetTitle('Part Three')).toBeDisplayed();
+    // An open sheet covers the sidebar the next test navigates with.
+    await browser.keys(['Escape']);
+    await expect(sheetTitle('Part Three')).not.toBeExisting();
   });
 
   it('keeps five members of a faction with their roles', async () => {
