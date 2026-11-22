@@ -146,7 +146,7 @@ describe('global search palette', () => {
   });
 
   it('keeps the palette open for a result whose type has no screen yet', async () => {
-    const { router } = await setup([hit({ id: 'q1', type: 'quest', name: 'The Lantern Oath' })]);
+    const { router } = await setup([hit({ id: 'q1', type: 'journal', name: 'The Lantern Oath' })]);
     openFromButton();
     search('lantern');
 

@@ -2,7 +2,14 @@ import { useLingui } from '@lingui/react/macro';
 import { ArrowDownUp, Info, LayoutGrid, Search, Table } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-export type SectionView = 'grid' | 'table';
+/** `extra` is the section's own third view, when it has one. */
+export type SectionView = 'grid' | 'table' | 'extra';
+
+export interface ExtraView {
+  /** Accessible name of its toolbar button, e.g. "Chains view". */
+  label: string;
+  Icon: LucideIcon;
+}
 
 interface SectionToolbarProps {
   title: string;
@@ -13,6 +20,7 @@ interface SectionToolbarProps {
   onSearch: (value: string) => void;
   view: SectionView;
   onView: (view: SectionView) => void;
+  extraView?: ExtraView;
   reorderable: boolean;
   /** Cards from several folders are shown, so manual order is off. */
   reorderBlocked: boolean;
@@ -27,6 +35,7 @@ export function SectionToolbar({
   onSearch,
   view,
   onView,
+  extraView,
   reorderable,
   reorderBlocked,
 }: SectionToolbarProps) {
@@ -77,6 +86,17 @@ export function SectionToolbar({
           >
             <Table aria-hidden="true" size={16} />
           </button>
+          {extraView && (
+            <button
+              type="button"
+              aria-pressed={view === 'extra'}
+              aria-label={extraView.label}
+              className={seg(view === 'extra')}
+              onClick={() => onView('extra')}
+            >
+              <extraView.Icon aria-hidden="true" size={16} />
+            </button>
+          )}
         </div>
         {reorderBlocked && (
           <span className="inline-flex items-center gap-1 text-sm text-text-muted">

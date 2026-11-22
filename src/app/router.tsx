@@ -20,6 +20,7 @@ import { RulesPage } from '../features/rules/RulesPage';
 import { NpcsPage } from '../features/npcs/NpcsPage';
 import { FactionsPage } from '../features/factions/FactionsPage';
 import { ItemsPage } from '../features/items/ItemsPage';
+import { QuestsPage } from '../features/quests/QuestsPage';
 import { SpellsPage } from '../features/spells/SpellsPage';
 import { TrashPage } from '../features/trash/TrashPage';
 import { Toaster } from '../components/Toaster';
@@ -99,6 +100,13 @@ const itemsRoute = createRoute({
   component: ItemsPage,
 });
 
+const questsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'quests',
+  validateSearch: validateOpen,
+  component: QuestsPage,
+});
+
 const spellsRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: 'spells',
@@ -165,9 +173,9 @@ const routeTree = rootRoute.addChildren([
     itemsRoute,
     spellsRoute,
     factionsRoute,
+    questsRoute,
     trashRoute,
     settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute]),
-    placeholder('quests'),
     placeholder('journal'),
     placeholder('map'),
     placeholder('idea'),

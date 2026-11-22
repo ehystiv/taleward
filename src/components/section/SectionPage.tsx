@@ -15,7 +15,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import type { EntityData, EntityType } from '../../bindings';
+import type { EntityData, EntityInput, EntityType } from '../../bindings';
 import type { EntitySummary } from '../../features/entities/types';
 import {
   useDuplicateEntity,
@@ -41,8 +41,10 @@ import { folderKeyboardCoordinates } from './folderKeyboard';
 import { FolderTree } from './FolderTree';
 import { MoveDialog } from './MoveDialog';
 import { isReorderable, placementAfterDrop } from './reorder';
-import { SectionToolbar, type SectionView } from './SectionToolbar';
-import type { EntityActions, RenderSheet, TableColumn } from './types';
+import { SectionApiContext } from './SectionApi';
+import { SectionToolbar, type ExtraView, type SectionView } from './SectionToolbar';
+import { SectionTabs, type TabsConfig } from './SectionTabs';
+import type { EntityActions, RenderSheet, SectionApi, TableColumn } from './types';
 
 export interface SectionPageProps {
   type: EntityType;
@@ -65,6 +67,12 @@ export interface SectionPageProps {
   renderFormExtras?: () => ReactNode;
   /** Type-specific form state, for types whose `data` or links the form edits. */
   useTypeForm?: UseTypeForm;
+  /** Tabs that split the list, e.g. by status. */
+  tabs?: TabsConfig;
+  /** A third view that replaces the folders and the list. */
+  extraView?: ExtraView & { render: () => ReactNode };
+  /** Dialogs of the section; rendered inside the page so they can use `useSectionApi`. */
+  extras?: ReactNode;
 }
 
 const isFolderDrop = (id: string | number) => String(id).startsWith('folder');
@@ -116,7 +124,11 @@ export function SectionPage(props: SectionPageProps) {
       void navigate({ to: '.', search: (prev) => ({ ...prev, open: undefined }), replace: true });
     }
   }, [open, navigate]);
-  const [form, setForm] = useState<{ entityId: string | null } | null>(null);
+  const [tab, setTab] = useState(props.tabs?.items[0]?.id ?? '');
+  const [form, setForm] = useState<{
+    entityId: string | null;
+    onSave?: (input: EntityInput) => Promise<unknown>;
+  } | null>(null);
   const [moving, setMoving] = useState<EntitySummary | null>(null);
 
   const duplicate = useDuplicateEntity();
@@ -128,15 +140,20 @@ export function SectionPage(props: SectionPageProps) {
   const needle = search.trim().toLowerCase();
   const searching = needle !== '';
   const inFolder = folderId ? subtreeIds(folders, folderId) : null;
-  const list = searching
+  const inScope = searching
     ? entities.filter((e) => e.name.toLowerCase().includes(needle))
     : inFolder
       ? entities.filter((e) => e.folderId && inFolder.has(e.folderId))
       : entities;
+  const { tabs } = props;
+  const list = tabs ? inScope.filter((e) => tabs.of(e) === tab) : inScope;
+  // The tab follows the open sheet, so a status change or a chain link never hides it.
+  const sheetEntity = entities.find((e) => e.id === sheetId);
+  if (tabs && sheetEntity && tabs.of(sheetEntity) !== tab) setTab(tabs.of(sheetEntity));
   const revealed = searching
     ? ancestorIds(
         folders,
-        list.flatMap((e) => (e.folderId ? [e.folderId] : [])),
+        inScope.flatMap((e) => (e.folderId ? [e.folderId] : [])),
       )
     : new Set<string>();
   const reorderable = !searching && view === 'grid' && list.length > 1 && isReorderable(list);
@@ -164,6 +181,22 @@ export function SectionPage(props: SectionPageProps) {
       );
     },
     toggleFavorite: (e) => favorite.mutate({ id: e.id, favorite: !e.favorite }),
+  };
+
+  const api: SectionApi = {
+    open: (id) => {
+      setSearch('');
+      setFolderId(null);
+      setSheetId(id);
+    },
+    edit: (id) => {
+      setSheetId(null);
+      setForm({ entityId: id });
+    },
+    create: (onSave) => {
+      setSheetId(null);
+      setForm({ entityId: null, onSave });
+    },
   };
 
   const sensors = useSensors(
@@ -231,111 +264,121 @@ export function SectionPage(props: SectionPageProps) {
   };
 
   return (
-    <section aria-labelledby="section-title" className="flex flex-col gap-4">
-      <SectionToolbar
-        title={title}
-        Icon={Icon}
-        color={color}
-        total={entities.length}
-        search={search}
-        onSearch={setSearch}
-        view={view}
-        onView={setView}
-        reorderable={reorderable}
-        reorderBlocked={!searching && view === 'grid' && list.length > 1 && !reorderable}
-      />
-      <DndContext
-        sensors={sensors}
-        collisionDetection={collisions}
-        onDragEnd={onDragEnd}
-        accessibility={{
-          announcements,
-          screenReaderInstructions: {
-            draggable: t`To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel.`,
-          },
-        }}
-      >
-        <div className="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
-          <FolderTree
+    <SectionApiContext value={api}>
+      <section aria-labelledby="section-title" className="flex flex-col gap-4">
+        <SectionToolbar
+          title={title}
+          Icon={Icon}
+          color={color}
+          total={entities.length}
+          search={search}
+          onSearch={setSearch}
+          view={view}
+          onView={setView}
+          extraView={props.extraView}
+          reorderable={reorderable}
+          reorderBlocked={!searching && view === 'grid' && list.length > 1 && !reorderable}
+        />
+        {view === 'extra' && props.extraView ? (
+          props.extraView.render()
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={collisions}
+            onDragEnd={onDragEnd}
+            accessibility={{
+              announcements,
+              screenReaderInstructions: {
+                draggable: t`To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel.`,
+              },
+            }}
+          >
+            <div className="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
+              <FolderTree
+                scope={type}
+                rootLabel={rootLabel}
+                folders={folders}
+                entities={entities}
+                selectedId={folderId}
+                onSelect={setFolderId}
+                revealed={revealed}
+              />
+              <div aria-label={title} className="min-w-0">
+                {tabs && <SectionTabs tabs={tabs} counts={inScope} value={tab} onChange={setTab} />}
+                {list.length === 0 ? (
+                  <p className="italic text-text-secondary">
+                    {searching ? t`No ${title} match your search.` : emptyText}
+                  </p>
+                ) : view === 'grid' ? (
+                  <CardGrid
+                    entities={list}
+                    color={color}
+                    renderMeta={(e) => props.renderCardMeta(e, folderPath(e))}
+                    actions={actions}
+                    reorderable={reorderable}
+                  />
+                ) : (
+                  <EntityTable
+                    entities={list}
+                    columns={columns}
+                    actions={actions}
+                    label={t`${title} table`}
+                    folderPath={folderPath}
+                  />
+                )}
+              </div>
+            </div>
+          </DndContext>
+        )}
+        <button
+          type="button"
+          aria-label={t`New ${singular}`}
+          onClick={() => setForm({ entityId: null })}
+          className="fixed bottom-14 right-6 z-30 grid size-14 place-items-center rounded-full bg-gold-solid text-surface-deep shadow-xl hover:brightness-110"
+        >
+          <Plus aria-hidden="true" size={26} />
+        </button>
+        {sheetId && (
+          <EntityModal
+            entities={list}
+            id={sheetId}
+            singular={singular}
+            actions={actions}
+            renderSheet={renderSheet}
+            folderPath={folderPath}
+            onNavigate={setSheetId}
+            onClose={() => setSheetId(null)}
+          />
+        )}
+        {form && (
+          <EntityForm
+            type={type}
+            singular={singular}
+            color={color}
+            entityId={form.entityId}
+            folderId={folderId}
+            data={props.newData}
+            extras={props.renderFormExtras?.()}
+            useTypeForm={props.useTypeForm}
+            onSave={form.onSave}
+            onClose={() => setForm(null)}
+          />
+        )}
+        {moving && (
+          <MoveDialog
             scope={type}
             rootLabel={rootLabel}
+            entity={moving}
             folders={folders}
-            entities={entities}
-            selectedId={folderId}
-            onSelect={setFolderId}
-            revealed={revealed}
+            onClose={() => setMoving(null)}
+            onMove={(target) => {
+              move.mutate({ id: moving.id, folderId: target });
+              setMoving(null);
+            }}
           />
-          <div aria-label={title} className="min-w-0">
-            {list.length === 0 ? (
-              <p className="italic text-text-secondary">
-                {searching ? t`No ${title} match your search.` : emptyText}
-              </p>
-            ) : view === 'grid' ? (
-              <CardGrid
-                entities={list}
-                color={color}
-                renderMeta={(e) => props.renderCardMeta(e, folderPath(e))}
-                actions={actions}
-                reorderable={reorderable}
-              />
-            ) : (
-              <EntityTable
-                entities={list}
-                columns={columns}
-                actions={actions}
-                label={t`${title} table`}
-                folderPath={folderPath}
-              />
-            )}
-          </div>
-        </div>
-      </DndContext>
-      <button
-        type="button"
-        aria-label={t`New ${singular}`}
-        onClick={() => setForm({ entityId: null })}
-        className="fixed bottom-14 right-6 z-30 grid size-14 place-items-center rounded-full bg-gold-solid text-surface-deep shadow-xl hover:brightness-110"
-      >
-        <Plus aria-hidden="true" size={26} />
-      </button>
-      {sheetId && (
-        <EntityModal
-          entities={list}
-          id={sheetId}
-          singular={singular}
-          actions={actions}
-          renderSheet={renderSheet}
-          folderPath={folderPath}
-          onNavigate={setSheetId}
-          onClose={() => setSheetId(null)}
-        />
-      )}
-      {form && (
-        <EntityForm
-          type={type}
-          singular={singular}
-          color={color}
-          entityId={form.entityId}
-          folderId={folderId}
-          data={props.newData}
-          extras={props.renderFormExtras?.()}
-          useTypeForm={props.useTypeForm}
-          onClose={() => setForm(null)}
-        />
-      )}
-      {moving && (
-        <MoveDialog
-          scope={type}
-          rootLabel={rootLabel}
-          entity={moving}
-          folders={folders}
-          onClose={() => setMoving(null)}
-          onMove={(target) => {
-            move.mutate({ id: moving.id, folderId: target });
-            setMoving(null);
-          }}
-        />
-      )}
-    </section>
+        )}
+        {props.extras}
+      </section>
+    </SectionApiContext>
   );
 }

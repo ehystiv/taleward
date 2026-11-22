@@ -12,6 +12,7 @@ export const MENTION_TYPES: EntityType[] = [
   'note',
   'rule',
   'faction',
+  'quest',
 ];
 
 /** Live entities of every linkable type, from the query cache. */

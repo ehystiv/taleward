@@ -59,7 +59,7 @@ describe('Referenced by panel', () => {
   });
 
   it('shows the name of a source without a screen as plain text', async () => {
-    const { panel } = await openPanel([link({ id: 'q1', type: 'quest', name: 'Debts' })]);
+    const { panel } = await openPanel([link({ id: 'q1', type: 'journal', name: 'Debts' })]);
 
     expect(within(panel).getByText('Debts')).toBeInTheDocument();
     expect(within(panel).queryByRole('button')).not.toBeInTheDocument();

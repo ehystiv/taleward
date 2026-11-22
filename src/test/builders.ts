@@ -6,6 +6,7 @@ import type {
   SystemSummary,
   ExtraBox,
   NpcData_Serialize,
+  QuestData_Serialize,
   SpellKind,
   Entity_Serialize,
   EntitySummary_Serialize,
@@ -191,5 +192,24 @@ export const factionBuilder = (overrides: Partial<Entity_Serialize> = {}) =>
     type: 'faction',
     name: 'Lantern Wardens',
     data: { type: 'faction', color: 'blue', motto: '' },
+    ...overrides,
+  });
+
+export const questBuilder = (
+  data: Partial<QuestData_Serialize> = {},
+  overrides: Partial<Entity_Serialize> = {},
+) =>
+  noteBuilder({
+    type: 'quest',
+    name: 'Debts in Saltmarket',
+    data: {
+      type: 'quest',
+      category: 'main',
+      status: 'active',
+      objectives: [],
+      reward: '',
+      xp: null,
+      ...data,
+    },
     ...overrides,
   });
