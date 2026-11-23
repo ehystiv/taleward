@@ -32,6 +32,8 @@ export type SceneCallbacks = {
   onAreaDrawn(rect: Box): void;
   onAreaResize(id: string, rect: Box): void;
   onMove(target: MapTarget, point: WorldPoint): void;
+  /** A token was released outside the canvas; it is already back at its stored position. */
+  onDragOut(target: MapTarget, clientPoint: { x: number; y: number }): void;
   onCameraChange(camera: CameraState): void;
 };
 
@@ -40,6 +42,10 @@ export interface MapSceneApi {
   setDetail(detail: MapDetail, images: ReadonlyMap<string, string>): void;
   setTool(tool: MapTool): void;
   select(target: MapTarget | null): void;
+  /** Gold glow on the token whose turn it is. */
+  setActiveToken(id: string | null): void;
+  /** Condition key to CSS color (hex or `var(--token)`); keys not listed are drawn muted. */
+  setConditionColors(colors: ReadonlyMap<string, string>): void;
   centerOn(x: number, y: number): void;
   fit(): void;
   zoomBy(factor: number): void;

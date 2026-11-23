@@ -9,6 +9,10 @@ export type CanvasColors = {
   deep: number;
   inset: number;
   selection: number;
+  gold: number;
+  muted: number;
+  hpOk: number;
+  hpLow: number;
   area: number;
   grid: number;
 };
@@ -23,11 +27,14 @@ const parseHex = (value: string, fallback: number) => {
 /** Parses a `#rrggbb` string; used for the per-map grid color. */
 export const hexToNumber = (value: string) => parseHex(value, 0xd0ab6c);
 
+/** Resolves a `#rrggbb` or `var(--token)` string against the theme. */
+export function resolveColor(style: StyleReader, value: string, fallback: number) {
+  const name = /--[\w-]+/.exec(value)?.[0];
+  return name ? parseHex(style.getPropertyValue(name), fallback) : parseHex(value, fallback);
+}
+
 export function readColors(style: StyleReader): CanvasColors {
-  const read = (token: string, fallback: number) => {
-    const name = /--[\w-]+/.exec(token)?.[0] ?? token;
-    return parseHex(style.getPropertyValue(name), fallback);
-  };
+  const read = (token: string, fallback: number) => resolveColor(style, token, fallback);
   return {
     alignment: {
       ally: read('--sec-gear', 0x2fbc64),
@@ -42,6 +49,10 @@ export function readColors(style: StyleReader): CanvasColors {
     deep: read('--surface-deep', 0x060602),
     inset: read('--surface-inset', 0x160a12),
     selection: read('--gold-light', 0xe7ce92),
+    gold: read('--gold', 0xd0ab6c),
+    muted: read('--text-muted', 0x7e6d5d),
+    hpOk: read('--sec-gear', 0x2fbc64),
+    hpLow: read('--danger', 0xe34640),
     area: read('--act-move', 0xd7a42c),
     grid: 0xd0ab6c,
   };

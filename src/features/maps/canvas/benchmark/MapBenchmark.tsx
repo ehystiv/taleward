@@ -36,6 +36,7 @@ export default function MapBenchmark() {
         onAreaDrawn() {},
         onAreaResize() {},
         onMove() {},
+        onDragOut() {},
         onCameraChange() {},
       },
     }).then((created) => {

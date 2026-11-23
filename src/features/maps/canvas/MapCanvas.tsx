@@ -4,6 +4,9 @@
 // Props: `detail` (from useMapDetail), `tool`, and the callbacks `onSelect(target | null)`,
 // `onContextMenu(target, clientPoint)`, `onBackgroundClick(worldPoint)`, `onDoubleClick(target)`,
 // `onAreaDrawn(rect)` (area tool) and `onAreaResize(id, rect)` (grips of the selected area).
+// Optional combat props: `activeTokenId` (gold turn glow), `conditionColors` (condition key to CSS
+// color for the badges) and `onDragOut(target, clientPoint)` (a token released outside the canvas;
+// it snaps back and no move is saved).
 // Token and pin drops call moveToken / movePin (a failed move puts the sprite back), and the camera
 // is saved per map ~500 ms after it stops moving.
 // Ref handle (MapCanvasHandle): centerOn, fit, zoomBy, select, screenToWorld, worldToScreen (client coordinates).
@@ -23,6 +26,7 @@ import type {
 } from './types';
 
 const SAVE_DELAY_MS = 500;
+const NO_COLORS: ReadonlyMap<string, string> = new Map();
 
 export type MapCanvasHandle = {
   centerOn(x: number, y: number): void;
@@ -56,6 +60,9 @@ export type MapCanvasProps = {
   onDoubleClick(target: MapTarget): void;
   onAreaDrawn(rect: Box): void;
   onAreaResize(id: string, rect: Box): void;
+  activeTokenId?: string | null;
+  conditionColors?: ReadonlyMap<string, string>;
+  onDragOut?(target: MapTarget, clientPoint: { x: number; y: number }): void;
   ref?: Ref<MapCanvasHandle>;
   /** Replaces the PixiJS scene in tests. */
   createScene?: SceneFactory;
@@ -70,6 +77,9 @@ export function MapCanvas({
   onDoubleClick,
   onAreaDrawn,
   onAreaResize,
+  activeTokenId = null,
+  conditionColors = NO_COLORS,
+  onDragOut,
   ref,
   createScene = loadScene,
 }: MapCanvasProps) {
@@ -89,12 +99,13 @@ export function MapCanvas({
     onDoubleClick,
     onAreaDrawn,
     onAreaResize,
+    onDragOut,
   };
 
   // The scene is created once per map; it reads the latest props through this ref.
-  const latest = useRef({ detail, images, tool, move, handlers });
+  const latest = useRef({ detail, images, tool, move, handlers, activeTokenId, conditionColors });
   useEffect(() => {
-    latest.current = { detail, images, tool, move, handlers };
+    latest.current = { detail, images, tool, move, handlers, activeTokenId, conditionColors };
   });
 
   const mapId = detail.map.id;
@@ -118,6 +129,7 @@ export function MapCanvas({
       onDoubleClick: (target) => latest.current.handlers.onDoubleClick(target),
       onAreaDrawn: (rect) => latest.current.handlers.onAreaDrawn(rect),
       onAreaResize: (id, rect) => latest.current.handlers.onAreaResize(id, rect),
+      onDragOut: (target, point) => latest.current.handlers.onDragOut?.(target, point),
       // The refetched detail may equal the stored one, so put the dragged sprite back by hand.
       onMove: (target, point) =>
         latest.current.move.mutate(
@@ -139,6 +151,8 @@ export function MapCanvas({
         // Props may have changed while PixiJS was starting.
         created.setDetail(latest.current.detail, latest.current.images);
         created.setTool(latest.current.tool);
+        created.setConditionColors(latest.current.conditionColors);
+        created.setActiveToken(latest.current.activeTokenId);
       })
       .catch(() => {});
     return () => {
@@ -151,6 +165,8 @@ export function MapCanvas({
 
   useEffect(() => sceneRef.current?.setDetail(detail, images), [detail, images]);
   useEffect(() => sceneRef.current?.setTool(tool), [tool]);
+  useEffect(() => sceneRef.current?.setConditionColors(conditionColors), [conditionColors]);
+  useEffect(() => sceneRef.current?.setActiveToken(activeTokenId), [activeTokenId]);
 
   useImperativeHandle(
     ref,
