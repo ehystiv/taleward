@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 import type { Calendar, GameTime } from '../../bindings';
 import { label, textInput } from '../../components/styles';
 
@@ -17,11 +18,6 @@ export function GameDateFields({ value, onChange, calendar, withTime = false, id
   const { t } = useLingui();
   const monthDays = (month: number) => calendar.months[month - 1]?.days ?? value.day;
   const set = (patch: Partial<GameTime>) => onChange({ ...value, ...patch });
-  // An empty or partial number field reads as NaN; keep the previous value until it is valid.
-  const num = (key: keyof GameTime) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const n = e.target.valueAsNumber;
-    if (!Number.isNaN(n)) set({ [key]: n });
-  };
   const setMonth = (month: number) => set({ month, day: Math.min(value.day, monthDays(month)) });
 
   const labelled = (id: string, text: string, input: React.ReactNode) => (
@@ -38,13 +34,12 @@ export function GameDateFields({ value, onChange, calendar, withTime = false, id
       {labelled(
         'day',
         t`Day`,
-        <input
+        <NumberField
           id={`${idPrefix}-day`}
-          type="number"
           min={1}
           max={monthDays(value.month)}
           value={value.day}
-          onChange={num('day')}
+          onChange={(n) => set({ day: n })}
           className={`${numInput} w-20`}
         />,
       )}
@@ -67,11 +62,10 @@ export function GameDateFields({ value, onChange, calendar, withTime = false, id
       {labelled(
         'year',
         t`Year`,
-        <input
+        <NumberField
           id={`${idPrefix}-year`}
-          type="number"
           value={value.year}
-          onChange={num('year')}
+          onChange={(n) => set({ year: n })}
           className={`${numInput} w-24`}
         />,
       )}
@@ -79,13 +73,12 @@ export function GameDateFields({ value, onChange, calendar, withTime = false, id
         labelled(
           'hour',
           t`Hour`,
-          <input
+          <NumberField
             id={`${idPrefix}-hour`}
-            type="number"
             min={0}
             max={23}
             value={value.hour}
-            onChange={num('hour')}
+            onChange={(n) => set({ hour: n })}
             className={`${numInput} w-20`}
           />,
         )}
@@ -93,16 +86,47 @@ export function GameDateFields({ value, onChange, calendar, withTime = false, id
         labelled(
           'minute',
           t`Minute`,
-          <input
+          <NumberField
             id={`${idPrefix}-minute`}
-            type="number"
             min={0}
             max={59}
             value={value.minute}
-            onChange={num('minute')}
+            onChange={(n) => set({ minute: n })}
             className={`${numInput} w-20`}
           />,
         )}
     </div>
+  );
+}
+
+interface NumberFieldProps {
+  id: string;
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  className: string;
+}
+
+/** A number input that may be empty while typing; only valid numbers are reported. */
+function NumberField({ value, onChange, ...input }: NumberFieldProps) {
+  const [text, setText] = useState(String(value));
+  const [shown, setShown] = useState(value);
+  if (value !== shown) {
+    setShown(value);
+    setText(String(value));
+  }
+  return (
+    <input
+      {...input}
+      type="number"
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        if (!Number.isNaN(e.target.valueAsNumber)) onChange(e.target.valueAsNumber);
+      }}
+      // Leaving the field empty or invalid shows the current value again.
+      onBlur={() => setText(String(value))}
+    />
   );
 }

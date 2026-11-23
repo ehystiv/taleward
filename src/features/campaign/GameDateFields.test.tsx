@@ -42,13 +42,27 @@ describe('GameDateFields', () => {
     expect(onChange).toHaveBeenLastCalledWith({ ...start, year: 50 });
   });
 
-  it('ignores an emptied number field', () => {
+  it('lets a number field be cleared and retyped', () => {
     const onChange = vi.fn();
     renderWithQuery(<Harness onChange={onChange} />);
+    const day = screen.getByLabelText('Day');
 
-    fireEvent.change(screen.getByLabelText('Day'), { target: { value: '' } });
-
+    fireEvent.change(day, { target: { value: '' } });
+    expect(day).toHaveValue(null);
     expect(onChange).not.toHaveBeenCalled();
+
+    fireEvent.change(day, { target: { value: '3' } });
+    expect(onChange).toHaveBeenLastCalledWith({ ...start, day: 3 });
+  });
+
+  it('shows the current value again when an emptied field loses focus', () => {
+    renderWithQuery(<Harness onChange={vi.fn()} />);
+    const day = screen.getByLabelText('Day');
+
+    fireEvent.change(day, { target: { value: '' } });
+    fireEvent.blur(day);
+
+    expect(day).toHaveValue(start.day);
   });
 
   it.each([
