@@ -149,7 +149,7 @@ export function MapDialog({
                 />
               )}
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={ghostButton} onClick={() => void upload()}>
                   <Upload aria-hidden="true" size={16} />
@@ -162,7 +162,7 @@ export function MapDialog({
               </div>
               <small className="font-num text-text-muted">
                 {asset
-                  ? `${asset.fileName} · ${asset.width ?? '?'} × ${asset.height ?? '?'} px`
+                  ? `${asset.width ?? '?'} × ${asset.height ?? '?'} px`
                   : t`Choose the map image.`}
               </small>
             </div>

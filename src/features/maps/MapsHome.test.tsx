@@ -166,7 +166,7 @@ describe('new map dialog', () => {
     await screen.findByRole('dialog', { name: 'New map' });
 
     await pickFromCollection('cave.png');
-    expect(screen.getByText('cave.png · 4200 × 3000 px')).toBeInTheDocument();
+    expect(screen.getByText('4200 × 3000 px')).toBeInTheDocument();
     type('Name', ' Gullet ');
     fireEvent.click(screen.getByRole('switch', { name: 'Combat map' }));
     click('Create map');
@@ -191,7 +191,7 @@ describe('new map dialog', () => {
 
     click('Upload image');
 
-    expect(await screen.findByText(/cave\.png ·/)).toBeInTheDocument();
+    expect(await screen.findByText(/× .* px/)).toBeInTheDocument();
   });
 
   it('links an existing place that has no map yet, keeping the place name', async () => {
