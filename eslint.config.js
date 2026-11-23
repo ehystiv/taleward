@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'src-tauri', 'src/bindings.ts', 'src/locales/**/*.ts'] },
+  { ignores: ['dist', 'coverage', '.claude', 'src-tauri', 'src/bindings.ts', 'src/locales/**/*.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,

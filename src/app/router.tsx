@@ -12,6 +12,7 @@ import { EmptySection } from '../components/EmptySection';
 import { campaignQuery } from '../features/campaign/api';
 import { StartPage } from '../features/start/StartPage';
 import { NotesPage } from '../features/notes/NotesPage';
+import { CalendarPage } from '../features/settings/CalendarPage';
 import { SettingsLayout } from '../features/settings/SettingsLayout';
 import { SystemEditorPage } from '../features/settings/SystemEditor';
 import { SystemsPage } from '../features/settings/SystemsPage';
@@ -141,7 +142,7 @@ const settingsRoute = createRoute({
   component: SettingsLayout,
 });
 
-// Only the Game systems page exists so far, so the settings index goes straight to it.
+// The settings index goes straight to the first page.
 const settingsIndexRoute = createRoute({
   getParentRoute: () => settingsRoute,
   path: '/',
@@ -154,6 +155,12 @@ const systemsRoute = createRoute({
   getParentRoute: () => settingsRoute,
   path: 'systems',
   component: SystemsPage,
+});
+
+const calendarRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'calendar',
+  component: CalendarPage,
 });
 
 const systemEditorRoute = createRoute({
@@ -183,7 +190,7 @@ const routeTree = rootRoute.addChildren([
     factionsRoute,
     questsRoute,
     trashRoute,
-    settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute]),
+    settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute, calendarRoute]),
     journalRoute,
     placeholder('map'),
     placeholder('idea'),
