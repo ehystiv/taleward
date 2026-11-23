@@ -224,6 +224,11 @@ pub fn list(state: &AppState) -> Result<Vec<MapSummary>, AppError> {
     with_open(state, |open| maps::list(&open.conn))
 }
 
+/// The Place of the world map when it is in the Trash.
+pub fn world_in_trash(state: &AppState) -> Result<Option<String>, AppError> {
+    with_open(state, |open| maps::world_place_in_trash(&open.conn))
+}
+
 /// Returns a map with its tiles, tokens, pins, areas and the entities they point to.
 pub fn get(state: &AppState, id: &str) -> Result<MapDetail, AppError> {
     with_open(state, |open| {
@@ -341,6 +346,13 @@ pub fn panel(state: &AppState, id: &str) -> Result<MapPanel, AppError> {
 #[specta::specta]
 pub fn list_maps(state: State<'_, AppState>) -> Result<Vec<MapSummary>, AppError> {
     list(&state)
+}
+
+/// Returns the Place of the world map when that Place is in the Trash.
+#[tauri::command]
+#[specta::specta]
+pub fn world_map_in_trash(state: State<'_, AppState>) -> Result<Option<String>, AppError> {
+    world_in_trash(&state)
 }
 
 /// Returns a map with everything on it.

@@ -121,6 +121,8 @@ export const commands = {
 	journalTimeline: (options?: InvokeOptions) => __TAURI_INVOKE<TimelineItem_Serialize[]>("journal_timeline", undefined, options),
 	/**  Lists the live maps. */
 	listMaps: (options?: InvokeOptions) => __TAURI_INVOKE<MapSummary_Serialize[]>("list_maps", undefined, options),
+	/**  Returns the Place of the world map when that Place is in the Trash. */
+	worldMapInTrash: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("world_map_in_trash", undefined, options),
 	/**  Returns a map with everything on it. */
 	getMap: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<MapDetail_Serialize>("get_map", { id }, options),
 	/**  Creates a map. */
