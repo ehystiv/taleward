@@ -83,6 +83,7 @@ AC: completing a quest with "continue" creates the next one already linked and n
 
 - Entries with image, date (real or in-game, selectable **[+]**), rich text.
 - Journal: List view and Timeline view sorted by date.
+- Timeline shows in-game entries and events, with a "now" line at the current game time; real-dated entries appear only in List view.
 - Notes: free notes, linkable to a place or map.
 
 ### 3.5 NPCs
@@ -135,6 +136,7 @@ AC: switching the campaign template loses no data (unused fields stay in `data` 
 - **Configurable** calendar: month names and lengths, weekdays, starting year **[+]**.
 - Events with in-game dates: historical, deadlines, sessions. Chronological view **[+]**.
 - Quick time advance (+1 hour, +1 day) **[+]**.
+- Calendars have fixed month lengths (no leap years); day 1 of month 1 of the epoch year is the first weekday, and weekdays cycle continuously. Weather is a preset (none, clear, cloudy, rain, storm, fog, snow, wind) plus an optional note.
 
 ### 3.13 Links in text
 
@@ -578,6 +580,10 @@ A "night grimoire" look: near-black plum background, antique gold for headings a
   --rel-allied: var(--sec-gear);    /* alias: allied faction relation */
   --rel-hostile: var(--danger);     /* alias: hostile faction relation */
   --rel-neutral: var(--text-muted); /* alias: neutral faction relation */
+  --ev-history: var(--cat-journal);   /* alias: historical calendar events */
+  --ev-deadline: var(--danger);       /* alias: deadline calendar events */
+  --ev-session: var(--cat-npc);       /* alias: session calendar events */
+  --ev-other: var(--text-muted);      /* alias: other calendar events */
   --rarity-common: #a8a090;
   --rarity-uncommon: #63b98b;
   --rarity-rare: #4f9fd8;
