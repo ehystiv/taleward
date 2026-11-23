@@ -7,6 +7,7 @@ import type {
   EntityInput_Deserialize,
   Folder_Serialize,
   Backlink_Serialize,
+  Encounter_Serialize,
   Event_Serialize,
   TimelineItem_Serialize,
   RelationKind,
@@ -38,6 +39,9 @@ export interface FakeCore {
   builtIn: GameSystem_Serialize[];
   library: GameSystem_Serialize[];
   broken: BrokenSystem[];
+  /** Encounters and battle notes by map id. */
+  encounters: Record<string, Encounter_Serialize>;
+  battleNotes: Record<string, string>;
 }
 
 const error = (kind: string) => Promise.reject({ kind });
@@ -57,6 +61,8 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     builtIn: [genericSystem],
     library: [],
     broken: [],
+    encounters: {},
+    battleNotes: {},
     ...seed,
     system: seed.system ?? seed.builtIn?.[0] ?? genericSystem,
   };
@@ -392,6 +398,17 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
   });
   vi.mocked(commands.deleteEvent).mockImplementation((id) => {
     core.events = core.events.filter((e) => e.id !== id);
+    return Promise.resolve(null);
+  });
+
+  vi.mocked(commands.getEncounter).mockImplementation((mapId) =>
+    Promise.resolve(core.encounters[mapId] ?? { round: 0, activeTokenId: null, combatants: [] }),
+  );
+  vi.mocked(commands.getBattleNotes).mockImplementation((mapId) =>
+    Promise.resolve(core.battleNotes[mapId] ?? ''),
+  );
+  vi.mocked(commands.setBattleNotes).mockImplementation((mapId, text) => {
+    core.battleNotes[mapId] = text;
     return Promise.resolve(null);
   });
   return core;

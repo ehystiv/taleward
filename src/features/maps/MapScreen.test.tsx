@@ -631,3 +631,93 @@ describe('panel below the map', () => {
     expect(useMapUiStore.getState().panelCollapsed).toBe(true);
   });
 });
+
+describe('combat maps', () => {
+  const target = { kind: 'token', id: 't1' } as const;
+  const combatDetail = (inInitiative = false) => ({
+    map: mapBuilder({ id: 'm1', isCombat: true, width: 2000, height: 1000 }),
+    tokens: [tokenBuilder({ id: 't1', inInitiative })],
+  });
+  const openMenu = async (name: string) => {
+    act(() => props().onContextMenu(target, { x: 10, y: 10 }));
+    fireEvent.click(await screen.findByRole('menuitem', { name }));
+  };
+
+  it.each([
+    ['a regular map', { map: mapBuilder({ id: 'm1', isCombat: false }) }],
+    ['the world map', { map: mapBuilder({ id: 'm1', isCombat: false, kind: 'world' as const }) }],
+  ])('shows no initiative panel or battle notes on %s', async (_name, detail) => {
+    await renderMap({ detail });
+
+    expect(screen.queryByRole('complementary', { name: 'Initiative' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Battle notes' })).toBeNull();
+  });
+
+  it('shows the initiative panel and focuses the battle notes from the toolbar', async () => {
+    await renderMap({ detail: combatDetail(), battleNotes: { m1: 'Hold the gate.' } });
+
+    expect(screen.getByRole('complementary', { name: 'Initiative' })).toBeInTheDocument();
+    const notes = await screen.findByRole('textbox', { name: 'Battle notes' });
+    click('Battle notes');
+
+    expect(notes).toHaveFocus();
+  });
+
+  it('adds a token to the initiative from its menu', async () => {
+    await renderMap({ detail: combatDetail() });
+
+    await openMenu('Add to initiative');
+
+    await waitFor(() => expect(commands.addToInitiative).toHaveBeenCalledWith('m1', ['t1']));
+  });
+
+  it('removes a token from the initiative from its menu', async () => {
+    await renderMap({ detail: combatDetail(true) });
+
+    await openMenu('Remove from initiative');
+
+    await waitFor(() => expect(commands.removeFromInitiative).toHaveBeenCalledWith('t1'));
+  });
+
+  it.each([
+    ['the panel', true, ['t1']],
+    ['the map', false, undefined],
+  ])('dragging a token onto %s', async (_name, overPanel, added) => {
+    await renderMap({ detail: combatDetail() });
+    const panel = screen.getByRole('complementary', { name: 'Initiative' });
+    vi.spyOn(document, 'elementFromPoint').mockReturnValue(overPanel ? panel : document.body);
+
+    act(() => props().onDragOut?.(target, { x: 5, y: 5 }));
+
+    if (added)
+      await waitFor(() => expect(commands.addToInitiative).toHaveBeenCalledWith('m1', added));
+    else expect(commands.addToInitiative).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it('passes the active token to the canvas', async () => {
+    await renderMap({
+      detail: combatDetail(true),
+      encounters: { m1: { round: 1, activeTokenId: 't1', combatants: [] } },
+    });
+
+    await waitFor(() => expect(props().activeTokenId).toBe('t1'));
+  });
+
+  it('opens the conditions of a token from its menu', async () => {
+    await renderMap({ detail: combatDetail() });
+
+    await openMenu('Conditions…');
+
+    expect(await screen.findByRole('dialog', { name: 'Conditions of Goblin' })).toBeInTheDocument();
+  });
+
+  it('offers no combat entries on a regular map', async () => {
+    await renderMap({ detail: { tokens: [tokenBuilder({ id: 't1' })] } });
+
+    act(() => props().onContextMenu(target, { x: 10, y: 10 }));
+
+    await screen.findByRole('menuitem', { name: 'Edit' });
+    expect(screen.queryByRole('menuitem', { name: 'Add to initiative' })).toBeNull();
+  });
+});

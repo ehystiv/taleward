@@ -168,8 +168,13 @@ msgid "Active"
 msgstr "Active"
 
 #: src/features/factions/RelationsPanel.tsx:87
+#: src/features/maps/combat/ConditionsPicker.tsx:138
 msgid "Add"
 msgstr "Add"
+
+#: src/features/maps/combat/InitiativePanel.tsx:113
+msgid "Add all tokens"
+msgstr "Add all tokens"
 
 #: src/features/npcs/ExtraBoxesEditor.tsx:150
 msgid "Add box"
@@ -178,6 +183,10 @@ msgstr "Add box"
 #: src/features/settings/ConditionsEditor.tsx:69
 msgid "Add condition"
 msgstr "Add condition"
+
+#: src/features/maps/combat/CombatantRow.tsx:157
+msgid "Add condition to {name}"
+msgstr "Add condition to {name}"
 
 #: src/features/factions/MembersPanel.tsx:91
 msgid "Add existing NPCs"
@@ -203,8 +212,12 @@ msgstr "Add objective"
 msgid "Add relation"
 msgstr "Add relation"
 
+#: src/features/maps/ObjectMenu.tsx:36
+msgid "Add to initiative"
+msgstr "Add to initiative"
+
 #: src/features/maps/AddUnitDialog.tsx:48
-#: src/features/maps/MapToolbar.tsx:49
+#: src/features/maps/MapToolbar.tsx:58
 msgid "Add unit"
 msgstr "Add unit"
 
@@ -213,7 +226,7 @@ msgid "Add weekday"
 msgstr "Add weekday"
 
 #. placeholder {0}: entity.name
-#: src/features/maps/MapScreen.tsx:104
+#: src/features/maps/MapScreen.tsx:128
 msgid "Added {0}"
 msgstr "Added {0}"
 
@@ -345,9 +358,15 @@ msgstr "Average {0} fps, 1% low {1} fps"
 msgid "Back to game systems"
 msgstr "Back to game systems"
 
-#: src/features/maps/MapToolbar.tsx:60
+#: src/features/maps/combat/BattleNotes.tsx:33
+#: src/features/maps/combat/BattleNotes.tsx:56
+#: src/features/maps/MapToolbar.tsx:70
 msgid "Battle notes"
 msgstr "Battle notes"
+
+#: src/features/maps/combat/BattleNotes.tsx:51
+msgid "Battle notes section"
+msgstr "Battle notes section"
 
 #. placeholder {0}: folderName(key.slice('folder-before:'.length))
 #: src/components/section/SectionPage.tsx:242
@@ -378,7 +397,7 @@ msgstr "Box text"
 msgid "Box title"
 msgstr "Box title"
 
-#: src/features/maps/MapScreen.tsx:158
+#: src/features/maps/MapScreen.tsx:195
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
@@ -440,6 +459,8 @@ msgstr "Campfire"
 #: src/features/factions/MemberPicker.tsx:83
 #: src/features/factions/RelationsPanel.tsx:90
 #: src/features/journal/EventDialog.tsx:84
+#: src/features/maps/combat/EndEncounterDialog.tsx:32
+#: src/features/maps/combat/RollInitiativeDialog.tsx:39
 #: src/features/maps/GridSettings.tsx:62
 #: src/features/maps/MapDialog.tsx:127
 #: src/features/quests/CompleteDialog.tsx:38
@@ -519,6 +540,10 @@ msgstr "Choose the map image."
 msgid "Clear"
 msgstr "Clear"
 
+#: src/features/maps/combat/EndEncounterDialog.tsx:44
+msgid "Clear the initiative and the round counter. What about HP and conditions?"
+msgstr "Clear the initiative and the round counter. What about HP and conditions?"
+
 #: src/features/maps/AddUnitDialog.tsx:52
 msgid "Click to place at the centre of the view"
 msgstr "Click to place at the centre of the view"
@@ -561,7 +586,7 @@ msgstr "Combat"
 msgid "Combat map"
 msgstr "Combat map"
 
-#: src/features/maps/MapToolbar.tsx:39
+#: src/features/maps/MapToolbar.tsx:48
 msgid "Coming in a later milestone"
 msgstr "Coming in a later milestone"
 
@@ -597,6 +622,10 @@ msgstr "Completed"
 msgid "Concentration"
 msgstr "Concentration"
 
+#: src/features/maps/combat/CombatantRow.tsx:161
+msgid "Condition"
+msgstr "Condition"
+
 #: src/features/settings/ConditionsEditor.tsx:120
 msgid "Condition key"
 msgstr "Condition key"
@@ -608,6 +637,18 @@ msgstr "Condition label"
 #: src/features/settings/ConditionsEditor.tsx:44
 msgid "Conditions"
 msgstr "Conditions"
+
+#: src/features/maps/combat/ConditionsPicker.tsx:80
+msgid "Conditions · {name}"
+msgstr "Conditions · {name}"
+
+#: src/features/maps/combat/ConditionsPicker.tsx:74
+msgid "Conditions of {name}"
+msgstr "Conditions of {name}"
+
+#: src/features/maps/ObjectMenu.tsx:39
+msgid "Conditions…"
+msgstr "Conditions…"
 
 #: src/features/quests/CompleteDialog.tsx:63
 msgid "Continue"
@@ -647,12 +688,24 @@ msgstr "Creates a folder with the campaign name here, holding the campaign file 
 msgid "Crossed swords"
 msgstr "Crossed swords"
 
+#: src/features/maps/combat/ConditionsPicker.tsx:127
+msgid "Custom"
+msgstr "Custom"
+
 #: src/editor/QuickView.tsx:28
 #: src/features/spells/SpellSheet.tsx:31
 #: src/features/spells/SpellsPage.tsx:37
 #: src/features/spells/useSpellForm.tsx:98
 msgid "Damage"
 msgstr "Damage"
+
+#: src/features/maps/combat/CombatantRow.tsx:114
+msgid "Damage {name}"
+msgstr "Damage {name}"
+
+#: src/features/maps/combat/CombatantRow.tsx:123
+msgid "Damage or healing for {name}"
+msgstr "Damage or healing for {name}"
 
 #: src/app/sections.ts:38
 msgid "Dashboard"
@@ -691,12 +744,16 @@ msgstr "Deadline"
 msgid "December"
 msgstr "December"
 
+#: src/features/maps/combat/CombatantRow.tsx:138
+msgid "Defeated"
+msgstr "Defeated"
+
 #: src/components/section/EntityActionsBar.tsx:53
 #: src/components/section/EntityModal.tsx:115
 #: src/features/journal/EventDialog.tsx:76
 #: src/features/journal/EventDialog.tsx:144
 #: src/features/maps/MapCard.tsx:69
-#: src/features/maps/ObjectMenu.tsx:32
+#: src/features/maps/ObjectMenu.tsx:44
 #: src/features/maps/ObjectPopover.tsx:77
 msgid "Delete"
 msgstr "Delete"
@@ -814,6 +871,10 @@ msgstr "Double-click the link on the map to open the other map."
 msgid "Drag cards to reorder"
 msgstr "Drag cards to reorder"
 
+#: src/features/maps/combat/InitiativePanel.tsx:90
+msgid "Drag tokens here, right-click a token, or add all tokens."
+msgstr "Drag tokens here, right-click a token, or add all tokens."
+
 #: src/features/maps/mapIcons.tsx:42
 msgid "Dragon"
 msgstr "Dragon"
@@ -838,6 +899,10 @@ msgstr "Duplicate"
 #: src/features/settings/DuplicateDialog.tsx:42
 msgid "Duplicate {0}"
 msgstr "Duplicate {0}"
+
+#: src/features/maps/combat/CombatantRow.tsx:84
+msgid "Duplicate {name}"
+msgstr "Duplicate {name}"
 
 #: src/features/settings/SystemsList.tsx:71
 msgid "Duplicate to edit"
@@ -884,6 +949,10 @@ msgstr "e.g. a cold drizzle"
 msgid "e.g. Dagger +4, 1d4+2"
 msgstr "e.g. Dagger +4, 1d4+2"
 
+#: src/features/maps/combat/ConditionsPicker.tsx:134
+msgid "e.g. Hasted"
+msgstr "e.g. Hasted"
+
 #: src/features/npcs/useNpcForm.tsx:141
 msgid "e.g. Light, at will"
 msgstr "e.g. Light, at will"
@@ -899,7 +968,7 @@ msgstr "Each role (HP, Initiative) can be used by one field only. Fields without
 #: src/components/section/EntityActionsBar.tsx:26
 #: src/components/section/EntityModal.tsx:99
 #: src/features/maps/MapCard.tsx:51
-#: src/features/maps/ObjectMenu.tsx:29
+#: src/features/maps/ObjectMenu.tsx:31
 #: src/features/maps/WorldMapBanner.tsx:53
 #: src/features/settings/SystemsList.tsx:82
 msgid "Edit"
@@ -942,6 +1011,11 @@ msgstr "Empty the Trash?"
 #: src/features/trash/TrashPage.tsx:160
 msgid "Empty Trash"
 msgstr "Empty Trash"
+
+#: src/features/maps/combat/EndEncounterDialog.tsx:25
+#: src/features/maps/combat/InitiativePanel.tsx:130
+msgid "End encounter"
+msgstr "End encounter"
 
 #: src/features/maps/TokenPopover.tsx:56
 msgid "Enemy"
@@ -1057,7 +1131,7 @@ msgstr "Filter"
 msgid "Filter by type"
 msgstr "Filter by type"
 
-#: src/features/maps/MapScreen.tsx:226
+#: src/features/maps/MapScreen.tsx:282
 msgid "Fit map to screen"
 msgstr "Fit map to screen"
 
@@ -1065,7 +1139,7 @@ msgstr "Fit map to screen"
 msgid "Fog"
 msgstr "Fog"
 
-#: src/features/maps/MapToolbar.tsx:59
+#: src/features/maps/MapToolbar.tsx:68
 msgid "Fog brush"
 msgstr "Fog brush"
 
@@ -1134,6 +1208,10 @@ msgstr "gear"
 msgid "Gear"
 msgstr "Gear"
 
+#: src/features/maps/combat/BattleNotes.tsx:57
+msgid "GM only"
+msgstr "GM only"
+
 #: src/features/maps/GridSettings.tsx:14
 msgid "Gold"
 msgstr "Gold"
@@ -1179,6 +1257,10 @@ msgstr "Group"
 #: src/editor/Toolbar.tsx:52
 msgid "Heading"
 msgstr "Heading"
+
+#: src/features/maps/combat/CombatantRow.tsx:130
+msgid "Heal {name}"
+msgstr "Heal {name}"
 
 #: src/features/maps/GridSettings.tsx:91
 msgid "Hex"
@@ -1283,10 +1365,16 @@ msgstr "In-game"
 msgid "Init {init}"
 msgstr "Init {init}"
 
+#: src/features/maps/combat/InitiativePanel.tsx:68
+#: src/features/maps/combat/InitiativePanel.tsx:74
 #: src/features/npcs/NpcsPage.tsx:53
 #: src/features/settings/FieldsTable.tsx:196
 msgid "Initiative"
 msgstr "Initiative"
+
+#: src/features/maps/combat/CombatantRow.tsx:70
+msgid "Initiative of {name}"
+msgstr "Initiative of {name}"
 
 #: src/features/maps/GridSettings.tsx:16
 msgid "Ink"
@@ -1338,6 +1426,10 @@ msgstr "June"
 #: src/components/section/EntityForm.tsx:251
 msgid "Keep editing"
 msgstr "Keep editing"
+
+#: src/features/maps/combat/EndEncounterDialog.tsx:35
+msgid "Keep them"
+msgstr "Keep them"
 
 #: src/features/maps/mapIcons.tsx:45
 #: src/features/settings/FieldsTable.tsx:79
@@ -1456,17 +1548,17 @@ msgid "Map"
 msgstr "Map"
 
 #: src/features/maps/LinkPopover.tsx:58
-#: src/features/maps/MapToolbar.tsx:56
+#: src/features/maps/MapToolbar.tsx:65
 msgid "Map link"
 msgstr "Map link"
 
 #: src/app/sections.ts:127
-#: src/features/maps/MapScreen.tsx:161
+#: src/features/maps/MapScreen.tsx:198
 #: src/features/maps/MapsHome.tsx:123
 msgid "Map Mode"
 msgstr "Map Mode"
 
-#: src/features/maps/MapToolbar.tsx:42
+#: src/features/maps/MapToolbar.tsx:51
 msgid "Map tools"
 msgstr "Map tools"
 
@@ -1652,6 +1744,10 @@ msgstr "Next"
 #: src/components/section/EntityModal.tsx:87
 msgid "Next {singular}"
 msgstr "Next {singular}"
+
+#: src/features/maps/combat/InitiativePanel.tsx:81
+msgid "Next turn"
+msgstr "Next turn"
 
 #: src/features/npcs/useStatText.ts:9
 msgid "No"
@@ -1848,7 +1944,7 @@ msgstr "NPCs"
 msgid "Numbered list"
 msgstr "Numbered list"
 
-#: src/features/maps/ObjectMenu.tsx:24
+#: src/features/maps/ObjectMenu.tsx:26
 msgid "Object menu"
 msgstr "Object menu"
 
@@ -1943,7 +2039,7 @@ msgstr "Other…"
 msgid "Overdue"
 msgstr "Overdue"
 
-#: src/features/maps/MapToolbar.tsx:45
+#: src/features/maps/MapToolbar.tsx:54
 msgid "Pan and zoom"
 msgstr "Pan and zoom"
 
@@ -1968,7 +2064,7 @@ msgstr "Pick a campaign folder. It can come from another computer: a campaign is
 msgid "Picked up {0}."
 msgstr "Picked up {0}."
 
-#: src/features/maps/MapToolbar.tsx:55
+#: src/features/maps/MapToolbar.tsx:64
 #: src/features/maps/PinPopover.tsx:123
 msgid "Pin"
 msgstr "Pin"
@@ -2114,6 +2210,10 @@ msgstr "Remove {key}"
 msgid "Remove {name}"
 msgstr "Remove {name}"
 
+#: src/features/maps/combat/CombatantRow.tsx:92
+msgid "Remove {name} from initiative"
+msgstr "Remove {name} from initiative"
+
 #: src/features/npcs/ExtraBoxesEditor.tsx:97
 msgid "Remove box {name}"
 msgstr "Remove box {name}"
@@ -2125,6 +2225,10 @@ msgstr "Remove condition {name}"
 #: src/features/settings/FieldsTable.tsx:212
 msgid "Remove field {name}"
 msgstr "Remove field {name}"
+
+#: src/features/maps/ObjectMenu.tsx:36
+msgid "Remove from initiative"
+msgstr "Remove from initiative"
 
 #: src/features/maps/PinPopover.tsx:43
 msgid "Remove link"
@@ -2183,6 +2287,10 @@ msgstr "Replace"
 msgid "Replace with the Gregorian calendar?"
 msgstr "Replace with the Gregorian calendar?"
 
+#: src/features/maps/combat/EndEncounterDialog.tsx:38
+msgid "Reset them"
+msgstr "Reset them"
+
 #: src/features/maps/WorldMapBanner.tsx:76
 #: src/features/trash/TrashPage.tsx:139
 msgid "Restore"
@@ -2213,9 +2321,31 @@ msgstr "Role"
 msgid "Role of {0}"
 msgstr "Role of {0}"
 
+#: src/features/maps/combat/InitiativePanel.tsx:122
+#: src/features/maps/combat/RollInitiativeDialog.tsx:55
+msgid "Roll"
+msgstr "Roll"
+
+#: src/features/maps/combat/RollInitiativeDialog.tsx:32
+msgid "Roll initiative"
+msgstr "Roll initiative"
+
+#. placeholder {0}: missing.length
+#: src/features/maps/combat/RollInitiativeDialog.tsx:61
+msgid "Rolls d20 plus the initiative modifier for the {0} combatants without a value. Existing values are kept."
+msgstr "Rolls d20 plus the initiative modifier for the {0} combatants without a value. Existing values are kept."
+
 #: src/features/npcs/boxColors.ts:9
 msgid "Rose"
 msgstr "Rose"
+
+#: src/features/maps/combat/InitiativePanel.tsx:76
+msgid "Round"
+msgstr "Round"
+
+#: src/features/maps/combat/ConditionsPicker.tsx:108
+msgid "Rounds of {text}"
+msgstr "Rounds of {text}"
 
 #: src/features/maps/mapIcons.tsx:55
 msgid "Ruins"
@@ -2320,7 +2450,7 @@ msgstr "Search units"
 msgid "Sections"
 msgstr "Sections"
 
-#: src/features/maps/MapToolbar.tsx:46
+#: src/features/maps/MapToolbar.tsx:55
 msgid "Select"
 msgstr "Select"
 
@@ -2393,6 +2523,10 @@ msgstr "Some values are not valid: {0}"
 #: src/features/campaign/errors.ts:37
 msgid "Something went wrong: {0}"
 msgstr "Something went wrong: {0}"
+
+#: src/features/maps/combat/InitiativePanel.tsx:83
+msgid "Space"
+msgstr "Space"
 
 #: src/components/section/ReferencedBy.tsx:19
 msgid "spell"
@@ -2515,7 +2649,7 @@ msgid "Text"
 msgstr "Text"
 
 #: src/features/maps/AreaPopover.tsx:34
-#: src/features/maps/MapToolbar.tsx:57
+#: src/features/maps/MapToolbar.tsx:66
 msgid "Text area"
 msgstr "Text area"
 
@@ -2598,6 +2732,8 @@ msgstr "To pick up a card, press space or enter. Use the arrow keys to move it, 
 msgid "To pick up a field, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "To pick up a field, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 
+#: src/features/maps/combat/CombatantRow.tsx:35
+#: src/features/maps/MapScreen.tsx:326
 #: src/features/maps/TokenPopover.tsx:63
 msgid "Token"
 msgstr "Token"
@@ -2853,14 +2989,14 @@ msgstr "Your edits to this system have not been saved."
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 
-#: src/features/maps/MapScreen.tsx:204
+#: src/features/maps/MapScreen.tsx:260
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/features/maps/MapScreen.tsx:210
+#: src/features/maps/MapScreen.tsx:266
 msgid "Zoom in"
 msgstr "Zoom in"
 
-#: src/features/maps/MapScreen.tsx:218
+#: src/features/maps/MapScreen.tsx:274
 msgid "Zoom out"
 msgstr "Zoom out"

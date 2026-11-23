@@ -104,6 +104,7 @@ export function useMapChanges() {
       if (payload.kind === 'Reloaded') {
         void invalidate(['maps']);
         void invalidate(['map']);
+        void invalidate(['encounter']);
       } else if (payload.kind === 'MapUpdated' || payload.kind === 'MapRemoved') {
         const id = payload.kind === 'MapUpdated' ? payload.data.id : payload.data.mapId;
         void invalidate(['maps']);
@@ -111,6 +112,9 @@ export function useMapChanges() {
       } else {
         // Token, pin and area deltas patch the open map in place, so the canvas diffs sprites.
         const key = ['map', payload.data.mapId];
+        // The roster shows token labels and alignment, so token edits refresh it too.
+        if (payload.kind.startsWith('Token') || payload.kind === 'EncounterUpdated')
+          void invalidate(['encounter', payload.data.mapId]);
         queryClient.setQueryData<MapDetail>(
           key,
           (detail) => detail && applyMapChange(detail, payload),
