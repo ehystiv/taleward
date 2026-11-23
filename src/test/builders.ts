@@ -11,6 +11,8 @@ import type {
   Entity_Serialize,
   EntitySummary_Serialize,
   Folder_Serialize,
+  Event_Serialize,
+  JournalDate,
 } from '../bindings';
 import { docToText } from '../features/entities/doc';
 
@@ -213,3 +215,20 @@ export const questBuilder = (
     },
     ...overrides,
   });
+
+export const journalBuilder = (date: JournalDate, overrides: Partial<Entity_Serialize> = {}) =>
+  noteBuilder({
+    type: 'journal',
+    name: 'The bells',
+    data: { type: 'journal', date },
+    ...overrides,
+  });
+
+export const eventBuilder = (overrides: Partial<Event_Serialize> = {}): Event_Serialize => ({
+  id: nextId('ev'),
+  gameDate: { year: 1, month: 1, day: 1, hour: 0, minute: 0 },
+  title: 'Fall of the keep',
+  body: null,
+  kind: 'history',
+  ...overrides,
+});

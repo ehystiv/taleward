@@ -67,6 +67,12 @@ export interface SectionPageProps {
   renderFormExtras?: () => ReactNode;
   /** Type-specific form state, for types whose `data` or links the form edits. */
   useTypeForm?: UseTypeForm;
+  /** The section's own list; it replaces the card grid and the table and is the default view. */
+  renderList?: (
+    entities: EntitySummary[],
+    actions: EntityActions,
+    folderPath: (entity: EntitySummary) => string | null,
+  ) => ReactNode;
   /** Tabs that split the list, e.g. by status. */
   tabs?: TabsConfig;
   /** A third view that replaces the folders and the list. */
@@ -107,7 +113,7 @@ export function SectionPage(props: SectionPageProps) {
   const { t } = useLingui();
   const entities = useEntities(type).data ?? [];
   const folders = useFolders(type).data ?? [];
-  const [view, setView] = useState<SectionView>('grid');
+  const [view, setView] = useState<SectionView>(props.renderList ? 'list' : 'grid');
   const [search, setSearch] = useState('');
   const [folderId, setFolderId] = useState<string | null>(null);
   const [sheetId, setSheetId] = useState<string | null>(null);
@@ -276,6 +282,7 @@ export function SectionPage(props: SectionPageProps) {
           view={view}
           onView={setView}
           extraView={props.extraView}
+          hasList={!!props.renderList}
           reorderable={reorderable}
           reorderBlocked={!searching && view === 'grid' && list.length > 1 && !reorderable}
         />
@@ -309,6 +316,8 @@ export function SectionPage(props: SectionPageProps) {
                   <p className="italic text-text-secondary">
                     {searching ? t`No ${title} match your search.` : emptyText}
                   </p>
+                ) : view === 'list' && props.renderList ? (
+                  props.renderList(list, actions, folderPath)
                 ) : view === 'grid' ? (
                   <CardGrid
                     entities={list}

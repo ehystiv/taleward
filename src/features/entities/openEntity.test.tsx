@@ -40,6 +40,8 @@ describe('opening an entity from anywhere', () => {
     ['item', '/campaign/items'],
     ['spell', '/campaign/spells'],
     ['faction', '/campaign/factions'],
+    ['quest', '/campaign/quests'],
+    ['journal', '/campaign/journal'],
   ])('navigates a %s to %s with ?open', async (type, path) => {
     installFakeCore({ entities: [noteBuilder({ id: 'e1', type, name: 'Target' })] });
     const { router } = await renderWithProviders('/campaign');
@@ -54,21 +56,4 @@ describe('opening an entity from anywhere', () => {
     expect(await screen.findByRole('dialog', { name: 'Target' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(path);
   });
-
-  it.each<EntityType>(['journal'])(
-    'stays put for a %s, which has no screen yet',
-    async (type) => {
-      installFakeCore();
-      const { router } = await renderWithProviders('/campaign');
-      render(
-        <RouterContextProvider router={router}>
-          <Opener type={type} />
-        </RouterContextProvider>,
-      );
-
-      fireEvent.click(screen.getByRole('button', { name: 'go' }));
-
-      expect(router.state.location.pathname).toBe('/campaign');
-    },
-  );
 });

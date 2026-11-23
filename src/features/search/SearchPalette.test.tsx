@@ -145,14 +145,13 @@ describe('global search palette', () => {
     expect(await screen.findByRole('combobox')).toHaveValue('');
   });
 
-  it('keeps the palette open for a result whose type has no screen yet', async () => {
+  it('opens a journal result in the Journal section', async () => {
     const { router } = await setup([hit({ id: 'q1', type: 'journal', name: 'The Lantern Oath' })]);
     openFromButton();
     search('lantern');
 
     fireEvent.click(await screen.findByRole('option', { name: /Lantern Oath/ }));
 
-    expect(screen.getByRole('combobox')).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/campaign');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign/journal'));
   });
 });

@@ -8,7 +8,7 @@ msgstr ""
 "Language: it\n"
 
 #. placeholder {0}: e.name
-#: src/components/section/SectionPage.tsx:179
+#: src/components/section/SectionPage.tsx:185
 msgid "\"{0}\" moved to the Trash."
 msgstr "«{0}» spostata nel Cestino."
 
@@ -22,13 +22,18 @@ msgstr "«{0}» ripristinata."
 msgid "\"{0}\" will be deleted for good. This can't be undone."
 msgstr "«{0}» verrà eliminata per sempre. L'operazione non può essere annullata."
 
+#. placeholder {0}: event.title
+#: src/features/journal/EventDialog.tsx:143
+msgid "\"{0}\" will be removed from the timeline."
+msgstr "\"{0}\" verrà rimosso dalla cronologia."
+
 #. placeholder {0}: months.length
-#: src/features/settings/CalendarPage.tsx:90
+#: src/features/settings/CalendarPage.tsx:84
 msgid "{0, plural, one {# month} other {# months}}"
 msgstr "{0, plural, one {# mese} other {# mesi}}"
 
 #. placeholder {0}: hits.length
-#: src/features/search/SearchPalette.tsx:93
+#: src/features/search/SearchPalette.tsx:92
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# risultato} other {# risultati}}"
 
@@ -59,7 +64,7 @@ msgstr "{0} campi"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:251
+#: src/components/section/SectionPage.tsx:257
 msgid "{0} is over {1}."
 msgstr "{0} è sopra {1}."
 
@@ -81,12 +86,12 @@ msgstr "{0} da correggere prima di salvare"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:260
+#: src/components/section/SectionPage.tsx:266
 msgid "{0} was dropped on {1}."
 msgstr "{0} è stato rilasciato su {1}."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:261
+#: src/components/section/SectionPage.tsx:267
 msgid "{0} was dropped."
 msgstr "{0} è stato rilasciato."
 
@@ -95,15 +100,15 @@ msgstr "{0} è stato rilasciato."
 msgid "{0} XP"
 msgstr "{0} PE"
 
-#: src/components/section/SectionPage.tsx:325
+#: src/components/section/SectionPage.tsx:334
 msgid "{title} table"
 msgstr "Tabella: {title}"
 
-#: src/components/section/SectionToolbar.tsx:54
+#: src/components/section/SectionToolbar.tsx:57
 msgid "{total} total"
 msgstr "{total} in totale"
 
-#: src/features/settings/CalendarPage.tsx:92
+#: src/features/settings/CalendarPage.tsx:86
 msgid "{yearDays, plural, one {# day a year} other {# days a year}}"
 msgstr "{yearDays, plural, one {# giorno all'anno} other {# giorni all'anno}}"
 
@@ -159,7 +164,7 @@ msgstr "Aggiungi campo"
 msgid "Add members"
 msgstr "Aggiungi membri"
 
-#: src/features/settings/CalendarPage.tsx:109
+#: src/features/settings/CalendarPage.tsx:103
 msgid "Add month"
 msgstr "Aggiungi mese"
 
@@ -171,7 +176,7 @@ msgstr "Aggiungi obiettivo"
 msgid "Add relation"
 msgstr "Aggiungi relazione"
 
-#: src/features/settings/CalendarPage.tsx:121
+#: src/features/settings/CalendarPage.tsx:115
 msgid "Add weekday"
 msgstr "Aggiungi giorno della settimana"
 
@@ -192,7 +197,7 @@ msgid "Advance time"
 msgstr "Avanza il tempo"
 
 #. placeholder {0}: folderName(key.slice('folder-after:'.length))
-#: src/components/section/SectionPage.tsx:238
+#: src/components/section/SectionPage.tsx:244
 msgid "after {0}"
 msgstr "dopo {0}"
 
@@ -202,7 +207,7 @@ msgstr "dopo {0}"
 msgid "All"
 msgstr "Tutti"
 
-#: src/components/section/SectionPage.tsx:163
+#: src/components/section/SectionPage.tsx:169
 msgid "All {title}"
 msgstr "Tutto in {title}"
 
@@ -279,7 +284,7 @@ msgid "Back to game systems"
 msgstr "Torna ai sistemi di gioco"
 
 #. placeholder {0}: folderName(key.slice('folder-before:'.length))
-#: src/components/section/SectionPage.tsx:236
+#: src/components/section/SectionPage.tsx:242
 msgid "before {0}"
 msgstr "prima di {0}"
 
@@ -324,7 +329,7 @@ msgid "by {author}"
 msgstr "di {author}"
 
 #: src/features/settings/CalendarPage.tsx:21
-#: src/features/settings/SettingsLayout.tsx:36
+#: src/features/settings/SettingsLayout.tsx:40
 msgid "Calendar"
 msgstr "Calendario"
 
@@ -348,6 +353,7 @@ msgstr "Le campagne che lo usano ne conservano una copia propria."
 #: src/features/campaign/TimeDialog.tsx:63
 #: src/features/factions/MemberPicker.tsx:83
 #: src/features/factions/RelationsPanel.tsx:90
+#: src/features/journal/EventDialog.tsx:84
 #: src/features/quests/CompleteDialog.tsx:38
 #: src/features/settings/CampaignSystemPanel.tsx:131
 #: src/features/settings/DuplicateDialog.tsx:50
@@ -375,7 +381,7 @@ msgstr "Cambia data, ora e meteo"
 msgid "Change in Settings"
 msgstr "Cambia nelle Impostazioni"
 
-#: src/features/settings/CalendarPage.tsx:142
+#: src/features/settings/CalendarPage.tsx:138
 msgid "Changes apply when you save; the current date is kept or clamped."
 msgstr "Le modifiche si applicano al salvataggio; la data attuale viene mantenuta o adattata."
 
@@ -481,6 +487,14 @@ msgstr "Danni"
 msgid "Dashboard"
 msgstr "Panoramica"
 
+#: src/features/journal/useJournalForm.tsx:57
+msgid "Date"
+msgstr "Data"
+
+#: src/features/journal/useJournalForm.tsx:60
+msgid "Date kind"
+msgstr "Tipo di data"
+
 #: src/features/campaign/TimeDialog.tsx:54
 msgid "Date, time and weather"
 msgstr "Data, ora e meteo"
@@ -489,7 +503,7 @@ msgstr "Data, ora e meteo"
 msgid "Day"
 msgstr "Giorno"
 
-#: src/features/settings/CalendarPage.tsx:138
+#: src/features/settings/CalendarPage.tsx:134
 msgid "Day 1 of month 1 in the epoch year is the first weekday."
 msgstr "Il giorno 1 del mese 1 nell'anno di epoca è il primo giorno della settimana."
 
@@ -498,12 +512,18 @@ msgstr "Il giorno 1 del mese 1 nell'anno di epoca è il primo giorno della setti
 msgid "Days in {0}"
 msgstr "Giorni in {0}"
 
+#: src/features/journal/eventKinds.ts:8
+msgid "Deadline"
+msgstr "Scadenza"
+
 #: src/features/settings/CalendarPage.tsx:62
 msgid "December"
 msgstr "Dicembre"
 
 #: src/components/section/EntityActionsBar.tsx:53
 #: src/components/section/EntityModal.tsx:115
+#: src/features/journal/EventDialog.tsx:76
+#: src/features/journal/EventDialog.tsx:144
 msgid "Delete"
 msgstr "Elimina"
 
@@ -538,6 +558,10 @@ msgstr "Elimina per sempre"
 #: src/features/trash/TrashPage.tsx:167
 msgid "Delete forever?"
 msgstr "Eliminare per sempre?"
+
+#: src/features/journal/EventDialog.tsx:142
+msgid "Delete this event?"
+msgstr "Eliminare questo evento?"
 
 #. placeholder {0}: formatRelative(row.deletedAt, i18n.locale)
 #: src/features/trash/TrashPage.tsx:125
@@ -592,7 +616,7 @@ msgstr "Chiudi il messaggio"
 msgid "Done"
 msgstr "Fatto"
 
-#: src/components/section/SectionToolbar.tsx:110
+#: src/components/section/SectionToolbar.tsx:127
 msgid "Drag cards to reorder"
 msgstr "Trascina le schede per riordinarle"
 
@@ -689,6 +713,10 @@ msgstr "Modifica {0}"
 msgid "Edit {singular}"
 msgstr "Modifica {singular}"
 
+#: src/features/journal/EventDialog.tsx:65
+msgid "Edit event"
+msgstr "Modifica evento"
+
 #: src/features/spells/SpellSheet.tsx:34
 msgid "Effect"
 msgstr "Effetto"
@@ -722,11 +750,11 @@ msgstr "Inserisci un numero intero, come +2 o -1."
 msgid "Enter a whole number."
 msgstr "Inserisci un numero intero."
 
-#: src/features/settings/CalendarPage.tsx:128
+#: src/features/settings/CalendarPage.tsx:122
 msgid "Epoch year"
 msgstr "Anno di epoca"
 
-#: src/features/settings/CalendarPage.tsx:146
+#: src/features/settings/CalendarPage.tsx:142
 msgid "Every month and weekday needs a name, and every month at least 1 day."
 msgstr "Ogni mese e giorno della settimana ha bisogno di un nome, e ogni mese di almeno 1 giorno."
 
@@ -833,7 +861,7 @@ msgstr "Formato versione 1 · <0>.taleward-system.json</0>"
 msgid "Formatting"
 msgstr "Formattazione"
 
-#: src/features/settings/CalendarPage.tsx:71
+#: src/features/settings/CalendarPage.tsx:66
 msgid "Friday"
 msgstr "Venerdì"
 
@@ -871,11 +899,11 @@ msgstr "Equipaggiamento"
 msgid "Green"
 msgstr "Verde"
 
-#: src/features/settings/CalendarPage.tsx:96
+#: src/features/settings/CalendarPage.tsx:90
 msgid "Gregorian preset"
 msgstr "Preset gregoriano"
 
-#: src/components/section/SectionToolbar.tsx:74
+#: src/components/section/SectionToolbar.tsx:89
 msgid "Grid view"
 msgstr "Vista a griglia"
 
@@ -887,6 +915,10 @@ msgstr "Gruppo"
 #: src/editor/Toolbar.tsx:52
 msgid "Heading"
 msgstr "Titolo"
+
+#: src/features/journal/eventKinds.ts:8
+msgid "History"
+msgstr "Storia"
 
 #: src/features/factions/RelationsPanel.tsx:20
 msgid "Hostile"
@@ -955,6 +987,10 @@ msgstr "I sistemi importati risiedono nella libreria di Taleward su questo compu
 msgid "In use"
 msgstr "In uso"
 
+#: src/features/journal/useJournalForm.tsx:37
+msgid "In-game"
+msgstr "In gioco"
+
 #: src/features/npcs/NpcsPage.tsx:40
 msgid "Init {init}"
 msgstr "Iniz. {init}"
@@ -989,6 +1025,14 @@ msgstr "Gennaio"
 msgid "Journal"
 msgstr "Diario"
 
+#: src/features/journal/JournalPage.tsx:21
+msgid "journal entry"
+msgstr "voce del diario"
+
+#: src/editor/typeLabels.ts:16
+msgid "Journal entry"
+msgstr "Voce del diario"
+
 #: src/features/settings/CalendarPage.tsx:57
 msgid "July"
 msgstr "Luglio"
@@ -1014,6 +1058,7 @@ msgstr "Chiave già in uso."
 msgid "Key is required."
 msgstr "La chiave è obbligatoria."
 
+#: src/features/journal/EventDialog.tsx:107
 #: src/features/spells/SpellsPage.tsx:32
 #: src/features/spells/useSpellForm.tsx:81
 msgid "Kind"
@@ -1061,6 +1106,10 @@ msgstr "Collega un elemento"
 msgid "Link an item"
 msgstr "Collega un oggetto"
 
+#: src/components/section/SectionToolbar.tsx:78
+msgid "List view"
+msgstr "Vista elenco"
+
 #: src/features/start/NewCampaignPanel.tsx:92
 msgid "Location"
 msgstr "Posizione"
@@ -1073,7 +1122,7 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Principale"
 
-#: src/components/section/SectionToolbar.tsx:113
+#: src/components/section/SectionToolbar.tsx:130
 msgid "Manual order"
 msgstr "Ordine manuale"
 
@@ -1085,7 +1134,7 @@ msgstr "Modalità mappa"
 msgid "March"
 msgstr "Marzo"
 
-#: src/components/section/SectionToolbar.tsx:120
+#: src/components/section/SectionToolbar.tsx:137
 msgid "Matches open the folders that hold them."
 msgstr "I risultati aprono le cartelle che li contengono."
 
@@ -1114,7 +1163,7 @@ msgstr "Messaggio"
 msgid "Minute"
 msgstr "Minuto"
 
-#: src/features/settings/CalendarPage.tsx:67
+#: src/features/settings/CalendarPage.tsx:66
 msgid "Monday"
 msgstr "Lunedì"
 
@@ -1122,11 +1171,11 @@ msgstr "Lunedì"
 msgid "Month"
 msgstr "Mese"
 
-#: src/features/settings/CalendarPage.tsx:108
+#: src/features/settings/CalendarPage.tsx:102
 msgid "Month {n} name"
 msgstr "Nome del mese {n}"
 
-#: src/features/settings/CalendarPage.tsx:102
+#: src/features/settings/CalendarPage.tsx:96
 msgid "Months"
 msgstr "Mesi"
 
@@ -1178,7 +1227,7 @@ msgid "Moving {0}"
 msgstr "Spostamento di {0}"
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:263
+#: src/components/section/SectionPage.tsx:269
 msgid "Moving {0} was cancelled."
 msgstr "Lo spostamento di {0} è stato annullato."
 
@@ -1194,13 +1243,18 @@ msgid "Neutral"
 msgstr "Neutrale"
 
 #: src/components/section/EntityForm.tsx:144
-#: src/components/section/SectionPage.tsx:335
+#: src/components/section/SectionPage.tsx:344
 msgid "New {singular}"
 msgstr "Nuova {singular}"
 
 #: src/features/start/NewCampaignPanel.tsx:48
 msgid "New campaign"
 msgstr "Nuova campagna"
+
+#: src/features/journal/EventDialog.tsx:65
+#: src/features/journal/TimelineView.tsx:104
+msgid "New event"
+msgstr "Nuovo evento"
 
 #: src/components/section/FolderTree.tsx:155
 #: src/components/section/FolderTree.tsx:159
@@ -1229,7 +1283,7 @@ msgstr "{singular} successiva"
 msgid "No"
 msgstr "No"
 
-#: src/components/section/SectionPage.tsx:310
+#: src/components/section/SectionPage.tsx:317
 msgid "No {title} match your search."
 msgstr "Nessun risultato in {title} per la ricerca."
 
@@ -1278,7 +1332,7 @@ msgid "No maps yet."
 msgstr "Nessuna mappa per ora."
 
 #: src/editor/MentionPopup.tsx:137
-#: src/features/search/SearchPalette.tsx:104
+#: src/features/search/SearchPalette.tsx:103
 msgid "No matches"
 msgstr "Nessun risultato"
 
@@ -1333,6 +1387,7 @@ msgid "Note"
 msgstr "Nota"
 
 #: src/app/sections.ts:110
+#: src/features/journal/EventDialog.tsx:130
 msgid "Notes"
 msgstr "Note"
 
@@ -1363,6 +1418,11 @@ msgstr "Ancora nulla."
 #: src/features/settings/CalendarPage.tsx:61
 msgid "November"
 msgstr "Novembre"
+
+#. placeholder {0}: formatGameTime(now, calendar, weekday)
+#: src/features/journal/TimelineView.tsx:139
+msgid "Now · {0}"
+msgstr "Ora · {0}"
 
 #: src/editor/typeLabels.ts:8
 #: src/features/factions/MembersPanel.tsx:108
@@ -1398,7 +1458,7 @@ msgstr "Ottobre"
 msgid "Only entries in the Trash can be deleted for good."
 msgstr "Solo le voci nel Cestino possono essere eliminate definitivamente."
 
-#: src/editor/QuickView.tsx:92
+#: src/editor/QuickView.tsx:91
 msgid "Open"
 msgstr "Apri"
 
@@ -1406,7 +1466,7 @@ msgstr "Apri"
 msgid "Open a campaign"
 msgstr "Apri una campagna"
 
-#: src/components/section/SectionToolbar.tsx:104
+#: src/components/section/SectionToolbar.tsx:121
 msgid "Open a single folder to reorder by hand."
 msgstr "Apri una sola cartella per riordinare a mano."
 
@@ -1422,6 +1482,10 @@ msgstr "o premi Invio per sfogliare"
 msgid "or write it"
 msgstr "oppure scrivilo"
 
+#: src/features/journal/eventKinds.ts:8
+msgid "Other"
+msgstr "Altro"
+
 #. placeholder {0}: others.length
 #: src/features/npcs/NpcSheet.tsx:108
 #: src/features/npcs/NpcStatFields.tsx:134
@@ -1436,6 +1500,10 @@ msgstr "Altre statistiche"
 msgid "Other…"
 msgstr "Altro…"
 
+#: src/features/journal/TimelineView.tsx:44
+msgid "Overdue"
+msgstr "Scaduta"
+
 #: src/features/quests/ChainPanel.tsx:46
 msgid "Parent quest"
 msgstr "Missione madre"
@@ -1445,7 +1513,7 @@ msgid "Pick a campaign folder. It can come from another computer: a campaign is 
 msgstr "Scegli la cartella di una campagna. Può arrivare da un altro computer: una campagna è solo una cartella che puoi copiare."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:244
+#: src/components/section/SectionPage.tsx:250
 msgid "Picked up {0}."
 msgstr "{0} sollevato."
 
@@ -1516,6 +1584,14 @@ msgstr "Raro"
 msgid "Rarity"
 msgstr "Rarità"
 
+#: src/features/journal/useJournalForm.tsx:38
+msgid "Real"
+msgstr "Reale"
+
+#: src/features/journal/useJournalForm.tsx:87
+msgid "Real date"
+msgstr "Data reale"
+
 #: src/components/section/ReferencedBy.tsx:52
 msgid "Referenced by"
 msgstr "Citato da"
@@ -1556,8 +1632,8 @@ msgstr "Rimuovere {0}?"
 msgid "Remove {key}"
 msgstr "Rimuovi {key}"
 
-#: src/features/settings/CalendarPage.tsx:110
-#: src/features/settings/CalendarPage.tsx:122
+#: src/features/settings/CalendarPage.tsx:104
+#: src/features/settings/CalendarPage.tsx:116
 msgid "Remove {name}"
 msgstr "Rimuovi {name}"
 
@@ -1614,11 +1690,11 @@ msgstr "Riordina {name}"
 msgid "Reorder box {name}"
 msgstr "Riordina il riquadro {name}"
 
-#: src/features/settings/CalendarPage.tsx:158
+#: src/features/settings/CalendarPage.tsx:154
 msgid "Replace"
 msgstr "Sostituisci"
 
-#: src/features/settings/CalendarPage.tsx:156
+#: src/features/settings/CalendarPage.tsx:152
 msgid "Replace with the Gregorian calendar?"
 msgstr "Sostituire con il calendario gregoriano?"
 
@@ -1631,7 +1707,7 @@ msgstr "Ripristina"
 msgid "Restore {0}"
 msgstr "Ripristina {0}"
 
-#: src/features/search/SearchPalette.tsx:106
+#: src/features/search/SearchPalette.tsx:105
 msgid "Results"
 msgstr "Risultati"
 
@@ -1671,13 +1747,14 @@ msgstr "Regole"
 msgid "Sage"
 msgstr "Salvia"
 
-#: src/features/settings/CalendarPage.tsx:72
+#: src/features/settings/CalendarPage.tsx:66
 msgid "Saturday"
 msgstr "Sabato"
 
 #: src/components/section/EntityForm.tsx:158
 #: src/features/campaign/TimeDialog.tsx:60
-#: src/features/settings/CalendarPage.tsx:151
+#: src/features/journal/EventDialog.tsx:88
+#: src/features/settings/CalendarPage.tsx:147
 #: src/features/settings/SystemEditor.tsx:211
 msgid "Save"
 msgstr "Salva"
@@ -1691,8 +1768,8 @@ msgstr "Salvato {0}"
 msgid "Search"
 msgstr "Cerca"
 
-#: src/components/section/SectionToolbar.tsx:61
-#: src/components/section/SectionToolbar.tsx:62
+#: src/components/section/SectionToolbar.tsx:64
+#: src/components/section/SectionToolbar.tsx:65
 msgid "Search {title}"
 msgstr "Cerca in {title}"
 
@@ -1707,12 +1784,12 @@ msgid "Search by name"
 msgstr "Cerca per nome"
 
 #: src/features/search/SearchButton.tsx:13
-#: src/features/search/SearchPalette.tsx:74
-#: src/features/search/SearchPalette.tsx:83
+#: src/features/search/SearchPalette.tsx:73
+#: src/features/search/SearchPalette.tsx:82
 msgid "Search everything"
 msgstr "Cerca ovunque"
 
-#: src/features/search/SearchPalette.tsx:100
+#: src/features/search/SearchPalette.tsx:99
 msgid "Search names and descriptions across the campaign"
 msgstr "Cerca nomi e descrizioni in tutta la campagna"
 
@@ -1732,6 +1809,10 @@ msgstr "Seleziona un'immagine."
 #: src/features/settings/CalendarPage.tsx:59
 msgid "September"
 msgstr "Settembre"
+
+#: src/features/journal/eventKinds.ts:8
+msgid "Session"
+msgstr "Sessione"
 
 #: src/features/start/NewCampaignPanel.tsx:87
 msgid "Sets the NPC stat fields."
@@ -1809,7 +1890,7 @@ msgstr "Sotto-missioni"
 msgid "Sub-quests of {0}"
 msgstr "Sotto-missioni di {0}"
 
-#: src/features/settings/CalendarPage.tsx:73
+#: src/features/settings/CalendarPage.tsx:66
 msgid "Sunday"
 msgstr "Domenica"
 
@@ -1845,7 +1926,7 @@ msgstr "Editor del sistema · {0}"
 msgid "System fields"
 msgstr "Campi del sistema"
 
-#: src/components/section/SectionToolbar.tsx:83
+#: src/components/section/SectionToolbar.tsx:98
 msgid "Table view"
 msgstr "Vista a tabella"
 
@@ -1873,6 +1954,10 @@ msgstr "La cartella «{0}» verrà eliminata. Le cartelle che contengono ancora 
 #: src/features/quests/CompleteDialog.tsx:53
 msgid "The story ends here."
 msgstr "La storia finisce qui."
+
+#: src/features/journal/TimelineView.tsx:109
+msgid "The timeline is empty. Add an event or an in-game journal entry."
+msgstr "La cronologia è vuota. Aggiungi un evento o una voce del diario con data di gioco."
 
 #: src/features/trash/TrashPage.tsx:73
 msgid "The Trash is empty."
@@ -1902,11 +1987,25 @@ msgstr "Questo sistema di gioco non è disponibile."
 msgid "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 msgstr "Questo nome non può essere usato come nome di cartella. Evita barre, due punti, punti interrogativi e il punto finale."
 
-#: src/features/settings/CalendarPage.tsx:70
+#: src/features/settings/CalendarPage.tsx:66
 msgid "Thursday"
 msgstr "Giovedì"
 
-#: src/components/section/SectionPage.tsx:292
+#: src/features/journal/TimelineView.tsx:101
+#: src/features/journal/TimelineView.tsx:177
+#: src/features/journal/TimelineView.tsx:187
+msgid "Timeline"
+msgstr "Cronologia"
+
+#: src/features/journal/JournalPage.tsx:35
+msgid "Timeline view"
+msgstr "Vista cronologia"
+
+#: src/features/journal/EventDialog.tsx:96
+msgid "Title"
+msgstr "Titolo"
+
+#: src/components/section/SectionPage.tsx:299
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "Per sollevare una scheda premi spazio o invio. Usa le frecce per spostarla, spazio o invio per rilasciarla, esc per annullare."
 
@@ -1919,7 +2018,7 @@ msgstr "Per prendere un campo premi spazio o invio. Usa le frecce per spostarlo,
 msgid "Trash"
 msgstr "Cestino"
 
-#: src/features/settings/CalendarPage.tsx:68
+#: src/features/settings/CalendarPage.tsx:66
 msgid "Tuesday"
 msgstr "Martedì"
 
@@ -2026,7 +2125,7 @@ msgstr "Versione"
 msgid "Very rare"
 msgstr "Molto raro"
 
-#: src/components/section/SectionToolbar.tsx:68
+#: src/components/section/SectionToolbar.tsx:71
 msgid "View"
 msgstr "Vista"
 
@@ -2054,15 +2153,15 @@ msgstr "Armi e incantesimi"
 msgid "Weather"
 msgstr "Meteo"
 
-#: src/features/settings/CalendarPage.tsx:69
+#: src/features/settings/CalendarPage.tsx:66
 msgid "Wednesday"
 msgstr "Mercoledì"
 
-#: src/features/settings/CalendarPage.tsx:120
+#: src/features/settings/CalendarPage.tsx:114
 msgid "Weekday {n} name"
 msgstr "Nome del giorno della settimana {n}"
 
-#: src/features/settings/CalendarPage.tsx:115
+#: src/features/settings/CalendarPage.tsx:109
 msgid "Weekdays"
 msgstr "Giorni della settimana"
 
@@ -2097,6 +2196,11 @@ msgstr "PE"
 msgid "Year"
 msgstr "Anno"
 
+#. placeholder {0}: row.year
+#: src/features/journal/TimelineView.tsx:67
+msgid "Year {0}"
+msgstr "Anno {0}"
+
 #: src/features/npcs/useStatText.ts:9
 #: src/features/spells/SpellsPage.tsx:49
 msgid "Yes"
@@ -2115,6 +2219,6 @@ msgstr "Le modifiche a questa {singular} non sono state salvate."
 msgid "Your edits to this system have not been saved."
 msgstr "Le tue modifiche a questo sistema non sono state salvate."
 
-#: src/features/settings/CalendarPage.tsx:157
+#: src/features/settings/CalendarPage.tsx:153
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Mesi e giorni della settimana saranno sostituiti dai 12 mesi e 7 giorni del calendario gregoriano. Nulla cambia finché non salvi."

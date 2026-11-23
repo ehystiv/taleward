@@ -4,7 +4,7 @@ import { Popover } from 'radix-ui';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { ghostButton } from '../components/styles';
 import type { EntitySummary } from '../features/entities/types';
-import { hasScreen, useOpenEntity } from '../features/entities/useOpenEntity';
+import { useOpenEntity } from '../features/entities/useOpenEntity';
 import { itemDataOf, bonusText } from '../features/items/itemData';
 import { RarityChip } from '../features/items/RarityChip';
 import { spellDataOf } from '../features/spells/spellData';
@@ -79,19 +79,17 @@ export function QuickView({
             </dl>
           )}
           {entity.excerpt && <p className="line-clamp-3 text-text-secondary">{entity.excerpt}</p>}
-          {hasScreen(entity.type) && (
-            <button
-              type="button"
-              className={`${ghostButton} self-end`}
-              onClick={() => {
-                setOpen(false);
-                openEntity(entity);
-              }}
-            >
-              <ExternalLink aria-hidden="true" size={14} />
-              {t`Open`}
-            </button>
-          )}
+          <button
+            type="button"
+            className={`${ghostButton} self-end`}
+            onClick={() => {
+              setOpen(false);
+              openEntity(entity);
+            }}
+          >
+            <ExternalLink aria-hidden="true" size={14} />
+            {t`Open`}
+          </button>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

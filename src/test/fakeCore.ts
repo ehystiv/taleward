@@ -7,10 +7,13 @@ import type {
   EntityInput_Deserialize,
   Folder_Serialize,
   Backlink_Serialize,
+  Event_Serialize,
+  TimelineItem_Serialize,
   RelationKind,
 } from '../bindings';
 import { assetBuilder, noteBuilder, summaryOf, summaryOfSystem } from './builders';
 import { campaignFixture, genericSystem } from './fixtures';
+import { compareGameTime } from '../features/journal/journalDate';
 
 export interface FakeCore {
   /** Entities in sort order, trashed ones included. */
@@ -29,6 +32,8 @@ export interface FakeCore {
   relations: { a: string; b: string; kind: RelationKind }[];
   /** Chain and sub-quest links, kept apart from `entity.links` as in the core. */
   questLinks: { from: string; to: string; kind: 'follows' | 'sub_quest_of' }[];
+  /** Timeline events. */
+  events: Event_Serialize[];
   /** Systems by origin. */
   builtIn: GameSystem_Serialize[];
   library: GameSystem_Serialize[];
@@ -48,6 +53,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     knownPaths: new Set(),
     members: {},
     relations: [],
+    events: [],
     builtIn: [genericSystem],
     library: [],
     broken: [],
@@ -350,6 +356,41 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
       (r.a === a && r.b === b) || (r.a === b && r.b === a);
     core.relations = core.relations.filter((r) => !pair(r));
     if (kind) core.relations.push({ a, b, kind });
+    return Promise.resolve(null);
+  });
+
+  // The timeline as the core builds it: in-game entries and events, oldest first, events first on ties.
+  const timeline = (): TimelineItem_Serialize[] => {
+    const entries = live('journal').flatMap((e): TimelineItem_Serialize[] =>
+      e.data.type === 'journal' && e.data.date.kind === 'game'
+        ? [{ kind: 'entry', date: e.data.date, entry: summaryOf(e) }]
+        : [],
+    );
+    const events = core.events.map((event): TimelineItem_Serialize => ({
+      kind: 'event',
+      date: event.gameDate,
+      event,
+    }));
+    return [...entries, ...events].sort(
+      (a, b) =>
+        compareGameTime(a.date, b.date) ||
+        (a.kind === 'event' ? -1 : 1) - (b.kind === 'event' ? -1 : 1),
+    );
+  };
+  vi.mocked(commands.journalTimeline).mockImplementation(() => Promise.resolve(timeline()));
+  vi.mocked(commands.listEvents).mockImplementation(() => Promise.resolve(core.events));
+  vi.mocked(commands.createEvent).mockImplementation((input) => {
+    const event = { id: `ev${core.events.length + 1}`, ...input, body: input.body ?? null };
+    core.events.push(event);
+    return Promise.resolve(event);
+  });
+  vi.mocked(commands.updateEvent).mockImplementation((id, input) => {
+    const index = core.events.findIndex((e) => e.id === id);
+    core.events[index] = { id, ...input, body: input.body ?? null };
+    return Promise.resolve(core.events[index]!);
+  });
+  vi.mocked(commands.deleteEvent).mockImplementation((id) => {
+    core.events = core.events.filter((e) => e.id !== id);
     return Promise.resolve(null);
   });
   return core;
