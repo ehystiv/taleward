@@ -1,5 +1,6 @@
 pub mod assets;
 pub mod campaign;
+pub mod encounters;
 pub mod entities;
 pub mod events;
 pub mod folders;
@@ -24,6 +25,7 @@ pub static MIGRATIONS: LazyLock<Migrations<'static>> = LazyLock::new(|| {
         M::up(include_str!(
             "../../migrations/0004_asset_original_name.sql"
         )),
+        M::up(include_str!("../../migrations/0005_combat.sql")),
     ])
 });
 
@@ -118,6 +120,19 @@ mod tests {
             .query_row("SELECT original_name FROM assets", [], |r| r.get(0))
             .unwrap();
         assert_eq!(name, None);
+    }
+
+    #[rstest]
+    fn existing_stat_templates_start_without_conditions(conn: Connection) {
+        exec(
+            &conn,
+            "INSERT INTO stat_templates (id, name, fields) VALUES ('t','T','[]')",
+        )
+        .unwrap();
+        let conditions: String = conn
+            .query_row("SELECT conditions FROM stat_templates", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(conditions, "[]");
     }
 
     #[rstest]

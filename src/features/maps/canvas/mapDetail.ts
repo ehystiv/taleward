@@ -21,6 +21,13 @@ export function applyMapChange(detail: MapDetail, change: MapChange): MapDetail 
       return forThisMap(change.data.mapId)
         ? { ...detail, tokens: upsert(detail.tokens, change.data as MapDetail['tokens'][number]) }
         : detail;
+    case 'EncounterUpdated':
+      return forThisMap(change.data.mapId)
+        ? {
+            ...detail,
+            tokens: (change.data.tokens as MapDetail['tokens']).reduce(upsert, detail.tokens),
+          }
+        : detail;
     case 'PinUpserted':
       return forThisMap(change.data.mapId)
         ? { ...detail, pins: upsert(detail.pins, change.data as MapDetail['pins'][number]) }

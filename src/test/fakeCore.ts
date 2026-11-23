@@ -109,6 +109,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
   vi.mocked(commands.saveSystem).mockImplementation((system) => {
     const saved = {
       ...system,
+      conditions: system.conditions ?? [],
       fields: system.fields.map((f) => ({
         ...f,
         role: f.role ?? undefined,

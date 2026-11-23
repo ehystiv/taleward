@@ -1,3 +1,4 @@
+use crate::domain::combat::{EncounterDelta, TokenCondition};
 use crate::domain::entity::{BoxColor, Doc, EntitySummary};
 use crate::error::AppError;
 use serde::de::DeserializeOwned;
@@ -175,7 +176,8 @@ pub enum Alignment {
     Neutral,
 }
 
-/// An NPC or item instance on a map; `x`, `y` are image pixels of its center.
+/// An NPC or item instance on a map; `x`, `y` are image pixels of its center. The combat fields
+/// are edited by the encounter commands only.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Token {
@@ -189,6 +191,11 @@ pub struct Token {
     pub size: u8,
     pub alignment: Alignment,
     pub hidden: bool,
+    pub hp: Option<i32>,
+    pub hp_max: Option<i32>,
+    pub initiative: Option<f64>,
+    pub in_initiative: bool,
+    pub conditions: Vec<TokenCondition>,
 }
 
 /// Editable fields of a token.
@@ -377,6 +384,7 @@ pub struct ItemRef {
 }
 
 /// Payload of the `map://changed` event, sent after each committed map write.
+/// `EncounterUpdated` carries every token a combat write changed plus the encounter counters.
 /// `Reloaded` follows undo and redo: refetch the open map.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(tag = "kind", content = "data")]
@@ -389,6 +397,7 @@ pub enum MapChange {
     PinRemoved(ItemRef),
     AreaUpserted(Area),
     AreaRemoved(ItemRef),
+    EncounterUpdated(EncounterDelta),
     Reloaded,
 }
 

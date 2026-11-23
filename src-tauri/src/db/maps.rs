@@ -206,3 +206,21 @@ pub fn other_world_exists(conn: &Connection, except_id: &str) -> Result<bool, Ap
         |r| r.get(0),
     )?)
 }
+
+/// The battle notes of a map (empty when none were written).
+pub fn battle_notes(conn: &Connection, id: &str) -> Result<String, AppError> {
+    let notes: Option<String> =
+        conn.query_row("SELECT battle_notes FROM maps WHERE id = ?1", [id], |r| {
+            r.get(0)
+        })?;
+    Ok(notes.unwrap_or_default())
+}
+
+/// Saves the battle notes only.
+pub fn set_battle_notes(conn: &Connection, id: &str, text: &str) -> Result<(), AppError> {
+    conn.execute(
+        "UPDATE maps SET battle_notes = ?2 WHERE id = ?1",
+        params![id, text],
+    )?;
+    Ok(())
+}

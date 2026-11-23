@@ -22,13 +22,14 @@ export const campaignFixture: Campaign_Serialize = {
 
 const systemOf = (id: string, name: string, fields: GameSystem_Serialize['fields']) => ({
   format: 'taleward-system',
-  formatVersion: 1,
+  formatVersion: 2,
   id,
   name,
   version: '1.0.0',
   author: 'Taleward',
   license: 'CC-BY-4.0',
   fields,
+  conditions: [],
 });
 
 export const dnd5eSystem = systemOf('dnd5e', 'D&D 5e', [

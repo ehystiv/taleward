@@ -1,6 +1,7 @@
 pub mod asset;
 pub mod calendar;
 pub mod campaign;
+pub mod combat;
 pub mod entity;
 pub mod event;
 pub mod folder;

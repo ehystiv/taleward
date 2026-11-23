@@ -15,7 +15,7 @@ fn not_found(id: &str) -> AppError {
 }
 
 /// The token, and its map must be live.
-fn live_token(conn: &Connection, id: &str) -> Result<Token, AppError> {
+pub(crate) fn live_token(conn: &Connection, id: &str) -> Result<Token, AppError> {
     let token = map_items::token(conn, id)?.ok_or_else(|| not_found(id))?;
     live_map(conn, &token.map_id)?;
     Ok(token)
@@ -55,10 +55,15 @@ fn token_label(
     };
     let name = live_row(conn, entity_id)?.name;
     let taken = map_items::token_labels(conn, map_id, id)?;
-    let label = std::iter::once(name.clone())
+    Ok(Some(free_label(&name, &taken)))
+}
+
+/// `name`, or `name` with the lowest number suffix (from 2) that no other label uses.
+pub(crate) fn free_label(name: &str, taken: &[String]) -> String {
+    std::iter::once(name.to_string())
         .chain((2..).map(|n| format!("{name} {n}")))
-        .find(|candidate| !taken.contains(candidate));
-    Ok(label)
+        .find(|candidate| !taken.contains(candidate))
+        .unwrap_or_default()
 }
 
 fn token_from(
@@ -81,6 +86,11 @@ fn token_from(
         size: input.size,
         alignment: input.alignment,
         hidden: input.hidden,
+        hp: None,
+        hp_max: None,
+        initiative: None,
+        in_initiative: false,
+        conditions: vec![],
     })
 }
 
@@ -171,7 +181,16 @@ pub fn replace_token(state: &AppState, id: &str, input: TokenInput) -> Result<To
     with_open(state, |open| {
         open.write(|tx, rec| {
             edit_token_in(tx, rec, id, |conn, t| {
-                token_from(conn, t.id, &t.map_id, input)
+                let edited = token_from(conn, t.id, &t.map_id, input)?;
+                // The editor knows nothing of combat; keep its state.
+                Ok(Token {
+                    hp: t.hp,
+                    hp_max: t.hp_max,
+                    initiative: t.initiative,
+                    in_initiative: t.in_initiative,
+                    conditions: t.conditions,
+                    ..edited
+                })
             })
         })
     })

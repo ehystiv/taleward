@@ -3,8 +3,8 @@ use crate::domain::map::{to_text, Area, Pin, Token};
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
-const TOKEN: &str =
-    "SELECT id, map_id, entity_id, label, x, y, size, alignment, hidden FROM map_tokens";
+const TOKEN: &str = "SELECT id, map_id, entity_id, label, x, y, size, alignment, hidden,
+    hp, hp_max, initiative, in_initiative, conditions FROM map_tokens";
 const PIN: &str = "SELECT id, map_id, kind, x, y, color, label, body, target_entity_id,
     target_map_id, icon, scale, hidden FROM map_pins";
 const AREA: &str = "SELECT id, map_id, geometry, body FROM map_areas";
@@ -20,6 +20,11 @@ fn token_row(r: &Row) -> rusqlite::Result<Token> {
         size: r.get(6)?,
         alignment: text_column(r, 7)?,
         hidden: r.get(8)?,
+        hp: r.get(9)?,
+        hp_max: r.get(10)?,
+        initiative: r.get(11)?,
+        in_initiative: r.get(12)?,
+        conditions: json_column(r, 13)?,
     })
 }
 
@@ -64,14 +69,17 @@ pub fn tokens_of(conn: &Connection, map_id: &str) -> Result<Vec<Token>, AppError
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-/// Inserts a token, or overwrites it when the id exists (combat columns stay as they are).
+/// Inserts a token, or overwrites it when the id exists.
 pub fn upsert_token(conn: &Connection, t: &Token) -> Result<(), AppError> {
     conn.execute(
-        "INSERT INTO map_tokens (id, map_id, entity_id, label, x, y, size, alignment, hidden)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+        "INSERT INTO map_tokens (id, map_id, entity_id, label, x, y, size, alignment, hidden,
+                                 hp, hp_max, initiative, in_initiative, conditions)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
          ON CONFLICT(id) DO UPDATE SET map_id = excluded.map_id, entity_id = excluded.entity_id,
            label = excluded.label, x = excluded.x, y = excluded.y, size = excluded.size,
-           alignment = excluded.alignment, hidden = excluded.hidden",
+           alignment = excluded.alignment, hidden = excluded.hidden, hp = excluded.hp,
+           hp_max = excluded.hp_max, initiative = excluded.initiative,
+           in_initiative = excluded.in_initiative, conditions = excluded.conditions",
         params![
             t.id,
             t.map_id,
@@ -81,7 +89,12 @@ pub fn upsert_token(conn: &Connection, t: &Token) -> Result<(), AppError> {
             t.y,
             t.size,
             to_text(&t.alignment)?,
-            t.hidden
+            t.hidden,
+            t.hp,
+            t.hp_max,
+            t.initiative,
+            t.in_initiative,
+            serde_json::to_string(&t.conditions)?
         ],
     )?;
     Ok(())

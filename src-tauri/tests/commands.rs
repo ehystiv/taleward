@@ -9,6 +9,11 @@ use taleward_lib::commands::assets::{import_images, list_assets};
 use taleward_lib::commands::campaign::{
     close_campaign, create_campaign, get_campaign, open_campaign, AppState,
 };
+use taleward_lib::commands::encounters::{
+    add_all_to_initiative, add_to_initiative, apply_hp_change, duplicate_combatant, end_encounter,
+    get_battle_notes, get_encounter, next_turn, remove_from_initiative, set_battle_notes, set_hp,
+    set_initiatives, set_token_conditions,
+};
 use taleward_lib::commands::entities::{
     create_entity, duplicate_entity, get_entity, list_entities, move_entity, set_favorite,
     update_entity,
@@ -39,6 +44,7 @@ use taleward_lib::commands::trash::{
 use taleward_lib::domain::asset::AssetFilter;
 use taleward_lib::domain::calendar::{Calendar, GameTime};
 use taleward_lib::domain::campaign::{Campaign, Weather, WeatherKind};
+use taleward_lib::domain::combat::{InitiativeValue, TokenCondition};
 use taleward_lib::domain::entity::{Entity, EntityType};
 use taleward_lib::domain::folder::Folder;
 use taleward_lib::domain::map::{
@@ -454,6 +460,61 @@ fn undo_and_redo_wrappers_stay_silent_when_there_is_nothing_to_do(mock: Mock) {
 }
 
 #[rstest]
+fn combat_wrappers_emit_one_encounter_delta_per_write_and_none_for_notes(mock: Mock) {
+    mock.open();
+    let picture = mock.path("a.png");
+    image::RgbImage::new(8, 8).save(&picture).unwrap();
+    let asset = import_images(mock.st(), vec![picture])
+        .unwrap()
+        .remove(0)
+        .asset
+        .id;
+    let app = || mock.app.handle().clone();
+    let map_input = MapInput {
+        image_asset_id: asset,
+        name: Some("Arena".into()),
+        place_id: None,
+        kind: MapKind::Interactive,
+        is_combat: true,
+        folder_id: None,
+    };
+    let map = create_map(app(), mock.st(), map_input).unwrap().id;
+    let first = add_token(app(), mock.st(), map.clone(), token_input(None))
+        .unwrap()
+        .id;
+    let second = add_token(app(), mock.st(), map.clone(), token_input(None))
+        .unwrap()
+        .id;
+    let seen = watch(&mock);
+    let st = || mock.st();
+
+    add_to_initiative(app(), st(), map.clone(), vec![first.clone()]).unwrap();
+    add_all_to_initiative(app(), st(), map.clone()).unwrap();
+    let values = vec![InitiativeValue {
+        token_id: first.clone(),
+        value: Some(9.0),
+    }];
+    set_initiatives(app(), st(), map.clone(), values).unwrap();
+    next_turn(app(), st(), map.clone()).unwrap();
+    set_hp(app(), st(), first.clone(), Some(5), Some(5)).unwrap();
+    apply_hp_change(app(), st(), first.clone(), -2).unwrap();
+    let prone = TokenCondition {
+        key: "prone".into(),
+        label: None,
+        rounds: None,
+    };
+    set_token_conditions(app(), st(), first.clone(), vec![prone]).unwrap();
+    duplicate_combatant(app(), st(), first.clone()).unwrap();
+    remove_from_initiative(app(), st(), second).unwrap();
+    end_encounter(app(), st(), map.clone(), false).unwrap();
+    set_battle_notes(st(), map.clone(), "plan".into()).unwrap();
+
+    assert_eq!(kinds(&seen), vec!["EncounterUpdated"; 10]);
+    assert_eq!(get_battle_notes(st(), map.clone()).unwrap(), "plan");
+    assert!(get_encounter(st(), map).unwrap().combatants.is_empty());
+}
+
+#[rstest]
 fn map_read_wrappers_list_get_and_build_the_panel(mock: Mock) {
     mock.open();
     let picture = mock.path("a.png");
@@ -516,6 +577,9 @@ fn map_read_wrappers_list_get_and_build_the_panel(mock: Mock) {
 #[case::get_map(|m: &Mock| get_map(m.st(), "x".into()).map(drop))]
 #[case::map_panel(|m: &Mock| map_panel(m.st(), "x".into()).map(drop))]
 #[case::set_map_viewport(|m: &Mock| set_map_viewport(m.st(), "x".into(), Viewport { x: 0.0, y: 0.0, zoom: 1.0 }))]
+#[case::get_encounter(|m: &Mock| get_encounter(m.st(), "x".into()).map(drop))]
+#[case::get_battle_notes(|m: &Mock| get_battle_notes(m.st(), "x".into()).map(drop))]
+#[case::set_battle_notes(|m: &Mock| set_battle_notes(m.st(), "x".into(), String::new()))]
 #[case::undo_change(|m: &Mock| undo_change(m.app.handle().clone(), m.st()).map(drop))]
 fn wrappers_fail_when_no_campaign_is_open(
     mock: Mock,

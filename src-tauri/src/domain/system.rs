@@ -1,10 +1,13 @@
+use crate::domain::entity::BoxColor;
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashSet;
 
 pub const FORMAT: &str = "taleward-system";
-pub const SUPPORTED_VERSION: u32 = 1;
+/// Version written by this app; version 1 files (no conditions) are still read.
+pub const FORMAT_VERSION: u32 = 2;
+const OLDEST_VERSION: u32 = 1;
 
 /// Value type of a stat field.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -38,7 +41,17 @@ pub struct StatField {
     pub group: Option<String>,
 }
 
-/// A game system file (`*.taleward-system.json`), format version 1.
+/// A status condition a token can carry, shown as a colored chip. Labels only, no rules text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct SystemCondition {
+    /// Slug: lowercase letters, digits, "-" or "_".
+    pub key: String,
+    pub label: String,
+    pub color: BoxColor,
+}
+
+/// A game system file (`*.taleward-system.json`), format version 2.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct GameSystem {
@@ -50,6 +63,9 @@ pub struct GameSystem {
     pub author: String,
     pub license: String,
     pub fields: Vec<StatField>,
+    /// Absent in version 1 files.
+    #[serde(default)]
+    pub conditions: Vec<SystemCondition>,
 }
 
 /// Where a game system comes from.
@@ -125,9 +141,9 @@ impl GameSystem {
         if self.format != FORMAT {
             return invalid(format!("unknown format \"{}\"", self.format));
         }
-        if self.format_version != SUPPORTED_VERSION {
+        if !(OLDEST_VERSION..=FORMAT_VERSION).contains(&self.format_version) {
             return invalid(format!(
-                "unsupported formatVersion {} (supported: {SUPPORTED_VERSION})",
+                "unsupported formatVersion {} (supported: {OLDEST_VERSION} to {FORMAT_VERSION})",
                 self.format_version
             ));
         }
@@ -147,6 +163,30 @@ impl GameSystem {
                 if !roles.insert(role) {
                     return invalid(format!("more than one field has role {role:?}"));
                 }
+            }
+        }
+        self.validate_conditions()
+    }
+
+    fn validate_conditions(&self) -> Result<(), AppError> {
+        let mut keys = HashSet::new();
+        for condition in &self.conditions {
+            if !is_slug(&condition.key) {
+                return Err(AppError::InvalidSystem(format!(
+                    "condition keys must be letters, digits, \"-\" or \"_\": \"{}\"",
+                    condition.key
+                )));
+            }
+            if condition.label.trim().is_empty() {
+                return Err(AppError::InvalidSystem(
+                    "condition labels must not be empty".into(),
+                ));
+            }
+            if !keys.insert(condition.key.as_str()) {
+                return Err(AppError::InvalidSystem(format!(
+                    "duplicate condition key \"{}\"",
+                    condition.key
+                )));
             }
         }
         Ok(())
@@ -186,6 +226,14 @@ impl GameSystem {
     }
 }
 
+/// Lowercase letters, digits, "-" and "_", at least one character.
+pub fn is_slug(text: &str) -> bool {
+    !text.is_empty()
+        && text
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+}
+
 /// Built-in systems embedded in the binary, Generic first.
 pub fn built_in_systems() -> Vec<GameSystem> {
     [
@@ -216,13 +264,29 @@ mod tests {
     fn system(fields: Vec<StatField>) -> GameSystem {
         GameSystem {
             format: FORMAT.into(),
-            format_version: SUPPORTED_VERSION,
+            format_version: FORMAT_VERSION,
             id: "test".into(),
             name: "Test".into(),
             version: "1.0.0".into(),
             author: "Taleward".into(),
             license: "CC-BY-4.0".into(),
             fields,
+            conditions: vec![],
+        }
+    }
+
+    fn condition(key: &str, label: &str) -> SystemCondition {
+        SystemCondition {
+            key: key.into(),
+            label: label.into(),
+            color: BoxColor::Rose,
+        }
+    }
+
+    fn with_conditions(conditions: Vec<SystemCondition>) -> GameSystem {
+        GameSystem {
+            conditions,
+            ..system(vec![field("a", None)])
         }
     }
 
@@ -237,7 +301,13 @@ mod tests {
 
     #[rstest]
     #[case::wrong_format(GameSystem { format: "other".into(), ..system(vec![field("a", None)]) })]
-    #[case::future_version(GameSystem { format_version: 2, ..system(vec![field("a", None)]) })]
+    #[case::future_version(GameSystem { format_version: 3, ..system(vec![field("a", None)]) })]
+    #[case::version_zero(GameSystem { format_version: 0, ..system(vec![field("a", None)]) })]
+    #[case::duplicate_condition(with_conditions(vec![condition("a", "A"), condition("a", "B")]))]
+    #[case::empty_condition_key(with_conditions(vec![condition("", "A")]))]
+    #[case::unsafe_condition_key(with_conditions(vec![condition("Out Of", "A")]))]
+    #[case::custom_prefix_key(with_conditions(vec![condition("custom:x", "A")]))]
+    #[case::blank_condition_label(with_conditions(vec![condition("a", " ")]))]
     #[case::duplicate_keys(system(vec![field("a", None), field("a", None)]))]
     #[case::empty_key(system(vec![field(" ", None)]))]
     #[case::same_role_twice(system(vec![
@@ -248,6 +318,25 @@ mod tests {
     #[case::unsafe_id(GameSystem { id: "../x".into(), ..system(vec![field("a", None)]) })]
     fn validate_rejects_invalid_systems(#[case] s: GameSystem) {
         assert!(matches!(s.validate(), Err(AppError::InvalidSystem(_))));
+    }
+
+    #[rstest]
+    #[case::v1(1)]
+    #[case::v2(2)]
+    fn validate_accepts_supported_versions(#[case] version: u32) {
+        let s = GameSystem {
+            format_version: version,
+            ..with_conditions(vec![condition("a", "A")])
+        };
+        s.validate().unwrap();
+    }
+
+    #[test]
+    fn built_in_systems_ship_conditions() {
+        let systems = built_in_systems();
+        assert!(systems.iter().all(|s| s.format_version == FORMAT_VERSION));
+        assert_eq!(systems[0].conditions.len(), 5);
+        assert_eq!(systems[1].conditions.len(), 15);
     }
 
     #[test]

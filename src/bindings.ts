@@ -161,6 +161,32 @@ export const commands = {
 	updateArea: (id: string, input: AreaInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Area_Serialize>("update_area", { id, input }, options),
 	/**  Removes a text area. */
 	removeArea: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_area", { id }, options),
+	/**  Returns the initiative panel of a combat map. */
+	getEncounter: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<Encounter_Serialize>("get_encounter", { mapId }, options),
+	/**  Puts tokens into the initiative. */
+	addToInitiative: (mapId: string, tokenIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("add_to_initiative", { mapId, tokenIds }, options),
+	/**  Puts every NPC token of the map into the initiative. */
+	addAllToInitiative: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("add_all_to_initiative", { mapId }, options),
+	/**  Takes a token out of the initiative. */
+	removeFromInitiative: (tokenId: string, options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("remove_from_initiative", { tokenId }, options),
+	/**  Saves several initiative values as one undo step. */
+	setInitiatives: (mapId: string, values: InitiativeValue_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("set_initiatives", { mapId, values }, options),
+	/**  Passes the turn to the next combatant. */
+	nextTurn: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("next_turn", { mapId }, options),
+	/**  Damages (negative) or heals (positive) a token. */
+	applyHpChange: (tokenId: string, delta: number, options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("apply_hp_change", { tokenId, delta }, options),
+	/**  Sets the current and maximum HP of a token. */
+	setHp: (tokenId: string, hp: number | null, hpMax: number | null, options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("set_hp", { tokenId, hp, hpMax }, options),
+	/**  Replaces the conditions of a token. */
+	setTokenConditions: (tokenId: string, conditions: TokenCondition_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("set_token_conditions", { tokenId, conditions }, options),
+	/**  Copies a combatant next to it. */
+	duplicateCombatant: (tokenId: string, options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("duplicate_combatant", { tokenId }, options),
+	/**  Ends the encounter, optionally clearing HP and conditions too. */
+	endEncounter: (mapId: string, reset: boolean, options?: InvokeOptions) => __TAURI_INVOKE<EncounterDelta_Serialize>("end_encounter", { mapId, reset }, options),
+	/**  Returns the battle notes of a combat map. */
+	getBattleNotes: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("get_battle_notes", { mapId }, options),
+	/**  Saves the battle notes (no undo step, no event). */
+	setBattleNotes: (mapId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_battle_notes", { mapId, text }, options),
 	/**  Undoes the latest write. Any write may have touched a map, so the windows are told to reload. */
 	undoChange: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("undo_change", undefined, options),
 	/**  Redoes the latest undone write. */
@@ -379,6 +405,39 @@ export type ChainTree_Serialize = {
 	quests: ChainNode_Serialize[],
 };
 
+/**  A token in the initiative panel. */
+export type Combatant = Combatant_Serialize | Combatant_Deserialize;
+
+/**  A token in the initiative panel. */
+export type Combatant_Deserialize = {
+	tokenId: string,
+	label?: string | null,
+	entity?: EntitySummary_Deserialize | null,
+	alignment: Alignment,
+	hp?: number | null,
+	hpMax?: number | null,
+	initiative?: number | null,
+	conditions: TokenCondition_Deserialize[],
+	defeated: boolean,
+	/**  The NPC's stat with the `initiative` role, for rolling d20 + modifier. */
+	initiativeModifier?: number | null,
+};
+
+/**  A token in the initiative panel. */
+export type Combatant_Serialize = {
+	tokenId: string,
+	label: string | null,
+	entity: EntitySummary_Serialize | null,
+	alignment: Alignment,
+	hp: number | null,
+	hpMax: number | null,
+	initiative: number | null,
+	conditions: TokenCondition_Serialize[],
+	defeated: boolean,
+	/**  The NPC's stat with the `initiative` role, for rolling d20 + modifier. */
+	initiativeModifier: number | null,
+};
+
 /**  A typed ProseMirror node (TipTap JSON). */
 export type Doc = Doc_Serialize | Doc_Deserialize;
 
@@ -402,6 +461,53 @@ export type Doc_Serialize = {
 
 /**  `data` of types that have no type-specific fields. */
 export type EmptyData = Record<string, never>;
+
+/**  The initiative panel of a combat map. */
+export type Encounter = Encounter_Serialize | Encounter_Deserialize;
+
+/**
+ *  What a combat write changed, sent as `MapChange::EncounterUpdated`: the changed tokens and
+ *  the encounter counters after the write. The panel refetches the encounter; the canvas patches `tokens`.
+ */
+export type EncounterDelta = EncounterDelta_Serialize | EncounterDelta_Deserialize;
+
+/**
+ *  What a combat write changed, sent as `MapChange::EncounterUpdated`: the changed tokens and
+ *  the encounter counters after the write. The panel refetches the encounter; the canvas patches `tokens`.
+ */
+export type EncounterDelta_Deserialize = {
+	mapId: string,
+	round: number,
+	activeTokenId?: string | null,
+	tokens: Token_Deserialize[],
+};
+
+/**
+ *  What a combat write changed, sent as `MapChange::EncounterUpdated`: the changed tokens and
+ *  the encounter counters after the write. The panel refetches the encounter; the canvas patches `tokens`.
+ */
+export type EncounterDelta_Serialize = {
+	mapId: string,
+	round: number,
+	activeTokenId: string | null,
+	tokens: Token_Serialize[],
+};
+
+/**  The initiative panel of a combat map. */
+export type Encounter_Deserialize = {
+	round: number,
+	activeTokenId?: string | null,
+	/**  In initiative order. */
+	combatants: Combatant_Deserialize[],
+};
+
+/**  The initiative panel of a combat map. */
+export type Encounter_Serialize = {
+	round: number,
+	activeTokenId: string | null,
+	/**  In initiative order. */
+	combatants: Combatant_Serialize[],
+};
 
 /**  A full entity, as shown in its sheet. */
 export type Entity = Entity_Serialize | Entity_Deserialize;
@@ -658,10 +764,10 @@ export type Folder_Serialize = {
 	sort: number,
 };
 
-/**  A game system file (`*.taleward-system.json`), format version 1. */
+/**  A game system file (`*.taleward-system.json`), format version 2. */
 export type GameSystem = GameSystem_Serialize | GameSystem_Deserialize;
 
-/**  A game system file (`*.taleward-system.json`), format version 1. */
+/**  A game system file (`*.taleward-system.json`), format version 2. */
 export type GameSystem_Deserialize = {
 	format: string,
 	formatVersion: number,
@@ -671,9 +777,11 @@ export type GameSystem_Deserialize = {
 	author: string,
 	license: string,
 	fields: StatField_Deserialize[],
+	/**  Absent in version 1 files. */
+	conditions?: SystemCondition[],
 };
 
-/**  A game system file (`*.taleward-system.json`), format version 1. */
+/**  A game system file (`*.taleward-system.json`), format version 2. */
 export type GameSystem_Serialize = {
 	format: string,
 	formatVersion: number,
@@ -683,6 +791,8 @@ export type GameSystem_Serialize = {
 	author: string,
 	license: string,
 	fields: StatField_Serialize[],
+	/**  Absent in version 1 files. */
+	conditions: SystemCondition[],
 };
 
 /**
@@ -731,6 +841,21 @@ export type ImportedAsset_Deserialize = {
 export type ImportedAsset_Serialize = {
 	asset: Asset_Serialize,
 	reused: boolean,
+};
+
+/**  One initiative value to save; `None` clears it. */
+export type InitiativeValue = InitiativeValue_Serialize | InitiativeValue_Deserialize;
+
+/**  One initiative value to save; `None` clears it. */
+export type InitiativeValue_Deserialize = {
+	tokenId: string,
+	value?: number | null,
+};
+
+/**  One initiative value to save; `None` clears it. */
+export type InitiativeValue_Serialize = {
+	tokenId: string,
+	value: number | null,
 };
 
 /**  Item `data`; `in_party_chest` is managed from milestone 9. */
@@ -782,21 +907,24 @@ export type Map = Map_Serialize | Map_Deserialize;
 
 /**
  *  Payload of the `map://changed` event, sent after each committed map write.
+ *  `EncounterUpdated` carries every token a combat write changed plus the encounter counters.
  *  `Reloaded` follows undo and redo: refetch the open map.
  */
 export type MapChange = MapChange_Serialize | MapChange_Deserialize;
 
 /**
  *  Payload of the `map://changed` event, sent after each committed map write.
+ *  `EncounterUpdated` carries every token a combat write changed plus the encounter counters.
  *  `Reloaded` follows undo and redo: refetch the open map.
  */
-export type MapChange_Deserialize = { kind: "MapUpdated"; data: Map_Deserialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Deserialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Deserialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Deserialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "Reloaded" };
+export type MapChange_Deserialize = { kind: "MapUpdated"; data: Map_Deserialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Deserialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Deserialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Deserialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "EncounterUpdated"; data: EncounterDelta_Deserialize } | { kind: "Reloaded" };
 
 /**
  *  Payload of the `map://changed` event, sent after each committed map write.
+ *  `EncounterUpdated` carries every token a combat write changed plus the encounter counters.
  *  `Reloaded` follows undo and redo: refetch the open map.
  */
-export type MapChange_Serialize = { kind: "MapUpdated"; data: Map_Serialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Serialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Serialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Serialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "Reloaded" };
+export type MapChange_Serialize = { kind: "MapUpdated"; data: Map_Serialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Serialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Serialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Serialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "EncounterUpdated"; data: EncounterDelta_Serialize } | { kind: "Reloaded" };
 
 /**  A map with everything on it. */
 export type MapDetail = MapDetail_Serialize | MapDetail_Deserialize;
@@ -1271,6 +1399,14 @@ export type SwitchPreview = {
 	added: FieldRef[],
 };
 
+/**  A status condition a token can carry, shown as a colored chip. Labels only, no rules text. */
+export type SystemCondition = {
+	/**  Slug: lowercase letters, digits, "-" or "_". */
+	key: string,
+	label: string,
+	color: BoxColor,
+};
+
 /**  Every available system plus the library files that were skipped. */
 export type SystemList = {
 	systems: SystemSummary[],
@@ -1299,8 +1435,32 @@ export type TimelineItem_Deserialize = { kind: "entry"; date: GameTime; entry: E
 /**  One row of the Journal timeline: an in-game journal entry or an event. */
 export type TimelineItem_Serialize = { kind: "entry"; date: GameTime; entry: EntitySummary_Serialize } | { kind: "event"; date: GameTime; event: Event_Serialize };
 
-/**  An NPC or item instance on a map; `x`, `y` are image pixels of its center. */
+/**
+ *  An NPC or item instance on a map; `x`, `y` are image pixels of its center. The combat fields
+ *  are edited by the encounter commands only.
+ */
 export type Token = Token_Serialize | Token_Deserialize;
+
+/**  A condition on a token: a system condition by key, or `custom:<slug>` with its own label. */
+export type TokenCondition = TokenCondition_Serialize | TokenCondition_Deserialize;
+
+/**  A condition on a token: a system condition by key, or `custom:<slug>` with its own label. */
+export type TokenCondition_Deserialize = {
+	key: string,
+	/**  Required for custom conditions; ignored for system ones. */
+	label?: string | null,
+	/**  Turns left; it counts down at the start of the token's turn and the condition ends at 0. */
+	rounds?: number | null,
+};
+
+/**  A condition on a token: a system condition by key, or `custom:<slug>` with its own label. */
+export type TokenCondition_Serialize = {
+	key: string,
+	/**  Required for custom conditions; ignored for system ones. */
+	label: string | null,
+	/**  Turns left; it counts down at the start of the token's turn and the condition ends at 0. */
+	rounds: number | null,
+};
 
 /**  Editable fields of a token. */
 export type TokenInput = TokenInput_Serialize | TokenInput_Deserialize;
@@ -1327,7 +1487,10 @@ export type TokenInput_Serialize = {
 	hidden: boolean,
 };
 
-/**  An NPC or item instance on a map; `x`, `y` are image pixels of its center. */
+/**
+ *  An NPC or item instance on a map; `x`, `y` are image pixels of its center. The combat fields
+ *  are edited by the encounter commands only.
+ */
 export type Token_Deserialize = {
 	id: string,
 	mapId: string,
@@ -1339,9 +1502,17 @@ export type Token_Deserialize = {
 	size: number,
 	alignment: Alignment,
 	hidden: boolean,
+	hp?: number | null,
+	hpMax?: number | null,
+	initiative?: number | null,
+	inInitiative: boolean,
+	conditions: TokenCondition_Deserialize[],
 };
 
-/**  An NPC or item instance on a map; `x`, `y` are image pixels of its center. */
+/**
+ *  An NPC or item instance on a map; `x`, `y` are image pixels of its center. The combat fields
+ *  are edited by the encounter commands only.
+ */
 export type Token_Serialize = {
 	id: string,
 	mapId: string,
@@ -1353,6 +1524,11 @@ export type Token_Serialize = {
 	size: number,
 	alignment: Alignment,
 	hidden: boolean,
+	hp: number | null,
+	hpMax: number | null,
+	initiative: number | null,
+	inInitiative: boolean,
+	conditions: TokenCondition_Serialize[],
 };
 
 /**  Where the camera was last left on a map. */

@@ -1,9 +1,9 @@
 {
   "format": "taleward-system",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "dnd5e",
   "name": "D&D 5e",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Taleward",
   "license": "CC-BY-4.0",
   "fields": [
@@ -79,6 +79,83 @@
       "key": "cr",
       "label": "Challenge",
       "type": "text"
+    }
+  ],
+  "conditions": [
+    {
+      "key": "blinded",
+      "label": "Blinded",
+      "color": "violet"
+    },
+    {
+      "key": "charmed",
+      "label": "Charmed",
+      "color": "magenta"
+    },
+    {
+      "key": "deafened",
+      "label": "Deafened",
+      "color": "sage"
+    },
+    {
+      "key": "exhaustion",
+      "label": "Exhaustion",
+      "color": "amber"
+    },
+    {
+      "key": "frightened",
+      "label": "Frightened",
+      "color": "rose"
+    },
+    {
+      "key": "grappled",
+      "label": "Grappled",
+      "color": "teal"
+    },
+    {
+      "key": "incapacitated",
+      "label": "Incapacitated",
+      "color": "amber"
+    },
+    {
+      "key": "invisible",
+      "label": "Invisible",
+      "color": "blue"
+    },
+    {
+      "key": "paralyzed",
+      "label": "Paralyzed",
+      "color": "violet"
+    },
+    {
+      "key": "petrified",
+      "label": "Petrified",
+      "color": "sage"
+    },
+    {
+      "key": "poisoned",
+      "label": "Poisoned",
+      "color": "green"
+    },
+    {
+      "key": "prone",
+      "label": "Prone",
+      "color": "teal"
+    },
+    {
+      "key": "restrained",
+      "label": "Restrained",
+      "color": "blue"
+    },
+    {
+      "key": "stunned",
+      "label": "Stunned",
+      "color": "rose"
+    },
+    {
+      "key": "unconscious",
+      "label": "Unconscious",
+      "color": "magenta"
     }
   ]
 }

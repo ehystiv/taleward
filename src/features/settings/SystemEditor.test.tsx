@@ -34,7 +34,7 @@ describe('system editor validation', () => {
 
     await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
     const saved = vi.mocked(commands.saveSystem).mock.calls[0]![0];
-    expect(saved).toMatchObject({ id: 'seventh-tide', name: 'Seventh Tide 3e', formatVersion: 1 });
+    expect(saved).toMatchObject({ id: 'seventh-tide', name: 'Seventh Tide 3e', formatVersion: 2 });
     expect(saved.fields).toEqual([
       { key: 'wounds', label: 'WOUNDS', type: 'number', role: 'hp', group: null },
       { key: 'panache', label: 'PANACHE', type: 'number', role: null, group: 'Traits' },

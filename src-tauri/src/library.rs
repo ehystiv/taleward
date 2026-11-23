@@ -1,22 +1,29 @@
 //! The app-wide game system library: one `<id>.taleward-system.json` per system.
-use crate::domain::system::{BrokenSystem, GameSystem};
+use crate::domain::system::{BrokenSystem, GameSystem, FORMAT_VERSION};
 use crate::error::AppError;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 const SUFFIX: &str = ".taleward-system.json";
 
-/// Reads and validates a system file.
+/// Reads and validates a system file; older versions are upgraded in memory.
 pub fn read_file(path: &Path) -> Result<GameSystem, AppError> {
     let system: GameSystem = serde_json::from_str(&fs::read_to_string(path)?)
         .map_err(|e| AppError::InvalidSystem(e.to_string()))?;
     system.validate()?;
-    Ok(system)
+    Ok(GameSystem {
+        format_version: FORMAT_VERSION,
+        ..system
+    })
 }
 
-/// Writes a system as pretty JSON, replacing the file if it exists.
+/// Writes a system as pretty JSON in the current format version, replacing the file if it exists.
 pub fn write_file(path: &Path, system: &GameSystem) -> Result<(), AppError> {
-    fs::write(path, serde_json::to_string_pretty(system)? + "\n")?;
+    let current = GameSystem {
+        format_version: FORMAT_VERSION,
+        ..system.clone()
+    };
+    fs::write(path, serde_json::to_string_pretty(&current)? + "\n")?;
     Ok(())
 }
 

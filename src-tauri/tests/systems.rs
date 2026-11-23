@@ -113,8 +113,15 @@ fn import_adds_a_valid_file_then_replaces_the_same_id(lab: Lab) {
     AppError::InvalidSystem("unknown format \"other\"".into())
 )]
 #[case::future_version(
-    serde_json::json!({ "formatVersion": 2 }),
-    AppError::InvalidSystem("unsupported formatVersion 2 (supported: 1)".into())
+    serde_json::json!({ "formatVersion": 3 }),
+    AppError::InvalidSystem("unsupported formatVersion 3 (supported: 1 to 2)".into())
+)]
+#[case::duplicate_condition_keys(
+    serde_json::json!({ "conditions": [
+        { "key": "a", "label": "A", "color": "rose" },
+        { "key": "a", "label": "B", "color": "teal" },
+    ] }),
+    AppError::InvalidSystem("duplicate condition key \"a\"".into())
 )]
 #[case::duplicate_keys(
     serde_json::json!({ "fields": [
@@ -137,6 +144,50 @@ fn import_rejects_bad_files(
 
     assert_eq!(import(&lab.lib(), &file).unwrap_err(), expected);
     assert_eq!(ids(&lab.lib()), ["generic", "dnd5e"]);
+}
+
+#[rstest]
+fn import_rejects_a_condition_with_a_color_outside_the_swatches(lab: Lab) {
+    let mut json = serde_json::to_value(custom("homebrew", &["a"])).unwrap();
+    json["conditions"] = serde_json::json!([{ "key": "a", "label": "A", "color": "pink" }]);
+    let file = lab.file("bad.json");
+    std::fs::write(&file, json.to_string()).unwrap();
+
+    assert!(matches!(
+        import(&lab.lib(), &file),
+        Err(AppError::InvalidSystem(_))
+    ));
+}
+
+#[rstest]
+fn a_version_1_file_imports_without_conditions_and_exports_as_version_2(lab: Lab) {
+    let mut json = serde_json::to_value(custom("old", &["a"])).unwrap();
+    json["formatVersion"] = 1.into();
+    json.as_object_mut().unwrap().remove("conditions");
+    let file = lab.file("v1.json");
+    std::fs::write(&file, json.to_string()).unwrap();
+
+    import(&lab.lib(), &file).unwrap();
+    let dest = lab.file("out.json");
+    export(&lab.lib(), "old", &dest).unwrap();
+
+    assert!(find(&lab.lib(), "old").unwrap().conditions.is_empty());
+    let written: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(dest).unwrap()).unwrap();
+    assert_eq!(written["formatVersion"], 2);
+    assert_eq!(written["conditions"], serde_json::json!([]));
+}
+
+#[rstest]
+#[case::generic("generic", 5)]
+#[case::dnd5e("dnd5e", 15)]
+fn built_in_systems_export_their_conditions(lab: Lab, #[case] id: &str, #[case] count: usize) {
+    let dest = lab.file("out.json");
+
+    export(&lab.lib(), id, &dest).unwrap();
+
+    let exported = library::read_file(&dest).unwrap();
+    assert_eq!(exported.conditions.len(), count);
 }
 
 #[rstest]
@@ -285,6 +336,17 @@ fn campaign_system_returns_the_stored_copy(world: World) {
     let system = campaign_system(&world.state).unwrap();
 
     assert_eq!(system, find(Path::new("."), "generic").unwrap());
+}
+
+#[rstest]
+fn switching_the_system_carries_its_conditions_into_the_campaign(world: World, lab: Lab) {
+    assert_eq!(campaign_system(&world.state).unwrap().conditions.len(), 5);
+
+    switch(&world.state, &lab.lib(), "dnd5e").unwrap();
+
+    let conditions = campaign_system(&world.state).unwrap().conditions;
+    assert_eq!(conditions.len(), 15);
+    assert_eq!(conditions[0].key, "blinded");
 }
 
 #[rstest]

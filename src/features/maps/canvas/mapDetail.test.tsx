@@ -30,6 +30,32 @@ describe('applyMapChange', () => {
       [],
     ],
     [
+      'patches the tokens a combat write changed',
+      {
+        kind: 'EncounterUpdated',
+        data: {
+          mapId: 'm1',
+          round: 2,
+          activeTokenId: 't1',
+          tokens: [tokenBuilder({ id: 't1', hp: 3 }), tokenBuilder({ id: 't2' })],
+        },
+      },
+      (d) => d.tokens.map((t) => [t.id, t.hp]),
+      [
+        ['t1', 3],
+        ['t2', null],
+      ],
+    ],
+    [
+      'ignores combat changes of another map',
+      {
+        kind: 'EncounterUpdated',
+        data: { mapId: 'other', round: 1, activeTokenId: null, tokens: [tokenBuilder({ id: 't9' })] },
+      },
+      (d) => d.tokens.map((t) => t.id),
+      ['t1'],
+    ],
+    [
       'adds a pin',
       { kind: 'PinUpserted', data: pinBuilder({ id: 'p2' }) },
       (d) => d.pins.length,

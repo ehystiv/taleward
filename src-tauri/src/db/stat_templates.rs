@@ -1,12 +1,12 @@
-use crate::domain::system::{GameSystem, StatField, FORMAT, SUPPORTED_VERSION};
+use crate::domain::system::{GameSystem, StatField, FORMAT, FORMAT_VERSION};
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension};
 
 /// Inserts a copy of a game system as a stat template with the given id.
 pub fn insert(conn: &Connection, id: &str, system: &GameSystem) -> Result<(), AppError> {
     conn.execute(
-        "INSERT INTO stat_templates (id, name, fields, system_id, version, author, license)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        "INSERT INTO stat_templates (id, name, fields, system_id, version, author, license, conditions)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         params![
             id,
             system.name,
@@ -14,7 +14,8 @@ pub fn insert(conn: &Connection, id: &str, system: &GameSystem) -> Result<(), Ap
             system.id,
             system.version,
             system.author,
-            system.license
+            system.license,
+            serde_json::to_string(&system.conditions)?
         ],
     )?;
     Ok(())
@@ -29,7 +30,7 @@ pub fn fields(conn: &Connection, id: &str) -> Result<Option<Vec<StatField>>, App
 pub fn system(conn: &Connection, id: &str) -> Result<Option<GameSystem>, AppError> {
     let row = conn
         .query_row(
-            "SELECT system_id, name, version, author, license, fields FROM stat_templates WHERE id = ?1",
+            "SELECT system_id, name, version, author, license, fields, conditions FROM stat_templates WHERE id = ?1",
             [id],
             |r| {
                 Ok((
@@ -39,20 +40,22 @@ pub fn system(conn: &Connection, id: &str) -> Result<Option<GameSystem>, AppErro
                     r.get(3)?,
                     r.get(4)?,
                     r.get::<_, String>(5)?,
+                    r.get::<_, String>(6)?,
                 ))
             },
         )
         .optional()?;
-    row.map(|(id, name, version, author, license, fields)| {
+    row.map(|(id, name, version, author, license, fields, conditions)| {
         Ok(GameSystem {
             format: FORMAT.into(),
-            format_version: SUPPORTED_VERSION,
+            format_version: FORMAT_VERSION,
             id,
             name,
             version,
             author,
             license,
             fields: serde_json::from_str(&fields)?,
+            conditions: serde_json::from_str(&conditions)?,
         })
     })
     .transpose()

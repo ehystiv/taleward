@@ -10,11 +10,12 @@ use taleward_lib::domain::entity::BoxColor;
 use taleward_lib::domain::entity::{
     EmptyData, Entity, EntityData, EntityInput, EntityLink, EntitySummary, EntityType, FactionData,
     ItemData, JournalData, JournalDate, LinkKind, NpcData, PlaceData, QuestData, SpellData,
+    StatValue,
 };
 use taleward_lib::domain::event::{EventInput, EventKind};
 use taleward_lib::domain::folder::Folder;
 use taleward_lib::domain::map::{
-    Alignment, Map, MapInput, MapKind, PinInput, PinKind, Token, TokenInput,
+    Alignment, Map, MapInput, MapKind, MapUpdate, PinInput, PinKind, Token, TokenInput,
 };
 use tempfile::TempDir;
 
@@ -192,4 +193,31 @@ pub fn pin_input(kind: PinKind) -> PinInput {
         scale: 1.0,
         hidden: false,
     }
+}
+
+/// A combat map on a fresh 100x100 image whose grid cells are 50 px.
+pub fn make_combat_map(w: &World, name: &str) -> Map {
+    let map = make_map(w, name);
+    let update = MapUpdate {
+        name: name.into(),
+        kind: MapKind::Interactive,
+        is_combat: true,
+        folder_id: None,
+    };
+    maps::update(&w.state, &map.id, update).unwrap()
+}
+
+/// An NPC with the Generic system's HP and initiative stats.
+pub fn make_fighter(w: &World, name: &str, hp: Option<f64>, init: Option<f64>) -> Entity {
+    let stat =
+        |key: &str, value: Option<f64>| value.map(|v| (key.to_string(), StatValue::Number(v)));
+    let mut npc = input(EntityType::Npc, name);
+    npc.data = EntityData::Npc(NpcData {
+        stats: [stat("hp_max", hp), stat("init", init)]
+            .into_iter()
+            .flatten()
+            .collect(),
+        ..NpcData::default()
+    });
+    entities::create(&w.state, npc).unwrap()
 }

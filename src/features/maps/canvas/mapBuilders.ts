@@ -11,6 +11,11 @@ export const tokenBuilder = (overrides: Partial<Token> = {}): Token => ({
   size: 1,
   alignment: 'enemy',
   hidden: false,
+  hp: null,
+  hpMax: null,
+  initiative: null,
+  inInitiative: false,
+  conditions: [],
   ...overrides,
 });
 

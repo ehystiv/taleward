@@ -4,8 +4,9 @@
 use crate::commands::campaign::{with_open, AppState};
 use crate::db::entities::{self, EntityRow};
 use crate::db::links::{self, LinkRow};
-use crate::db::{campaign, events, folders, map_items, maps};
+use crate::db::{campaign, encounters, events, folders, map_items, maps};
 use crate::domain::campaign::Campaign;
+use crate::domain::combat::EncounterState;
 use crate::domain::event::Event;
 use crate::domain::folder::Folder;
 use crate::domain::map::{Area, Map, Pin, Token};
@@ -25,6 +26,8 @@ pub enum RowImage {
     Token(String, Option<Token>),
     Pin(String, Option<Pin>),
     Area(String, Option<Area>),
+    /// The round counter and active token of a map, keyed by map id.
+    Encounter(String, Option<EncounterState>),
     /// The calendar, game time and weather of the campaign row.
     Campaign(Campaign),
     /// The has_spell / has_item links owned by an entity.
@@ -43,6 +46,7 @@ impl RowImage {
             Self::Token(id, _) => Self::Token(id.clone(), map_items::token(conn, id)?),
             Self::Pin(id, _) => Self::Pin(id.clone(), map_items::pin(conn, id)?),
             Self::Area(id, _) => Self::Area(id.clone(), map_items::area(conn, id)?),
+            Self::Encounter(id, _) => Self::Encounter(id.clone(), encounters::get(conn, id)?),
             Self::Campaign(_) => {
                 Self::Campaign(campaign::get(conn)?.ok_or(AppError::NotACampaign)?)
             }
@@ -60,6 +64,7 @@ impl RowImage {
             | (Self::Token(a, _), Self::Token(b, _))
             | (Self::Pin(a, _), Self::Pin(b, _))
             | (Self::Area(a, _), Self::Area(b, _))
+            | (Self::Encounter(a, _), Self::Encounter(b, _))
             | (Self::Links(a, _), Self::Links(b, _))
             | (Self::Structure(a, _), Self::Structure(b, _)) => a == b,
             (Self::Campaign(_), Self::Campaign(_)) => true,
@@ -130,6 +135,15 @@ impl Recorder {
         Ok(())
     }
 
+    /// Call before writing or deleting the encounter counters of a map.
+    pub fn track_encounter(&mut self, conn: &Connection, map_id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Encounter(
+            map_id.into(),
+            encounters::get(conn, map_id)?,
+        ));
+        Ok(())
+    }
+
     /// Call before changing the calendar, game time or weather.
     pub fn track_campaign(&mut self, conn: &Connection) -> Result<(), AppError> {
         let current = campaign::get(conn)?.ok_or(AppError::NotACampaign)?;
@@ -180,6 +194,7 @@ fn apply(conn: &mut Connection, images: &[RowImage]) -> Result<(), AppError> {
             RowImage::Token(id, None) => map_items::delete_token(&tx, id)?,
             RowImage::Pin(id, None) => map_items::delete_pin(&tx, id)?,
             RowImage::Area(id, None) => map_items::delete_area(&tx, id)?,
+            RowImage::Encounter(id, None) => encounters::delete(&tx, id)?,
             _ => {}
         }
     }
@@ -207,6 +222,12 @@ fn apply(conn: &mut Connection, images: &[RowImage]) -> Result<(), AppError> {
             RowImage::Pin(_, Some(pin)) => map_items::upsert_pin(&tx, pin)?,
             RowImage::Area(_, Some(area)) => map_items::upsert_area(&tx, area)?,
             _ => {}
+        }
+    }
+    // After the tokens, which the active token points to.
+    for image in images {
+        if let RowImage::Encounter(_, Some(state)) = image {
+            encounters::upsert(&tx, state)?;
         }
     }
     for image in images {

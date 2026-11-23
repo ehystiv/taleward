@@ -45,6 +45,11 @@ export function syntheticDetail(): MapDetail {
       size: 1 + (i % 3 === 0 ? 1 : 0),
       alignment: alignments[i % 3] ?? 'neutral',
       hidden: i % 10 === 0,
+      hp: null,
+      hpMax: null,
+      initiative: null,
+      inInitiative: false,
+      conditions: [],
     })),
     pins: Array.from({ length: 12 }, (_, i) => ({
       id: `p${i}`,

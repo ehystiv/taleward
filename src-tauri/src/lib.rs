@@ -7,6 +7,11 @@ pub mod undo;
 
 use commands::assets::{import_images, list_assets};
 use commands::campaign::{close_campaign, create_campaign, get_campaign, open_campaign, AppState};
+use commands::encounters::{
+    add_all_to_initiative, add_to_initiative, apply_hp_change, duplicate_combatant, end_encounter,
+    get_battle_notes, get_encounter, next_turn, remove_from_initiative, set_battle_notes, set_hp,
+    set_initiatives, set_token_conditions,
+};
 use commands::entities::{
     create_entity, duplicate_entity, entity_backlinks, get_entity, list_entities, move_entity,
     set_favorite, update_entity,
@@ -127,6 +132,19 @@ fn specta_builder() -> Builder<tauri::Wry> {
             add_area::<tauri::Wry>,
             update_area::<tauri::Wry>,
             remove_area::<tauri::Wry>,
+            get_encounter,
+            add_to_initiative::<tauri::Wry>,
+            add_all_to_initiative::<tauri::Wry>,
+            remove_from_initiative::<tauri::Wry>,
+            set_initiatives::<tauri::Wry>,
+            next_turn::<tauri::Wry>,
+            apply_hp_change::<tauri::Wry>,
+            set_hp::<tauri::Wry>,
+            set_token_conditions::<tauri::Wry>,
+            duplicate_combatant::<tauri::Wry>,
+            end_encounter::<tauri::Wry>,
+            get_battle_notes,
+            set_battle_notes,
             undo_change::<tauri::Wry>,
             redo_change::<tauri::Wry>
         ])

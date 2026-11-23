@@ -109,13 +109,14 @@ export const fieldBuilder = (
 export function systemBuilder(overrides: Partial<GameSystem_Serialize> = {}): GameSystem_Serialize {
   return {
     format: 'taleward-system',
-    formatVersion: 1,
+    formatVersion: 2,
     id: 'seventh-tide',
     name: 'Seventh Tide 2e',
     version: '0.3.1',
     author: 'lantern_crew',
     license: 'CC-BY-SA-4.0',
     fields: [fieldBuilder('wounds', { role: 'hp' }), fieldBuilder('panache'), fieldBuilder('wits')],
+    conditions: [],
     ...overrides,
   };
 }

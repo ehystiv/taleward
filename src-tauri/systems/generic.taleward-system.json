@@ -1,9 +1,9 @@
 {
   "format": "taleward-system",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "generic",
   "name": "Generic",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Taleward",
   "license": "CC-BY-4.0",
   "fields": [
@@ -28,6 +28,33 @@
       "key": "speed",
       "label": "Speed",
       "type": "text"
+    }
+  ],
+  "conditions": [
+    {
+      "key": "stunned",
+      "label": "Stunned",
+      "color": "rose"
+    },
+    {
+      "key": "prone",
+      "label": "Prone",
+      "color": "teal"
+    },
+    {
+      "key": "poisoned",
+      "label": "Poisoned",
+      "color": "green"
+    },
+    {
+      "key": "hidden",
+      "label": "Hidden",
+      "color": "violet"
+    },
+    {
+      "key": "marked",
+      "label": "Marked",
+      "color": "amber"
     }
   ]
 }
