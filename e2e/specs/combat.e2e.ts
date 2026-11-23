@@ -52,7 +52,9 @@ async function placeUnit(name: string) {
 
 async function order() {
   const names: string[] = [];
-  for (const el of await $$(`${panel}//li//strong`)) names.push(await el.getText());
+  // WebKitGTK reads truncated (ellipsis) text as empty, so use the DOM text instead.
+  for (const el of await $$(`${panel}//li//strong`))
+    names.push(String(await el.getProperty('textContent')).trim());
   return names.join();
 }
 
