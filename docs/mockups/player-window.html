@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taleward Player Window</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  .page { max-width: 1120px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page > header h1 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page > header p { color: var(--text-secondary); max-width: 78ch; }
+  section.panel { display: flex; flex-direction: column; gap: var(--space-3); }
+  section.panel > h2 { font-size: var(--fs-lg); }
+  p.why { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 80ch; margin: 0; }
+  .stage { position: relative; background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--radius); padding: var(--space-5); }
+  svg.lucide { width: 16px; height: 16px; }
+  .btn svg.lucide { width: 15px; height: 15px; }
+  .btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .cap { font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-2); }
+
+  /* Map renders */
+  .screen { position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius); overflow: hidden; background: #000; border: 1px solid var(--border-subtle); }
+  .screen svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pw-frame { border: 6px solid #111; border-radius: 10px; box-shadow: 0 0 0 1px var(--border-subtle); }
+  .badge { position: absolute; top: 8px; left: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface-deep) 80%, transparent); font-size: var(--fs-xs); color: var(--text-secondary); font-family: var(--font-num); }
+  .reveal-img { position: absolute; inset: 0; display: grid; place-items: center; background: #000; }
+  .reveal-img .portrait { width: 46%; aspect-ratio: 3 / 4; border-radius: 6px; background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--cat-npc) 70%, transparent), #120c08 70%); box-shadow: 0 0 60px color-mix(in srgb, var(--gold) 25%, transparent); }
+  .reveal-img .cap2 { position: absolute; bottom: 18px; font-family: var(--font-display); color: var(--gold-light); font-size: var(--fs-lg); letter-spacing: 0.06em; }
+
+  /* GM controls */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3); background: var(--surface-deep); border-radius: var(--radius); }
+  .pw { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+  .pw .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); }
+  .pw.live { border-color: color-mix(in srgb, var(--sec-gear) 55%, var(--border-subtle)); }
+  .pw.live .dot { background: var(--sec-gear); box-shadow: 0 0 8px var(--sec-gear); }
+  .pw b { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-sm); display: block; }
+  .pw span { font-size: var(--fs-xs); color: var(--text-muted); }
+  .pw.live span { color: var(--sec-gear); }
+  .menu { width: 300px; background: var(--surface-modal); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 4px; box-shadow: 0 12px 40px color-mix(in srgb, var(--surface-deep) 85%, transparent); }
+  .menu button { display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: 6px var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-sm); color: var(--text); text-align: left; }
+  .menu button:hover { background: var(--active-bg); }
+  .menu .sep { height: 1px; background: var(--border-faint); margin: 4px 0; }
+  .menu .sub { margin-left: auto; font-size: var(--fs-xs); color: var(--text-muted); }
+  .menu .on { color: var(--sec-gear); }
+  .showbtn { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Milestone 8: fog and Player Window</h1>
+    <p>Completes the approved milestone 0 Map Mode mockup (map-mode.html already shows the fog brush popover with size, Reveal/Cover, Cover all, Reveal all, the fog rectangle tool and the "Player Window" button). This page adds the Player Window itself, how a map is sent to it, the camera rule and showing an image to the players.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="p1">
+    <h2 id="p1">1 · What the GM sees and what the players see</h2>
+    <p class="why">Same map, same fog. GM: fog at 80% (the map shows through), hidden pin and hidden token dimmed, text area, HP bars. Player Window: fog fully opaque, hidden pins and tokens absent, no text areas, no HP bars, no tool UI; tokens, visible pins (icon and label only, no description), conditions badges and the active-turn glow are shown. The core sends the Player Window a filtered view; GM-only data never reaches it.</p>
+    <div class="stage">
+      <div class="two">
+        <div>
+          <div class="cap">GM window (map area)</div>
+          <div class="screen">
+            <svg viewBox="0 0 800 500" aria-hidden="true">
+              <defs><radialGradient id="cv" cx="40%" cy="45%" r="75%"><stop offset="0" stop-color="#3a3326"/><stop offset=".6" stop-color="#1f1a14"/><stop offset="1" stop-color="#0b0906"/></radialGradient>
+              <mask id="fogA"><rect width="800" height="500" fill="#fff"/><circle cx="260" cy="250" r="170" fill="#000"/><rect x="380" y="180" width="200" height="140" fill="#000"/></mask></defs>
+              <rect width="800" height="500" fill="url(#cv)"/>
+              <path d="M80 330 C 200 200, 360 180, 520 240 S 700 320, 760 150" stroke="#6f5d43" stroke-width="60" fill="none" stroke-linecap="round" opacity=".7"/>
+              <rect x="430" y="200" width="120" height="90" fill="#d7a42c" fill-opacity=".1" stroke="#d7a42c" stroke-dasharray="6 4"/>
+              <circle cx="230" cy="250" r="20" fill="#222" stroke="#2fbc64" stroke-width="4"/><rect x="214" y="276" width="32" height="4" fill="#2fbc64"/>
+              <circle cx="470" cy="250" r="22" fill="#222" stroke="#e34640" stroke-width="4"/><rect x="452" y="278" width="36" height="4" fill="#e34640"/>
+              <circle cx="640" cy="120" r="20" fill="#222" stroke="#e34640" stroke-width="4" opacity=".4"/>
+              <g transform="translate(320 170)"><path d="M0 0 C -10 -14,-10 -26,0 -30 C 10 -26,10 -14,0 0Z" fill="#d94c4d"/></g>
+              <g transform="translate(560 380)" opacity=".4"><path d="M0 0 C -10 -14,-10 -26,0 -30 C 10 -26,10 -14,0 0Z" fill="#68a0e9"/></g>
+              <rect width="800" height="500" fill="#060602" fill-opacity=".8" mask="url(#fogA)"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="cap">Player Window</div>
+          <div class="screen pw-frame">
+            <svg viewBox="0 0 800 500" aria-hidden="true">
+              <defs><radialGradient id="cv2" cx="40%" cy="45%" r="75%"><stop offset="0" stop-color="#3a3326"/><stop offset=".6" stop-color="#1f1a14"/><stop offset="1" stop-color="#0b0906"/></radialGradient>
+              <mask id="fogB"><rect width="800" height="500" fill="#fff"/><circle cx="260" cy="250" r="170" fill="#000"/><rect x="380" y="180" width="200" height="140" fill="#000"/></mask></defs>
+              <rect width="800" height="500" fill="url(#cv2)"/>
+              <path d="M80 330 C 200 200, 360 180, 520 240 S 700 320, 760 150" stroke="#6f5d43" stroke-width="60" fill="none" stroke-linecap="round" opacity=".7"/>
+              <circle cx="230" cy="250" r="20" fill="#222" stroke="#2fbc64" stroke-width="4"/>
+              <circle cx="470" cy="250" r="22" fill="#222" stroke="#e34640" stroke-width="4"/>
+              <g transform="translate(320 170)"><path d="M0 0 C -10 -14,-10 -26,0 -30 C 10 -26,10 -14,0 0Z" fill="#d94c4d"/></g>
+              <rect width="800" height="500" fill="#000" mask="url(#fogB)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p2">
+    <h2 id="p2">2 · Player Window controls (GM)</h2>
+    <p class="why">The header button from the milestone 0 mockup, now a menu. "Open Player Window" opens the second window (fullscreen on a second display when there is one, otherwise a normal window the GM can drag). The players see only what the GM sends: "Show this map to players" makes the open map the shown map; the GM can keep browsing other maps privately. The players' camera fits the whole map; "Send my view" copies the GM's current camera to the players once (no live following, so the GM can look around without spoiling). Esc in the Player Window does nothing (it is for the table).</p>
+    <div class="stage">
+      <div class="bar">
+        <button class="pw"><i data-lucide="monitor-off" style="color:var(--text-muted)"></i><span class="dot"></span><span><b>Player Window</b><span>Closed</span></span></button>
+        <button class="pw live"><i data-lucide="monitor-play" style="color:var(--sec-gear)"></i><span class="dot"></span><span><b>Player Window</b><span>Showing: The Gullet, Lower Caves</span></span></button>
+      </div>
+      <div class="menu" role="menu" aria-label="Player Window" style="margin-top:var(--space-3)">
+        <button role="menuitem"><i data-lucide="monitor-play"></i>Show this map to players<span class="sub on">shown</span></button>
+        <button role="menuitem"><i data-lucide="scan-eye"></i>Send my view</button>
+        <button role="menuitem"><i data-lucide="maximize"></i>Fit the map for players</button>
+        <div class="sep"></div>
+        <button role="menuitem"><i data-lucide="image-off"></i>Hide the shown image</button>
+        <button role="menuitem"><i data-lucide="eye-off"></i>Blank the screen</button>
+        <div class="sep"></div>
+        <button role="menuitem" style="color:var(--danger)"><i data-lucide="monitor-x"></i>Close Player Window</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p3">
+    <h2 id="p3">3 · Show an image to the players</h2>
+    <p class="why">Any sheet with an image (NPC portrait, item, place illustration) and the Collection get a "Show to players" button. The Player Window shows the image fullscreen on black, with the entity name, over the map until the GM hides it (menu above, or the same button, now "Hide from players"). Only the image and name are sent, never the sheet text. "Blank the screen" shows plain black (e.g. between scenes).</p>
+    <div class="stage">
+      <div class="two">
+        <div style="display:flex;flex-direction:column;gap:var(--space-3);align-items:flex-start">
+          <div class="cap">Sheet footer</div>
+          <button class="btn btn-ghost showbtn"><i data-lucide="presentation"></i>Show to players</button>
+          <button class="btn btn-gold showbtn"><i data-lucide="presentation"></i>Hide from players</button>
+        </div>
+        <div>
+          <div class="cap">Player Window</div>
+          <div class="screen pw-frame"><div class="reveal-img"><div class="portrait"></div><div class="cap2">Maren Holt</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
