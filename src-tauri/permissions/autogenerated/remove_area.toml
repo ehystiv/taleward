@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-remove-area"
+description = "Enables the remove_area command without any pre-configured scope."
+commands.allow = ["remove_area"]
+
+[[permission]]
+identifier = "deny-remove-area"
+description = "Denies the remove_area command without any pre-configured scope."
+commands.deny = ["remove_area"]

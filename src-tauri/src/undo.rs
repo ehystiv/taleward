@@ -2,12 +2,14 @@
 //! so undo re-applies the "before" images and redo the "after" images.
 
 use crate::commands::campaign::{with_open, AppState};
+use crate::commands::fog::FogStore;
 use crate::db::entities::{self, EntityRow};
 use crate::db::links::{self, LinkRow};
 use crate::db::{campaign, encounters, events, folders, map_items, maps};
 use crate::domain::campaign::Campaign;
 use crate::domain::combat::EncounterState;
 use crate::domain::event::Event;
+use crate::domain::fog::FogMask;
 use crate::domain::folder::Folder;
 use crate::domain::map::{Area, Map, Pin, Token};
 use crate::error::AppError;
@@ -34,6 +36,8 @@ pub enum RowImage {
     Links(String, Vec<LinkRow>),
     /// The member_of / follows / sub_quest_of / faction_relation links leaving an entity.
     Structure(String, Vec<LinkRow>),
+    /// The PNG-encoded fog mask of a map; compressed because a 2048 px mask is 4 MiB raw.
+    Fog(String, Vec<u8>),
 }
 
 impl RowImage {
@@ -52,6 +56,8 @@ impl RowImage {
             }
             Self::Links(id, _) => Self::Links(id.clone(), links::of(conn, id)?),
             Self::Structure(id, _) => Self::Structure(id.clone(), links::structure_of(conn, id)?),
+            // Fog lives in memory; its change is built by `fog_change`, never recaptured.
+            Self::Fog(..) => self.clone(),
         })
     }
 
@@ -66,7 +72,8 @@ impl RowImage {
             | (Self::Area(a, _), Self::Area(b, _))
             | (Self::Encounter(a, _), Self::Encounter(b, _))
             | (Self::Links(a, _), Self::Links(b, _))
-            | (Self::Structure(a, _), Self::Structure(b, _)) => a == b,
+            | (Self::Structure(a, _), Self::Structure(b, _))
+            | (Self::Fog(a, _), Self::Fog(b, _)) => a == b,
             (Self::Campaign(_), Self::Campaign(_)) => true,
             _ => false,
         }
@@ -180,8 +187,17 @@ impl Recorder {
     }
 }
 
-/// Writes a set of images in one transaction, replacing what is there.
-fn apply(conn: &mut Connection, images: &[RowImage]) -> Result<(), AppError> {
+/// The change of one fog operation: the mask PNG before and after it.
+pub fn fog_change(map_id: &str, before: Vec<u8>, after: Vec<u8>) -> Change {
+    Change {
+        before: vec![RowImage::Fog(map_id.into(), before)],
+        after: vec![RowImage::Fog(map_id.into(), after)],
+    }
+}
+
+/// Writes a set of images in one transaction, replacing what is there. Fog masks live in memory:
+/// they are decoded inside the transaction, so a bad snapshot aborts it, and swapped in after it.
+fn apply(conn: &mut Connection, fog: &mut FogStore, images: &[RowImage]) -> Result<(), AppError> {
     let tx: Transaction = conn.transaction()?;
     // Images are written in any order, so parents may arrive after children.
     tx.pragma_update(None, "defer_foreign_keys", true)?;
@@ -238,7 +254,18 @@ fn apply(conn: &mut Connection, images: &[RowImage]) -> Result<(), AppError> {
             links::replace_structure(&tx, owner, rows)?;
         }
     }
+    let mut masks = vec![];
+    for image in images {
+        if let RowImage::Fog(id, png) = image {
+            if let Some(map) = maps::get(&tx, id)? {
+                masks.push((id.clone(), FogMask::from_png(png, map.width, map.height)?));
+            }
+        }
+    }
     tx.commit()?;
+    for (id, mask) in masks {
+        fog.restore(&id, mask);
+    }
     Ok(())
 }
 
@@ -266,11 +293,11 @@ impl UndoStack {
     }
 
     /// Reverts the latest change; returns false when there is nothing to undo.
-    pub fn undo(&mut self, conn: &mut Connection) -> Result<bool, AppError> {
+    pub fn undo(&mut self, conn: &mut Connection, fog: &mut FogStore) -> Result<bool, AppError> {
         let Some(change) = self.undo.pop() else {
             return Ok(false);
         };
-        if let Err(e) = apply(conn, &change.before) {
+        if let Err(e) = apply(conn, fog, &change.before) {
             self.undo.push(change);
             return Err(e);
         }
@@ -279,11 +306,11 @@ impl UndoStack {
     }
 
     /// Re-applies the latest undone change; returns false when there is nothing to redo.
-    pub fn redo(&mut self, conn: &mut Connection) -> Result<bool, AppError> {
+    pub fn redo(&mut self, conn: &mut Connection, fog: &mut FogStore) -> Result<bool, AppError> {
         let Some(change) = self.redo.pop() else {
             return Ok(false);
         };
-        if let Err(e) = apply(conn, &change.after) {
+        if let Err(e) = apply(conn, fog, &change.after) {
             self.redo.push(change);
             return Err(e);
         }
@@ -294,10 +321,10 @@ impl UndoStack {
 
 /// Undoes the latest write of the open campaign (UI arrives in milestone 10).
 pub fn undo(state: &AppState) -> Result<bool, AppError> {
-    with_open(state, |open| open.undo.undo(&mut open.conn))
+    with_open(state, |open| open.undo.undo(&mut open.conn, &mut open.fog))
 }
 
 /// Redoes the latest undone write of the open campaign.
 pub fn redo(state: &AppState) -> Result<bool, AppError> {
-    with_open(state, |open| open.undo.redo(&mut open.conn))
+    with_open(state, |open| open.undo.redo(&mut open.conn, &mut open.fog))
 }

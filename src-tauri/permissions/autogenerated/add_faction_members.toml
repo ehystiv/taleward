@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-add-faction-members"
+description = "Enables the add_faction_members command without any pre-configured scope."
+commands.allow = ["add_faction_members"]
+
+[[permission]]
+identifier = "deny-add-faction-members"
+description = "Denies the add_faction_members command without any pre-configured scope."
+commands.deny = ["add_faction_members"]

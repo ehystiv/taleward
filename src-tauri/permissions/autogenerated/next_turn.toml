@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-next-turn"
+description = "Enables the next_turn command without any pre-configured scope."
+commands.allow = ["next_turn"]
+
+[[permission]]
+identifier = "deny-next-turn"
+description = "Denies the next_turn command without any pre-configured scope."
+commands.deny = ["next_turn"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-entity-backlinks"
+description = "Enables the entity_backlinks command without any pre-configured scope."
+commands.allow = ["entity_backlinks"]
+
+[[permission]]
+identifier = "deny-entity-backlinks"
+description = "Denies the entity_backlinks command without any pre-configured scope."
+commands.deny = ["entity_backlinks"]

@@ -34,7 +34,7 @@ fn combat_token(conn: &Connection, id: &str) -> Result<Token, AppError> {
 }
 
 /// The campaign's copy of its game system.
-fn system_of(conn: &Connection) -> Result<GameSystem, AppError> {
+pub(crate) fn system_of(conn: &Connection) -> Result<GameSystem, AppError> {
     let campaign = db::campaign::get(conn)?.ok_or(AppError::NotACampaign)?;
     let template_id = campaign.stat_template_id.ok_or(AppError::UnknownSystem)?;
     stat_templates::system(conn, &template_id)?.ok_or(AppError::UnknownSystem)

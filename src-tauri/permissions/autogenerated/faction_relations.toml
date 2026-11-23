@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-faction-relations"
+description = "Enables the faction_relations command without any pre-configured scope."
+commands.allow = ["faction_relations"]
+
+[[permission]]
+identifier = "deny-faction-relations"
+description = "Denies the faction_relations command without any pre-configured scope."
+commands.deny = ["faction_relations"]

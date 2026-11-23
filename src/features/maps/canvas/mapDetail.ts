@@ -9,7 +9,7 @@ const upsert = <T extends { id: string }>(list: T[], item: T) =>
     ? list.map((x) => (x.id === item.id ? item : x))
     : [...list, item];
 
-/** Applies one `map://changed` delta; map-level changes (reload, removal) are handled by refetching. */
+/** Applies one `map://changed` delta; map-level changes (reload, removal) are handled by refetching and fog by the fog layer. */
 export function applyMapChange(detail: MapDetail, change: MapChange): MapDetail {
   const forThisMap = (mapId: string) => mapId === detail.map.id;
   switch (change.kind) {
@@ -43,6 +43,7 @@ export function applyMapChange(detail: MapDetail, change: MapChange): MapDetail 
     case 'AreaRemoved':
       return { ...detail, areas: detail.areas.filter((a) => a.id !== change.data.id) };
     case 'MapRemoved':
+    case 'FogChanged':
     case 'Reloaded':
       return detail;
   }

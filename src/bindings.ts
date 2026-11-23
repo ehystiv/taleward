@@ -187,6 +187,43 @@ export const commands = {
 	getBattleNotes: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("get_battle_notes", { mapId }, options),
 	/**  Saves the battle notes (no undo step, no event). */
 	setBattleNotes: (mapId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_battle_notes", { mapId, text }, options),
+	/**  Starts a fog brush stroke and returns its id. */
+	fogStrokeBegin: (mapId: string, mode: FogMode, options?: InvokeOptions) => __TAURI_INVOKE<string>("fog_stroke_begin", { mapId, mode }, options),
+	/**  Paints more points of a stroke; the windows get the change immediately. */
+	fogStrokeAdd: (strokeId: string, points: FogPoint[], radius: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("fog_stroke_add", { strokeId, points, radius }, options),
+	/**  Ends a stroke, recording one undo step. */
+	fogStrokeEnd: (strokeId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("fog_stroke_end", { strokeId }, options),
+	/**  Covers or reveals a rectangle. */
+	fogRect: (mapId: string, rect: FogRect, options?: InvokeOptions) => __TAURI_INVOKE<null>("fog_rect", { mapId, rect }, options),
+	/**  Covers the whole map. */
+	fogCoverAll: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("fog_cover_all", { mapId }, options),
+	/**  Reveals the whole map. */
+	fogRevealAll: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("fog_reveal_all", { mapId }, options),
+	/**  Returns the whole fog mask of a map. */
+	fogMask: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<FogMaskData>("fog_mask", { mapId }, options),
+	/**  Opens the Player Window. */
+	playerWindowOpen: (options?: InvokeOptions) => __TAURI_INVOKE<null>("player_window_open", undefined, options),
+	/**  Closes the Player Window. */
+	playerWindowClose: (options?: InvokeOptions) => __TAURI_INVOKE<null>("player_window_close", undefined, options),
+	/**  Shows a map to the players. */
+	playerShowMap: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_show_map", { mapId }, options),
+	/**  Pushes the GM's current camera to the players once. */
+	playerSendView: (viewport: Viewport, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_send_view", { viewport }, options),
+	/**  Fits the whole map in the Player Window again. */
+	playerFit: (options?: InvokeOptions) => __TAURI_INVOKE<null>("player_fit", undefined, options),
+	/**  Shows an image (NPC portrait, illustration, item) fullscreen to the players. */
+	playerShowImage: (assetId: string, title: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_show_image", { assetId, title }, options),
+	/**  Takes the shown image away. */
+	playerHideImage: (options?: InvokeOptions) => __TAURI_INVOKE<null>("player_hide_image", undefined, options),
+	/**  Blanks the players' screen, or brings the picture back. */
+	playerBlank: (blank: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_blank", { blank }, options),
+	/**  Whether the Player Window is open and what it shows. */
+	playerStatus: (options?: InvokeOptions) => __TAURI_INVOKE<PlayerStatus_Serialize>("player_status", undefined, options),
+	/**
+	 *  What the Player Window draws: the filtered map, tokens, pins and fog. Only its capability
+	 *  allows this command.
+	 */
+	playerView: (options?: InvokeOptions) => __TAURI_INVOKE<PlayerView_Serialize>("player_view", undefined, options),
 	/**  Undoes the latest write. Any write may have touched a map, so the windows are told to reload. */
 	undoChange: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("undo_change", undefined, options),
 	/**  Redoes the latest undone write. */
@@ -741,6 +778,49 @@ export type FieldRole = "hp" | "initiative";
 /**  Value type of a stat field. */
 export type FieldType = "number" | "modifier" | "text" | "dice" | "bool";
 
+/**  A fog change of a map, sent to the windows. */
+export type FogChange = {
+	mapId: string,
+	op: FogOp,
+};
+
+/**  A whole mask for the initial load of a window. */
+export type FogMaskData = {
+	width: number,
+	height: number,
+	/**  Mask pixels per map pixel (at most 1). */
+	scale: number,
+	/**  Grayscale PNG, 255 = covered. */
+	pngBase64: string,
+};
+
+/**  Whether a brush or rectangle covers or reveals. */
+export type FogMode = "cover" | "reveal";
+
+/**  One change of a fog mask, as drawn. `Reset` follows undo and redo: refetch the mask. */
+export type FogOp = { kind: "Stroke"; data: FogStroke } | { kind: "Rect"; data: FogRect } | 
+/**  Covers or reveals the whole map. */
+{ kind: "Fill"; data: FogMode } | { kind: "Reset" };
+
+/**  A point in map pixels. */
+export type FogPoint = {
+	x: number,
+	y: number,
+};
+
+/**  A rectangle that covers or reveals. */
+export type FogRect = {
+	rect: Rect,
+	mode: FogMode,
+};
+
+/**  A brush stroke segment list: round brush of `radius` map pixels along `points`. */
+export type FogStroke = {
+	points: FogPoint[],
+	radius: number,
+	mode: FogMode,
+};
+
 /**  A folder of an entity section (or of maps), nestable through `parent_id`. */
 export type Folder = Folder_Serialize | Folder_Deserialize;
 
@@ -821,6 +901,13 @@ export type Grid = {
 
 /**  Shape of the grid cells. */
 export type GridShape = "square" | "hex";
+
+/**  An image shown fullscreen to the players. */
+export type ImageOverlay = {
+	/**  Absolute path of the image file, for the asset protocol. */
+	path: string,
+	title: string,
+};
 
 /**  Outcome of importing a system file. */
 export type ImportResult = {
@@ -917,14 +1004,18 @@ export type MapChange = MapChange_Serialize | MapChange_Deserialize;
  *  `EncounterUpdated` carries every token a combat write changed plus the encounter counters.
  *  `Reloaded` follows undo and redo: refetch the open map.
  */
-export type MapChange_Deserialize = { kind: "MapUpdated"; data: Map_Deserialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Deserialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Deserialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Deserialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "EncounterUpdated"; data: EncounterDelta_Deserialize } | { kind: "Reloaded" };
+export type MapChange_Deserialize = { kind: "MapUpdated"; data: Map_Deserialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Deserialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Deserialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Deserialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "EncounterUpdated"; data: EncounterDelta_Deserialize } | 
+/**  A fog operation, drawn live; undo and redo send `FogOp::Reset`. */
+{ kind: "FogChanged"; data: FogChange } | { kind: "Reloaded" };
 
 /**
  *  Payload of the `map://changed` event, sent after each committed map write.
  *  `EncounterUpdated` carries every token a combat write changed plus the encounter counters.
  *  `Reloaded` follows undo and redo: refetch the open map.
  */
-export type MapChange_Serialize = { kind: "MapUpdated"; data: Map_Serialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Serialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Serialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Serialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "EncounterUpdated"; data: EncounterDelta_Serialize } | { kind: "Reloaded" };
+export type MapChange_Serialize = { kind: "MapUpdated"; data: Map_Serialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Serialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Serialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Serialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "EncounterUpdated"; data: EncounterDelta_Serialize } | 
+/**  A fog operation, drawn live; undo and redo send `FogOp::Reset`. */
+{ kind: "FogChanged"; data: FogChange } | { kind: "Reloaded" };
 
 /**  A map with everything on it. */
 export type MapDetail = MapDetail_Serialize | MapDetail_Deserialize;
@@ -1240,6 +1331,136 @@ export type PlaceData_Serialize = {
 
 /**  Whether a place is a plain location or has maps. */
 export type PlaceKind = "standard" | "map";
+
+/**  A condition badge: label and swatch only, no durations. */
+export type PlayerCondition = PlayerCondition_Serialize | PlayerCondition_Deserialize;
+
+/**  A condition badge: label and swatch only, no durations. */
+export type PlayerCondition_Deserialize = {
+	label: string,
+	/**  `None` for the GM's custom conditions. */
+	color?: BoxColor | null,
+};
+
+/**  A condition badge: label and swatch only, no durations. */
+export type PlayerCondition_Serialize = {
+	label: string,
+	/**  `None` for the GM's custom conditions. */
+	color: BoxColor | null,
+};
+
+/**  The shown map: its image tiles and grid, but not its name (a Place name can spoil). */
+export type PlayerMap = {
+	id: string,
+	width: number,
+	height: number,
+	grid: Grid,
+	tiles: MapTiles,
+};
+
+/**  A pin or map link that is not hidden: marker only, no description and no target. */
+export type PlayerPin = PlayerPin_Serialize | PlayerPin_Deserialize;
+
+/**  A pin or map link that is not hidden: marker only, no description and no target. */
+export type PlayerPin_Deserialize = {
+	id: string,
+	kind: PinKind,
+	x: number,
+	y: number,
+	color: BoxColor,
+	label?: string | null,
+	icon?: string | null,
+	scale: number,
+};
+
+/**  A pin or map link that is not hidden: marker only, no description and no target. */
+export type PlayerPin_Serialize = {
+	id: string,
+	kind: PinKind,
+	x: number,
+	y: number,
+	color: BoxColor,
+	label: string | null,
+	icon: string | null,
+	scale: number,
+};
+
+/**  What the GM's controls need to know about the Player Window. */
+export type PlayerStatus = PlayerStatus_Serialize | PlayerStatus_Deserialize;
+
+/**  What the GM's controls need to know about the Player Window. */
+export type PlayerStatus_Deserialize = {
+	open: boolean,
+	mapId?: string | null,
+	imageShown: boolean,
+	blank: boolean,
+};
+
+/**  What the GM's controls need to know about the Player Window. */
+export type PlayerStatus_Serialize = {
+	open: boolean,
+	mapId: string | null,
+	imageShown: boolean,
+	blank: boolean,
+};
+
+/**  A token that is not hidden. No HP, initiative, entity id or combat bookkeeping. */
+export type PlayerToken = PlayerToken_Serialize | PlayerToken_Deserialize;
+
+/**  A token that is not hidden. No HP, initiative, entity id or combat bookkeeping. */
+export type PlayerToken_Deserialize = {
+	id: string,
+	x: number,
+	y: number,
+	size: number,
+	alignment: Alignment,
+	label?: string | null,
+	/**  Absolute path of the NPC's image, for the asset protocol. */
+	imagePath?: string | null,
+	conditions: PlayerCondition_Deserialize[],
+};
+
+/**  A token that is not hidden. No HP, initiative, entity id or combat bookkeeping. */
+export type PlayerToken_Serialize = {
+	id: string,
+	x: number,
+	y: number,
+	size: number,
+	alignment: Alignment,
+	label: string | null,
+	/**  Absolute path of the NPC's image, for the asset protocol. */
+	imagePath: string | null,
+	conditions: PlayerCondition_Serialize[],
+};
+
+/**  Everything the Player Window draws, fetched on load and after `Reloaded`. */
+export type PlayerView = PlayerView_Serialize | PlayerView_Deserialize;
+
+/**  Everything the Player Window draws, fetched on load and after `Reloaded`. */
+export type PlayerView_Deserialize = {
+	map?: PlayerMap | null,
+	tokens: PlayerToken_Deserialize[],
+	pins: PlayerPin_Deserialize[],
+	fog?: FogMaskData | null,
+	/**  The camera the GM pushed; `None` fits the whole map. */
+	view?: Viewport | null,
+	image?: ImageOverlay | null,
+	blank: boolean,
+	activeTokenId?: string | null,
+};
+
+/**  Everything the Player Window draws, fetched on load and after `Reloaded`. */
+export type PlayerView_Serialize = {
+	map: PlayerMap | null,
+	tokens: PlayerToken_Serialize[],
+	pins: PlayerPin_Serialize[],
+	fog: FogMaskData | null,
+	/**  The camera the GM pushed; `None` fits the whole map. */
+	view: Viewport | null,
+	image: ImageOverlay | null,
+	blank: boolean,
+	activeTokenId: string | null,
+};
 
 /**  Quest category; each has its own color. */
 export type QuestCategory = "main" | "side" | "companion";

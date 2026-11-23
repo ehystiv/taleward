@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-system"
+description = "Enables the save_system command without any pre-configured scope."
+commands.allow = ["save_system"]
+
+[[permission]]
+identifier = "deny-save-system"
+description = "Denies the save_system command without any pre-configured scope."
+commands.deny = ["save_system"]

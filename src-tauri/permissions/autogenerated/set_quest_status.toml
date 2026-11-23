@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-quest-status"
+description = "Enables the set_quest_status command without any pre-configured scope."
+commands.allow = ["set_quest_status"]
+
+[[permission]]
+identifier = "deny-set-quest-status"
+description = "Denies the set_quest_status command without any pre-configured scope."
+commands.deny = ["set_quest_status"]

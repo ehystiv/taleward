@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fog-cover-all"
+description = "Enables the fog_cover_all command without any pre-configured scope."
+commands.allow = ["fog_cover_all"]
+
+[[permission]]
+identifier = "deny-fog-cover-all"
+description = "Denies the fog_cover_all command without any pre-configured scope."
+commands.deny = ["fog_cover_all"]

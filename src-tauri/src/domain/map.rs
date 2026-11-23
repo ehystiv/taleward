@@ -1,5 +1,6 @@
 use crate::domain::combat::{EncounterDelta, TokenCondition};
 use crate::domain::entity::{BoxColor, Doc, EntitySummary};
+use crate::domain::fog::FogChange;
 use crate::error::AppError;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -398,6 +399,8 @@ pub enum MapChange {
     AreaUpserted(Area),
     AreaRemoved(ItemRef),
     EncounterUpdated(EncounterDelta),
+    /// A fog operation, drawn live; undo and redo send `FogOp::Reset`.
+    FogChanged(FogChange),
     Reloaded,
 }
 

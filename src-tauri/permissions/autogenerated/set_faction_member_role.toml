@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-faction-member-role"
+description = "Enables the set_faction_member_role command without any pre-configured scope."
+commands.allow = ["set_faction_member_role"]
+
+[[permission]]
+identifier = "deny-set-faction-member-role"
+description = "Denies the set_faction_member_role command without any pre-configured scope."
+commands.deny = ["set_faction_member_role"]

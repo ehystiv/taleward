@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-map-panel"
+description = "Enables the map_panel command without any pre-configured scope."
+commands.allow = ["map_panel"]
+
+[[permission]]
+identifier = "deny-map-panel"
+description = "Denies the map_panel command without any pre-configured scope."
+commands.deny = ["map_panel"]

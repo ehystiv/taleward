@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-duplicate-system"
+description = "Enables the duplicate_system command without any pre-configured scope."
+commands.allow = ["duplicate_system"]
+
+[[permission]]
+identifier = "deny-duplicate-system"
+description = "Denies the duplicate_system command without any pre-configured scope."
+commands.deny = ["duplicate_system"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-update-map"
+description = "Enables the update_map command without any pre-configured scope."
+commands.allow = ["update_map"]
+
+[[permission]]
+identifier = "deny-update-map"
+description = "Denies the update_map command without any pre-configured scope."
+commands.deny = ["update_map"]

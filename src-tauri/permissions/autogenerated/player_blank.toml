@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-player-blank"
+description = "Enables the player_blank command without any pre-configured scope."
+commands.allow = ["player_blank"]
+
+[[permission]]
+identifier = "deny-player-blank"
+description = "Denies the player_blank command without any pre-configured scope."
+commands.deny = ["player_blank"]

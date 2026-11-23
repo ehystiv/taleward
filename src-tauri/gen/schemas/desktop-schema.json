@@ -177,6 +177,1326 @@
       "description": "Permission identifier",
       "oneOf": [
         {
+          "description": "Enables the add_all_to_initiative command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-add-all-to-initiative",
+          "markdownDescription": "Enables the add_all_to_initiative command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the add_area command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-add-area",
+          "markdownDescription": "Enables the add_area command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the add_faction_members command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-add-faction-members",
+          "markdownDescription": "Enables the add_faction_members command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the add_pin command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-add-pin",
+          "markdownDescription": "Enables the add_pin command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the add_to_initiative command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-add-to-initiative",
+          "markdownDescription": "Enables the add_to_initiative command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the add_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-add-token",
+          "markdownDescription": "Enables the add_token command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the advance_time command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-advance-time",
+          "markdownDescription": "Enables the advance_time command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the apply_hp_change command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-apply-hp-change",
+          "markdownDescription": "Enables the apply_hp_change command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the close_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-close-campaign",
+          "markdownDescription": "Enables the close_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the complete_quest command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-complete-quest",
+          "markdownDescription": "Enables the complete_quest command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the create_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-create-campaign",
+          "markdownDescription": "Enables the create_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the create_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-create-entity",
+          "markdownDescription": "Enables the create_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the create_event command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-create-event",
+          "markdownDescription": "Enables the create_event command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the create_faction_member command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-create-faction-member",
+          "markdownDescription": "Enables the create_faction_member command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the create_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-create-folder",
+          "markdownDescription": "Enables the create_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the create_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-create-map",
+          "markdownDescription": "Enables the create_map command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the create_sub_quest command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-create-sub-quest",
+          "markdownDescription": "Enables the create_sub_quest command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the delete_event command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-delete-event",
+          "markdownDescription": "Enables the delete_event command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the delete_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-delete-folder",
+          "markdownDescription": "Enables the delete_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the duplicate_combatant command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-duplicate-combatant",
+          "markdownDescription": "Enables the duplicate_combatant command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the duplicate_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-duplicate-entity",
+          "markdownDescription": "Enables the duplicate_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the duplicate_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-duplicate-system",
+          "markdownDescription": "Enables the duplicate_system command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the empty_trash command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-empty-trash",
+          "markdownDescription": "Enables the empty_trash command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the end_encounter command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-end-encounter",
+          "markdownDescription": "Enables the end_encounter command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the entity_backlinks command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-entity-backlinks",
+          "markdownDescription": "Enables the entity_backlinks command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the export_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-export-system",
+          "markdownDescription": "Enables the export_system command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the faction_members command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-faction-members",
+          "markdownDescription": "Enables the faction_members command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the faction_relations command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-faction-relations",
+          "markdownDescription": "Enables the faction_relations command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the fog_cover_all command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-fog-cover-all",
+          "markdownDescription": "Enables the fog_cover_all command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the fog_mask command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-fog-mask",
+          "markdownDescription": "Enables the fog_mask command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the fog_rect command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-fog-rect",
+          "markdownDescription": "Enables the fog_rect command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the fog_reveal_all command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-fog-reveal-all",
+          "markdownDescription": "Enables the fog_reveal_all command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the fog_stroke_add command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-fog-stroke-add",
+          "markdownDescription": "Enables the fog_stroke_add command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the fog_stroke_begin command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-fog-stroke-begin",
+          "markdownDescription": "Enables the fog_stroke_begin command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the fog_stroke_end command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-fog-stroke-end",
+          "markdownDescription": "Enables the fog_stroke_end command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_battle_notes command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-battle-notes",
+          "markdownDescription": "Enables the get_battle_notes command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-campaign",
+          "markdownDescription": "Enables the get_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_campaign_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-campaign-system",
+          "markdownDescription": "Enables the get_campaign_system command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_encounter command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-encounter",
+          "markdownDescription": "Enables the get_encounter command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-entity",
+          "markdownDescription": "Enables the get_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-map",
+          "markdownDescription": "Enables the get_map command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-system",
+          "markdownDescription": "Enables the get_system command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the import_images command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-import-images",
+          "markdownDescription": "Enables the import_images command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the import_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-import-system",
+          "markdownDescription": "Enables the import_system command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the journal_timeline command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-journal-timeline",
+          "markdownDescription": "Enables the journal_timeline command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_assets command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-assets",
+          "markdownDescription": "Enables the list_assets command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_entities command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-entities",
+          "markdownDescription": "Enables the list_entities command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_events command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-events",
+          "markdownDescription": "Enables the list_events command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_folders command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-folders",
+          "markdownDescription": "Enables the list_folders command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_maps command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-maps",
+          "markdownDescription": "Enables the list_maps command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_systems command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-systems",
+          "markdownDescription": "Enables the list_systems command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_trash command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-trash",
+          "markdownDescription": "Enables the list_trash command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the map_panel command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-map-panel",
+          "markdownDescription": "Enables the map_panel command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the move_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-move-entity",
+          "markdownDescription": "Enables the move_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the move_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-move-folder",
+          "markdownDescription": "Enables the move_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the move_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-move-map",
+          "markdownDescription": "Enables the move_map command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the move_pin command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-move-pin",
+          "markdownDescription": "Enables the move_pin command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the move_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-move-token",
+          "markdownDescription": "Enables the move_token command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the next_turn command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-next-turn",
+          "markdownDescription": "Enables the next_turn command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the open_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-open-campaign",
+          "markdownDescription": "Enables the open_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_blank command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-blank",
+          "markdownDescription": "Enables the player_blank command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_fit command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-fit",
+          "markdownDescription": "Enables the player_fit command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_hide_image command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-hide-image",
+          "markdownDescription": "Enables the player_hide_image command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_send_view command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-send-view",
+          "markdownDescription": "Enables the player_send_view command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_show_image command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-show-image",
+          "markdownDescription": "Enables the player_show_image command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_show_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-show-map",
+          "markdownDescription": "Enables the player_show_map command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-status",
+          "markdownDescription": "Enables the player_status command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_view command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-view",
+          "markdownDescription": "Enables the player_view command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_window_close command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-window-close",
+          "markdownDescription": "Enables the player_window_close command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the player_window_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-player-window-open",
+          "markdownDescription": "Enables the player_window_open command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the preview_system_switch command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-preview-system-switch",
+          "markdownDescription": "Enables the preview_system_switch command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the purge_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-purge-entity",
+          "markdownDescription": "Enables the purge_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the quest_chain command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-quest-chain",
+          "markdownDescription": "Enables the quest_chain command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the quest_chains command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-quest-chains",
+          "markdownDescription": "Enables the quest_chains command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the redo_change command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-redo-change",
+          "markdownDescription": "Enables the redo_change command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_area command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-area",
+          "markdownDescription": "Enables the remove_area command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_faction_member command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-faction-member",
+          "markdownDescription": "Enables the remove_faction_member command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_from_initiative command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-from-initiative",
+          "markdownDescription": "Enables the remove_from_initiative command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_pin command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-pin",
+          "markdownDescription": "Enables the remove_pin command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-system",
+          "markdownDescription": "Enables the remove_system command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-token",
+          "markdownDescription": "Enables the remove_token command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the rename_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-rename-folder",
+          "markdownDescription": "Enables the rename_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the restore_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-restore-entity",
+          "markdownDescription": "Enables the restore_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the save_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-save-system",
+          "markdownDescription": "Enables the save_system command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the search_entities command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-search-entities",
+          "markdownDescription": "Enables the search_entities command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_battle_notes command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-battle-notes",
+          "markdownDescription": "Enables the set_battle_notes command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_calendar command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-calendar",
+          "markdownDescription": "Enables the set_calendar command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_faction_member_role command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-faction-member-role",
+          "markdownDescription": "Enables the set_faction_member_role command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_faction_relation command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-faction-relation",
+          "markdownDescription": "Enables the set_faction_relation command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_favorite command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-favorite",
+          "markdownDescription": "Enables the set_favorite command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_game_time command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-game-time",
+          "markdownDescription": "Enables the set_game_time command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_hp command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-hp",
+          "markdownDescription": "Enables the set_hp command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_initiatives command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-initiatives",
+          "markdownDescription": "Enables the set_initiatives command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_map_grid command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-map-grid",
+          "markdownDescription": "Enables the set_map_grid command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_map_viewport command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-map-viewport",
+          "markdownDescription": "Enables the set_map_viewport command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_quest_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-quest-status",
+          "markdownDescription": "Enables the set_quest_status command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_token_conditions command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-token-conditions",
+          "markdownDescription": "Enables the set_token_conditions command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_weather command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-weather",
+          "markdownDescription": "Enables the set_weather command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the switch_campaign_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-switch-campaign-system",
+          "markdownDescription": "Enables the switch_campaign_system command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the toggle_objective command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-toggle-objective",
+          "markdownDescription": "Enables the toggle_objective command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the trash_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-trash-entity",
+          "markdownDescription": "Enables the trash_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the trash_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-trash-map",
+          "markdownDescription": "Enables the trash_map command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the undo_change command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-undo-change",
+          "markdownDescription": "Enables the undo_change command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the update_area command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-update-area",
+          "markdownDescription": "Enables the update_area command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the update_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-update-entity",
+          "markdownDescription": "Enables the update_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the update_event command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-update-event",
+          "markdownDescription": "Enables the update_event command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the update_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-update-map",
+          "markdownDescription": "Enables the update_map command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the update_pin command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-update-pin",
+          "markdownDescription": "Enables the update_pin command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the update_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-update-token",
+          "markdownDescription": "Enables the update_token command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the world_map_in_trash command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-world-map-in-trash",
+          "markdownDescription": "Enables the world_map_in_trash command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the add_all_to_initiative command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-add-all-to-initiative",
+          "markdownDescription": "Denies the add_all_to_initiative command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the add_area command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-add-area",
+          "markdownDescription": "Denies the add_area command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the add_faction_members command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-add-faction-members",
+          "markdownDescription": "Denies the add_faction_members command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the add_pin command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-add-pin",
+          "markdownDescription": "Denies the add_pin command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the add_to_initiative command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-add-to-initiative",
+          "markdownDescription": "Denies the add_to_initiative command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the add_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-add-token",
+          "markdownDescription": "Denies the add_token command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the advance_time command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-advance-time",
+          "markdownDescription": "Denies the advance_time command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the apply_hp_change command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-apply-hp-change",
+          "markdownDescription": "Denies the apply_hp_change command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the close_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-close-campaign",
+          "markdownDescription": "Denies the close_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the complete_quest command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-complete-quest",
+          "markdownDescription": "Denies the complete_quest command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the create_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-create-campaign",
+          "markdownDescription": "Denies the create_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the create_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-create-entity",
+          "markdownDescription": "Denies the create_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the create_event command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-create-event",
+          "markdownDescription": "Denies the create_event command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the create_faction_member command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-create-faction-member",
+          "markdownDescription": "Denies the create_faction_member command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the create_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-create-folder",
+          "markdownDescription": "Denies the create_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the create_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-create-map",
+          "markdownDescription": "Denies the create_map command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the create_sub_quest command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-create-sub-quest",
+          "markdownDescription": "Denies the create_sub_quest command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the delete_event command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-delete-event",
+          "markdownDescription": "Denies the delete_event command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the delete_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-delete-folder",
+          "markdownDescription": "Denies the delete_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the duplicate_combatant command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-duplicate-combatant",
+          "markdownDescription": "Denies the duplicate_combatant command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the duplicate_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-duplicate-entity",
+          "markdownDescription": "Denies the duplicate_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the duplicate_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-duplicate-system",
+          "markdownDescription": "Denies the duplicate_system command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the empty_trash command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-empty-trash",
+          "markdownDescription": "Denies the empty_trash command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the end_encounter command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-end-encounter",
+          "markdownDescription": "Denies the end_encounter command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the entity_backlinks command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-entity-backlinks",
+          "markdownDescription": "Denies the entity_backlinks command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the export_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-export-system",
+          "markdownDescription": "Denies the export_system command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the faction_members command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-faction-members",
+          "markdownDescription": "Denies the faction_members command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the faction_relations command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-faction-relations",
+          "markdownDescription": "Denies the faction_relations command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the fog_cover_all command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-fog-cover-all",
+          "markdownDescription": "Denies the fog_cover_all command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the fog_mask command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-fog-mask",
+          "markdownDescription": "Denies the fog_mask command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the fog_rect command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-fog-rect",
+          "markdownDescription": "Denies the fog_rect command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the fog_reveal_all command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-fog-reveal-all",
+          "markdownDescription": "Denies the fog_reveal_all command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the fog_stroke_add command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-fog-stroke-add",
+          "markdownDescription": "Denies the fog_stroke_add command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the fog_stroke_begin command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-fog-stroke-begin",
+          "markdownDescription": "Denies the fog_stroke_begin command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the fog_stroke_end command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-fog-stroke-end",
+          "markdownDescription": "Denies the fog_stroke_end command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_battle_notes command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-battle-notes",
+          "markdownDescription": "Denies the get_battle_notes command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-campaign",
+          "markdownDescription": "Denies the get_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_campaign_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-campaign-system",
+          "markdownDescription": "Denies the get_campaign_system command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_encounter command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-encounter",
+          "markdownDescription": "Denies the get_encounter command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-entity",
+          "markdownDescription": "Denies the get_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-map",
+          "markdownDescription": "Denies the get_map command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-system",
+          "markdownDescription": "Denies the get_system command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the import_images command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-import-images",
+          "markdownDescription": "Denies the import_images command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the import_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-import-system",
+          "markdownDescription": "Denies the import_system command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the journal_timeline command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-journal-timeline",
+          "markdownDescription": "Denies the journal_timeline command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_assets command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-assets",
+          "markdownDescription": "Denies the list_assets command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_entities command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-entities",
+          "markdownDescription": "Denies the list_entities command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_events command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-events",
+          "markdownDescription": "Denies the list_events command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_folders command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-folders",
+          "markdownDescription": "Denies the list_folders command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_maps command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-maps",
+          "markdownDescription": "Denies the list_maps command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_systems command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-systems",
+          "markdownDescription": "Denies the list_systems command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_trash command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-trash",
+          "markdownDescription": "Denies the list_trash command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the map_panel command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-map-panel",
+          "markdownDescription": "Denies the map_panel command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the move_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-move-entity",
+          "markdownDescription": "Denies the move_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the move_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-move-folder",
+          "markdownDescription": "Denies the move_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the move_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-move-map",
+          "markdownDescription": "Denies the move_map command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the move_pin command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-move-pin",
+          "markdownDescription": "Denies the move_pin command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the move_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-move-token",
+          "markdownDescription": "Denies the move_token command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the next_turn command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-next-turn",
+          "markdownDescription": "Denies the next_turn command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the open_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-open-campaign",
+          "markdownDescription": "Denies the open_campaign command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_blank command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-blank",
+          "markdownDescription": "Denies the player_blank command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_fit command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-fit",
+          "markdownDescription": "Denies the player_fit command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_hide_image command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-hide-image",
+          "markdownDescription": "Denies the player_hide_image command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_send_view command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-send-view",
+          "markdownDescription": "Denies the player_send_view command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_show_image command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-show-image",
+          "markdownDescription": "Denies the player_show_image command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_show_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-show-map",
+          "markdownDescription": "Denies the player_show_map command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-status",
+          "markdownDescription": "Denies the player_status command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_view command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-view",
+          "markdownDescription": "Denies the player_view command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_window_close command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-window-close",
+          "markdownDescription": "Denies the player_window_close command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the player_window_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-player-window-open",
+          "markdownDescription": "Denies the player_window_open command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the preview_system_switch command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-preview-system-switch",
+          "markdownDescription": "Denies the preview_system_switch command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the purge_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-purge-entity",
+          "markdownDescription": "Denies the purge_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the quest_chain command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-quest-chain",
+          "markdownDescription": "Denies the quest_chain command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the quest_chains command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-quest-chains",
+          "markdownDescription": "Denies the quest_chains command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the redo_change command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-redo-change",
+          "markdownDescription": "Denies the redo_change command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_area command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-area",
+          "markdownDescription": "Denies the remove_area command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_faction_member command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-faction-member",
+          "markdownDescription": "Denies the remove_faction_member command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_from_initiative command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-from-initiative",
+          "markdownDescription": "Denies the remove_from_initiative command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_pin command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-pin",
+          "markdownDescription": "Denies the remove_pin command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-system",
+          "markdownDescription": "Denies the remove_system command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-token",
+          "markdownDescription": "Denies the remove_token command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the rename_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-rename-folder",
+          "markdownDescription": "Denies the rename_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the restore_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-restore-entity",
+          "markdownDescription": "Denies the restore_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the save_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-save-system",
+          "markdownDescription": "Denies the save_system command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the search_entities command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-search-entities",
+          "markdownDescription": "Denies the search_entities command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_battle_notes command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-battle-notes",
+          "markdownDescription": "Denies the set_battle_notes command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_calendar command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-calendar",
+          "markdownDescription": "Denies the set_calendar command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_faction_member_role command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-faction-member-role",
+          "markdownDescription": "Denies the set_faction_member_role command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_faction_relation command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-faction-relation",
+          "markdownDescription": "Denies the set_faction_relation command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_favorite command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-favorite",
+          "markdownDescription": "Denies the set_favorite command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_game_time command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-game-time",
+          "markdownDescription": "Denies the set_game_time command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_hp command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-hp",
+          "markdownDescription": "Denies the set_hp command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_initiatives command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-initiatives",
+          "markdownDescription": "Denies the set_initiatives command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_map_grid command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-map-grid",
+          "markdownDescription": "Denies the set_map_grid command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_map_viewport command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-map-viewport",
+          "markdownDescription": "Denies the set_map_viewport command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_quest_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-quest-status",
+          "markdownDescription": "Denies the set_quest_status command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_token_conditions command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-token-conditions",
+          "markdownDescription": "Denies the set_token_conditions command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_weather command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-weather",
+          "markdownDescription": "Denies the set_weather command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the switch_campaign_system command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-switch-campaign-system",
+          "markdownDescription": "Denies the switch_campaign_system command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the toggle_objective command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-toggle-objective",
+          "markdownDescription": "Denies the toggle_objective command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the trash_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-trash-entity",
+          "markdownDescription": "Denies the trash_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the trash_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-trash-map",
+          "markdownDescription": "Denies the trash_map command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the undo_change command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-undo-change",
+          "markdownDescription": "Denies the undo_change command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the update_area command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-update-area",
+          "markdownDescription": "Denies the update_area command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the update_entity command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-update-entity",
+          "markdownDescription": "Denies the update_entity command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the update_event command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-update-event",
+          "markdownDescription": "Denies the update_event command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the update_map command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-update-map",
+          "markdownDescription": "Denies the update_map command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the update_pin command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-update-pin",
+          "markdownDescription": "Denies the update_pin command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the update_token command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-update-token",
+          "markdownDescription": "Denies the update_token command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the world_map_in_trash command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-world-map-in-trash",
+          "markdownDescription": "Denies the world_map_in_trash command without any pre-configured scope."
+        },
+        {
           "description": "Default core plugins set.\n#### This default permission set includes:\n\n- `core:path:default`\n- `core:event:default`\n- `core:window:default`\n- `core:webview:default`\n- `core:app:default`\n- `core:image:default`\n- `core:resources:default`\n- `core:menu:default`\n- `core:tray:default`",
           "type": "string",
           "const": "core:default",

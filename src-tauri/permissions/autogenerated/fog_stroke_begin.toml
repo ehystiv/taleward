@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fog-stroke-begin"
+description = "Enables the fog_stroke_begin command without any pre-configured scope."
+commands.allow = ["fog_stroke_begin"]
+
+[[permission]]
+identifier = "deny-fog-stroke-begin"
+description = "Denies the fog_stroke_begin command without any pre-configured scope."
+commands.deny = ["fog_stroke_begin"]

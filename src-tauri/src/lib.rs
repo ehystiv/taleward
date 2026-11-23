@@ -21,6 +21,10 @@ use commands::factions::{
     add_faction_members, create_faction_member, faction_members, faction_relations,
     remove_faction_member, set_faction_member_role, set_faction_relation,
 };
+use commands::fog::{
+    flush_all, flush_due, fog_cover_all, fog_mask, fog_rect, fog_reveal_all, fog_stroke_add,
+    fog_stroke_begin, fog_stroke_end,
+};
 use commands::folders::{create_folder, delete_folder, list_folders, move_folder, rename_folder};
 use commands::history::{redo_change, undo_change};
 use commands::map_items::{
@@ -30,6 +34,10 @@ use commands::map_items::{
 use commands::maps::{
     create_map, get_map, list_maps, map_panel, move_map, set_map_grid, set_map_viewport, trash_map,
     update_map, world_map_in_trash,
+};
+use commands::player::{
+    player_blank, player_fit, player_hide_image, player_send_view, player_show_image,
+    player_show_map, player_status, player_view, player_window_close, player_window_open,
 };
 use commands::quests::{
     complete_quest, create_sub_quest, quest_chain, quest_chains, set_quest_status, toggle_objective,
@@ -45,6 +53,9 @@ use domain::map::MapChange;
 use tauri::Manager;
 use tauri_specta::{collect_commands, Builder};
 
+/// How often the background thread looks for fog masks to save.
+const FOG_POLL: std::time::Duration = std::time::Duration::from_millis(250);
+
 /// Builds the specta builder holding every command exposed to the frontend.
 fn specta_builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new()
@@ -56,7 +67,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
         .commands(collect_commands![
             create_campaign::<tauri::Wry>,
             open_campaign::<tauri::Wry>,
-            close_campaign,
+            close_campaign::<tauri::Wry>,
             get_campaign,
             list_systems,
             get_system,
@@ -145,6 +156,23 @@ fn specta_builder() -> Builder<tauri::Wry> {
             end_encounter::<tauri::Wry>,
             get_battle_notes,
             set_battle_notes,
+            fog_stroke_begin,
+            fog_stroke_add::<tauri::Wry>,
+            fog_stroke_end,
+            fog_rect::<tauri::Wry>,
+            fog_cover_all::<tauri::Wry>,
+            fog_reveal_all::<tauri::Wry>,
+            fog_mask,
+            player_window_open::<tauri::Wry>,
+            player_window_close::<tauri::Wry>,
+            player_show_map::<tauri::Wry>,
+            player_send_view::<tauri::Wry>,
+            player_fit::<tauri::Wry>,
+            player_show_image::<tauri::Wry>,
+            player_hide_image::<tauri::Wry>,
+            player_blank::<tauri::Wry>,
+            player_status::<tauri::Wry>,
+            player_view,
             undo_change::<tauri::Wry>,
             redo_change::<tauri::Wry>
         ])
@@ -170,11 +198,22 @@ pub fn run() {
             let dir = app.path().app_data_dir()?.join("systems");
             std::fs::create_dir_all(&dir)?;
             app.manage(LibraryDir(dir));
+            // Debounced fog saving: masks that were quiet for a second are written to disk.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(FOG_POLL);
+                let _ = flush_due(&handle.state::<AppState>());
+            });
             Ok(())
         })
         .invoke_handler(builder.invoke_handler())
-        .run(tauri::generate_context!())
-        .expect("error while running Taleward");
+        .build(tauri::generate_context!())
+        .expect("error while building Taleward")
+        .run(|app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                let _ = flush_all(&app.state::<AppState>());
+            }
+        });
 }
 
 #[cfg(test)]

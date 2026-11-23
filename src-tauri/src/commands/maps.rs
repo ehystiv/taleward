@@ -1,6 +1,7 @@
 use crate::commands::assets::{ensure_tiles, tile_layout};
 use crate::commands::campaign::{with_open, AppState};
 use crate::commands::entities::{create_in as create_entity_in, fetch, invalid, live_typed};
+use crate::commands::player::forward;
 use crate::commands::trash::trash_in;
 use crate::db::entities::{self, EntityRow};
 use crate::db::{self, assets, folders, map_items, maps};
@@ -18,10 +19,14 @@ use tauri::{AppHandle, Emitter, Runtime, State};
 /// Name of the event that carries a `MapChange` to every window.
 pub const MAP_CHANGED: &str = "map://changed";
 
-/// Tells the windows about a committed change. A failed emit must not fail the write that
-/// already committed, so the error is dropped.
+/// Label of the GM window, the only one that receives unfiltered map changes.
+const GM_LABEL: &str = "main";
+
+/// Tells the GM window about a committed change and the Player Window what it may see of it.
+/// A failed emit must not fail the write that already committed, so the error is dropped.
 pub fn emit_change<R: Runtime>(app: &AppHandle<R>, change: MapChange) {
-    let _ = app.emit(MAP_CHANGED, change);
+    forward(app, &change);
+    let _ = app.emit_to(GM_LABEL, MAP_CHANGED, change);
 }
 
 fn not_found(id: &str) -> AppError {

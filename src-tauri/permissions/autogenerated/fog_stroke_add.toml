@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fog-stroke-add"
+description = "Enables the fog_stroke_add command without any pre-configured scope."
+commands.allow = ["fog_stroke_add"]
+
+[[permission]]
+identifier = "deny-fog-stroke-add"
+description = "Denies the fog_stroke_add command without any pre-configured scope."
+commands.deny = ["fog_stroke_add"]

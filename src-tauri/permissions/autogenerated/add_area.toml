@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-add-area"
+description = "Enables the add_area command without any pre-configured scope."
+commands.allow = ["add_area"]
+
+[[permission]]
+identifier = "deny-add-area"
+description = "Denies the add_area command without any pre-configured scope."
+commands.deny = ["add_area"]

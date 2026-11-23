@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-encounter"
+description = "Enables the get_encounter command without any pre-configured scope."
+commands.allow = ["get_encounter"]
+
+[[permission]]
+identifier = "deny-get-encounter"
+description = "Denies the get_encounter command without any pre-configured scope."
+commands.deny = ["get_encounter"]

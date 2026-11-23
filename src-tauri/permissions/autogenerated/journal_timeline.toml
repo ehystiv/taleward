@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-journal-timeline"
+description = "Enables the journal_timeline command without any pre-configured scope."
+commands.allow = ["journal_timeline"]
+
+[[permission]]
+identifier = "deny-journal-timeline"
+description = "Denies the journal_timeline command without any pre-configured scope."
+commands.deny = ["journal_timeline"]

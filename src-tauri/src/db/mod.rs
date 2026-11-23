@@ -3,6 +3,7 @@ pub mod campaign;
 pub mod encounters;
 pub mod entities;
 pub mod events;
+pub mod fog;
 pub mod folders;
 pub mod links;
 pub mod map_items;

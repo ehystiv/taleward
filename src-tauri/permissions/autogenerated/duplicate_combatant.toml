@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-duplicate-combatant"
+description = "Enables the duplicate_combatant command without any pre-configured scope."
+commands.allow = ["duplicate_combatant"]
+
+[[permission]]
+identifier = "deny-duplicate-combatant"
+description = "Denies the duplicate_combatant command without any pre-configured scope."
+commands.deny = ["duplicate_combatant"]

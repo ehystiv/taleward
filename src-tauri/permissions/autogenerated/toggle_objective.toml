@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-toggle-objective"
+description = "Enables the toggle_objective command without any pre-configured scope."
+commands.allow = ["toggle_objective"]
+
+[[permission]]
+identifier = "deny-toggle-objective"
+description = "Denies the toggle_objective command without any pre-configured scope."
+commands.deny = ["toggle_objective"]

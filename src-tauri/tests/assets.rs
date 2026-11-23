@@ -166,7 +166,7 @@ fn opening_a_campaign_allows_its_assets_in_the_asset_protocol() {
     .unwrap();
     let imported =
         import_images(app.state(), vec![picture(src.path(), "a.png", 10, 10, 1)]).unwrap();
-    close_campaign(app.state()).unwrap();
+    close_campaign(app.handle().clone(), app.state()).unwrap();
     let campaign_dir = parent.path().join("Saga").to_str().unwrap().to_string();
     open_campaign(app.handle().clone(), app.state(), campaign_dir).unwrap();
 

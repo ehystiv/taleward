@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-move-token"
+description = "Enables the move_token command without any pre-configured scope."
+commands.allow = ["move_token"]
+
+[[permission]]
+identifier = "deny-move-token"
+description = "Denies the move_token command without any pre-configured scope."
+commands.deny = ["move_token"]

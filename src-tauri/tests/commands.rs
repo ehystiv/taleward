@@ -53,7 +53,7 @@ use taleward_lib::domain::map::{
 use taleward_lib::domain::system::{GameSystem, SystemOrigin};
 use taleward_lib::error::AppError;
 use tauri::test::{mock_app, MockRuntime};
-use tauri::{App, Listener, Manager, State};
+use tauri::{App, Listener, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tempfile::TempDir;
 
 /// A mock app with managed `AppState` and `LibraryDir`, and a scratch folder.
@@ -124,7 +124,7 @@ fn campaign_wrappers_create_close_and_reopen(mock: Mock) {
 
     let created = mock.open();
     assert_eq!(get_campaign(mock.st()).unwrap().unwrap().id, created.id);
-    close_campaign(mock.st()).unwrap();
+    close_campaign(mock.app.handle().clone(), mock.st()).unwrap();
     assert!(get_campaign(mock.st()).unwrap().is_none());
     let reopened = open_campaign(mock.app.handle().clone(), mock.st(), mock.path("Saga")).unwrap();
 
@@ -340,11 +340,14 @@ fn asset_wrappers_import_and_list(mock: Mock) {
 
 // Maps and the map://changed event
 
-/// Collects the payloads of `map://changed`.
+/// Collects the payloads of `map://changed`, which only the GM window ("main") receives.
 fn watch(mock: &Mock) -> Arc<Mutex<Vec<MapChange>>> {
     let seen = Arc::new(Mutex::new(Vec::new()));
     let sink = Arc::clone(&seen);
-    mock.app.listen(MAP_CHANGED, move |event| {
+    let gm = WebviewWindowBuilder::new(&mock.app, "main", WebviewUrl::default())
+        .build()
+        .unwrap();
+    gm.listen(MAP_CHANGED, move |event| {
         sink.lock()
             .unwrap()
             .push(serde_json::from_str(event.payload()).unwrap());

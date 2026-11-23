@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-player-show-map"
+description = "Enables the player_show_map command without any pre-configured scope."
+commands.allow = ["player_show_map"]
+
+[[permission]]
+identifier = "deny-player-show-map"
+description = "Denies the player_show_map command without any pre-configured scope."
+commands.deny = ["player_show_map"]

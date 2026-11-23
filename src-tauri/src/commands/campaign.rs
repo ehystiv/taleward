@@ -1,3 +1,5 @@
+use crate::commands::fog::FogStore;
+use crate::commands::player::{close_window, PlayerState};
 use crate::commands::systems::{find, LibraryDir};
 use crate::db;
 use crate::domain::campaign::Campaign;
@@ -16,6 +18,8 @@ pub struct OpenCampaign {
     pub root: PathBuf,
     pub conn: Connection,
     pub undo: UndoStack,
+    pub fog: FogStore,
+    pub player: PlayerState,
 }
 
 impl OpenCampaign {
@@ -24,6 +28,8 @@ impl OpenCampaign {
             root,
             conn,
             undo: UndoStack::default(),
+            fog: FogStore::default(),
+            player: PlayerState::default(),
         }
     }
 
@@ -101,7 +107,7 @@ pub fn create(
     db::campaign::insert(&tx, &uuid::Uuid::now_v7().to_string(), name, &template_id)?;
     tx.commit()?;
     let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
-    *state.0.lock().map_err(poisoned)? = Some(OpenCampaign::new(root, conn));
+    install(state, Some(OpenCampaign::new(root, conn)))?;
     Ok(campaign)
 }
 
@@ -114,14 +120,21 @@ pub fn open(state: &AppState, dir: &str) -> Result<Campaign, AppError> {
     }
     let conn = db::open(&db_path)?;
     let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
-    *state.0.lock().map_err(poisoned)? = Some(OpenCampaign::new(root, conn));
+    install(state, Some(OpenCampaign::new(root, conn)))?;
     Ok(campaign)
 }
 
-/// Closes the open campaign, if any.
+/// Makes `next` the open campaign, saving the fog of the one it replaces.
+fn install(state: &AppState, next: Option<OpenCampaign>) -> Result<(), AppError> {
+    let mut guard = state.0.lock().map_err(poisoned)?;
+    let saved = guard.as_mut().map_or(Ok(()), OpenCampaign::flush_fog);
+    *guard = next;
+    saved
+}
+
+/// Closes the open campaign, if any, after saving its fog.
 pub fn close(state: &AppState) -> Result<(), AppError> {
-    *state.0.lock().map_err(poisoned)? = None;
-    Ok(())
+    install(state, None)
 }
 
 /// Lets the webview load the open campaign's images through the asset protocol.
@@ -164,7 +177,11 @@ pub fn open_campaign<R: Runtime>(
 /// Closes the open campaign.
 #[tauri::command]
 #[specta::specta]
-pub fn close_campaign(state: State<'_, AppState>) -> Result<(), AppError> {
+pub fn close_campaign<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_, AppState>,
+) -> Result<(), AppError> {
+    close_window(&app)?;
     close(&state)
 }
 

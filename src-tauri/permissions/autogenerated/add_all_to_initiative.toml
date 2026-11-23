@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-add-all-to-initiative"
+description = "Enables the add_all_to_initiative command without any pre-configured scope."
+commands.allow = ["add_all_to_initiative"]
+
+[[permission]]
+identifier = "deny-add-all-to-initiative"
+description = "Denies the add_all_to_initiative command without any pre-configured scope."
+commands.deny = ["add_all_to_initiative"]

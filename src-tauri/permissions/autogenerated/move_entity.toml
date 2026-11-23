@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-move-entity"
+description = "Enables the move_entity command without any pre-configured scope."
+commands.allow = ["move_entity"]
+
+[[permission]]
+identifier = "deny-move-entity"
+description = "Denies the move_entity command without any pre-configured scope."
+commands.deny = ["move_entity"]

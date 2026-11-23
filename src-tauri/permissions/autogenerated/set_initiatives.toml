@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-initiatives"
+description = "Enables the set_initiatives command without any pre-configured scope."
+commands.allow = ["set_initiatives"]
+
+[[permission]]
+identifier = "deny-set-initiatives"
+description = "Denies the set_initiatives command without any pre-configured scope."
+commands.deny = ["set_initiatives"]

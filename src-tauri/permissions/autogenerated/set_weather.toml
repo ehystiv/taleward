@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-weather"
+description = "Enables the set_weather command without any pre-configured scope."
+commands.allow = ["set_weather"]
+
+[[permission]]
+identifier = "deny-set-weather"
+description = "Denies the set_weather command without any pre-configured scope."
+commands.deny = ["set_weather"]

@@ -25,6 +25,7 @@ uuid = { version = "1", features = ["v7"] }
 thiserror = "2"
 image = "0.25"
 sha2 = "0.11"
+base64 = "0.23"
 zip = "9"
 
 [dev-dependencies]

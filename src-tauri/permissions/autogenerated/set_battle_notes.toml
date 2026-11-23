@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-battle-notes"
+description = "Enables the set_battle_notes command without any pre-configured scope."
+commands.allow = ["set_battle_notes"]
+
+[[permission]]
+identifier = "deny-set-battle-notes"
+description = "Denies the set_battle_notes command without any pre-configured scope."
+commands.deny = ["set_battle_notes"]

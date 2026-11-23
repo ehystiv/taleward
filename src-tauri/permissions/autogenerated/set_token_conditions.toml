@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-token-conditions"
+description = "Enables the set_token_conditions command without any pre-configured scope."
+commands.allow = ["set_token_conditions"]
+
+[[permission]]
+identifier = "deny-set-token-conditions"
+description = "Denies the set_token_conditions command without any pre-configured scope."
+commands.deny = ["set_token_conditions"]

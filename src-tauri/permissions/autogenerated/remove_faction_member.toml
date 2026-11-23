@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-remove-faction-member"
+description = "Enables the remove_faction_member command without any pre-configured scope."
+commands.allow = ["remove_faction_member"]
+
+[[permission]]
+identifier = "deny-remove-faction-member"
+description = "Denies the remove_faction_member command without any pre-configured scope."
+commands.deny = ["remove_faction_member"]

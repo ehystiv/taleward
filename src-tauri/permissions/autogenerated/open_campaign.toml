@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-campaign"
+description = "Enables the open_campaign command without any pre-configured scope."
+commands.allow = ["open_campaign"]
+
+[[permission]]
+identifier = "deny-open-campaign"
+description = "Denies the open_campaign command without any pre-configured scope."
+commands.deny = ["open_campaign"]

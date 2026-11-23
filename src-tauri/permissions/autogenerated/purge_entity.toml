@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-purge-entity"
+description = "Enables the purge_entity command without any pre-configured scope."
+commands.allow = ["purge_entity"]
+
+[[permission]]
+identifier = "deny-purge-entity"
+description = "Denies the purge_entity command without any pre-configured scope."
+commands.deny = ["purge_entity"]

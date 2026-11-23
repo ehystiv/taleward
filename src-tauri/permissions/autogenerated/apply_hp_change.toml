@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-apply-hp-change"
+description = "Enables the apply_hp_change command without any pre-configured scope."
+commands.allow = ["apply_hp_change"]
+
+[[permission]]
+identifier = "deny-apply-hp-change"
+description = "Denies the apply_hp_change command without any pre-configured scope."
+commands.deny = ["apply_hp_change"]

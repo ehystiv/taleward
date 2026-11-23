@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-player-show-image"
+description = "Enables the player_show_image command without any pre-configured scope."
+commands.allow = ["player_show_image"]
+
+[[permission]]
+identifier = "deny-player-show-image"
+description = "Denies the player_show_image command without any pre-configured scope."
+commands.deny = ["player_show_image"]

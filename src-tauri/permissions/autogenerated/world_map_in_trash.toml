@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-world-map-in-trash"
+description = "Enables the world_map_in_trash command without any pre-configured scope."
+commands.allow = ["world_map_in_trash"]
+
+[[permission]]
+identifier = "deny-world-map-in-trash"
+description = "Denies the world_map_in_trash command without any pre-configured scope."
+commands.deny = ["world_map_in_trash"]
