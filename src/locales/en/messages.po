@@ -216,7 +216,7 @@ msgstr "Add relation"
 msgid "Add to initiative"
 msgstr "Add to initiative"
 
-#: src/features/maps/AddUnitDialog.tsx:48
+#: src/features/maps/AddUnitDialog.tsx:50
 #: src/features/maps/MapToolbar.tsx:58
 msgid "Add unit"
 msgstr "Add unit"
@@ -227,8 +227,12 @@ msgstr "Add weekday"
 
 #. placeholder {0}: entity.name
 #: src/features/maps/MapScreen.tsx:128
-msgid "Added {0}"
-msgstr "Added {0}"
+#~ msgid "Added {0}"
+#~ msgstr "Added {0}"
+
+#: src/features/maps/AddUnitDialog.tsx:55
+msgid "Added {lastAdded}"
+msgstr "Added {lastAdded}"
 
 #: src/features/settings/CampaignSystemPanel.tsx:104
 msgid "Added, empty until filled"
@@ -258,7 +262,7 @@ msgstr "Alignment"
 
 #: src/components/section/CollectionDialog.tsx:122
 #: src/editor/MentionPopup.tsx:116
-#: src/features/maps/AddUnitDialog.tsx:65
+#: src/features/maps/AddUnitDialog.tsx:69
 #: src/features/trash/TrashPage.tsx:85
 msgid "All"
 msgstr "All"
@@ -397,7 +401,7 @@ msgstr "Box text"
 msgid "Box title"
 msgstr "Box title"
 
-#: src/features/maps/MapScreen.tsx:195
+#: src/features/maps/MapScreen.tsx:196
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
@@ -544,7 +548,7 @@ msgstr "Clear"
 msgid "Clear the initiative and the round counter. What about HP and conditions?"
 msgstr "Clear the initiative and the round counter. What about HP and conditions?"
 
-#: src/features/maps/AddUnitDialog.tsx:52
+#: src/features/maps/AddUnitDialog.tsx:55
 msgid "Click to place at the centre of the view"
 msgstr "Click to place at the centre of the view"
 
@@ -553,7 +557,7 @@ msgid "Click two opposite corners of one cell on the map."
 msgstr "Click two opposite corners of one cell on the map."
 
 #: src/components/Modal.tsx:54
-#: src/features/maps/AddUnitDialog.tsx:54
+#: src/features/maps/AddUnitDialog.tsx:58
 msgid "Close"
 msgstr "Close"
 
@@ -667,7 +671,7 @@ msgstr "Create campaign"
 msgid "Create map"
 msgstr "Create map"
 
-#: src/features/maps/AddUnitDialog.tsx:90
+#: src/features/maps/AddUnitDialog.tsx:94
 msgid "Create NPC"
 msgstr "Create NPC"
 
@@ -1131,7 +1135,7 @@ msgstr "Filter"
 msgid "Filter by type"
 msgstr "Filter by type"
 
-#: src/features/maps/MapScreen.tsx:282
+#: src/features/maps/MapScreen.tsx:283
 msgid "Fit map to screen"
 msgstr "Fit map to screen"
 
@@ -1390,12 +1394,12 @@ msgstr "item"
 
 #: src/editor/typeLabels.ts:10
 #: src/features/items/ItemSheet.tsx:26
-#: src/features/maps/AddUnitDialog.tsx:41
+#: src/features/maps/AddUnitDialog.tsx:43
 msgid "Item"
 msgstr "Item"
 
 #: src/app/sections.ts:92
-#: src/features/maps/AddUnitDialog.tsx:67
+#: src/features/maps/AddUnitDialog.tsx:71
 msgid "Items"
 msgstr "Items"
 
@@ -1553,7 +1557,7 @@ msgid "Map link"
 msgstr "Map link"
 
 #: src/app/sections.ts:127
-#: src/features/maps/MapScreen.tsx:198
+#: src/features/maps/MapScreen.tsx:199
 #: src/features/maps/MapsHome.tsx:123
 msgid "Map Mode"
 msgstr "Map Mode"
@@ -1856,7 +1860,7 @@ msgstr "No rarity"
 msgid "No relations yet."
 msgstr "No relations yet."
 
-#: src/features/maps/AddUnitDialog.tsx:93
+#: src/features/maps/AddUnitDialog.tsx:97
 msgid "No units found."
 msgstr "No units found."
 
@@ -1928,15 +1932,15 @@ msgstr "Now · {0}"
 
 #: src/editor/typeLabels.ts:8
 #: src/features/factions/MembersPanel.tsx:108
-#: src/features/maps/AddUnitDialog.tsx:41
-#: src/features/maps/AddUnitDialog.tsx:115
+#: src/features/maps/AddUnitDialog.tsx:43
+#: src/features/maps/AddUnitDialog.tsx:119
 #: src/features/npcs/NpcsPage.tsx:63
 msgid "NPC"
 msgstr "NPC"
 
 #: src/app/sections.ts:65
 #: src/features/factions/MemberPicker.tsx:111
-#: src/features/maps/AddUnitDialog.tsx:66
+#: src/features/maps/AddUnitDialog.tsx:70
 msgid "NPCs"
 msgstr "NPCs"
 
@@ -2397,7 +2401,7 @@ msgstr "Saved {0}"
 msgid "Scroll"
 msgstr "Scroll"
 
-#: src/features/maps/AddUnitDialog.tsx:81
+#: src/features/maps/AddUnitDialog.tsx:85
 #: src/features/maps/PinPopover.tsx:57
 #: src/features/search/SearchButton.tsx:18
 msgid "Search"
@@ -2442,7 +2446,7 @@ msgstr "Search names and descriptions across the campaign"
 msgid "Search NPCs"
 msgstr "Search NPCs"
 
-#: src/features/maps/AddUnitDialog.tsx:80
+#: src/features/maps/AddUnitDialog.tsx:84
 msgid "Search units"
 msgstr "Search units"
 
@@ -2733,7 +2737,7 @@ msgid "To pick up a field, press space or enter. Use the arrow keys to move it, 
 msgstr "To pick up a field, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 
 #: src/features/maps/combat/CombatantRow.tsx:35
-#: src/features/maps/MapScreen.tsx:326
+#: src/features/maps/MapScreen.tsx:327
 #: src/features/maps/TokenPopover.tsx:63
 msgid "Token"
 msgstr "Token"
@@ -2771,7 +2775,7 @@ msgstr "Treasure map"
 msgid "Tuesday"
 msgstr "Tuesday"
 
-#: src/features/maps/AddUnitDialog.tsx:62
+#: src/features/maps/AddUnitDialog.tsx:66
 #: src/features/settings/FieldsTable.tsx:85
 #: src/features/settings/FieldsTable.tsx:173
 msgid "Type"
@@ -2989,14 +2993,14 @@ msgstr "Your edits to this system have not been saved."
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 
-#: src/features/maps/MapScreen.tsx:260
+#: src/features/maps/MapScreen.tsx:261
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/features/maps/MapScreen.tsx:266
+#: src/features/maps/MapScreen.tsx:267
 msgid "Zoom in"
 msgstr "Zoom in"
 
-#: src/features/maps/MapScreen.tsx:274
+#: src/features/maps/MapScreen.tsx:275
 msgid "Zoom out"
 msgstr "Zoom out"

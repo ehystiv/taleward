@@ -177,6 +177,21 @@ describe('add unit', () => {
     expect(screen.getByRole('dialog', { name: 'Add unit' })).toBeInTheDocument();
   });
 
+  it('confirms the placed unit in the dialog and closes with a single Esc', async () => {
+    await renderMap({ entities: [goblin, keg] });
+    click('Add unit');
+    fireEvent.click(await screen.findByRole('button', { name: /Goblin/ }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Add unit' });
+    expect(await within(dialog).findByRole('status')).toHaveTextContent('Added Goblin');
+
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Add unit' })).not.toBeInTheDocument(),
+    );
+  });
+
   it.each([
     ['Items', 'Powder keg', 'Goblin'],
     ['NPCs', 'Goblin', 'Powder keg'],

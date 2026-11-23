@@ -18,6 +18,8 @@ type Filter = 'all' | 'npc' | 'item';
 interface AddUnitDialogProps {
   /** Puts a token of the entity on the map; the dialog stays open for more. */
   onPlace: (entity: { id: string; name: string }) => void;
+  /** Name of the unit placed last, confirmed in the footer. */
+  lastAdded: string | null;
   onClose: () => void;
 }
 
@@ -25,7 +27,7 @@ const tile =
   'flex flex-col gap-1 rounded-sm border border-border-subtle bg-surface p-2 text-left hover:border-gold';
 
 /** Picker of the NPCs and items to put on the map as tokens. */
-export function AddUnitDialog({ onPlace, onClose }: AddUnitDialogProps) {
+export function AddUnitDialog({ onPlace, lastAdded, onClose }: AddUnitDialogProps) {
   const { t } = useLingui();
   const npcs = useEntities('npc').data ?? [];
   const items = useEntities('item').data ?? [];
@@ -49,7 +51,9 @@ export function AddUnitDialog({ onPlace, onClose }: AddUnitDialogProps) {
         onClose={onClose}
         footer={
           <>
-            <span className={`${hint} flex-1`}>{t`Click to place at the centre of the view`}</span>
+            <span role="status" className={`${hint} flex-1`}>
+              {lastAdded ? t`Added ${lastAdded}` : t`Click to place at the centre of the view`}
+            </span>
             <button type="button" className={ghostButton} onClick={onClose}>
               {t`Close`}
             </button>

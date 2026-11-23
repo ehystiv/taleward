@@ -3,7 +3,6 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronRight, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { iconButton } from '../../components/styles';
-import { toast } from '../../components/toast-store';
 import {
   useAddArea,
   useAddPin,
@@ -62,6 +61,8 @@ function MapView({ detail }: { detail: MapDetail }) {
   const notes = useRef<HTMLTextAreaElement>(null);
   const [tool, setTool] = useState<MapTool>('select');
   const [unitOpen, setUnitOpen] = useState(false);
+  // Shown inside the Add unit dialog: a toast would take the first Esc away from the dialog.
+  const [lastAdded, setLastAdded] = useState<string | null>(null);
   // The object whose popover is open, and the right-click menu.
   const [editing, setEditing] = useState<MapTarget | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
@@ -125,7 +126,7 @@ function MapView({ detail }: { detail: MapDetail }) {
         alignment: 'neutral',
         hidden: false,
       },
-      { onSuccess: () => toast.info(t`Added ${entity.name}`) },
+      { onSuccess: () => setLastAdded(entity.name) },
     );
   }
 
@@ -338,7 +339,16 @@ function MapView({ detail }: { detail: MapDetail }) {
               />
             </ConditionsPicker>
           )}
-          {unitOpen && <AddUnitDialog onPlace={placeUnit} onClose={() => setUnitOpen(false)} />}
+          {unitOpen && (
+            <AddUnitDialog
+              onPlace={placeUnit}
+              lastAdded={lastAdded}
+              onClose={() => {
+                setUnitOpen(false);
+                setLastAdded(null);
+              }}
+            />
+          )}
           <MapPanel mapId={mapId} collapsed={panelCollapsed} onToggle={togglePanel} />
           {isCombat && <BattleNotes mapId={mapId} textareaRef={notes} />}
         </div>
