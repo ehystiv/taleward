@@ -12,6 +12,9 @@ const dialogButton = (text: string) =>
   $(`//*[@role="dialog"]//button[normalize-space()="${text}"]`);
 const dialog = () => $('//*[@role="dialog"]');
 const clock = () => byLabel('Change date, time and weather');
+// WebKitGTK reads this button's text as empty, so match the date span by its own text.
+const clockShows = (text: string) =>
+  $(`//button[@aria-label="Change date, time and weather"]/span[normalize-space()="${text}"]`);
 
 interface Moment {
   day: number;
@@ -68,13 +71,13 @@ describe('time and timeline', () => {
     await fillDate('time', { day: 31, month: 1, year: 1, hour: 23 });
     await dialogButton('Save').click();
     await expect(dialog()).not.toBeExisting();
-    await expect(clock()).toHaveText('Wednesday, 31 January 1, 23:00');
+    await expect(clockShows('Wednesday, 31 January 1, 23:00')).toBeDisplayed();
 
     await byLabel('Advance 1 hour').click();
-    await expect(clock()).toHaveText('Thursday, 1 February 1, 00:00');
+    await expect(clockShows('Thursday, 1 February 1, 00:00')).toBeDisplayed();
 
     await byLabel('Advance 1 day').click();
-    await expect(clock()).toHaveText('Friday, 2 February 1, 00:00');
+    await expect(clockShows('Friday, 2 February 1, 00:00')).toBeDisplayed();
   });
 
   it('sorts the timeline by in-game date around the now line', async () => {
