@@ -175,3 +175,26 @@ fn opening_a_campaign_allows_its_assets_in_the_asset_protocol() {
         .is_allowed(&imported[0].asset.thumb256));
     assert_eq!(list_assets(app.state(), AssetFilter::All).unwrap().len(), 1);
 }
+
+#[rstest]
+fn import_keeps_the_original_file_name(world: World) {
+    let src = tempfile::tempdir().unwrap();
+
+    let asset = import_one(&world, picture(src.path(), "cave map.png", 20, 20, 4)).asset;
+
+    assert_eq!(asset.name, "cave map.png");
+    assert!(asset.file_name.starts_with("assets/"));
+}
+
+#[rstest]
+fn reimporting_keeps_the_first_name(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let first = picture(src.path(), "first.png", 20, 20, 5);
+    let copy = src.path().join("second.png");
+    fs::copy(&first, &copy).unwrap();
+
+    import_one(&world, first);
+    let again = import_one(&world, copy.to_str().unwrap().into());
+
+    assert_eq!(again.asset.name, "first.png");
+}

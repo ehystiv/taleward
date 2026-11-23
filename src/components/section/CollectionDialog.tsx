@@ -32,7 +32,7 @@ export function CollectionDialog({ selectedId, onUse, onClose }: CollectionDialo
   const unused = assets.filter((a) => a.usedBy === 0);
   const needle = query.trim().toLowerCase();
   const shown = (unusedOnly ? unused : assets)
-    .filter((a) => a.fileName.toLowerCase().includes(needle))
+    .filter((a) => a.name.toLowerCase().includes(needle))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const picked = assets.find((a) => a.id === pickedId);
 
@@ -68,7 +68,7 @@ export function CollectionDialog({ selectedId, onUse, onClose }: CollectionDialo
           <div className="mr-auto flex min-w-0 flex-col text-sm" aria-live="polite">
             {picked ? (
               <>
-                <span className="truncate font-num">{picked.fileName}</span>
+                <span className="truncate font-num">{picked.name}</span>
                 <span className="flex flex-wrap gap-x-3 font-num text-text-muted">
                   <span>{formatSize(picked.sizeBytes)}</span>
                   {picked.width && picked.height && (
@@ -143,7 +143,7 @@ export function CollectionDialog({ selectedId, onUse, onClose }: CollectionDialo
                 <button
                   type="button"
                   aria-pressed={a.id === pickedId}
-                  aria-label={a.fileName}
+                  aria-label={a.name}
                   onClick={() => setPickedId(a.id)}
                   className={`relative flex w-full flex-col gap-1 rounded-sm border p-1.5 text-left ${
                     a.id === pickedId
@@ -162,7 +162,7 @@ export function CollectionDialog({ selectedId, onUse, onClose }: CollectionDialo
                       {t`used by ${a.usedBy}`}
                     </span>
                   )}
-                  <span className="truncate font-num text-xs">{a.fileName}</span>
+                  <span className="truncate font-num text-xs">{a.name}</span>
                   <span className="font-num text-xs text-text-muted">
                     {a.width && a.height ? `${a.width}×${a.height}` : ''}
                   </span>

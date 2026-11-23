@@ -10,13 +10,13 @@ vi.mock('@tauri-apps/plugin-dialog');
 
 const lantern = assetBuilder({
   id: 'a1',
-  fileName: 'lantern.png',
+  name: 'lantern.png',
   usedBy: 2,
   createdAt: '2026-02-01T00:00:00Z',
 });
 const harbor = assetBuilder({
   id: 'a2',
-  fileName: 'harbor.jpg',
+  name: 'harbor.jpg',
   createdAt: '2026-03-01T00:00:00Z',
 });
 

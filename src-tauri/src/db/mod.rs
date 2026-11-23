@@ -21,6 +21,9 @@ pub static MIGRATIONS: LazyLock<Migrations<'static>> = LazyLock::new(|| {
         M::up(include_str!("../../migrations/0001_init.sql")),
         M::up(include_str!("../../migrations/0002_stat_template_meta.sql")),
         M::up(include_str!("../../migrations/0003_map_pin_links.sql")),
+        M::up(include_str!(
+            "../../migrations/0004_asset_original_name.sql"
+        )),
     ])
 });
 
@@ -106,6 +109,15 @@ mod tests {
     fn check_constraints_reject_invalid_values(conn: Connection, #[case] sql: &str) {
         exec(&conn, NPC).unwrap();
         assert!(exec(&conn, sql).is_err());
+    }
+
+    #[rstest]
+    fn assets_without_an_original_name_are_still_valid(conn: Connection) {
+        exec(&conn, "INSERT INTO assets (id, sha256, file_name, mime, created_at) VALUES ('i','h','f','image/png','n')").unwrap();
+        let name: Option<String> = conn
+            .query_row("SELECT original_name FROM assets", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(name, None);
     }
 
     #[rstest]

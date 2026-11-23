@@ -158,7 +158,7 @@ describe('map home', () => {
 });
 
 describe('new map dialog', () => {
-  const image = assetBuilder({ id: 'a1', fileName: 'cave.png', width: 4200, height: 3000 });
+  const image = assetBuilder({ id: 'a1', name: 'cave.png', width: 4200, height: 3000 });
 
   it('creates a map with a new place and opens it', async () => {
     const { router } = await renderHome({ assets: [image] });

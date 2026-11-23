@@ -38,6 +38,9 @@ fn to_asset(root: &Path, row: AssetRow) -> Asset {
         path: text(path),
         id: row.id,
         sha256: row.sha256,
+        name: row
+            .original_name
+            .unwrap_or_else(|| row.file_name.trim_start_matches("assets/").to_owned()),
         file_name: row.file_name,
         mime: row.mime,
         width: row.width,
@@ -155,6 +158,7 @@ fn store(
         id: db::new_id(),
         sha256: sha256.into(),
         file_name,
+        original_name: source.file_name().map(|n| n.to_string_lossy().into_owned()),
         mime: mime.into(),
         width: Some(width),
         height: Some(height),
@@ -245,4 +249,26 @@ pub fn list_assets(
     filter: AssetFilter,
 ) -> Result<Vec<Asset>, AppError> {
     list(&state, filter)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn assets_without_an_original_name_show_their_storage_name() {
+        let row = AssetRow {
+            id: "i".into(),
+            sha256: "abc".into(),
+            file_name: "assets/abc.png".into(),
+            original_name: None,
+            mime: "image/png".into(),
+            width: None,
+            height: None,
+            created_at: "n".into(),
+            used_by: 0,
+        };
+
+        assert_eq!(to_asset(Path::new("/c"), row).name, "abc.png");
+    }
 }

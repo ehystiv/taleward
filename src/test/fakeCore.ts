@@ -305,7 +305,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
       const reused = core.knownPaths.has(path);
       const asset =
         core.assets.find((a) => a.path === path) ??
-        assetBuilder({ id: `asset-${path}`, fileName: path.split('/').pop()!, path });
+        assetBuilder({ id: `asset-${path}`, name: path.split('/').pop()!, path });
       if (!core.assets.includes(asset)) core.assets.push(asset);
       return { asset, reused };
     });

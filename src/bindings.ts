@@ -220,7 +220,10 @@ export type AssetFilter = "All" | "Unused";
 export type Asset_Deserialize = {
 	id: string,
 	sha256: string,
+	/**  Storage path inside the campaign. */
 	fileName: string,
+	/**  Name to show: the imported file's own name, or the storage name for older assets. */
+	name: string,
 	mime: string,
 	width?: number | null,
 	height?: number | null,
@@ -237,7 +240,10 @@ export type Asset_Deserialize = {
 export type Asset_Serialize = {
 	id: string,
 	sha256: string,
+	/**  Storage path inside the campaign. */
 	fileName: string,
+	/**  Name to show: the imported file's own name, or the storage name for older assets. */
+	name: string,
 	mime: string,
 	width: number | null,
 	height: number | null,

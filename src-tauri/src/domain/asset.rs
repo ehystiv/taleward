@@ -7,7 +7,10 @@ use specta::Type;
 pub struct Asset {
     pub id: String,
     pub sha256: String,
+    /// Storage path inside the campaign.
     pub file_name: String,
+    /// Name to show: the imported file's own name, or the storage name for older assets.
+    pub name: String,
     pub mime: String,
     pub width: Option<u32>,
     pub height: Option<u32>,

@@ -6,6 +6,8 @@ pub struct AssetRow {
     pub id: String,
     pub sha256: String,
     pub file_name: String,
+    /// Name of the imported file; `None` for assets imported before it was kept.
+    pub original_name: Option<String>,
     pub mime: String,
     pub width: Option<u32>,
     pub height: Option<u32>,
@@ -14,7 +16,7 @@ pub struct AssetRow {
 }
 
 const SELECT: &str = "SELECT a.id, a.sha256, a.file_name, a.mime, a.width, a.height, a.created_at,
-    (SELECT count(*) FROM entities e WHERE e.image_asset_id = a.id AND e.deleted_at IS NULL)
+    a.original_name, (SELECT count(*) FROM entities e WHERE e.image_asset_id = a.id AND e.deleted_at IS NULL)
     FROM assets a";
 
 fn map(r: &rusqlite::Row) -> rusqlite::Result<AssetRow> {
@@ -26,7 +28,8 @@ fn map(r: &rusqlite::Row) -> rusqlite::Result<AssetRow> {
         width: r.get(4)?,
         height: r.get(5)?,
         created_at: r.get(6)?,
-        used_by: r.get(7)?,
+        original_name: r.get(7)?,
+        used_by: r.get(8)?,
     })
 }
 
@@ -67,8 +70,8 @@ pub fn list(conn: &Connection, unused_only: bool) -> Result<Vec<AssetRow>, AppEr
 /// Inserts a new Collection asset.
 pub fn insert(conn: &Connection, row: &AssetRow) -> Result<(), AppError> {
     conn.execute(
-        "INSERT INTO assets (id, sha256, file_name, mime, width, height, in_collection, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7)",
+        "INSERT INTO assets (id, sha256, file_name, mime, width, height, in_collection, created_at, original_name)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7, ?8)",
         params![
             row.id,
             row.sha256,
@@ -76,7 +79,8 @@ pub fn insert(conn: &Connection, row: &AssetRow) -> Result<(), AppError> {
             row.mime,
             row.width,
             row.height,
-            row.created_at
+            row.created_at,
+            row.original_name
         ],
     )?;
     Ok(())

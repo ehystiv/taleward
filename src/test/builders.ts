@@ -55,7 +55,8 @@ export function assetBuilder(overrides: Partial<Asset_Serialize> = {}): Asset_Se
   return {
     id,
     sha256: `${id}`.padEnd(64, '0'),
-    fileName: `${id}.png`,
+    fileName: `assets/${id}.png`,
+    name: `${id}.png`,
     mime: 'image/png',
     width: 768,
     height: 1024,
