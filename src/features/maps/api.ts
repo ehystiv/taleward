@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import {
   commands,
   type AreaInput_Deserialize,
+  type FogMode,
+  type FogRect,
   type Grid,
   type MapChange,
   type MapInput,
@@ -12,6 +14,7 @@ import {
   type TokenInput_Deserialize,
 } from '../../bindings';
 import { useCoreMutation } from '../entities/api';
+import { publishFog } from './canvas/fogBus';
 import { applyMapChange } from './canvas/mapDetail';
 import type { MapDetail } from './canvas/types';
 
@@ -31,6 +34,15 @@ export const worldMapInTrashQuery = queryOptions({
 
 export const mapPanelQuery = (id: string) =>
   queryOptions({ queryKey: ['map', id, 'panel'], queryFn: () => commands.mapPanel(id) });
+
+/** The whole fog mask; dropped with the map and refetched after undo and redo. */
+export const fogMaskQuery = (mapId: string) =>
+  queryOptions({
+    queryKey: ['fog', mapId],
+    queryFn: () => commands.fogMask(mapId),
+    staleTime: Infinity,
+    gcTime: 0,
+  });
 
 export const useMaps = () => useQuery(mapsQuery);
 export const useMap = (id: string) => useQuery(mapQuery(id));
@@ -95,6 +107,23 @@ export const useUpdateArea = () =>
   );
 export const useRemoveArea = () => useCoreMutation((id: string) => commands.removeArea(id), []);
 
+export const useFogRect = (mapId: string) =>
+  useCoreMutation((rect: FogRect) => commands.fogRect(mapId, rect), []);
+
+export const useFogFill = (mapId: string) =>
+  useCoreMutation(
+    (mode: FogMode) =>
+      mode === 'cover' ? commands.fogCoverAll(mapId) : commands.fogRevealAll(mapId),
+    [],
+  );
+
+/** The core side of a brush stroke; the scene paints it locally while these calls catch up. */
+export const fogStrokeSink = (mapId: string) => ({
+  begin: (mode: FogMode) => commands.fogStrokeBegin(mapId, mode),
+  add: commands.fogStrokeAdd,
+  end: commands.fogStrokeEnd,
+});
+
 /** Keeps the map queries in step with the core's `map://changed` events. */
 export function useMapChanges() {
   const queryClient = useQueryClient();
@@ -105,6 +134,10 @@ export function useMapChanges() {
         void invalidate(['maps']);
         void invalidate(['map']);
         void invalidate(['encounter']);
+        void invalidate(['fog']);
+      } else if (payload.kind === 'FogChanged') {
+        publishFog(payload.data);
+        if (payload.data.op.kind === 'Reset') void invalidate(['fog', payload.data.mapId]);
       } else if (payload.kind === 'MapUpdated' || payload.kind === 'MapRemoved') {
         const id = payload.kind === 'MapUpdated' ? payload.data.id : payload.data.mapId;
         void invalidate(['maps']);

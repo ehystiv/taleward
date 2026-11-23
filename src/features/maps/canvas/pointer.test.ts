@@ -33,6 +33,11 @@ function setup(
     sketch: vi.fn(),
     drawn: vi.fn(),
     resized: vi.fn(),
+    fogStart: vi.fn(),
+    fogMove: vi.fn(),
+    fogEnd: vi.fn(),
+    hover: vi.fn(),
+    fogRect: vi.fn(),
   } satisfies PointerApi;
   const detach = attachPointer(host, api);
   return { host, api, detach };
@@ -204,5 +209,61 @@ describe('attachPointer', () => {
     expect(api.resized).toHaveBeenCalledWith('a1', { x: 0, y: 0, w: 140, h: 120 });
     expect(api.drawn).not.toHaveBeenCalled();
     expect(api.drop).not.toHaveBeenCalled();
+  });
+
+  describe('fog tools', () => {
+    it('paints from the press to the release without panning the map', () => {
+      const { host, api } = setup(null, 'fog-brush');
+
+      fire(host, 'pointerdown', 10, 10);
+      fire(window, 'pointermove', 11, 10);
+      fire(window, 'pointermove', 30, 40);
+      fire(window, 'pointerup', 30, 40);
+
+      expect(api.setPanEnabled).toHaveBeenNthCalledWith(1, false);
+      expect(api.fogStart).toHaveBeenCalledWith({ x: 10, y: 10 });
+      expect(api.fogMove).toHaveBeenNthCalledWith(1, { x: 11, y: 10 });
+      expect(api.fogMove).toHaveBeenNthCalledWith(2, { x: 30, y: 40 });
+      expect(api.fogEnd).toHaveBeenCalledTimes(1);
+      expect(api.background).not.toHaveBeenCalled();
+    });
+
+    it('ends the stroke when the pointer is cancelled', () => {
+      const { host, api } = setup(null, 'fog-brush');
+
+      fire(host, 'pointerdown', 10, 10);
+      fire(window, 'pointercancel', 10, 10);
+
+      expect(api.fogEnd).toHaveBeenCalledTimes(1);
+    });
+
+    it('follows the pointer with the brush cursor and hides it on leave', () => {
+      const { host, api } = setup(null, 'fog-brush');
+
+      fire(host, 'pointermove', 7, 8);
+      fire(host, 'pointerleave', 7, 8);
+
+      expect(api.hover).toHaveBeenNthCalledWith(1, { x: 7, y: 8 });
+      expect(api.hover).toHaveBeenNthCalledWith(2, null);
+    });
+
+    it('shows no brush cursor for other tools', () => {
+      const { host, api } = setup(null, 'select');
+
+      fire(host, 'pointermove', 7, 8);
+
+      expect(api.hover).not.toHaveBeenCalled();
+    });
+
+    it('reports the dragged rectangle as fog, not as a text area', () => {
+      const { host, api } = setup(null, 'fog-rect');
+
+      fire(host, 'pointerdown', 50, 60);
+      fire(window, 'pointermove', 120, 100);
+      fire(window, 'pointerup', 120, 100);
+
+      expect(api.fogRect).toHaveBeenCalledWith({ x: 50, y: 60, w: 70, h: 40 });
+      expect(api.drawn).not.toHaveBeenCalled();
+    });
   });
 });

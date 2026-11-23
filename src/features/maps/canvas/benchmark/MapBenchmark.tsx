@@ -38,6 +38,12 @@ export default function MapBenchmark() {
         onMove() {},
         onDragOut() {},
         onCameraChange() {},
+        fog: {
+          begin: () => Promise.resolve(''),
+          add: () => Promise.resolve(),
+          end: () => Promise.resolve(),
+          rect() {},
+        },
       },
     }).then((created) => {
       if (cancelled) created.destroy();

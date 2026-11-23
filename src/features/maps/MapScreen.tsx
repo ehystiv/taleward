@@ -7,6 +7,7 @@ import {
   useAddArea,
   useAddPin,
   useAddToken,
+  useFogFill,
   useMap,
   useMapChanges,
   useRemoveArea,
@@ -27,7 +28,7 @@ import { ConditionsPicker } from './combat/ConditionsPicker';
 import { InitiativePanel } from './combat/InitiativePanel';
 import { cellCenter, gridSpec } from './canvas/grid';
 import { MapCanvas, type MapCanvasHandle } from './canvas/MapCanvas';
-import type { Box, MapDetail, MapTarget, MapTool, WorldPoint } from './canvas/types';
+import type { Box, FogBrush, MapDetail, MapTarget, MapTool, WorldPoint } from './canvas/types';
 import { LinkPopover } from './LinkPopover';
 import { MapPanel } from './MapPanel';
 import { MapToolbar } from './MapToolbar';
@@ -60,6 +61,7 @@ function MapView({ detail }: { detail: MapDetail }) {
   const frame = useRef<HTMLDivElement>(null);
   const notes = useRef<HTMLTextAreaElement>(null);
   const [tool, setTool] = useState<MapTool>('select');
+  const [fog, setFog] = useState<FogBrush>({ mode: 'reveal', radius: 80 });
   const [unitOpen, setUnitOpen] = useState(false);
   // Shown inside the Add unit dialog: a toast would take the first Esc away from the dialog.
   const [lastAdded, setLastAdded] = useState<string | null>(null);
@@ -80,6 +82,7 @@ function MapView({ detail }: { detail: MapDetail }) {
   const addToInitiative = useAddToInitiative(mapId);
   const removeFromInitiative = useRemoveFromInitiative();
   const setConditions = useSetTokenConditions();
+  const fillFog = useFogFill(mapId);
   const grid = useGridEditor(detail, setTool);
   const activeTokenId = useEncounter(mapId).data?.activeTokenId ?? null;
   const systemConditions = useCampaignSystem().data?.conditions;
@@ -231,6 +234,7 @@ function MapView({ detail }: { detail: MapDetail }) {
                   addToInitiative.mutate([target.id]);
               }}
               tool={tool}
+              fogBrush={fog}
               onSelect={(target) => setEditing(target)}
               onContextMenu={(target, at) => setMenu({ target, at })}
               onBackgroundClick={onBackgroundClick}
@@ -252,6 +256,9 @@ function MapView({ detail }: { detail: MapDetail }) {
               tool={tool}
               onTool={chooseTool}
               grid={grid}
+              fog={fog}
+              onFog={setFog}
+              onFogFill={(mode) => fillFog.mutate(mode)}
               unitOpen={unitOpen}
               onAddUnit={() => setUnitOpen(true)}
               onBattleNotes={isCombat ? () => notes.current?.focus() : undefined}

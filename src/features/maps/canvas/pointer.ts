@@ -28,6 +28,13 @@ export type PointerApi = {
   sketch(rect: Box | null): void;
   drawn(rect: Box): void;
   resized(areaId: string, rect: Box): void;
+  /** Fog brush: a stroke starts, grows and ends; `hover` moves the brush cursor (null hides it). */
+  fogStart(p: WorldPoint): void;
+  fogMove(p: WorldPoint): void;
+  fogEnd(): void;
+  hover(p: WorldPoint | null): void;
+  /** Fog rectangle released. */
+  fogRect(rect: Box): void;
 };
 
 type Press = {
@@ -39,6 +46,8 @@ type Press = {
   moved: boolean;
   /** Set while drawing (`areaId` null) or resizing an area: the fixed corner. */
   rect: { from: WorldPoint; areaId: string | null } | null;
+  /** A fog brush stroke is being painted. */
+  brush: boolean;
 };
 
 /**
@@ -56,6 +65,7 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
 
   const onMove = (e: PointerEvent) => {
     if (!press) return;
+    if (press.brush) return api.fogMove(api.toWorld(e.clientX, e.clientY));
     if (!press.moved && Math.hypot(e.clientX - press.startX, e.clientY - press.startY) < CLICK_SLOP)
       return;
     press.moved = true;
@@ -70,6 +80,7 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onUp);
     api.setPanEnabled(true);
+    if (current?.brush) return api.fogEnd();
     if (!current || e.type === 'pointercancel') return;
     if (current.rect) api.sketch(null);
     if (current.moved) {
@@ -84,6 +95,7 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
       if (current.rect) {
         const rect = rectBetween(current.rect.from, api.toWorld(e.clientX, e.clientY));
         if (current.rect.areaId) api.resized(current.rect.areaId, rect);
+        else if (api.tool() === 'fog-rect') api.fogRect(rect);
         else api.drawn(rect);
       }
     } else if (current.target) {
@@ -116,7 +128,7 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
     const drag = target !== null && target.kind !== 'area';
     const rect = grip
       ? { from: grip.anchor, areaId: grip.areaId }
-      : tool === 'area'
+      : tool === 'area' || tool === 'fog-rect'
         ? { from: world, areaId: null }
         : null;
     press = {
@@ -127,8 +139,10 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
       offset: origin ? { x: origin.x - world.x, y: origin.y - world.y } : { x: 0, y: 0 },
       moved: false,
       rect,
+      brush: tool === 'fog-brush',
     };
-    if (drag || rect) api.setPanEnabled(false);
+    if (press.brush) api.fogStart(world);
+    if (drag || rect || press.brush) api.setPanEnabled(false);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
@@ -140,10 +154,18 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
     if (target) api.context(target, { x: e.clientX, y: e.clientY });
   };
 
+  const onHover = (e: PointerEvent) =>
+    api.tool() === 'fog-brush' && api.hover(api.toWorld(e.clientX, e.clientY));
+  const onLeave = () => api.hover(null);
+
   host.addEventListener('pointerdown', onDown, true);
+  host.addEventListener('pointermove', onHover);
+  host.addEventListener('pointerleave', onLeave);
   host.addEventListener('contextmenu', onContext);
   return () => {
     host.removeEventListener('pointerdown', onDown, true);
+    host.removeEventListener('pointermove', onHover);
+    host.removeEventListener('pointerleave', onLeave);
     host.removeEventListener('contextmenu', onContext);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);

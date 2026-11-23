@@ -9,16 +9,23 @@
 // it snaps back and no move is saved).
 // Token and pin drops call moveToken / movePin (a failed move puts the sprite back), and the camera
 // is saved per map ~500 ms after it stops moving.
+// Fog: `fogBrush` ({ mode, radius }) drives the 'fog-brush' and 'fog-rect' tools. The mask is
+// fetched once and painted into a canvas; ops from the core (fogBus) are painted in place, and
+// strokes are painted locally at once and sent to the core in per-frame batches.
 // Ref handle (MapCanvasHandle): centerOn, fit, zoomBy, select, screenToWorld, worldToScreen (client coordinates).
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { thumbUrl, useAssets } from '../../entities/assets';
+import { fogMaskQuery, fogStrokeSink, useFogRect } from '../api';
+import { subscribeFog } from './fogBus';
 import { saveViewport, useMoveObject } from './mapDetail';
 import type {
   CameraState,
   MapDetail,
   MapSceneApi,
   Box,
+  FogBrush,
   MapTarget,
   MapTool,
   SceneCallbacks,
@@ -27,6 +34,7 @@ import type {
 
 const SAVE_DELAY_MS = 500;
 const NO_COLORS: ReadonlyMap<string, string> = new Map();
+const DEFAULT_BRUSH: FogBrush = { mode: 'reveal', radius: 80 };
 
 export type MapCanvasHandle = {
   centerOn(x: number, y: number): void;
@@ -62,6 +70,7 @@ export type MapCanvasProps = {
   onAreaResize(id: string, rect: Box): void;
   activeTokenId?: string | null;
   conditionColors?: ReadonlyMap<string, string>;
+  fogBrush?: FogBrush;
   onDragOut?(target: MapTarget, clientPoint: { x: number; y: number }): void;
   ref?: Ref<MapCanvasHandle>;
   /** Replaces the PixiJS scene in tests. */
@@ -79,6 +88,7 @@ export function MapCanvas({
   onAreaResize,
   activeTokenId = null,
   conditionColors = NO_COLORS,
+  fogBrush = DEFAULT_BRUSH,
   onDragOut,
   ref,
   createScene = loadScene,
@@ -92,6 +102,8 @@ export function MapCanvas({
     [assets.data],
   );
   const move = useMoveObject(detail.map.id);
+  const fogRect = useFogRect(detail.map.id);
+  const fogMask = useQuery(fogMaskQuery(detail.map.id)).data;
   const handlers = {
     onSelect,
     onContextMenu,
@@ -103,9 +115,31 @@ export function MapCanvas({
   };
 
   // The scene is created once per map; it reads the latest props through this ref.
-  const latest = useRef({ detail, images, tool, move, handlers, activeTokenId, conditionColors });
+  const latest = useRef({
+    detail,
+    images,
+    tool,
+    move,
+    handlers,
+    activeTokenId,
+    conditionColors,
+    fogBrush,
+    fogMask,
+    fogRect,
+  });
   useEffect(() => {
-    latest.current = { detail, images, tool, move, handlers, activeTokenId, conditionColors };
+    latest.current = {
+      detail,
+      images,
+      tool,
+      move,
+      handlers,
+      activeTokenId,
+      conditionColors,
+      fogBrush,
+      fogMask,
+      fogRect,
+    };
   });
 
   const mapId = detail.map.id;
@@ -136,6 +170,10 @@ export function MapCanvas({
           { target, point },
           { onError: () => scene?.setDetail(latest.current.detail, latest.current.images) },
         ),
+      fog: {
+        ...fogStrokeSink(mapId),
+        rect: (rect, mode) => latest.current.fogRect.mutate({ rect, mode }),
+      },
       onCameraChange: (camera) => {
         if (pending) clearTimeout(pending.timer);
         pending = { camera, timer: setTimeout(flush, SAVE_DELAY_MS) };
@@ -153,6 +191,8 @@ export function MapCanvas({
         created.setTool(latest.current.tool);
         created.setConditionColors(latest.current.conditionColors);
         created.setActiveToken(latest.current.activeTokenId);
+        created.setFogBrush(latest.current.fogBrush);
+        if (latest.current.fogMask) created.setFogMask(latest.current.fogMask);
       })
       .catch(() => {});
     return () => {
@@ -167,6 +207,11 @@ export function MapCanvas({
   useEffect(() => sceneRef.current?.setTool(tool), [tool]);
   useEffect(() => sceneRef.current?.setConditionColors(conditionColors), [conditionColors]);
   useEffect(() => sceneRef.current?.setActiveToken(activeTokenId), [activeTokenId]);
+  useEffect(() => sceneRef.current?.setFogBrush(fogBrush), [fogBrush]);
+  useEffect(() => {
+    if (fogMask) sceneRef.current?.setFogMask(fogMask);
+  }, [fogMask]);
+  useEffect(() => subscribeFog(mapId, (op) => sceneRef.current?.applyFog(op)), [mapId]);
 
   useImperativeHandle(
     ref,
