@@ -182,6 +182,7 @@ Click priority: pins, tokens and map links win over text areas.
 - Second window (fullscreen on another monitor if available).
 - Shows the active map with fog applied, without hidden pins/tokens and without notes.
 - Can show a fullscreen image (NPC portrait, illustration, item) on GM command.
+- Players see the map the GM shows (camera fits the map; the GM can send their view once), visible tokens with conditions and the turn marker, visible pins and links (icon, color, label), grid and opaque fog; never hidden objects, text areas, descriptions, HP or notes.
 - Synced in real time from the core (see §6.3).
 
 Map Mode AC:
@@ -469,6 +470,7 @@ Every write command in the core pushes its inverse onto an in-memory stack (at l
 - Active map state (tokens, fog, visible pins, shown image) lives in the core.
 - Every change emits a `map://changed` event with a delta; both windows update from it. The payload type is `MapChange`; undo and redo emit `Reloaded`.
 - Fog travels as rectangles/strokes (deltas) in real time and is saved as a PNG with a debounce.
+- The Player Window gets its own filtered `player://changed` event and its own capability file; fog travels as operation deltas and is saved as a PNG mask (long side ≤ 2048 px).
 
 ### 6.4 Images
 
