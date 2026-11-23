@@ -265,7 +265,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     Promise.resolve(core.folders.filter((f) => f.scope === scope)),
   );
   vi.mocked(commands.createFolder).mockImplementation((scope, name, parentId) => {
-    const folder = { id: `new-${name}`, scope, name, parentId, sort: null };
+    const folder = { id: `new-${name}`, scope, name, parentId, sort: 0 };
     core.folders.push(folder);
     return Promise.resolve(folder);
   });
@@ -318,7 +318,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
       membersOf(factionId).map(({ npcId, role }) => ({
         npc: summaryOf(find(npcId)!),
         role,
-        sort: null,
+        sort: 0,
       })),
     ),
   );

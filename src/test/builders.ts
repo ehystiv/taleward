@@ -31,7 +31,7 @@ export function noteBuilder(overrides: Partial<Entity_Serialize> = {}): Entity_S
     links: [],
     folderId: null,
     favorite: false,
-    sort: null,
+    sort: 0,
     deletedAt: null,
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
@@ -45,7 +45,7 @@ export function folderBuilder(overrides: Partial<Folder_Serialize> = {}): Folder
     scope: 'note',
     name: 'Folder',
     parentId: null,
-    sort: null,
+    sort: 0,
     ...overrides,
   };
 }

@@ -16,7 +16,7 @@ export function mapSummaryBuilder(
     width: 4200,
     height: 3000,
     folderId: null,
-    sort: null,
+    sort: 0,
     ...overrides,
   };
 }

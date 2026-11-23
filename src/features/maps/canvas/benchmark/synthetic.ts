@@ -32,7 +32,7 @@ export function syntheticDetail(): MapDetail {
       },
       viewport: null,
       folderId: null,
-      sort: null,
+      sort: 0,
     },
     tiles: { size: TILE, cols, rows: cols, dir: '' },
     tokens: Array.from({ length: TOKENS }, (_, i) => ({

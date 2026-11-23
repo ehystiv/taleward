@@ -2,7 +2,7 @@ import type { FieldType, GameSystem, StatField, StatValue } from '../../bindings
 
 export type Stats = Record<string, StatValue>;
 export type StatError = 'integer' | 'modifier' | 'dice';
-export type StatParse = { ok: true; value: StatValue } | { ok: false; error: StatError };
+export type StatParse = { ok: true; value: StatValue | null } | { ok: false; error: StatError };
 
 const INTEGER = /^[+-]?\d+$/;
 const DICE_TERM = /^(\d*d\d+|\d+)$/i;
@@ -18,7 +18,7 @@ export const formatModifier = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 
 /** The editable text of a stored value. */
 export function statInputText(type: FieldType, value: StatValue | undefined): string {
-  if (value === undefined || value === null || type === 'bool') return '';
+  if (value === undefined || type === 'bool') return '';
   if (type === 'modifier' && typeof value === 'number') return formatModifier(value);
   return String(value);
 }
@@ -45,8 +45,8 @@ export function formatStat(type: FieldType, value: StatValue): string {
   return type === 'modifier' && typeof value === 'number' ? formatModifier(value) : String(value);
 }
 
-export const hasValue = (value: StatValue | undefined): value is Exclude<StatValue, null> =>
-  value !== undefined && value !== null && value !== '';
+export const hasValue = (value: StatValue | undefined): value is StatValue =>
+  value !== undefined && value !== '';
 
 export const fieldWithRole = (system: GameSystem, role: 'hp' | 'initiative') =>
   system.fields.find((f) => f.role === role);

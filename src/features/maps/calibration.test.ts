@@ -6,7 +6,7 @@ const gridOf = (shape: Grid['shape'], c: NonNullable<ReturnType<typeof calibrate
   shape,
   ...c,
   color: '#ffffff',
-  opacity: null,
+  opacity: 0.35,
   visible: true,
 });
 

@@ -11,18 +11,14 @@ describe('gridSpec', () => {
       { size: 40, ox: 5, oy: 6 },
     ],
     [
-      { size: null, offsetX: null, offsetY: null },
-      { size: DEFAULT_CELL, ox: 0, oy: 0 },
-    ],
-    [
-      { size: 0, offsetX: null, offsetY: null },
+      { size: 0, offsetX: 0, offsetY: 0 },
       { size: DEFAULT_CELL, ox: 0, oy: 0 },
     ],
   ])('resolves %j', (grid, expected) => {
     const spec = gridSpec({
       shape: 'square',
       color: '#fff',
-      opacity: null,
+      opacity: 0.35,
       visible: true,
       ...grid,
     });

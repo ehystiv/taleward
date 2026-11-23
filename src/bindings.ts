@@ -144,7 +144,7 @@ export const commands = {
 	/**  Updates a token. */
 	updateToken: (id: string, input: TokenInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Token_Serialize>("update_token", { id, input }, options),
 	/**  Moves a token. */
-	moveToken: (id: string, x: number | null, y: number | null, options?: InvokeOptions) => __TAURI_INVOKE<Token_Serialize>("move_token", { id, x, y }, options),
+	moveToken: (id: string, x: number, y: number, options?: InvokeOptions) => __TAURI_INVOKE<Token_Serialize>("move_token", { id, x, y }, options),
 	/**  Removes a token. */
 	removeToken: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_token", { id }, options),
 	/**  Adds a pin or map link. */
@@ -152,7 +152,7 @@ export const commands = {
 	/**  Updates a pin or map link. */
 	updatePin: (id: string, input: PinInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Pin_Serialize>("update_pin", { id, input }, options),
 	/**  Moves a pin or map link. */
-	movePin: (id: string, x: number | null, y: number | null, options?: InvokeOptions) => __TAURI_INVOKE<Pin_Serialize>("move_pin", { id, x, y }, options),
+	movePin: (id: string, x: number, y: number, options?: InvokeOptions) => __TAURI_INVOKE<Pin_Serialize>("move_pin", { id, x, y }, options),
 	/**  Removes a pin or map link. */
 	removePin: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_pin", { id }, options),
 	/**  Adds a text area. */
@@ -470,7 +470,7 @@ export type EntityInput_Serialize = {
 export type EntityLink = {
 	toId: string,
 	kind: LinkKind,
-	sort: number | null,
+	sort: number,
 };
 
 /**  An entity without its body, enough for cards, tables and the Trash. */
@@ -484,7 +484,7 @@ export type EntitySummary_Deserialize = {
 	imageAssetId?: string | null,
 	folderId?: string | null,
 	favorite: boolean,
-	sort: number | null,
+	sort: number,
 	data: EntityData_Deserialize,
 	deletedAt?: string | null,
 	/**  ISO 8601 UTC. */
@@ -501,7 +501,7 @@ export type EntitySummary_Serialize = {
 	imageAssetId: string | null,
 	folderId: string | null,
 	favorite: boolean,
-	sort: number | null,
+	sort: number,
 	data: EntityData_Serialize,
 	deletedAt: string | null,
 	/**  ISO 8601 UTC. */
@@ -525,7 +525,7 @@ export type Entity_Deserialize = {
 	links: EntityLink[],
 	folderId?: string | null,
 	favorite: boolean,
-	sort: number | null,
+	sort: number,
 	deletedAt?: string | null,
 	createdAt: string,
 	updatedAt: string,
@@ -543,7 +543,7 @@ export type Entity_Serialize = {
 	links: EntityLink[],
 	folderId: string | null,
 	favorite: boolean,
-	sort: number | null,
+	sort: number,
 	deletedAt: string | null,
 	createdAt: string,
 	updatedAt: string,
@@ -639,7 +639,7 @@ export type Folder_Deserialize = {
 	scope: string,
 	name: string,
 	parentId?: string | null,
-	sort: number | null,
+	sort: number,
 };
 
 /**  A folder of an entity section (or of maps), nestable through `parent_id`. */
@@ -649,7 +649,7 @@ export type Folder_Serialize = {
 	scope: string,
 	name: string,
 	parentId: string | null,
-	sort: number | null,
+	sort: number,
 };
 
 /**  A game system file (`*.taleward-system.json`), format version 1. */
@@ -694,12 +694,12 @@ export type GameTime = {
 /**  Grid overlay of a map; sizes and offsets are in image pixels. */
 export type Grid = {
 	shape: GridShape,
-	size: number | null,
-	offsetX: number | null,
-	offsetY: number | null,
+	size: number,
+	offsetX: number,
+	offsetY: number,
 	/**  `#rrggbb`. */
 	color: string,
-	opacity: number | null,
+	opacity: number,
 	visible: boolean,
 };
 
@@ -881,7 +881,7 @@ export type MapSummary_Deserialize = {
 	width: number,
 	height: number,
 	folderId?: string | null,
-	sort: number | null,
+	sort: number,
 };
 
 /**  A map as shown on a card of the Map Mode home. */
@@ -895,7 +895,7 @@ export type MapSummary_Serialize = {
 	width: number,
 	height: number,
 	folderId: string | null,
-	sort: number | null,
+	sort: number,
 };
 
 /**
@@ -941,7 +941,7 @@ export type Map_Deserialize = {
 	grid: Grid,
 	viewport?: Viewport | null,
 	folderId?: string | null,
-	sort: number | null,
+	sort: number,
 };
 
 /**  A map; its name is the name of its Place. */
@@ -957,7 +957,7 @@ export type Map_Serialize = {
 	grid: Grid,
 	viewport: Viewport | null,
 	folderId: string | null,
-	sort: number | null,
+	sort: number,
 };
 
 /**  An inline mark such as `bold` or `italic`. */
@@ -972,14 +972,14 @@ export type Member = Member_Serialize | Member_Deserialize;
 export type Member_Deserialize = {
 	npc: EntitySummary_Deserialize,
 	role: string,
-	sort: number | null,
+	sort: number,
 };
 
 /**  An NPC in a faction, with the role it plays there. */
 export type Member_Serialize = {
 	npc: EntitySummary_Serialize,
 	role: string,
-	sort: number | null,
+	sort: number,
 };
 
 /**  One month of the in-game calendar. */
@@ -1025,30 +1025,30 @@ export type PinInput = PinInput_Serialize | PinInput_Deserialize;
 /**  Editable fields of a pin or link. */
 export type PinInput_Deserialize = {
 	kind: PinKind,
-	x: number | null,
-	y: number | null,
+	x: number,
+	y: number,
 	color: BoxColor,
 	label?: string | null,
 	body?: Doc_Deserialize | null,
 	targetEntityId?: string | null,
 	targetMapId?: string | null,
 	icon?: string | null,
-	scale: number | null,
+	scale: number,
 	hidden: boolean,
 };
 
 /**  Editable fields of a pin or link. */
 export type PinInput_Serialize = {
 	kind: PinKind,
-	x: number | null,
-	y: number | null,
+	x: number,
+	y: number,
 	color: BoxColor,
 	label: string | null,
 	body: Doc_Serialize | null,
 	targetEntityId: string | null,
 	targetMapId: string | null,
 	icon: string | null,
-	scale: number | null,
+	scale: number,
 	hidden: boolean,
 };
 
@@ -1060,8 +1060,8 @@ export type Pin_Deserialize = {
 	id: string,
 	mapId: string,
 	kind: PinKind,
-	x: number | null,
-	y: number | null,
+	x: number,
+	y: number,
 	color: BoxColor,
 	label?: string | null,
 	body?: Doc_Deserialize | null,
@@ -1069,7 +1069,7 @@ export type Pin_Deserialize = {
 	targetMapId?: string | null,
 	/**  Slug of a frontend icon; links fall back to a default when absent. */
 	icon?: string | null,
-	scale: number | null,
+	scale: number,
 	hidden: boolean,
 };
 
@@ -1078,8 +1078,8 @@ export type Pin_Serialize = {
 	id: string,
 	mapId: string,
 	kind: PinKind,
-	x: number | null,
-	y: number | null,
+	x: number,
+	y: number,
 	color: BoxColor,
 	label: string | null,
 	body: Doc_Serialize | null,
@@ -1087,7 +1087,7 @@ export type Pin_Serialize = {
 	targetMapId: string | null,
 	/**  Slug of a frontend icon; links fall back to a default when absent. */
 	icon: string | null,
-	scale: number | null,
+	scale: number,
 	hidden: boolean,
 };
 
@@ -1158,10 +1158,10 @@ export type Rarity = "common" | "uncommon" | "rare" | "very_rare" | "legendary" 
 
 /**  A rectangle in image pixels. */
 export type Rect = {
-	x: number | null,
-	y: number | null,
-	w: number | null,
-	h: number | null,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
 };
 
 /**  A faction's relation with another faction, seen from the first one. */
@@ -1253,7 +1253,7 @@ export type StatField_Serialize = {
 };
 
 /**  Value of one NPC stat; the stat template says which kind each key holds. */
-export type StatValue = boolean | number | null | string;
+export type StatValue = boolean | number | string;
 
 /**  What switching a campaign to another system does to its fields, compared by key. */
 export type SwitchPreview = {
@@ -1303,8 +1303,8 @@ export type TokenInput = TokenInput_Serialize | TokenInput_Deserialize;
 export type TokenInput_Deserialize = {
 	entityId?: string | null,
 	label?: string | null,
-	x: number | null,
-	y: number | null,
+	x: number,
+	y: number,
 	size: number,
 	alignment: Alignment,
 	hidden: boolean,
@@ -1314,8 +1314,8 @@ export type TokenInput_Deserialize = {
 export type TokenInput_Serialize = {
 	entityId: string | null,
 	label: string | null,
-	x: number | null,
-	y: number | null,
+	x: number,
+	y: number,
 	size: number,
 	alignment: Alignment,
 	hidden: boolean,
@@ -1327,8 +1327,8 @@ export type Token_Deserialize = {
 	mapId: string,
 	entityId?: string | null,
 	label?: string | null,
-	x: number | null,
-	y: number | null,
+	x: number,
+	y: number,
 	/**  Footprint in grid cells. */
 	size: number,
 	alignment: Alignment,
@@ -1341,8 +1341,8 @@ export type Token_Serialize = {
 	mapId: string,
 	entityId: string | null,
 	label: string | null,
-	x: number | null,
-	y: number | null,
+	x: number,
+	y: number,
 	/**  Footprint in grid cells. */
 	size: number,
 	alignment: Alignment,
@@ -1351,9 +1351,9 @@ export type Token_Serialize = {
 
 /**  Where the camera was last left on a map. */
 export type Viewport = {
-	x: number | null,
-	y: number | null,
-	zoom: number | null,
+	x: number,
+	y: number,
+	zoom: number,
 };
 
 /**  Current weather: a preset and an optional note; stored as JSON in `campaign.weather`. */

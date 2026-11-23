@@ -43,6 +43,11 @@ use tauri_specta::{collect_commands, Builder};
 /// Builds the specta builder holding every command exposed to the frontend.
 fn specta_builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new()
+        // Without this specta types every f64 as `number | null` (for NaN/Infinity). The UI
+        // never sends those, so required floats stay `number`; `Option<f64>` keeps its null.
+        .semantic_types(
+            specta_typescript::semantic::Configuration::default().enable_lossless_floats(),
+        )
         .commands(collect_commands![
             create_campaign::<tauri::Wry>,
             open_campaign::<tauri::Wry>,
@@ -167,5 +172,17 @@ mod tests {
                 concat!(env!("CARGO_MANIFEST_DIR"), "/../src/bindings.ts"),
             )
             .unwrap();
+    }
+
+    #[test]
+    fn bindings_type_required_floats_as_number() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../src/bindings.ts");
+        specta_builder()
+            .export(specta_typescript::Typescript::default(), path)
+            .unwrap();
+        let bindings = std::fs::read_to_string(path).unwrap();
+
+        assert!(bindings.contains("\tscale: number,"));
+        assert!(!bindings.contains("scale: number | null"));
     }
 }

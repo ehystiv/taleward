@@ -11,9 +11,9 @@ export type GridSpec = { shape: GridShape; size: number; ox: number; oy: number 
 
 export const gridSpec = (grid: Grid): GridSpec => ({
   shape: grid.shape,
-  size: grid.size && grid.size > 0 ? grid.size : DEFAULT_CELL,
-  ox: grid.offsetX ?? 0,
-  oy: grid.offsetY ?? 0,
+  size: grid.size > 0 ? grid.size : DEFAULT_CELL,
+  ox: grid.offsetX,
+  oy: grid.offsetY,
 });
 
 const hexRadius = (g: GridSpec) => g.size / SQRT3;
