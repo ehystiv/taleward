@@ -2,28 +2,30 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Ban } from 'lucide-react';
 
-const urls = import.meta.glob('../../assets/map-icons/*.svg', {
-  query: '?url',
+const sources = import.meta.glob('../../assets/map-icons/*.svg', {
+  query: '?raw',
   import: 'default',
   eager: true,
 }) as Record<string, string>;
 
-const iconUrls = new Map(
-  Object.entries(urls).map(([path, url]) => [/([^/]+)\.svg$/.exec(path)?.[1] ?? path, url]),
+// Each icon is one path on a 512×512 viewBox (see CREDITS.md); drawing it inline avoids CSS
+// masks, which WebKit fails to paint until the element repaints.
+const iconPaths = new Map(
+  Object.entries(sources).map(([file, svg]) => [
+    /([^/]+)\.svg$/.exec(file)?.[1] ?? file,
+    /\sd="([^"]+)"/.exec(svg)?.[1] ?? '',
+  ]),
 );
 
 /** The 36 icon slugs, in alphabetical order. */
-export const mapIconSlugs = [...iconUrls.keys()].sort();
+export const mapIconSlugs = [...iconPaths.keys()].sort();
 
 /** Icon of the map icon set, drawn in the current text color. */
 export function MapIconGlyph({ slug, size = 20 }: { slug: string; size?: number }) {
-  const mask = `url(${iconUrls.get(slug) ?? ''}) center / contain no-repeat`;
   return (
-    <span
-      aria-hidden="true"
-      className="inline-block shrink-0 bg-current"
-      style={{ width: size, height: size, mask, WebkitMask: mask }}
-    />
+    <svg aria-hidden="true" viewBox="0 0 512 512" width={size} height={size} className="shrink-0">
+      <path fill="currentColor" d={iconPaths.get(slug) ?? ''} />
+    </svg>
   );
 }
 
