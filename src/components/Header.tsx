@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
-import { CalendarDays, FolderOpen, Settings } from 'lucide-react';
+import { FolderOpen, Settings } from 'lucide-react';
 import { useCampaign, useCloseCampaign } from '../features/campaign/api';
-import { formatGameTime } from '../features/campaign/formatGameTime';
+import { TimeControls } from '../features/campaign/TimeControls';
 import { SearchButton } from '../features/search/SearchButton';
 import { SearchPalette } from '../features/search/SearchPalette';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -18,11 +18,8 @@ export function Header() {
 
   return (
     <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border-faint px-4 py-3 max-[760px]:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="flex items-center gap-2 text-sm text-text-secondary max-[760px]:row-start-2">
-        <CalendarDays aria-hidden="true" size={16} />
-        <span className="font-num">
-          {campaign && formatGameTime(campaign.gameTime, campaign.calendar)}
-        </span>
+      <div className="min-w-0 max-[760px]:row-start-2">
+        <TimeControls />
       </div>
       <div className="text-center font-display text-[1.375rem] tracking-[0.06em] text-gold-light max-[760px]:col-span-full max-[760px]:row-start-1 max-[760px]:text-left">
         {campaign?.name}

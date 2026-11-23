@@ -18,13 +18,13 @@ describe('settings navigation', () => {
     expect(router.state.location.pathname).toBe('/campaign/settings/systems');
   });
 
-  it('shows only the implemented pages in the sub-nav and marks the current one', async () => {
+  it('lists the settings pages in the sub-nav and marks the current one', async () => {
     installFakeCore();
     await renderWithProviders('/campaign/settings');
 
     const nav = await screen.findByRole('navigation', { name: 'Settings pages' });
 
-    expect(within(nav).getAllByRole('link')).toHaveLength(1);
+    expect(within(nav).getAllByRole('link')).toHaveLength(2);
     expect(within(nav).getByRole('link', { name: 'Game systems' })).toHaveAttribute(
       'aria-current',
       'page',
