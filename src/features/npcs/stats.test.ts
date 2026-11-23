@@ -54,9 +54,7 @@ describe('modifier display', () => {
 
 describe('system fields', () => {
   it('lists stored stats the system does not define', () => {
-    expect(otherStats(dnd5eSystem, { ac: 15, bounty: 120 })).toEqual([
-      ['bounty', 120],
-    ]);
+    expect(otherStats(dnd5eSystem, { ac: 15, bounty: 120 })).toEqual([['bounty', 120]]);
   });
 
   it('groups fields without a role by group label, in order', () => {
