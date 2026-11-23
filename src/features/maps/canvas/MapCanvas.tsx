@@ -10,15 +10,14 @@
 // Token and pin drops call moveToken / movePin (a failed move puts the sprite back), and the camera
 // is saved per map ~500 ms after it stops moving.
 // Fog: `fogBrush` ({ mode, radius }) drives the 'fog-brush' and 'fog-rect' tools. The mask is
-// fetched once and painted into a canvas; ops from the core (fogBus) are painted in place, and
+// fetched once and painted into a canvas; ops from the core (useFogChanges) are painted in place, and
 // strokes are painted locally at once and sent to the core in per-frame batches.
 // Ref handle (MapCanvasHandle): centerOn, fit, zoomBy, select, screenToWorld, worldToScreen (client coordinates).
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { thumbUrl, useAssets } from '../../entities/assets';
-import { fogMaskQuery, fogStrokeSink, useFogRect } from '../api';
-import { subscribeFog } from './fogBus';
+import { fogMaskQuery, fogStrokeSink, useFogChanges, useFogRect } from '../api';
 import { saveViewport, useMoveObject } from './mapDetail';
 import type {
   CameraState,
@@ -211,7 +210,7 @@ export function MapCanvas({
   useEffect(() => {
     if (fogMask) sceneRef.current?.setFogMask(fogMask);
   }, [fogMask]);
-  useEffect(() => subscribeFog(mapId, (op) => sceneRef.current?.applyFog(op)), [mapId]);
+  useFogChanges(mapId, (op) => sceneRef.current?.applyFog(op));
 
   useImperativeHandle(
     ref,

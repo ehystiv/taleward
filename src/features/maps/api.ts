@@ -1,10 +1,11 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { listen } from '@tauri-apps/api/event';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   commands,
   type AreaInput_Deserialize,
   type FogMode,
+  type FogOp,
   type FogRect,
   type Grid,
   type MapChange,
@@ -14,7 +15,6 @@ import {
   type TokenInput_Deserialize,
 } from '../../bindings';
 import { useCoreMutation } from '../entities/api';
-import { publishFog } from './canvas/fogBus';
 import { applyMapChange } from './canvas/mapDetail';
 import type { MapDetail } from './canvas/types';
 
@@ -124,6 +124,24 @@ export const fogStrokeSink = (mapId: string) => ({
   end: commands.fogStrokeEnd,
 });
 
+/** Calls `onOp` with each fog op the core applies to this map, so the canvas paints it in place. */
+export function useFogChanges(mapId: string, onOp: (op: FogOp) => void) {
+  const latest = useRef(onOp);
+  useEffect(() => {
+    latest.current = onOp;
+  });
+  useEffect(() => {
+    const unlisten = listen<MapChange>('map://changed', ({ payload }) => {
+      if (payload.kind === 'FogChanged' && payload.data.mapId === mapId) {
+        latest.current(payload.data.op);
+      }
+    });
+    return () => {
+      void unlisten.then((stop) => stop());
+    };
+  }, [mapId]);
+}
+
 /** Keeps the map queries in step with the core's `map://changed` events. */
 export function useMapChanges() {
   const queryClient = useQueryClient();
@@ -136,7 +154,7 @@ export function useMapChanges() {
         void invalidate(['encounter']);
         void invalidate(['fog']);
       } else if (payload.kind === 'FogChanged') {
-        publishFog(payload.data);
+        // The open canvas paints fog ops itself (useFogChanges); Reset needs a fresh mask.
         if (payload.data.op.kind === 'Reset') void invalidate(['fog', payload.data.mapId]);
       } else if (payload.kind === 'MapUpdated' || payload.kind === 'MapRemoved') {
         const id = payload.kind === 'MapUpdated' ? payload.data.id : payload.data.mapId;

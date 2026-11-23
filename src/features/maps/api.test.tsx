@@ -3,8 +3,7 @@ import { waitFor } from '@testing-library/react';
 import { renderWithQuery } from '../../test/renderWithQuery';
 import { mapBuilder } from '../../test/mapBuilders';
 import type { MapChange } from '../../bindings';
-import { useMapChanges } from './api';
-import { subscribeFog } from './canvas/fogBus';
+import { useFogChanges, useMapChanges } from './api';
 import { mapDetailBuilder, tokenBuilder } from './canvas/mapBuilders';
 import type { MapDetail } from './canvas/types';
 
@@ -98,22 +97,35 @@ describe('useMapChanges', () => {
     expect(queryClient.getQueryData<MapDetail>(['map', 'm1'])?.tokens).toEqual([]);
   });
 
-  it('forwards a fog op to the canvas of that map', async () => {
-    const listener = vi.fn();
-    const stop = subscribeFog('m1', listener);
-    const op = { kind: 'Fill', data: 'reveal' } as const;
-
-    await mountAndEmit({ kind: 'FogChanged', data: { mapId: 'm1', op } });
-
-    expect(listener).toHaveBeenCalledWith(op);
-    stop();
-  });
-
   it('stops listening when unmounted', async () => {
     const { unmount, unlisten } = await mountAndEmit({ kind: 'Reloaded' });
 
     unmount();
 
     await waitFor(() => expect(unlisten).toHaveBeenCalled());
+  });
+});
+
+describe('useFogChanges', () => {
+  it('passes on only the fog ops of its map', async () => {
+    let emit: (change: MapChange) => void = () => {};
+    vi.mocked(listen).mockImplementation((_event, handler) => {
+      emit = (payload) => (handler as (e: { payload: MapChange }) => void)({ payload });
+      return Promise.resolve(vi.fn());
+    });
+    const onOp = vi.fn();
+    function FogListener() {
+      useFogChanges('m1', onOp);
+      return null;
+    }
+    renderWithQuery(<FogListener />);
+    await waitFor(() => expect(listen).toHaveBeenCalled());
+    const op = { kind: 'Fill', data: 'reveal' } as const;
+
+    emit({ kind: 'FogChanged', data: { mapId: 'm2', op: { kind: 'Fill', data: 'cover' } } });
+    emit({ kind: 'FogChanged', data: { mapId: 'm1', op } });
+
+    expect(onOp).toHaveBeenCalledTimes(1);
+    expect(onOp).toHaveBeenCalledWith(op);
   });
 });
