@@ -13,3 +13,15 @@ function nodeText(node: Doc): string {
 export function docToText(doc: Doc | null | undefined): string {
   return doc ? nodeText(doc) : '';
 }
+
+/** A document of one paragraph per line; null for blank text. */
+export function docFromText(text: string): Doc | null {
+  if (text.trim() === '') return null;
+  return {
+    type: 'doc',
+    content: text.split('\n').map((line) => ({
+      type: 'paragraph',
+      ...(line ? { content: [{ type: 'text', text: line }] } : {}),
+    })),
+  };
+}

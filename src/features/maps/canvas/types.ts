@@ -8,8 +8,11 @@ import type {
 
 export type { Area, EntitySummary, MapDetail, Pin, Token };
 
-/** What the pointer does on the map; objects are only selectable and draggable with `select`. */
-export type MapTool = 'select' | 'pan' | 'unit' | 'pin' | 'link' | 'area';
+/**
+ * What the pointer does on the map; objects are only selectable and draggable with `select`.
+ * `area` draws a rectangle; `pin`, `link`, `unit` and `calibrate` report clicks on the background.
+ */
+export type MapTool = 'select' | 'pan' | 'unit' | 'pin' | 'link' | 'area' | 'calibrate';
 
 /** A selectable object; links are pins whose `kind` is "link". */
 export type MapTarget = { kind: 'token' | 'pin' | 'area'; id: string };
@@ -25,6 +28,9 @@ export type SceneCallbacks = {
   onSelect(target: MapTarget | null): void;
   onContextMenu(target: MapTarget, point: { x: number; y: number }): void;
   onBackgroundClick(point: WorldPoint): void;
+  onDoubleClick(target: MapTarget): void;
+  onAreaDrawn(rect: Box): void;
+  onAreaResize(id: string, rect: Box): void;
   onMove(target: MapTarget, point: WorldPoint): void;
   onCameraChange(camera: CameraState): void;
 };

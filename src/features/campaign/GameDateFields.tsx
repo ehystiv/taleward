@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
 import type { Calendar, GameTime } from '../../bindings';
+import { NumberField } from '../../components/NumberField';
 import { label, textInput } from '../../components/styles';
 
 interface Props {
@@ -96,37 +96,5 @@ export function GameDateFields({ value, onChange, calendar, withTime = false, id
           />,
         )}
     </div>
-  );
-}
-
-interface NumberFieldProps {
-  id: string;
-  value: number;
-  onChange: (value: number) => void;
-  min?: number;
-  max?: number;
-  className: string;
-}
-
-/** A number input that may be empty while typing; only valid numbers are reported. */
-function NumberField({ value, onChange, ...input }: NumberFieldProps) {
-  const [text, setText] = useState(String(value));
-  const [shown, setShown] = useState(value);
-  if (value !== shown) {
-    setShown(value);
-    setText(String(value));
-  }
-  return (
-    <input
-      {...input}
-      type="number"
-      value={text}
-      onChange={(e) => {
-        setText(e.target.value);
-        if (!Number.isNaN(e.target.valueAsNumber)) onChange(e.target.valueAsNumber);
-      }}
-      // Leaving the field empty or invalid shows the current value again.
-      onBlur={() => setText(String(value))}
-    />
   );
 }

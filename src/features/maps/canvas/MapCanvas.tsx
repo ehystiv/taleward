@@ -2,8 +2,10 @@
 // in place when `detail` changes (no per-token React renders).
 //
 // Props: `detail` (from useMapDetail), `tool`, and the callbacks `onSelect(target | null)`,
-// `onContextMenu(target, clientPoint)` and `onBackgroundClick(worldPoint)`. Token and pin drops call
-// moveToken / movePin, and the camera is saved per map ~500 ms after it stops moving.
+// `onContextMenu(target, clientPoint)`, `onBackgroundClick(worldPoint)`, `onDoubleClick(target)`,
+// `onAreaDrawn(rect)` (area tool) and `onAreaResize(id, rect)` (grips of the selected area).
+// Token and pin drops call moveToken / movePin (a failed move puts the sprite back), and the camera
+// is saved per map ~500 ms after it stops moving.
 // Ref handle (MapCanvasHandle): centerOn, fit, zoomBy, select, screenToWorld, worldToScreen (client coordinates).
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
@@ -13,6 +15,7 @@ import type {
   CameraState,
   MapDetail,
   MapSceneApi,
+  Box,
   MapTarget,
   MapTool,
   SceneCallbacks,
@@ -50,6 +53,9 @@ export type MapCanvasProps = {
   onSelect(target: MapTarget | null): void;
   onContextMenu(target: MapTarget, clientPoint: { x: number; y: number }): void;
   onBackgroundClick(worldPoint: WorldPoint): void;
+  onDoubleClick(target: MapTarget): void;
+  onAreaDrawn(rect: Box): void;
+  onAreaResize(id: string, rect: Box): void;
   ref?: Ref<MapCanvasHandle>;
   /** Replaces the PixiJS scene in tests. */
   createScene?: SceneFactory;
@@ -61,6 +67,9 @@ export function MapCanvas({
   onSelect,
   onContextMenu,
   onBackgroundClick,
+  onDoubleClick,
+  onAreaDrawn,
+  onAreaResize,
   ref,
   createScene = loadScene,
 }: MapCanvasProps) {
@@ -73,11 +82,19 @@ export function MapCanvas({
     [assets.data],
   );
   const move = useMoveObject(detail.map.id);
+  const handlers = {
+    onSelect,
+    onContextMenu,
+    onBackgroundClick,
+    onDoubleClick,
+    onAreaDrawn,
+    onAreaResize,
+  };
 
   // The scene is created once per map; it reads the latest props through this ref.
-  const latest = useRef({ detail, images, tool, onSelect, onContextMenu, onBackgroundClick, move });
+  const latest = useRef({ detail, images, tool, move, handlers });
   useEffect(() => {
-    latest.current = { detail, images, tool, onSelect, onContextMenu, onBackgroundClick, move };
+    latest.current = { detail, images, tool, move, handlers };
   });
 
   const mapId = detail.map.id;
@@ -95,17 +112,26 @@ export function MapCanvas({
       pending = null;
     };
     const callbacks: SceneCallbacks = {
-      onSelect: (target) => latest.current.onSelect(target),
-      onContextMenu: (target, point) => latest.current.onContextMenu(target, point),
-      onBackgroundClick: (point) => latest.current.onBackgroundClick(point),
-      onMove: (target, point) => latest.current.move.mutate({ target, point }),
+      onSelect: (target) => latest.current.handlers.onSelect(target),
+      onContextMenu: (target, point) => latest.current.handlers.onContextMenu(target, point),
+      onBackgroundClick: (point) => latest.current.handlers.onBackgroundClick(point),
+      onDoubleClick: (target) => latest.current.handlers.onDoubleClick(target),
+      onAreaDrawn: (rect) => latest.current.handlers.onAreaDrawn(rect),
+      onAreaResize: (id, rect) => latest.current.handlers.onAreaResize(id, rect),
+      // The refetched detail may equal the stored one, so put the dragged sprite back by hand.
+      onMove: (target, point) =>
+        latest.current.move.mutate(
+          { target, point },
+          { onError: () => scene?.setDetail(latest.current.detail, latest.current.images) },
+        ),
       onCameraChange: (camera) => {
         if (pending) clearTimeout(pending.timer);
         pending = { camera, timer: setTimeout(flush, SAVE_DELAY_MS) };
       },
     };
 
-    createScene(host, { ...latest.current, callbacks })
+    const { detail, images, tool } = latest.current;
+    createScene(host, { detail, images, tool, callbacks })
       .then((created) => {
         if (cancelled) return created.destroy();
         scene = created;

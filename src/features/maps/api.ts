@@ -1,7 +1,16 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { listen } from '@tauri-apps/api/event';
 import { useEffect } from 'react';
-import { commands, type MapChange, type MapInput, type MapUpdate } from '../../bindings';
+import {
+  commands,
+  type AreaInput_Deserialize,
+  type Grid,
+  type MapChange,
+  type MapInput,
+  type MapUpdate,
+  type PinInput_Deserialize,
+  type TokenInput_Deserialize,
+} from '../../bindings';
 import { useCoreMutation } from '../entities/api';
 import { applyMapChange } from './canvas/mapDetail';
 import type { MapDetail } from './canvas/types';
@@ -20,9 +29,13 @@ export const worldMapInTrashQuery = queryOptions({
   queryFn: () => commands.worldMapInTrash(),
 });
 
+export const mapPanelQuery = (id: string) =>
+  queryOptions({ queryKey: ['map', id, 'panel'], queryFn: () => commands.mapPanel(id) });
+
 export const useMaps = () => useQuery(mapsQuery);
 export const useMap = (id: string) => useQuery(mapQuery(id));
 export const useWorldMapInTrash = () => useQuery(worldMapInTrashQuery);
+export const useMapPanel = (id: string) => useQuery(mapPanelQuery(id));
 
 // A map's Place is an entity, so entity views and the Trash change with it.
 const mapKeys = [['maps'], ['map'], ['entities'], ['entity'], ['trash'], ['backlinks'], ['search']];
@@ -49,6 +62,38 @@ export const useTrashMap = () => useCoreMutation((id: string) => commands.trashM
 /** Restores the Place of a trashed world map, which brings the map back. */
 export const useRestoreWorldMap = () =>
   useCoreMutation((placeId: string) => commands.restoreEntity(placeId), mapKeys);
+
+// Token, pin, area and grid edits are confirmed by `map://changed` events, so nothing is refetched.
+export const useSetMapGrid = (mapId: string) =>
+  useCoreMutation((grid: Grid) => commands.setMapGrid(mapId, grid), []);
+
+export const useAddToken = (mapId: string) =>
+  useCoreMutation((input: TokenInput_Deserialize) => commands.addToken(mapId, input), []);
+export const useUpdateToken = () =>
+  useCoreMutation(
+    ({ id, input }: { id: string; input: TokenInput_Deserialize }) =>
+      commands.updateToken(id, input),
+    [],
+  );
+export const useRemoveToken = () => useCoreMutation((id: string) => commands.removeToken(id), []);
+
+export const useAddPin = (mapId: string) =>
+  useCoreMutation((input: PinInput_Deserialize) => commands.addPin(mapId, input), []);
+export const useUpdatePin = () =>
+  useCoreMutation(
+    ({ id, input }: { id: string; input: PinInput_Deserialize }) => commands.updatePin(id, input),
+    [],
+  );
+export const useRemovePin = () => useCoreMutation((id: string) => commands.removePin(id), []);
+
+export const useAddArea = (mapId: string) =>
+  useCoreMutation((input: AreaInput_Deserialize) => commands.addArea(mapId, input), []);
+export const useUpdateArea = () =>
+  useCoreMutation(
+    ({ id, input }: { id: string; input: AreaInput_Deserialize }) => commands.updateArea(id, input),
+    [],
+  );
+export const useRemoveArea = () => useCoreMutation((id: string) => commands.removeArea(id), []);
 
 /** Keeps the map queries in step with the core's `map://changed` events. */
 export function useMapChanges() {

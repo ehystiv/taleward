@@ -9,7 +9,11 @@ const fire = (target: EventTarget, type: string, x: number, y: number, button = 
     new MouseEvent(type, { clientX: x, clientY: y, button, bubbles: true, cancelable: true }),
   );
 
-function setup(hit: MapTarget | null, tool: MapTool = 'select') {
+function setup(
+  hit: MapTarget | null,
+  tool: MapTool = 'select',
+  grip: ReturnType<PointerApi['grip']> = null,
+) {
   const host = document.createElement('div');
   const api = {
     tool: () => tool,
@@ -22,6 +26,11 @@ function setup(hit: MapTarget | null, tool: MapTool = 'select') {
     select: vi.fn(),
     background: vi.fn(),
     context: vi.fn(),
+    doubleClick: vi.fn(),
+    grip: () => grip,
+    sketch: vi.fn(),
+    drawn: vi.fn(),
+    resized: vi.fn(),
   } satisfies PointerApi;
   const detach = attachPointer(host, api);
   return { host, api, detach };
@@ -129,5 +138,42 @@ describe('attachPointer', () => {
     fire(window, 'pointerup', 1, 1);
 
     expect(api.select).not.toHaveBeenCalled();
+  });
+
+  it('reports a second click on the same object as a double click', () => {
+    const { host, api } = setup(token);
+
+    for (let i = 0; i < 2; i++) {
+      fire(host, 'pointerdown', 100, 100);
+      fire(window, 'pointerup', 100, 100);
+    }
+
+    expect(api.doubleClick).toHaveBeenCalledTimes(1);
+    expect(api.doubleClick).toHaveBeenCalledWith(token);
+  });
+
+  it('draws a rectangle with the area tool and reports it on release', () => {
+    const { host, api } = setup(null, 'area');
+
+    fire(host, 'pointerdown', 50, 60);
+    fire(window, 'pointermove', 20, 10);
+    fire(window, 'pointerup', 20, 10);
+
+    expect(api.setPanEnabled).toHaveBeenNthCalledWith(1, false);
+    expect(api.sketch).toHaveBeenCalledWith({ x: 20, y: 10, w: 30, h: 50 });
+    expect(api.sketch).toHaveBeenLastCalledWith(null);
+    expect(api.drawn).toHaveBeenCalledWith({ x: 20, y: 10, w: 30, h: 50 });
+  });
+
+  it('resizes the selected area from a grip around the fixed corner', () => {
+    const { host, api } = setup(null, 'select', { areaId: 'a1', anchor: { x: 0, y: 0 } });
+
+    fire(host, 'pointerdown', 100, 100);
+    fire(window, 'pointermove', 140, 120);
+    fire(window, 'pointerup', 140, 120);
+
+    expect(api.resized).toHaveBeenCalledWith('a1', { x: 0, y: 0, w: 140, h: 120 });
+    expect(api.drawn).not.toHaveBeenCalled();
+    expect(api.drop).not.toHaveBeenCalled();
   });
 });

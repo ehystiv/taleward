@@ -1,7 +1,10 @@
-import type { MapTarget, MapTool, WorldPoint } from './types';
+import { rectBetween } from './rect';
+import type { Box, MapTarget, MapTool, WorldPoint } from './types';
 
 /** Pointer travel (px) below which a press still counts as a click. */
 const CLICK_SLOP = 4;
+/** Two clicks on the same object within this time (ms) are a double click. */
+const DOUBLE_CLICK_MS = 400;
 
 /** What the pointer handler needs from the scene. */
 export type PointerApi = {
@@ -16,6 +19,13 @@ export type PointerApi = {
   select(target: MapTarget | null): void;
   background(p: WorldPoint): void;
   context(target: MapTarget, client: { x: number; y: number }): void;
+  doubleClick(target: MapTarget): void;
+  /** The fixed corner of the selected area when the point is on one of its resize grips. */
+  grip(p: WorldPoint): { areaId: string; anchor: WorldPoint } | null;
+  /** Shows the rectangle being drawn or resized; null clears it. */
+  sketch(rect: Box | null): void;
+  drawn(rect: Box): void;
+  resized(areaId: string, rect: Box): void;
 };
 
 type Press = {
@@ -25,6 +35,8 @@ type Press = {
   startY: number;
   offset: WorldPoint;
   moved: boolean;
+  /** Set while drawing (`areaId` null) or resizing an area: the fixed corner. */
+  rect: { from: WorldPoint; areaId: string | null } | null;
 };
 
 /**
@@ -33,6 +45,7 @@ type Press = {
  */
 export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
   let press: Press | null = null;
+  let lastClick: { id: string; time: number } | null = null;
 
   const position = (e: PointerEvent, p: Press): WorldPoint => {
     const w = api.toWorld(e.clientX, e.clientY);
@@ -45,6 +58,7 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
       return;
     press.moved = true;
     if (press.drag && press.target) api.preview(press.target, position(e, press));
+    if (press.rect) api.sketch(rectBetween(press.rect.from, api.toWorld(e.clientX, e.clientY)));
   };
 
   const onUp = (e: PointerEvent) => {
@@ -55,10 +69,23 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
     window.removeEventListener('pointercancel', onUp);
     api.setPanEnabled(true);
     if (!current || e.type === 'pointercancel') return;
+    if (current.rect) api.sketch(null);
     if (current.moved) {
       if (current.drag && current.target) api.drop(current.target, position(e, current));
+      if (current.rect) {
+        const rect = rectBetween(current.rect.from, api.toWorld(e.clientX, e.clientY));
+        if (current.rect.areaId) api.resized(current.rect.areaId, rect);
+        else api.drawn(rect);
+      }
     } else if (current.target) {
       api.select(current.target);
+      const { id } = current.target;
+      if (lastClick?.id === id && e.timeStamp - lastClick.time < DOUBLE_CLICK_MS) {
+        lastClick = null;
+        api.doubleClick(current.target);
+      } else {
+        lastClick = { id, time: e.timeStamp };
+      }
     } else {
       api.select(null);
       api.background(api.toWorld(e.clientX, e.clientY));
@@ -68,10 +95,21 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
   const onDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const world = api.toWorld(e.clientX, e.clientY);
-    const target = api.tool() === 'select' ? api.hit(world) : null;
-    const origin = target && api.origin(target);
+    const tool = api.tool();
+    const grip = tool === 'select' ? api.grip(world) : null;
+    const target = grip
+      ? ({ kind: 'area', id: grip.areaId } as const)
+      : tool === 'select'
+        ? api.hit(world)
+        : null;
+    const origin = target && !grip && api.origin(target);
     // Text areas are selected but not dragged; a drag that starts on one pans the map.
     const drag = target !== null && target.kind !== 'area';
+    const rect = grip
+      ? { from: grip.anchor, areaId: grip.areaId }
+      : tool === 'area'
+        ? { from: world, areaId: null }
+        : null;
     press = {
       target,
       drag,
@@ -79,8 +117,9 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
       startY: e.clientY,
       offset: origin ? { x: origin.x - world.x, y: origin.y - world.y } : { x: 0, y: 0 },
       moved: false,
+      rect,
     };
-    if (drag) api.setPanEnabled(false);
+    if (drag || rect) api.setPanEnabled(false);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);

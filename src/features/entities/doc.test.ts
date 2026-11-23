@@ -1,5 +1,5 @@
 import type { Doc } from '../../bindings';
-import { docToText } from './doc';
+import { docFromText, docToText } from './doc';
 
 describe('docToText', () => {
   it.each<[string, Doc | null | undefined, string]>([
@@ -25,5 +25,15 @@ describe('docToText', () => {
     ],
   ])('reads %s', (_name, doc, expected) => {
     expect(docToText(doc)).toBe(expected);
+  });
+});
+
+describe('docFromText', () => {
+  it.each(['', '  \n '])('returns null for blank text %j', (text) => {
+    expect(docFromText(text)).toBeNull();
+  });
+
+  it.each(['one line', 'first\n\nthird'])('round-trips %j through docToText', (text) => {
+    expect(docToText(docFromText(text))).toBe(text);
   });
 });

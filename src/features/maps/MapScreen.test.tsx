@@ -1,0 +1,633 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import type { QueryClient } from '@tanstack/react-query';
+import { commands, type MapChange, type MapPanel_Serialize } from '../../bindings';
+import { folderBuilder, itemBuilder, npcBuilder, summaryOf } from '../../test/builders';
+import { installFakeCore, type FakeCore } from '../../test/fakeCore';
+import { mapBuilder, mapSummaryBuilder } from '../../test/mapBuilders';
+import { renderWithProviders } from '../../test/renderWithProviders';
+import { applyMapChange } from './canvas/mapDetail';
+import { areaBuilder, mapDetailBuilder, pinBuilder, tokenBuilder } from './canvas/mapBuilders';
+import type { MapCanvasProps } from './canvas/MapCanvas';
+import type { MapDetail } from './canvas/types';
+import { useMapUiStore } from './mapUiStore';
+
+vi.mock('../../bindings');
+vi.mock('@tauri-apps/api/event', () => ({ listen: () => Promise.resolve(() => {}) }));
+
+// The Pixi canvas is replaced by a double that exposes its props, so tests can play the pointer.
+const canvas = vi.hoisted(() => ({
+  props: null as MapCanvasProps | null,
+  handle: {
+    centerOn: vi.fn(),
+    fit: vi.fn(),
+    zoomBy: vi.fn(),
+    select: vi.fn(),
+    screenToWorld: vi.fn((x: number, y: number) => ({ x: x + 1000, y: y + 500 })),
+    worldToScreen: vi.fn((x: number, y: number) => ({ x, y })),
+  },
+}));
+vi.mock('./canvas/MapCanvas', async () => {
+  const { useImperativeHandle } = await import('react');
+  return {
+    MapCanvas: (props: MapCanvasProps) => {
+      canvas.props = props;
+      useImperativeHandle(props.ref, () => canvas.handle);
+      return <div role="application" aria-label="Map" />;
+    },
+  };
+});
+
+const props = () => {
+  if (!canvas.props) throw new Error('canvas not rendered');
+  return canvas.props;
+};
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const type = (label: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const closePopover = (name: string) =>
+  fireEvent.keyDown(screen.getByRole('dialog', { name }), { key: 'Escape' });
+
+const other = mapSummaryBuilder({ id: 'm2', name: 'Port Hallow' });
+const emptyPanel: MapPanel_Serialize = {
+  place: summaryOf(itemBuilder()),
+  body: null,
+  quests: [],
+  notes: [],
+};
+
+interface Seed extends Partial<FakeCore> {
+  detail?: Partial<MapDetail>;
+  panel?: MapPanel_Serialize;
+}
+
+let queryClient: QueryClient;
+/** What the core's `map://changed` event does to the cached map. */
+const emit = (change: MapChange) =>
+  queryClient.setQueryData<MapDetail>(['map', 'm1'], (d) => d && applyMapChange(d, change));
+
+async function renderMap({ detail, panel = emptyPanel, ...core }: Seed = {}) {
+  installFakeCore(core);
+  const stored = mapDetailBuilder(detail);
+  vi.mocked(commands.getMap).mockResolvedValue(stored);
+  vi.mocked(commands.listMaps).mockResolvedValue([other]);
+  vi.mocked(commands.mapPanel).mockResolvedValue(panel);
+  vi.mocked(commands.setMapGrid).mockResolvedValue(stored.map);
+  vi.mocked(commands.addToken).mockResolvedValue(tokenBuilder());
+  vi.mocked(commands.updateToken).mockResolvedValue(tokenBuilder());
+  vi.mocked(commands.removeToken).mockResolvedValue(null);
+  vi.mocked(commands.updatePin).mockResolvedValue(pinBuilder());
+  vi.mocked(commands.removePin).mockResolvedValue(null);
+  vi.mocked(commands.updateArea).mockResolvedValue(areaBuilder());
+  vi.mocked(commands.removeArea).mockResolvedValue(null);
+  vi.mocked(commands.addPin).mockImplementation(async (_mapId, input) => {
+    const pin = pinBuilder({ id: 'new-pin', ...input } as never);
+    emit({ kind: 'PinUpserted', data: pin as never });
+    return pin as never;
+  });
+  vi.mocked(commands.addArea).mockImplementation(async (_mapId, input) => {
+    const area = areaBuilder({ id: 'new-area', ...input } as never);
+    emit({ kind: 'AreaUpserted', data: area as never });
+    return area as never;
+  });
+  const view = await renderWithProviders('/campaign/map/m1');
+  queryClient = view.router.options.context.queryClient;
+  await screen.findByRole('application', { name: 'Map' });
+  return view;
+}
+
+beforeEach(() => {
+  canvas.props = null;
+  useMapUiStore.setState({ panelCollapsed: false });
+});
+
+describe('map tools', () => {
+  it.each([
+    ['Pan and zoom', 'pan'],
+    ['Pin', 'pin'],
+    ['Map link', 'link'],
+    ['Text area', 'area'],
+  ])('%s switches the canvas tool and Esc returns to Select', async (label, tool) => {
+    await renderMap();
+
+    click(label);
+    expect(props().tool).toBe(tool);
+    expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(props().tool).toBe('select');
+  });
+
+  it.each(['Fog brush', 'Battle notes'])(
+    '%s is disabled until a later milestone',
+    async (label) => {
+      await renderMap();
+
+      const button = screen.getByRole('button', { name: label });
+      fireEvent.click(button);
+
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).toHaveAttribute('title', expect.stringContaining('later milestone'));
+      expect(props().tool).toBe('select');
+    },
+  );
+
+  it('shows the folder path above the map', async () => {
+    const parent = folderBuilder({ id: 'f1', scope: 'map', name: 'Dungeons' });
+    const child = folderBuilder({ id: 'f2', scope: 'map', name: 'Caves', parentId: 'f1' });
+    await renderMap({
+      folders: [parent, child],
+      detail: { map: mapBuilder({ id: 'm1', name: 'Gullet', folderId: 'f2' }) },
+    });
+
+    const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' });
+    await waitFor(() => expect(crumbs).toHaveTextContent('Map ModeDungeonsCavesGullet'));
+  });
+
+  it('opens the linked map on a double click', async () => {
+    const link = pinBuilder({ id: 'l1', kind: 'link', targetMapId: 'm2' });
+    const { router } = await renderMap({ detail: { pins: [link] } });
+
+    act(() => props().onDoubleClick({ kind: 'pin', id: 'l1' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign/map/m2'));
+  });
+});
+
+describe('add unit', () => {
+  const goblin = npcBuilder({ name: 'Goblin' });
+  const keg = itemBuilder({ name: 'Powder keg' });
+
+  it('places a token at the snapped centre of the view and stays open', async () => {
+    await renderMap({ entities: [goblin, keg] });
+
+    click('Add unit');
+    fireEvent.click(await screen.findByRole('button', { name: /Goblin/ }));
+
+    await waitFor(() =>
+      expect(commands.addToken).toHaveBeenCalledWith('m1', {
+        entityId: goblin.id,
+        label: null,
+        x: 1025,
+        y: 525,
+        size: 1,
+        alignment: 'neutral',
+        hidden: false,
+      }),
+    );
+    expect(screen.getByRole('dialog', { name: 'Add unit' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['Items', 'Powder keg', 'Goblin'],
+    ['NPCs', 'Goblin', 'Powder keg'],
+  ])('the %s filter keeps %s and hides %s', async (filter, shown, hidden) => {
+    await renderMap({ entities: [goblin, keg] });
+    click('Add unit');
+    await screen.findByRole('button', { name: /Goblin/ });
+
+    click(filter);
+
+    expect(screen.getByRole('button', { name: new RegExp(shown) })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: new RegExp(hidden) })).toBeNull();
+  });
+
+  it('searches by name and says when nothing matches', async () => {
+    await renderMap({ entities: [goblin, keg] });
+    click('Add unit');
+    await screen.findByRole('button', { name: /Goblin/ });
+
+    type('Search units', 'zzz');
+
+    expect(screen.getByText('No units found.')).toBeInTheDocument();
+  });
+
+  it('creates an NPC on the fly and puts it on the map', async () => {
+    await renderMap();
+    click('Add unit');
+
+    click('Create NPC');
+    type(/^Name/, 'Maelis Thorne');
+    click('Save');
+
+    await waitFor(() =>
+      expect(commands.addToken).toHaveBeenCalledWith(
+        'm1',
+        expect.objectContaining({ entityId: expect.any(String), size: 1 }),
+      ),
+    );
+    expect(vi.mocked(commands.createEntity).mock.lastCall?.[0]).toMatchObject({
+      type: 'npc',
+      name: 'Maelis Thorne',
+    });
+  });
+});
+
+describe('pins', () => {
+  it('adds a pin where the map was clicked and opens its editor', async () => {
+    await renderMap();
+    click('Pin');
+
+    act(() => props().onBackgroundClick({ x: 30, y: 40 }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Pin' });
+    await waitFor(() =>
+      expect(commands.addPin).toHaveBeenCalledWith(
+        'm1',
+        expect.objectContaining({ kind: 'pin', x: 30, y: 40, color: 'blue', icon: null }),
+      ),
+    );
+    expect(within(dialog).getByLabelText('Label')).toBeInTheDocument();
+    expect(props().tool).toBe('select');
+  });
+
+  it('saves the edited pin once, when its editor closes', async () => {
+    const pin = pinBuilder({ id: 'p1', x: 10, y: 20 });
+    await renderMap({ detail: { pins: [pin] }, entities: [] });
+    act(() => props().onSelect({ kind: 'pin', id: 'p1' }));
+    await screen.findByRole('dialog', { name: 'Pin' });
+
+    type('Label', 'Collapsed tunnel');
+    fireEvent.click(screen.getByRole('radio', { name: 'Rose' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'castle' }));
+    type('Description', 'Rubble blocks the way.\nGo around.');
+    click('Map');
+    await screen.findByRole('option', { name: 'Port Hallow' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Map' }), { target: { value: 'm2' } });
+    fireEvent.click(screen.getByRole('switch', { name: 'Hidden from players' }));
+    expect(commands.updatePin).not.toHaveBeenCalled();
+    closePopover('Pin');
+
+    await waitFor(() => expect(commands.updatePin).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(commands.updatePin).toHaveBeenCalledWith('p1', {
+        kind: 'pin',
+        x: 10,
+        y: 20,
+        scale: null,
+        color: 'rose',
+        icon: 'castle',
+        hidden: true,
+        label: 'Collapsed tunnel',
+        body: {
+          type: 'doc',
+          content: [
+            { type: 'paragraph', content: [{ type: 'text', text: 'Rubble blocks the way.' }] },
+            { type: 'paragraph', content: [{ type: 'text', text: 'Go around.' }] },
+          ],
+        },
+        targetEntityId: null,
+        targetMapId: 'm2',
+      }),
+    );
+  });
+
+  it('links a pin to an entity found by search', async () => {
+    const lanny = npcBuilder({ name: 'Old Lanny' });
+    vi.mocked(commands.searchEntities).mockResolvedValue([
+      { id: lanny.id, type: 'npc', name: 'Old Lanny', imageAssetId: null, snippet: '' },
+    ]);
+    await renderMap({ detail: { pins: [pinBuilder({ id: 'p1' })] }, entities: [lanny] });
+    act(() => props().onSelect({ kind: 'pin', id: 'p1' }));
+    await screen.findByRole('dialog', { name: 'Pin' });
+
+    click('Entity');
+    type('Search entities', 'lan');
+    fireEvent.click(await screen.findByRole('button', { name: 'Old Lanny' }));
+    closePopover('Pin');
+
+    await waitFor(() =>
+      expect(commands.updatePin).toHaveBeenCalledWith(
+        'p1',
+        expect.objectContaining({ targetEntityId: lanny.id, targetMapId: null }),
+      ),
+    );
+  });
+
+  it('does not save a pin that was not edited', async () => {
+    await renderMap({ detail: { pins: [pinBuilder({ id: 'p1' })] } });
+    act(() => props().onSelect({ kind: 'pin', id: 'p1' }));
+    await screen.findByRole('dialog', { name: 'Pin' });
+
+    closePopover('Pin');
+
+    expect(commands.updatePin).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: 'Pin' })).toBeNull();
+  });
+
+  it('deletes a pin from its editor', async () => {
+    await renderMap({ detail: { pins: [pinBuilder({ id: 'p1' })] } });
+    act(() => props().onSelect({ kind: 'pin', id: 'p1' }));
+    await screen.findByRole('dialog', { name: 'Pin' });
+
+    click('Delete');
+
+    await waitFor(() => expect(commands.removePin).toHaveBeenCalledWith('p1'));
+    expect(commands.updatePin).not.toHaveBeenCalled();
+  });
+});
+
+describe('map links', () => {
+  async function addLink() {
+    await renderMap();
+    click('Map link');
+    act(() => props().onBackgroundClick({ x: 5, y: 6 }));
+    await screen.findByRole('dialog', { name: 'Map link' });
+    await screen.findByRole('option', { name: 'Port Hallow' });
+  }
+
+  it('adds a door link with the target select ready', async () => {
+    await addLink();
+
+    await waitFor(() =>
+      expect(commands.addPin).toHaveBeenCalledWith(
+        'm1',
+        expect.objectContaining({ kind: 'link', icon: 'door', scale: 1 }),
+      ),
+    );
+    expect(screen.getByRole('combobox', { name: 'Leads to' })).toBeInTheDocument();
+  });
+
+  it('removes a new link that was closed without a target', async () => {
+    await addLink();
+
+    closePopover('Map link');
+
+    await waitFor(() => expect(commands.removePin).toHaveBeenCalledWith('new-pin'));
+    expect(commands.updatePin).not.toHaveBeenCalled();
+  });
+
+  it('saves the target, icon, size and visibility', async () => {
+    await addLink();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Leads to' }), {
+      target: { value: 'm2' },
+    });
+    fireEvent.click(screen.getByRole('radio', { name: 'stairs' }));
+    fireEvent.change(screen.getByLabelText('Size'), { target: { value: '2' } });
+    closePopover('Map link');
+
+    expect(commands.removePin).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(commands.updatePin).toHaveBeenCalledWith(
+        'new-pin',
+        expect.objectContaining({
+          kind: 'link',
+          targetMapId: 'm2',
+          icon: 'stairs',
+          scale: 2,
+          hidden: false,
+        }),
+      ),
+    );
+  });
+});
+
+describe('text areas', () => {
+  it('draws an area, then saves its description', async () => {
+    await renderMap();
+    click('Text area');
+
+    act(() => props().onAreaDrawn({ x: 1, y: 2, w: 30, h: 40 }));
+    await screen.findByRole('dialog', { name: 'Text area' });
+    type('Description', 'Difficult terrain');
+    closePopover('Text area');
+
+    await waitFor(() =>
+      expect(commands.addArea).toHaveBeenCalledWith('m1', { rect: { x: 1, y: 2, w: 30, h: 40 } }),
+    );
+    await waitFor(() =>
+      expect(commands.updateArea).toHaveBeenCalledWith('new-area', {
+        rect: { x: 1, y: 2, w: 30, h: 40 },
+        body: 'Difficult terrain',
+      }),
+    );
+  });
+
+  it('keeps the description when the area is resized', async () => {
+    const area = areaBuilder({ id: 'a1', body: 'Deep water' });
+    await renderMap({ detail: { areas: [area] } });
+
+    act(() => props().onAreaResize('a1', { x: 0, y: 0, w: 200, h: 90 }));
+
+    await waitFor(() =>
+      expect(commands.updateArea).toHaveBeenCalledWith('a1', {
+        rect: { x: 0, y: 0, w: 200, h: 90 },
+        body: 'Deep water',
+      }),
+    );
+  });
+
+  it('deletes an area from its editor', async () => {
+    await renderMap({ detail: { areas: [areaBuilder({ id: 'a1' })] } });
+    act(() => props().onSelect({ kind: 'area', id: 'a1' }));
+    await screen.findByRole('dialog', { name: 'Text area' });
+
+    click('Delete');
+
+    await waitFor(() => expect(commands.removeArea).toHaveBeenCalledWith('a1'));
+  });
+});
+
+describe('tokens', () => {
+  const goblin = npcBuilder({ name: 'Goblin' });
+  const token = tokenBuilder({ id: 't1', entityId: goblin.id, label: null, x: 75, y: 125 });
+
+  async function openToken() {
+    const view = await renderMap({
+      entities: [goblin],
+      detail: { tokens: [token], entities: [summaryOf(goblin)] },
+    });
+    act(() => props().onSelect({ kind: 'token', id: 't1' }));
+    await screen.findByRole('dialog', { name: 'Goblin' });
+    return view;
+  }
+
+  it('saves label, size, alignment and visibility when closed', async () => {
+    await openToken();
+
+    type('Label', 'Boss');
+    fireEvent.click(screen.getByRole('button', { name: '3×3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ally' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Hidden from players' }));
+    closePopover('Goblin');
+
+    await waitFor(() =>
+      expect(commands.updateToken).toHaveBeenCalledWith('t1', {
+        entityId: goblin.id,
+        label: 'Boss',
+        x: 75,
+        y: 125,
+        size: 3,
+        alignment: 'ally',
+        hidden: true,
+      }),
+    );
+  });
+
+  it('removes the token', async () => {
+    await openToken();
+
+    click('Remove');
+
+    await waitFor(() => expect(commands.removeToken).toHaveBeenCalledWith('t1'));
+  });
+
+  it('opens the entity sheet', async () => {
+    const { router } = await openToken();
+
+    click('Open sheet');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign/npcs'));
+  });
+});
+
+describe('context menu', () => {
+  const target = { kind: 'token', id: 't1' } as const;
+  const detail = { tokens: [tokenBuilder({ id: 't1' })] };
+
+  it('deletes the object under the click', async () => {
+    await renderMap({ detail });
+
+    act(() => props().onContextMenu(target, { x: 10, y: 10 }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+
+    await waitFor(() => expect(commands.removeToken).toHaveBeenCalledWith('t1'));
+  });
+
+  it('opens the editor from Edit', async () => {
+    await renderMap({ detail });
+
+    act(() => props().onContextMenu(target, { x: 10, y: 10 }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Token' })).toBeInTheDocument();
+    expect(canvas.handle.select).toHaveBeenCalledWith(target);
+  });
+});
+
+describe('grid settings', () => {
+  const openGrid = async (seed: Seed = {}) => {
+    await renderMap(seed);
+    click('Grid settings');
+    return screen.findByRole('dialog', { name: 'Grid settings' });
+  };
+
+  it('previews changes live and saves them once when closed', async () => {
+    await openGrid();
+
+    click('Hex');
+    type('Cell size (px)', '80');
+    type('Offset X', '12');
+    fireEvent.click(screen.getByRole('radio', { name: 'Teal' }));
+    fireEvent.change(screen.getByLabelText('Opacity'), { target: { value: '60' } });
+
+    expect(props().detail.map.grid).toMatchObject({ shape: 'hex', size: 80, offsetX: 12 });
+    expect(commands.setMapGrid).not.toHaveBeenCalled();
+    closePopover('Grid settings');
+
+    await waitFor(() => expect(commands.setMapGrid).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(commands.setMapGrid).toHaveBeenCalledWith('m1', {
+        shape: 'hex',
+        size: 80,
+        offsetX: 12,
+        offsetY: 0,
+        color: '#3fa7a3',
+        opacity: 0.6,
+        visible: true,
+      }),
+    );
+    expect(props().detail.map.grid.shape).toBe('square');
+  });
+
+  it('hides the grid without losing its shape', async () => {
+    await openGrid();
+
+    click('Hidden');
+    closePopover('Grid settings');
+
+    await waitFor(() =>
+      expect(commands.setMapGrid).toHaveBeenCalledWith(
+        'm1',
+        expect.objectContaining({ shape: 'square', visible: false }),
+      ),
+    );
+  });
+
+  it('does not save an untouched grid', async () => {
+    await openGrid();
+
+    closePopover('Grid settings');
+
+    expect(commands.setMapGrid).not.toHaveBeenCalled();
+  });
+
+  it('sets size and offset from two clicks on opposite corners of a cell', async () => {
+    await openGrid();
+
+    click('Calibrate with two clicks');
+    expect(props().tool).toBe('calibrate');
+    act(() => props().onBackgroundClick({ x: 112, y: 58 }));
+    act(() => props().onBackgroundClick({ x: 162, y: 108 }));
+
+    expect(props().tool).toBe('select');
+    expect(screen.getByLabelText('Cell size (px)')).toHaveValue(50);
+    expect(screen.getByLabelText('Offset X')).toHaveValue(12);
+    expect(screen.getByLabelText('Offset Y')).toHaveValue(8);
+  });
+
+  it('stops calibrating on Cancel and keeps the grid popover', async () => {
+    await openGrid();
+    click('Calibrate with two clicks');
+
+    click('Cancel');
+
+    expect(props().tool).toBe('select');
+    expect(screen.getByLabelText('Cell size (px)')).toBeInTheDocument();
+  });
+});
+
+describe('panel below the map', () => {
+  const place = summaryOf(itemBuilder({ id: 'place1', name: 'The Gullet' }));
+  const panel: MapPanel_Serialize = {
+    place: { ...place, type: 'place' },
+    body: {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Drowned caves.' }] }],
+    },
+    quests: [summaryOf(itemBuilder({ name: 'Debts in Saltmarket' }))],
+    notes: [],
+  };
+
+  it('shows the place description and what links to it, with empty states', async () => {
+    await renderMap({ panel });
+
+    expect(await screen.findByText('Drowned caves.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Debts in Saltmarket' })).toBeInTheDocument();
+    expect(screen.getByText('Nothing linked yet.')).toBeInTheDocument();
+  });
+
+  it('says when the place has no description', async () => {
+    await renderMap();
+
+    expect(await screen.findByText('No description yet.')).toBeInTheDocument();
+  });
+
+  it('opens the place from Edit place', async () => {
+    const { router } = await renderMap({ panel });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit place' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign/places'));
+  });
+
+  it('folds and unfolds, and remembers it', async () => {
+    await renderMap({ panel });
+    const toggle = await screen.findByRole('button', { name: /The Gullet/ });
+
+    fireEvent.click(toggle);
+
+    expect(screen.queryByText('Drowned caves.')).toBeNull();
+    expect(useMapUiStore.getState().panelCollapsed).toBe(true);
+  });
+});

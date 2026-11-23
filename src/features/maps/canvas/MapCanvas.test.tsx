@@ -30,7 +30,14 @@ function setup(props: Partial<Parameters<typeof MapCanvas>[0]> = {}) {
     callbacks = options.callbacks;
     return Promise.resolve(scene);
   });
-  const handlers = { onSelect: vi.fn(), onContextMenu: vi.fn(), onBackgroundClick: vi.fn() };
+  const handlers = {
+    onSelect: vi.fn(),
+    onContextMenu: vi.fn(),
+    onBackgroundClick: vi.fn(),
+    onDoubleClick: vi.fn(),
+    onAreaDrawn: vi.fn(),
+    onAreaResize: vi.fn(),
+  };
   const ref = createRef<MapCanvasHandle>();
   const detail = mapDetailBuilder();
   const view = renderWithQuery(
@@ -122,8 +129,14 @@ describe('MapCanvas', () => {
     callbacks().onSelect(target);
     callbacks().onContextMenu(target, { x: 1, y: 2 });
     callbacks().onBackgroundClick({ x: 3, y: 4 });
+    callbacks().onDoubleClick(target);
+    callbacks().onAreaDrawn({ x: 1, y: 2, w: 3, h: 4 });
+    callbacks().onAreaResize('a1', { x: 5, y: 6, w: 7, h: 8 });
     callbacks().onMove(target, { x: 50, y: 75 });
 
+    expect(handlers.onDoubleClick).toHaveBeenCalledWith(target);
+    expect(handlers.onAreaDrawn).toHaveBeenCalledWith({ x: 1, y: 2, w: 3, h: 4 });
+    expect(handlers.onAreaResize).toHaveBeenCalledWith('a1', { x: 5, y: 6, w: 7, h: 8 });
     expect(handlers.onSelect).toHaveBeenCalledWith(target);
     expect(handlers.onContextMenu).toHaveBeenCalledWith(target, { x: 1, y: 2 });
     expect(handlers.onBackgroundClick).toHaveBeenCalledWith({ x: 3, y: 4 });
@@ -138,6 +151,17 @@ describe('MapCanvas', () => {
     callbacks().onMove({ kind: 'pin', id: 'p1' }, { x: 5, y: 6 });
 
     await waitFor(() => expect(commands.movePin).toHaveBeenCalledWith('p1', 5, 6));
+  });
+
+  it('puts the sprite back when a move fails', async () => {
+    vi.mocked(commands.moveToken).mockRejectedValue({ kind: 'Database', detail: 'x' });
+    const { scene, callbacks, detail } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+    vi.mocked(scene.setDetail).mockClear();
+
+    callbacks().onMove({ kind: 'token', id: 't1' }, { x: 50, y: 75 });
+
+    await waitFor(() => expect(scene.setDetail).toHaveBeenCalledWith(detail, expect.any(Map)));
   });
 
   it('saves the camera once it stops moving', async () => {

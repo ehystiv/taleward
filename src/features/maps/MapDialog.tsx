@@ -1,12 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import { Globe, Images, Link2, Map as MapIcon, Plus, Upload } from 'lucide-react';
 import { RadioGroup, Switch } from 'radix-ui';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import type { MapKind } from '../../bindings';
 import { Modal } from '../../components/Modal';
 import { CollectionDialog } from '../../components/section/CollectionDialog';
 import { useReuseNotice } from '../../components/section/useReuseNotice';
-import { ghostButton, goldButton, label, textInput } from '../../components/styles';
+import { ghostButton, goldButton, textInput } from '../../components/styles';
 import { thumbUrl, useImportImages } from '../entities/assets';
 import { useEntities } from '../entities/api';
 import { useFolders } from '../entities/folders';
@@ -14,6 +14,7 @@ import { flattenFolders } from '../entities/folderTree';
 import { pickImages } from '../entities/pickImages';
 import type { Asset } from '../entities/types';
 import { useCreateMap, useUpdateMap, useWorldMapInTrash } from './api';
+import { Field } from './controls';
 import type { GameMap, MapSummary } from './types';
 
 interface MapDialogProps {
@@ -32,17 +33,6 @@ type PlaceMode = 'new' | 'existing';
 
 const radioItem =
   'flex flex-1 flex-col gap-0.5 rounded-sm border border-border-subtle p-3 text-left data-[state=checked]:border-gold data-[state=checked]:bg-active-bg disabled:cursor-not-allowed disabled:opacity-50';
-
-function Field({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className={label}>
-        {title}
-      </label>
-      {children}
-    </div>
-  );
-}
 
 /** Creates a map, or edits the name, kind, combat flag and folder of an existing one. */
 export function MapDialog({

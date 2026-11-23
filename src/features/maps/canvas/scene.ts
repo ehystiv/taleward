@@ -5,6 +5,7 @@ import { cellCenter, gridSpec } from './grid';
 import { GridLayer } from './gridLayer';
 import { hitTest, type Hittable } from './hit';
 import { attachPointer } from './pointer';
+import { cornersOf, gripAnchor } from './rect';
 import { syncById } from './sync';
 import { fileTileSource, TileLayer, type TileSource } from './tiles';
 import type {
@@ -19,6 +20,9 @@ import type {
 } from './types';
 import { AreaView, PinView, TokenView } from './views';
 import { clampZoom, fitZoom, MAX_ZOOM, MIN_ZOOM, restoreCamera } from './viewportMath';
+
+/** Half the side of an area's resize grip, in screen pixels. */
+const GRIP_PX = 5;
 
 export type SceneOptions = {
   detail: MapDetail;
@@ -50,6 +54,7 @@ class MapScene implements MapSceneApi {
   private detail: MapDetail;
   private tool: MapTool;
   private selection: MapTarget | null = null;
+  private sketched: Box | null = null;
   private seen = { x: NaN, y: NaN, zoom: NaN };
   private dirty = true;
   private ready = false;
@@ -254,15 +259,37 @@ class MapScene implements MapSceneApi {
 
   private drawSelection() {
     this.overlay.clear();
-    if (!this.selection) return;
-    const hit = this.hittables().find(
-      (h) => h.kind === this.selection?.kind && h.id === this.selection.id,
-    );
-    if (!hit) return;
     const pad = 4 / this.viewport.scaled;
-    if (hit.shape === 'circle') this.overlay.circle(hit.x, hit.y, hit.r + pad);
-    else this.overlay.rect(hit.x - pad, hit.y - pad, hit.w + pad * 2, hit.h + pad * 2);
-    this.overlay.stroke({ width: 2 / this.viewport.scaled, color: this.colors.selection });
+    const px = 1 / this.viewport.scaled;
+    const hit =
+      this.selection &&
+      this.hittables().find((h) => h.kind === this.selection?.kind && h.id === this.selection.id);
+    if (hit) {
+      if (hit.shape === 'circle') this.overlay.circle(hit.x, hit.y, hit.r + pad);
+      else this.overlay.rect(hit.x - pad, hit.y - pad, hit.w + pad * 2, hit.h + pad * 2);
+      this.overlay.stroke({ width: 2 * px, color: this.colors.selection });
+      if (hit.shape === 'rect') {
+        for (const c of cornersOf(hit))
+          this.overlay.rect(
+            c.x - GRIP_PX * px,
+            c.y - GRIP_PX * px,
+            GRIP_PX * 2 * px,
+            GRIP_PX * 2 * px,
+          );
+        this.overlay.fill(this.colors.selection);
+      }
+    }
+    if (this.sketched) {
+      const { x, y, w, h } = this.sketched;
+      this.overlay.rect(x, y, w, h).stroke({ width: 2 * px, color: this.colors.area });
+    }
+  }
+
+  private grip(p: WorldPoint) {
+    const area =
+      this.selection?.kind === 'area' ? this.areaViews.get(this.selection.id) : undefined;
+    const anchor = area && gripAnchor(area.box(), p, (GRIP_PX * 2) / this.viewport.scaled);
+    return area && anchor ? { areaId: area.area.id, anchor } : null;
   }
 
   /** Tokens snap to the grid cell center, pins and links move freely. */
@@ -291,6 +318,14 @@ class MapScene implements MapSceneApi {
       background: (p: WorldPoint) => this.options.callbacks.onBackgroundClick(p),
       context: (t: MapTarget, point: { x: number; y: number }) =>
         this.options.callbacks.onContextMenu(t, point),
+      doubleClick: (t: MapTarget) => this.options.callbacks.onDoubleClick(t),
+      grip: (p: WorldPoint) => this.grip(p),
+      sketch: (rect: Box | null) => {
+        this.sketched = rect;
+        this.drawSelection();
+      },
+      drawn: (rect: Box) => this.options.callbacks.onAreaDrawn(rect),
+      resized: (id: string, rect: Box) => this.options.callbacks.onAreaResize(id, rect),
     };
   }
 }

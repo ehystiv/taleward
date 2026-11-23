@@ -1,76 +1,267 @@
 import { useLingui } from '@lingui/react/macro';
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { ChevronRight, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { iconButton } from '../../components/styles';
-import { useMap, useMapChanges } from './api';
+import { toast } from '../../components/toast-store';
+import {
+  useAddArea,
+  useAddPin,
+  useAddToken,
+  useMap,
+  useMapChanges,
+  useRemoveArea,
+  useRemovePin,
+  useRemoveToken,
+  useUpdateArea,
+} from './api';
+import { AddUnitDialog } from './AddUnitDialog';
+import { AreaPopover } from './AreaPopover';
+import { cellCenter, gridSpec } from './canvas/grid';
 import { MapCanvas, type MapCanvasHandle } from './canvas/MapCanvas';
-import type { MapTool } from './canvas/types';
+import type { Box, MapDetail, MapTarget, MapTool, WorldPoint } from './canvas/types';
+import { LinkPopover } from './LinkPopover';
+import { MapPanel } from './MapPanel';
+import { MapToolbar } from './MapToolbar';
+import { useMapUiStore } from './mapUiStore';
+import { ObjectMenu } from './ObjectMenu';
+import { PinPopover } from './PinPopover';
+import { TokenPopover } from './TokenPopover';
+import { useFolders } from '../entities/folders';
+import { useGridEditor } from './useGridEditor';
 
 const ZOOM_STEP = 1.25;
 
+type Menu = { target: MapTarget; at: { x: number; y: number } };
+
 export function MapScreen({ mapId }: { mapId: string }) {
-  const { t } = useLingui();
   const detail = useMap(mapId).data;
   useMapChanges();
+  return detail && <MapView key={mapId} detail={detail} />;
+}
+
+function MapView({ detail }: { detail: MapDetail }) {
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const mapId = detail.map.id;
+  const folders = useFolders('map').data ?? [];
   const canvas = useRef<MapCanvasHandle>(null);
-  // Tool buttons arrive with the Map Mode toolbar.
-  const [tool] = useState<MapTool>('select');
+  const frame = useRef<HTMLDivElement>(null);
+  const [tool, setTool] = useState<MapTool>('select');
+  const [unitOpen, setUnitOpen] = useState(false);
+  // The object whose popover is open, and the right-click menu.
+  const [editing, setEditing] = useState<MapTarget | null>(null);
+  const [menu, setMenu] = useState<Menu | null>(null);
+  const { panelCollapsed, togglePanel } = useMapUiStore();
+
+  const addToken = useAddToken(mapId);
+  const addPin = useAddPin(mapId);
+  const addArea = useAddArea(mapId);
+  const updateArea = useUpdateArea();
+  const removeToken = useRemoveToken();
+  const removePin = useRemovePin();
+  const removeArea = useRemoveArea();
+  const grid = useGridEditor(detail, setTool);
+
+  // Esc closes popovers on its own (Radix); it also drops back to the Select tool.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setTool('select');
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const shown = grid.previewDetail;
+
+  const crumbs: string[] = [];
+  for (let id = detail.map.folderId; id;) {
+    const folder = folders.find((f) => f.id === id);
+    if (!folder) break;
+    crumbs.unshift(folder.name);
+    id = folder.parentId;
+  }
+
+  const chooseTool = (next: MapTool) => {
+    setEditing(null);
+    setTool(next);
+  };
+
+  function placeUnit(entity: { id: string; name: string }) {
+    const box = frame.current?.getBoundingClientRect();
+    const centre = box
+      ? canvas.current?.screenToWorld(box.left + box.width / 2, box.top + box.height / 2)
+      : undefined;
+    const at = cellCenter(gridSpec(detail.map.grid), centre ?? { x: 0, y: 0 });
+    addToken.mutate(
+      {
+        entityId: entity.id,
+        label: null,
+        x: at.x,
+        y: at.y,
+        size: 1,
+        alignment: 'neutral',
+        hidden: false,
+      },
+      { onSuccess: () => toast.info(t`Added ${entity.name}`) },
+    );
+  }
+
+  function onBackgroundClick(point: WorldPoint) {
+    if (tool === 'calibrate') return grid.addCalibrationClick(point);
+    if (tool !== 'pin' && tool !== 'link') return;
+    const isLink = tool === 'link';
+    addPin.mutate(
+      {
+        kind: isLink ? 'link' : 'pin',
+        x: point.x,
+        y: point.y,
+        color: 'blue', // the first swatch
+        icon: isLink ? 'door' : null,
+        scale: isLink ? 1 : null,
+        hidden: false,
+      },
+      {
+        onSuccess: (created) => {
+          setTool('select');
+          setEditing({ kind: 'pin', id: created.id });
+        },
+      },
+    );
+  }
+
+  function onAreaDrawn(rect: Box) {
+    addArea.mutate(
+      { rect },
+      {
+        onSuccess: (created) => {
+          setTool('select');
+          setEditing({ kind: 'area', id: created.id });
+        },
+      },
+    );
+  }
+
+  const remove = ({ kind, id }: MapTarget) =>
+    ({ token: removeToken, pin: removePin, area: removeArea })[kind].mutate(id);
+
+  const pin = editing?.kind === 'pin' ? detail.pins.find((p) => p.id === editing.id) : undefined;
+  const token =
+    editing?.kind === 'token' ? detail.tokens.find((x) => x.id === editing.id) : undefined;
+  const area = editing?.kind === 'area' ? detail.areas.find((a) => a.id === editing.id) : undefined;
+  const closePopover = () => {
+    setEditing(null);
+    canvas.current?.select(null);
+  };
 
   return (
     <section aria-labelledby="map-title" className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <Link to="/campaign/map" className="inline-flex items-center gap-2 text-text-secondary">
-          <ArrowLeft aria-hidden="true" size={16} />
-          {t`Map Mode`}
-        </Link>
-        <h2 id="map-title" className="text-xl">
-          {detail?.map.name}
+      <nav
+        aria-label={t`Breadcrumb`}
+        className="flex flex-wrap items-center gap-2 text-text-secondary"
+      >
+        <Link to="/campaign/map">{t`Map Mode`}</Link>
+        {crumbs.map((name, i) => (
+          <span key={`${i}-${name}`} className="inline-flex items-center gap-2">
+            <ChevronRight aria-hidden="true" size={14} />
+            {name}
+          </span>
+        ))}
+        <ChevronRight aria-hidden="true" size={14} />
+        <h2 id="map-title" className="text-xl text-text">
+          {detail.map.name}
         </h2>
-      </div>
-      {detail && (
-        <div className="relative h-[calc(100dvh-14rem)] min-h-96 overflow-hidden rounded-sm border border-border-faint bg-surface-deep">
-          <MapCanvas
-            key={mapId}
-            ref={canvas}
-            detail={detail}
-            tool={tool}
-            onSelect={() => {}}
-            onContextMenu={() => {}}
-            onBackgroundClick={() => {}}
-          />
-          <div
-            role="group"
-            aria-label={t`Zoom`}
-            className="absolute right-3 bottom-3 flex flex-col rounded-sm border border-border-subtle bg-surface-modal/90"
+      </nav>
+      <div
+        ref={frame}
+        className="relative h-[calc(100dvh-20rem)] min-h-96 overflow-hidden rounded-sm border border-border-faint bg-surface-deep"
+      >
+        <MapCanvas
+          ref={canvas}
+          detail={shown}
+          tool={tool}
+          onSelect={(target) => setEditing(target)}
+          onContextMenu={(target, at) => setMenu({ target, at })}
+          onBackgroundClick={onBackgroundClick}
+          onDoubleClick={(target) => {
+            const link = target.kind === 'pin' && detail.pins.find((p) => p.id === target.id);
+            if (link && link.kind === 'link' && link.targetMapId)
+              void navigate({ to: '/campaign/map/$mapId', params: { mapId: link.targetMapId } });
+          }}
+          onAreaDrawn={onAreaDrawn}
+          onAreaResize={(id, rect) => {
+            const current = detail.areas.find((a) => a.id === id);
+            updateArea.mutate({ id, input: { rect, body: current?.body ?? null } });
+          }}
+        />
+        <MapToolbar
+          tool={tool}
+          onTool={chooseTool}
+          grid={grid}
+          unitOpen={unitOpen}
+          onAddUnit={() => setUnitOpen(true)}
+        />
+        <div
+          role="group"
+          aria-label={t`Zoom`}
+          className="absolute right-3 bottom-3 flex flex-col rounded-sm border border-border-subtle bg-surface-modal/90"
+        >
+          <button
+            type="button"
+            className={iconButton}
+            aria-label={t`Zoom in`}
+            onClick={() => canvas.current?.zoomBy(ZOOM_STEP)}
           >
-            <button
-              type="button"
-              className={iconButton}
-              aria-label={t`Zoom in`}
-              onClick={() => canvas.current?.zoomBy(ZOOM_STEP)}
-            >
-              <ZoomIn size={18} />
-            </button>
-            <button
-              type="button"
-              className={iconButton}
-              aria-label={t`Zoom out`}
-              onClick={() => canvas.current?.zoomBy(1 / ZOOM_STEP)}
-            >
-              <ZoomOut size={18} />
-            </button>
-            <button
-              type="button"
-              className={iconButton}
-              aria-label={t`Fit map to screen`}
-              onClick={() => canvas.current?.fit()}
-            >
-              <Maximize size={18} />
-            </button>
-          </div>
+            <ZoomIn size={18} />
+          </button>
+          <button
+            type="button"
+            className={iconButton}
+            aria-label={t`Zoom out`}
+            onClick={() => canvas.current?.zoomBy(1 / ZOOM_STEP)}
+          >
+            <ZoomOut size={18} />
+          </button>
+          <button
+            type="button"
+            className={iconButton}
+            aria-label={t`Fit map to screen`}
+            onClick={() => canvas.current?.fit()}
+          >
+            <Maximize size={18} />
+          </button>
         </div>
+      </div>
+      {token && (
+        <TokenPopover
+          key={token.id}
+          token={token}
+          entity={detail.entities.find((e) => e.id === token.entityId)}
+          canvas={canvas}
+          onClose={closePopover}
+        />
       )}
+      {pin &&
+        (pin.kind === 'link' ? (
+          <LinkPopover key={pin.id} link={pin} canvas={canvas} onClose={closePopover} />
+        ) : (
+          <PinPopover key={pin.id} pin={pin} canvas={canvas} onClose={closePopover} />
+        ))}
+      {area && <AreaPopover key={area.id} area={area} canvas={canvas} onClose={closePopover} />}
+      {menu && (
+        <ObjectMenu
+          at={menu.at}
+          onEdit={() => {
+            canvas.current?.select(menu.target);
+            setEditing(menu.target);
+          }}
+          onDelete={() => {
+            remove(menu.target);
+            if (editing?.id === menu.target.id) setEditing(null);
+          }}
+          onClose={() => setMenu(null)}
+        />
+      )}
+      {unitOpen && <AddUnitDialog onPlace={placeUnit} onClose={() => setUnitOpen(false)} />}
+      <MapPanel mapId={mapId} collapsed={panelCollapsed} onToggle={togglePanel} />
     </section>
   );
 }
