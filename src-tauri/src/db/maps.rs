@@ -186,6 +186,18 @@ pub fn place_has_map(conn: &Connection, place_id: &str) -> Result<bool, AppError
     )?)
 }
 
+/// The Place of the world map when that Place is in the Trash.
+pub fn world_place_in_trash(conn: &Connection) -> Result<Option<String>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT m.place_id FROM maps m JOIN entities e ON e.id = m.place_id
+             WHERE m.kind = 'world' AND e.deleted_at IS NOT NULL",
+            [],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
 /// Whether a world map other than `except_id` exists (trashed ones count: the index is unique).
 pub fn other_world_exists(conn: &Connection, except_id: &str) -> Result<bool, AppError> {
     Ok(conn.query_row(

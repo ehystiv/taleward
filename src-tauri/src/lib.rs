@@ -24,7 +24,7 @@ use commands::map_items::{
 };
 use commands::maps::{
     create_map, get_map, list_maps, map_panel, move_map, set_map_grid, set_map_viewport, trash_map,
-    update_map,
+    update_map, world_map_in_trash,
 };
 use commands::quests::{
     complete_quest, create_sub_quest, quest_chain, quest_chains, set_quest_status, toggle_objective,
@@ -102,6 +102,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             delete_event,
             journal_timeline,
             list_maps,
+            world_map_in_trash,
             get_map,
             create_map::<tauri::Wry>,
             update_map::<tauri::Wry>,
