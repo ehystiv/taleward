@@ -39,6 +39,12 @@ pub fn exists(conn: &Connection, id: &str) -> Result<bool, AppError> {
     )?)
 }
 
+/// The asset with this id.
+pub fn get(conn: &Connection, id: &str) -> Result<Option<AssetRow>, AppError> {
+    let sql = format!("{SELECT} WHERE a.id = ?1");
+    Ok(conn.query_row(&sql, [id], map).optional()?)
+}
+
 /// The asset with this content hash, if already imported.
 pub fn find_by_sha(conn: &Connection, sha256: &str) -> Result<Option<AssetRow>, AppError> {
     let sql = format!("{SELECT} WHERE a.sha256 = ?1");

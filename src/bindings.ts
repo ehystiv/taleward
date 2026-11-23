@@ -119,11 +119,94 @@ export const commands = {
 	deleteEvent: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_event", { id }, options),
 	/**  Returns the Journal timeline. */
 	journalTimeline: (options?: InvokeOptions) => __TAURI_INVOKE<TimelineItem_Serialize[]>("journal_timeline", undefined, options),
+	/**  Lists the live maps. */
+	listMaps: (options?: InvokeOptions) => __TAURI_INVOKE<MapSummary_Serialize[]>("list_maps", undefined, options),
+	/**  Returns a map with everything on it. */
+	getMap: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<MapDetail_Serialize>("get_map", { id }, options),
+	/**  Creates a map. */
+	createMap: (input: MapInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Map_Serialize>("create_map", { input }, options),
+	/**  Edits a map and renames its Place. */
+	updateMap: (id: string, input: MapUpdate_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Map_Serialize>("update_map", { id, input }, options),
+	/**  Replaces the grid of a map. */
+	setMapGrid: (id: string, grid: Grid, options?: InvokeOptions) => __TAURI_INVOKE<Map_Serialize>("set_map_grid", { id, grid }, options),
+	/**  Saves the camera of a map (no undo step, no event). */
+	setMapViewport: (id: string, viewport: Viewport, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_map_viewport", { id, viewport }, options),
+	/**  Moves a map to a folder and position. */
+	moveMap: (id: string, folderId: string | null, beforeId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Map_Serialize>("move_map", { id, folderId, beforeId }, options),
+	/**  Trashes a map through its Place. */
+	trashMap: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("trash_map", { id }, options),
+	/**  Returns the panel below the map. */
+	mapPanel: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<MapPanel_Serialize>("map_panel", { id }, options),
+	/**  Places a token on a map. */
+	addToken: (mapId: string, input: TokenInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Token_Serialize>("add_token", { mapId, input }, options),
+	/**  Updates a token. */
+	updateToken: (id: string, input: TokenInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Token_Serialize>("update_token", { id, input }, options),
+	/**  Moves a token. */
+	moveToken: (id: string, x: number | null, y: number | null, options?: InvokeOptions) => __TAURI_INVOKE<Token_Serialize>("move_token", { id, x, y }, options),
+	/**  Removes a token. */
+	removeToken: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_token", { id }, options),
+	/**  Adds a pin or map link. */
+	addPin: (mapId: string, input: PinInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Pin_Serialize>("add_pin", { mapId, input }, options),
+	/**  Updates a pin or map link. */
+	updatePin: (id: string, input: PinInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Pin_Serialize>("update_pin", { id, input }, options),
+	/**  Moves a pin or map link. */
+	movePin: (id: string, x: number | null, y: number | null, options?: InvokeOptions) => __TAURI_INVOKE<Pin_Serialize>("move_pin", { id, x, y }, options),
+	/**  Removes a pin or map link. */
+	removePin: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_pin", { id }, options),
+	/**  Adds a text area. */
+	addArea: (mapId: string, input: AreaInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Area_Serialize>("add_area", { mapId, input }, options),
+	/**  Updates a text area. */
+	updateArea: (id: string, input: AreaInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Area_Serialize>("update_area", { id, input }, options),
+	/**  Removes a text area. */
+	removeArea: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_area", { id }, options),
+	/**  Undoes the latest write. Any write may have touched a map, so the windows are told to reload. */
+	undoChange: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("undo_change", undefined, options),
+	/**  Redoes the latest undone write. */
+	redoChange: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("redo_change", undefined, options),
 };
 
 /* Types */
+/**  Who a token fights for. */
+export type Alignment = "ally" | "enemy" | "neutral";
+
 /**  Error returned by every command; the frontend maps `kind` to a translated message. */
 export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "ReadOnlySystem" } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
+
+/**  A text area drawn on a map. */
+export type Area = Area_Serialize | Area_Deserialize;
+
+/**  Editable fields of a text area. */
+export type AreaInput = AreaInput_Serialize | AreaInput_Deserialize;
+
+/**  Editable fields of a text area. */
+export type AreaInput_Deserialize = {
+	rect: Rect,
+	body?: string | null,
+};
+
+/**  Editable fields of a text area. */
+export type AreaInput_Serialize = {
+	rect: Rect,
+	body: string | null,
+};
+
+/**  A text area drawn on a map. */
+export type Area_Deserialize = {
+	id: string,
+	mapId: string,
+	rect: Rect,
+	/**  Plain text. */
+	body?: string | null,
+};
+
+/**  A text area drawn on a map. */
+export type Area_Serialize = {
+	id: string,
+	mapId: string,
+	rect: Rect,
+	/**  Plain text. */
+	body: string | null,
+};
 
 /**  An imported image of the campaign's Collection, with the absolute paths of its files. */
 export type Asset = Asset_Serialize | Asset_Deserialize;
@@ -606,6 +689,21 @@ export type GameTime = {
 	minute: number,
 };
 
+/**  Grid overlay of a map; sizes and offsets are in image pixels. */
+export type Grid = {
+	shape: GridShape,
+	size: number | null,
+	offsetX: number | null,
+	offsetY: number | null,
+	/**  `#rrggbb`. */
+	color: string,
+	opacity: number | null,
+	visible: boolean,
+};
+
+/**  Shape of the grid cells. */
+export type GridShape = "square" | "hex";
+
 /**  Outcome of importing a system file. */
 export type ImportResult = {
 	system: SystemSummary,
@@ -652,6 +750,12 @@ export type ItemData_Serialize = {
 	in_party_chest: boolean,
 };
 
+/**  A token, pin or area that went away. */
+export type ItemRef = {
+	mapId: string,
+	id: string,
+};
+
 /**  Journal `data`. */
 export type JournalData = {
 	date: JournalDate,
@@ -664,6 +768,195 @@ export type JournalDate = {
 
 /**  Kind of an NPC's linked list. */
 export type LinkKind = "has_spell" | "has_item";
+
+/**  A map; its name is the name of its Place. */
+export type Map = Map_Serialize | Map_Deserialize;
+
+/**
+ *  Payload of the `map://changed` event, sent after each committed map write.
+ *  `Reloaded` follows undo and redo: refetch the open map.
+ */
+export type MapChange = MapChange_Serialize | MapChange_Deserialize;
+
+/**
+ *  Payload of the `map://changed` event, sent after each committed map write.
+ *  `Reloaded` follows undo and redo: refetch the open map.
+ */
+export type MapChange_Deserialize = { kind: "MapUpdated"; data: Map_Deserialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Deserialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Deserialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Deserialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "Reloaded" };
+
+/**
+ *  Payload of the `map://changed` event, sent after each committed map write.
+ *  `Reloaded` follows undo and redo: refetch the open map.
+ */
+export type MapChange_Serialize = { kind: "MapUpdated"; data: Map_Serialize } | { kind: "MapRemoved"; data: MapRef } | { kind: "TokenUpserted"; data: Token_Serialize } | { kind: "TokenRemoved"; data: ItemRef } | { kind: "PinUpserted"; data: Pin_Serialize } | { kind: "PinRemoved"; data: ItemRef } | { kind: "AreaUpserted"; data: Area_Serialize } | { kind: "AreaRemoved"; data: ItemRef } | { kind: "Reloaded" };
+
+/**  A map with everything on it. */
+export type MapDetail = MapDetail_Serialize | MapDetail_Deserialize;
+
+/**  A map with everything on it. */
+export type MapDetail_Deserialize = {
+	map: Map_Deserialize,
+	tiles: MapTiles,
+	tokens: Token_Deserialize[],
+	pins: Pin_Deserialize[],
+	areas: Area_Deserialize[],
+	/**  Entities that tokens and pins point to, so the canvas can show names and images. */
+	entities: EntitySummary_Deserialize[],
+};
+
+/**  A map with everything on it. */
+export type MapDetail_Serialize = {
+	map: Map_Serialize,
+	tiles: MapTiles,
+	tokens: Token_Serialize[],
+	pins: Pin_Serialize[],
+	areas: Area_Serialize[],
+	/**  Entities that tokens and pins point to, so the canvas can show names and images. */
+	entities: EntitySummary_Serialize[],
+};
+
+/**  Fields to create a map: with `place_id` the map links that Place, otherwise a Place named `name` is created. */
+export type MapInput = MapInput_Serialize | MapInput_Deserialize;
+
+/**  Fields to create a map: with `place_id` the map links that Place, otherwise a Place named `name` is created. */
+export type MapInput_Deserialize = {
+	imageAssetId: string,
+	name?: string | null,
+	placeId?: string | null,
+	kind: MapKind,
+	isCombat: boolean,
+	folderId?: string | null,
+};
+
+/**  Fields to create a map: with `place_id` the map links that Place, otherwise a Place named `name` is created. */
+export type MapInput_Serialize = {
+	imageAssetId: string,
+	name: string | null,
+	placeId: string | null,
+	kind: MapKind,
+	isCombat: boolean,
+	folderId: string | null,
+};
+
+/**  World map (unique) or an interactive map. */
+export type MapKind = "interactive" | "world";
+
+/**  The panel below the map: the Place and what links to it. */
+export type MapPanel = MapPanel_Serialize | MapPanel_Deserialize;
+
+/**  The panel below the map: the Place and what links to it. */
+export type MapPanel_Deserialize = {
+	place: EntitySummary_Deserialize,
+	body?: Doc_Deserialize | null,
+	quests: EntitySummary_Deserialize[],
+	notes: EntitySummary_Deserialize[],
+};
+
+/**  The panel below the map: the Place and what links to it. */
+export type MapPanel_Serialize = {
+	place: EntitySummary_Serialize,
+	body: Doc_Serialize | null,
+	quests: EntitySummary_Serialize[],
+	notes: EntitySummary_Serialize[],
+};
+
+/**  A map that went away. */
+export type MapRef = {
+	mapId: string,
+};
+
+/**  A map as shown on a card of the Map Mode home. */
+export type MapSummary = MapSummary_Serialize | MapSummary_Deserialize;
+
+/**  A map as shown on a card of the Map Mode home. */
+export type MapSummary_Deserialize = {
+	id: string,
+	placeId: string,
+	name: string,
+	kind: MapKind,
+	isCombat: boolean,
+	imageAssetId: string,
+	width: number,
+	height: number,
+	folderId?: string | null,
+	sort: number | null,
+};
+
+/**  A map as shown on a card of the Map Mode home. */
+export type MapSummary_Serialize = {
+	id: string,
+	placeId: string,
+	name: string,
+	kind: MapKind,
+	isCombat: boolean,
+	imageAssetId: string,
+	width: number,
+	height: number,
+	folderId: string | null,
+	sort: number | null,
+};
+
+/**
+ *  How a map image is cut: `cols` x `rows` tiles of `size` pixels (edge tiles are smaller).
+ *  Tile `<col>_<row>.webp` lives in `dir`, an absolute path.
+ */
+export type MapTiles = {
+	size: number,
+	cols: number,
+	rows: number,
+	dir: string,
+};
+
+/**  Editable fields of a map; `name` renames its Place. */
+export type MapUpdate = MapUpdate_Serialize | MapUpdate_Deserialize;
+
+/**  Editable fields of a map; `name` renames its Place. */
+export type MapUpdate_Deserialize = {
+	name: string,
+	kind: MapKind,
+	isCombat: boolean,
+	folderId?: string | null,
+};
+
+/**  Editable fields of a map; `name` renames its Place. */
+export type MapUpdate_Serialize = {
+	name: string,
+	kind: MapKind,
+	isCombat: boolean,
+	folderId: string | null,
+};
+
+/**  A map; its name is the name of its Place. */
+export type Map_Deserialize = {
+	id: string,
+	placeId: string,
+	name: string,
+	kind: MapKind,
+	isCombat: boolean,
+	imageAssetId: string,
+	width: number,
+	height: number,
+	grid: Grid,
+	viewport?: Viewport | null,
+	folderId?: string | null,
+	sort: number | null,
+};
+
+/**  A map; its name is the name of its Place. */
+export type Map_Serialize = {
+	id: string,
+	placeId: string,
+	name: string,
+	kind: MapKind,
+	isCombat: boolean,
+	imageAssetId: string,
+	width: number,
+	height: number,
+	grid: Grid,
+	viewport: Viewport | null,
+	folderId: string | null,
+	sort: number | null,
+};
 
 /**  An inline mark such as `bold` or `italic`. */
 export type Mark = {
@@ -719,6 +1012,81 @@ export type Objective = {
 	id: string,
 	text: string,
 	done: boolean,
+};
+
+/**  A pin or map link. Its body is not an entity, so it creates no `mention` links. */
+export type Pin = Pin_Serialize | Pin_Deserialize;
+
+/**  Editable fields of a pin or link. */
+export type PinInput = PinInput_Serialize | PinInput_Deserialize;
+
+/**  Editable fields of a pin or link. */
+export type PinInput_Deserialize = {
+	kind: PinKind,
+	x: number | null,
+	y: number | null,
+	color: BoxColor,
+	label?: string | null,
+	body?: Doc_Deserialize | null,
+	targetEntityId?: string | null,
+	targetMapId?: string | null,
+	icon?: string | null,
+	scale: number | null,
+	hidden: boolean,
+};
+
+/**  Editable fields of a pin or link. */
+export type PinInput_Serialize = {
+	kind: PinKind,
+	x: number | null,
+	y: number | null,
+	color: BoxColor,
+	label: string | null,
+	body: Doc_Serialize | null,
+	targetEntityId: string | null,
+	targetMapId: string | null,
+	icon: string | null,
+	scale: number | null,
+	hidden: boolean,
+};
+
+/**  A plain marker or a clickable link to another map. */
+export type PinKind = "pin" | "link";
+
+/**  A pin or map link. Its body is not an entity, so it creates no `mention` links. */
+export type Pin_Deserialize = {
+	id: string,
+	mapId: string,
+	kind: PinKind,
+	x: number | null,
+	y: number | null,
+	color: BoxColor,
+	label?: string | null,
+	body?: Doc_Deserialize | null,
+	targetEntityId?: string | null,
+	targetMapId?: string | null,
+	/**  Slug of a frontend icon; links fall back to a default when absent. */
+	icon?: string | null,
+	scale: number | null,
+	hidden: boolean,
+};
+
+/**  A pin or map link. Its body is not an entity, so it creates no `mention` links. */
+export type Pin_Serialize = {
+	id: string,
+	mapId: string,
+	kind: PinKind,
+	x: number | null,
+	y: number | null,
+	color: BoxColor,
+	label: string | null,
+	body: Doc_Serialize | null,
+	targetEntityId: string | null,
+	targetMapId: string | null,
+	/**  Slug of a frontend icon; links fall back to a default when absent. */
+	icon: string | null,
+	scale: number | null,
+	hidden: boolean,
 };
 
 /**  Place `data`. */
@@ -785,6 +1153,14 @@ export type QuestStatus = "active" | "completed" | "failed";
 
 /**  Item rarity, from common to artifact. */
 export type Rarity = "common" | "uncommon" | "rare" | "very_rare" | "legendary" | "artifact";
+
+/**  A rectangle in image pixels. */
+export type Rect = {
+	x: number | null,
+	y: number | null,
+	w: number | null,
+	h: number | null,
+};
 
 /**  A faction's relation with another faction, seen from the first one. */
 export type Relation = Relation_Serialize | Relation_Deserialize;
@@ -914,6 +1290,69 @@ export type TimelineItem_Deserialize = { kind: "entry"; date: GameTime; entry: E
 
 /**  One row of the Journal timeline: an in-game journal entry or an event. */
 export type TimelineItem_Serialize = { kind: "entry"; date: GameTime; entry: EntitySummary_Serialize } | { kind: "event"; date: GameTime; event: Event_Serialize };
+
+/**  An NPC or item instance on a map; `x`, `y` are image pixels of its center. */
+export type Token = Token_Serialize | Token_Deserialize;
+
+/**  Editable fields of a token. */
+export type TokenInput = TokenInput_Serialize | TokenInput_Deserialize;
+
+/**  Editable fields of a token. */
+export type TokenInput_Deserialize = {
+	entityId?: string | null,
+	label?: string | null,
+	x: number | null,
+	y: number | null,
+	size: number,
+	alignment: Alignment,
+	hidden: boolean,
+};
+
+/**  Editable fields of a token. */
+export type TokenInput_Serialize = {
+	entityId: string | null,
+	label: string | null,
+	x: number | null,
+	y: number | null,
+	size: number,
+	alignment: Alignment,
+	hidden: boolean,
+};
+
+/**  An NPC or item instance on a map; `x`, `y` are image pixels of its center. */
+export type Token_Deserialize = {
+	id: string,
+	mapId: string,
+	entityId?: string | null,
+	label?: string | null,
+	x: number | null,
+	y: number | null,
+	/**  Footprint in grid cells. */
+	size: number,
+	alignment: Alignment,
+	hidden: boolean,
+};
+
+/**  An NPC or item instance on a map; `x`, `y` are image pixels of its center. */
+export type Token_Serialize = {
+	id: string,
+	mapId: string,
+	entityId: string | null,
+	label: string | null,
+	x: number | null,
+	y: number | null,
+	/**  Footprint in grid cells. */
+	size: number,
+	alignment: Alignment,
+	hidden: boolean,
+};
+
+/**  Where the camera was last left on a map. */
+export type Viewport = {
+	x: number | null,
+	y: number | null,
+	zoom: number | null,
+};
 
 /**  Current weather: a preset and an optional note; stored as JSON in `campaign.weather`. */
 export type Weather = Weather_Serialize | Weather_Deserialize;

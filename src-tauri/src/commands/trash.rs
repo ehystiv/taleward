@@ -4,6 +4,8 @@ use crate::db::entities::{self, EntityRow};
 use crate::db::{self, folders};
 use crate::domain::entity::{Entity, EntitySummary, EntityType};
 use crate::error::AppError;
+use crate::undo::Recorder;
+use rusqlite::Connection;
 use tauri::State;
 
 fn trashed_row(open: &OpenCampaign, id: &str) -> Result<EntityRow, AppError> {
@@ -25,22 +27,26 @@ fn destroy(open: &mut OpenCampaign, ids: &[String]) -> Result<(), AppError> {
     Ok(())
 }
 
+pub(crate) fn trash_in(
+    conn: &Connection,
+    rec: &mut Recorder,
+    id: &str,
+) -> Result<Entity, AppError> {
+    let row = live_row(conn, id)?;
+    rec.track_entity(conn, id)?;
+    let now = db::now(conn)?;
+    let row = EntityRow {
+        deleted_at: Some(now.clone()),
+        updated_at: now,
+        ..row
+    };
+    entities::upsert(conn, &row)?;
+    fetch(conn, id)
+}
+
 /// Moves an entity to the Trash.
 pub fn trash(state: &AppState, id: &str) -> Result<Entity, AppError> {
-    with_open(state, |open| {
-        open.write(|tx, rec| {
-            let row = live_row(tx, id)?;
-            rec.track_entity(tx, id)?;
-            let now = db::now(tx)?;
-            let row = EntityRow {
-                deleted_at: Some(now.clone()),
-                updated_at: now,
-                ..row
-            };
-            entities::upsert(tx, &row)?;
-            fetch(tx, id)
-        })
-    })
+    with_open(state, |open| open.write(|tx, rec| trash_in(tx, rec, id)))
 }
 
 /// Restores an entity from the Trash, to the root if its folder is gone.

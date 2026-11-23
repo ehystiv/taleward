@@ -1,6 +1,6 @@
 use crate::commands::campaign::{with_open, AppState};
 use crate::commands::entities::invalid;
-use crate::db::{self, entities, folders};
+use crate::db::{self, entities, folders, maps};
 use crate::domain::entity::EntityType;
 use crate::domain::folder::Folder;
 use crate::domain::ordering;
@@ -128,13 +128,19 @@ fn move_in(
 
 fn delete_in(conn: &Connection, rec: &mut Recorder, id: &str) -> Result<(), AppError> {
     folders::get(conn, id)?.ok_or_else(|| not_found(id))?;
-    if folders::has_children(conn, id)? || !entities::in_folder(conn, id, false)?.is_empty() {
+    if folders::has_children(conn, id)?
+        || !entities::in_folder(conn, id, false)?.is_empty()
+        || !maps::in_folder(conn, id, false)?.is_empty()
+    {
         return Err(AppError::FolderInUse);
     }
     rec.track_folder(conn, id)?;
     // Trashed entities fall back to the root through ON DELETE SET NULL.
     for trashed in entities::in_folder(conn, id, true)? {
         rec.track_entity(conn, &trashed)?;
+    }
+    for trashed in maps::in_folder(conn, id, true)? {
+        rec.track_map(conn, &trashed)?;
     }
     folders::delete(conn, id)
 }

@@ -4,5 +4,6 @@ pub mod campaign;
 pub mod entity;
 pub mod event;
 pub mod folder;
+pub mod map;
 pub mod ordering;
 pub mod system;

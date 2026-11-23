@@ -1,16 +1,21 @@
 //! Shared fixtures and builders for the integration tests.
 #![allow(dead_code)]
 
+use image::{ImageFormat, RgbImage};
 use rstest::fixture;
 use taleward_lib::commands::campaign::{create, with_open, AppState};
-use taleward_lib::commands::{entities, folders};
+use taleward_lib::commands::{assets, entities, folders, map_items, maps};
 use taleward_lib::domain::calendar::GameTime;
+use taleward_lib::domain::entity::BoxColor;
 use taleward_lib::domain::entity::{
     EmptyData, Entity, EntityData, EntityInput, EntityLink, EntitySummary, EntityType, FactionData,
     ItemData, JournalData, JournalDate, LinkKind, NpcData, PlaceData, QuestData, SpellData,
 };
 use taleward_lib::domain::event::{EventInput, EventKind};
 use taleward_lib::domain::folder::Folder;
+use taleward_lib::domain::map::{
+    Alignment, Map, MapInput, MapKind, PinInput, PinKind, Token, TokenInput,
+};
 use tempfile::TempDir;
 
 /// An open campaign in a temporary directory.
@@ -125,4 +130,66 @@ pub fn snapshot(state: &AppState) -> String {
         .join("\n"))
     })
     .unwrap()
+}
+
+/// Imports a solid image of the given size and returns its asset id; `shade` makes it unique.
+pub fn image_asset(w: &World, width: u32, height: u32, shade: u8) -> String {
+    let path = w
+        .dir
+        .path()
+        .join(format!("img{shade}_{width}x{height}.png"));
+    RgbImage::from_pixel(width, height, image::Rgb([shade, 0, 0]))
+        .save_with_format(&path, ImageFormat::Png)
+        .unwrap();
+    let paths = [path.to_str().unwrap().to_string()];
+    assets::import(&w.state, &paths).unwrap().remove(0).asset.id
+}
+
+pub fn map_input(asset_id: &str, name: &str) -> MapInput {
+    MapInput {
+        image_asset_id: asset_id.into(),
+        name: Some(name.into()),
+        place_id: None,
+        kind: MapKind::Interactive,
+        is_combat: false,
+        folder_id: None,
+    }
+}
+
+/// A map on a fresh 100x100 image.
+pub fn make_map(w: &World, name: &str) -> Map {
+    let asset = image_asset(w, 100, 100, 1);
+    maps::create(&w.state, map_input(&asset, name)).unwrap()
+}
+
+pub fn token_input(entity_id: Option<&str>) -> TokenInput {
+    TokenInput {
+        entity_id: entity_id.map(Into::into),
+        label: None,
+        x: 10.0,
+        y: 20.0,
+        size: 1,
+        alignment: Alignment::Neutral,
+        hidden: false,
+    }
+}
+
+pub fn make_token(w: &World, map_id: &str, entity_id: Option<&str>) -> Token {
+    map_items::insert_token(&w.state, map_id, token_input(entity_id)).unwrap()
+}
+
+pub fn pin_input(kind: PinKind) -> PinInput {
+    PinInput {
+        kind,
+        x: 5.0,
+        y: 6.0,
+        color: BoxColor::Teal,
+        label: None,
+        body: None,
+        target_entity_id: None,
+        target_map_id: None,
+        icon: None,
+        scale: 1.0,
+        hidden: false,
+    }
 }

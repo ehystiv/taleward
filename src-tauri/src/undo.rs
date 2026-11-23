@@ -4,10 +4,11 @@
 use crate::commands::campaign::{with_open, AppState};
 use crate::db::entities::{self, EntityRow};
 use crate::db::links::{self, LinkRow};
-use crate::db::{campaign, events, folders};
+use crate::db::{campaign, events, folders, map_items, maps};
 use crate::domain::campaign::Campaign;
 use crate::domain::event::Event;
 use crate::domain::folder::Folder;
+use crate::domain::map::{Area, Map, Pin, Token};
 use crate::error::AppError;
 use rusqlite::{Connection, Transaction};
 
@@ -20,6 +21,10 @@ pub enum RowImage {
     Entity(String, Option<EntityRow>),
     Folder(String, Option<Folder>),
     Event(String, Option<Event>),
+    Map(String, Option<Map>),
+    Token(String, Option<Token>),
+    Pin(String, Option<Pin>),
+    Area(String, Option<Area>),
     /// The calendar, game time and weather of the campaign row.
     Campaign(Campaign),
     /// The has_spell / has_item links owned by an entity.
@@ -34,6 +39,10 @@ impl RowImage {
             Self::Entity(id, _) => Self::Entity(id.clone(), entities::row(conn, id)?),
             Self::Folder(id, _) => Self::Folder(id.clone(), folders::get(conn, id)?),
             Self::Event(id, _) => Self::Event(id.clone(), events::get(conn, id)?),
+            Self::Map(id, _) => Self::Map(id.clone(), maps::get(conn, id)?),
+            Self::Token(id, _) => Self::Token(id.clone(), map_items::token(conn, id)?),
+            Self::Pin(id, _) => Self::Pin(id.clone(), map_items::pin(conn, id)?),
+            Self::Area(id, _) => Self::Area(id.clone(), map_items::area(conn, id)?),
             Self::Campaign(_) => {
                 Self::Campaign(campaign::get(conn)?.ok_or(AppError::NotACampaign)?)
             }
@@ -47,6 +56,10 @@ impl RowImage {
             (Self::Entity(a, _), Self::Entity(b, _))
             | (Self::Folder(a, _), Self::Folder(b, _))
             | (Self::Event(a, _), Self::Event(b, _))
+            | (Self::Map(a, _), Self::Map(b, _))
+            | (Self::Token(a, _), Self::Token(b, _))
+            | (Self::Pin(a, _), Self::Pin(b, _))
+            | (Self::Area(a, _), Self::Area(b, _))
             | (Self::Links(a, _), Self::Links(b, _))
             | (Self::Structure(a, _), Self::Structure(b, _)) => a == b,
             (Self::Campaign(_), Self::Campaign(_)) => true,
@@ -90,6 +103,30 @@ impl Recorder {
     /// Call before writing the event row (including when it is about to be created).
     pub fn track_event(&mut self, conn: &Connection, id: &str) -> Result<(), AppError> {
         self.track(RowImage::Event(id.into(), events::get(conn, id)?));
+        Ok(())
+    }
+
+    /// Call before writing the map row (including when it is about to be created).
+    pub fn track_map(&mut self, conn: &Connection, id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Map(id.into(), maps::get(conn, id)?));
+        Ok(())
+    }
+
+    /// Call before writing the token row (including when it is about to be created).
+    pub fn track_token(&mut self, conn: &Connection, id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Token(id.into(), map_items::token(conn, id)?));
+        Ok(())
+    }
+
+    /// Call before writing the pin row (including when it is about to be created).
+    pub fn track_pin(&mut self, conn: &Connection, id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Pin(id.into(), map_items::pin(conn, id)?));
+        Ok(())
+    }
+
+    /// Call before writing the area row (including when it is about to be created).
+    pub fn track_area(&mut self, conn: &Connection, id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Area(id.into(), map_items::area(conn, id)?));
         Ok(())
     }
 
@@ -139,6 +176,10 @@ fn apply(conn: &mut Connection, images: &[RowImage]) -> Result<(), AppError> {
             RowImage::Entity(id, None) => entities::delete(&tx, id)?,
             RowImage::Folder(id, None) => folders::delete(&tx, id)?,
             RowImage::Event(id, None) => events::delete(&tx, id)?,
+            RowImage::Map(id, None) => maps::delete(&tx, id)?,
+            RowImage::Token(id, None) => map_items::delete_token(&tx, id)?,
+            RowImage::Pin(id, None) => map_items::delete_pin(&tx, id)?,
+            RowImage::Area(id, None) => map_items::delete_area(&tx, id)?,
             _ => {}
         }
     }
@@ -153,6 +194,19 @@ fn apply(conn: &mut Connection, images: &[RowImage]) -> Result<(), AppError> {
     for image in images {
         if let RowImage::Entity(_, Some(row)) = image {
             entities::upsert(&tx, row)?;
+        }
+    }
+    for image in images {
+        if let RowImage::Map(_, Some(map)) = image {
+            maps::upsert(&tx, map)?;
+        }
+    }
+    for image in images {
+        match image {
+            RowImage::Token(_, Some(token)) => map_items::upsert_token(&tx, token)?,
+            RowImage::Pin(_, Some(pin)) => map_items::upsert_pin(&tx, pin)?,
+            RowImage::Area(_, Some(area)) => map_items::upsert_area(&tx, area)?,
+            _ => {}
         }
     }
     for image in images {

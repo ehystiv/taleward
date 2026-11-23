@@ -1,9 +1,10 @@
 //! The `#[tauri::command]` wrappers, called through a mock app with managed state.
 mod common;
 
-use common::{event_input, input};
+use common::{event_input, input, pin_input, token_input};
 use rstest::{fixture, rstest};
 use std::fs;
+use std::sync::{Arc, Mutex};
 use taleward_lib::commands::assets::{import_images, list_assets};
 use taleward_lib::commands::campaign::{
     close_campaign, create_campaign, get_campaign, open_campaign, AppState,
@@ -18,6 +19,15 @@ use taleward_lib::commands::events::{
 use taleward_lib::commands::folders::{
     create_folder, delete_folder, list_folders, move_folder, rename_folder,
 };
+use taleward_lib::commands::history::{redo_change, undo_change};
+use taleward_lib::commands::map_items::{
+    add_area, add_pin, add_token, move_pin, move_token, remove_area, remove_pin, remove_token,
+    update_area, update_pin, update_token,
+};
+use taleward_lib::commands::maps::{
+    create_map, get_map, list_maps, map_panel, move_map, set_map_grid, set_map_viewport, trash_map,
+    update_map, MAP_CHANGED,
+};
 use taleward_lib::commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
     preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
@@ -31,10 +41,13 @@ use taleward_lib::domain::calendar::{Calendar, GameTime};
 use taleward_lib::domain::campaign::{Campaign, Weather, WeatherKind};
 use taleward_lib::domain::entity::{Entity, EntityType};
 use taleward_lib::domain::folder::Folder;
+use taleward_lib::domain::map::{
+    AreaInput, Grid, MapChange, MapInput, MapKind, MapUpdate, PinKind, Rect, Viewport,
+};
 use taleward_lib::domain::system::{GameSystem, SystemOrigin};
 use taleward_lib::error::AppError;
 use tauri::test::{mock_app, MockRuntime};
-use tauri::{App, Manager, State};
+use tauri::{App, Listener, Manager, State};
 use tempfile::TempDir;
 
 /// A mock app with managed `AppState` and `LibraryDir`, and a scratch folder.
@@ -319,6 +332,152 @@ fn asset_wrappers_import_and_list(mock: Mock) {
     );
 }
 
+// Maps and the map://changed event
+
+/// Collects the payloads of `map://changed`.
+fn watch(mock: &Mock) -> Arc<Mutex<Vec<MapChange>>> {
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let sink = Arc::clone(&seen);
+    mock.app.listen(MAP_CHANGED, move |event| {
+        sink.lock()
+            .unwrap()
+            .push(serde_json::from_str(event.payload()).unwrap());
+    });
+    seen
+}
+
+fn kinds(seen: &Arc<Mutex<Vec<MapChange>>>) -> Vec<String> {
+    let value = serde_json::to_value(&*seen.lock().unwrap()).unwrap();
+    value
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["kind"].as_str().unwrap().to_string())
+        .collect()
+}
+
+#[rstest]
+fn map_wrappers_emit_one_change_per_write_and_none_for_the_viewport(mock: Mock) {
+    mock.open();
+    let seen = watch(&mock);
+    let picture = mock.path("a.png");
+    image::RgbImage::new(8, 8).save(&picture).unwrap();
+    let asset = import_images(mock.st(), vec![picture])
+        .unwrap()
+        .remove(0)
+        .asset
+        .id;
+    let app = || mock.app.handle().clone();
+    let map_input = MapInput {
+        image_asset_id: asset,
+        name: Some("Crypt".into()),
+        place_id: None,
+        kind: MapKind::Interactive,
+        is_combat: false,
+        folder_id: None,
+    };
+
+    let map = create_map(app(), mock.st(), map_input).unwrap();
+    let rename = MapUpdate {
+        name: "Tomb".into(),
+        kind: MapKind::Interactive,
+        is_combat: false,
+        folder_id: None,
+    };
+    update_map(app(), mock.st(), map.id.clone(), rename).unwrap();
+    set_map_grid(app(), mock.st(), map.id.clone(), Grid::default()).unwrap();
+    move_map(app(), mock.st(), map.id.clone(), None, None).unwrap();
+    let viewport = Viewport {
+        x: 0.0,
+        y: 0.0,
+        zoom: 1.0,
+    };
+    set_map_viewport(mock.st(), map.id.clone(), viewport).unwrap();
+    let token = add_token(app(), mock.st(), map.id.clone(), token_input(None)).unwrap();
+    update_token(app(), mock.st(), token.id.clone(), token_input(None)).unwrap();
+    move_token(app(), mock.st(), token.id.clone(), 1.0, 2.0).unwrap();
+    remove_token(app(), mock.st(), token.id).unwrap();
+    let pin = add_pin(app(), mock.st(), map.id.clone(), pin_input(PinKind::Pin)).unwrap();
+    update_pin(app(), mock.st(), pin.id.clone(), pin_input(PinKind::Pin)).unwrap();
+    move_pin(app(), mock.st(), pin.id.clone(), 1.0, 2.0).unwrap();
+    remove_pin(app(), mock.st(), pin.id).unwrap();
+    let area_input = AreaInput {
+        rect: Rect {
+            x: 0.0,
+            y: 0.0,
+            w: 1.0,
+            h: 1.0,
+        },
+        body: None,
+    };
+    let area = add_area(app(), mock.st(), map.id.clone(), area_input.clone()).unwrap();
+    update_area(app(), mock.st(), area.id.clone(), area_input).unwrap();
+    remove_area(app(), mock.st(), area.id).unwrap();
+    undo_change(app(), mock.st()).unwrap();
+    redo_change(app(), mock.st()).unwrap();
+    trash_map(app(), mock.st(), map.id.clone()).unwrap();
+
+    assert_eq!(
+        kinds(&seen),
+        [
+            "MapUpdated",
+            "MapUpdated",
+            "MapUpdated",
+            "MapUpdated",
+            "TokenUpserted",
+            "TokenUpserted",
+            "TokenUpserted",
+            "TokenRemoved",
+            "PinUpserted",
+            "PinUpserted",
+            "PinUpserted",
+            "PinRemoved",
+            "AreaUpserted",
+            "AreaUpserted",
+            "AreaRemoved",
+            "Reloaded",
+            "Reloaded",
+            "MapRemoved",
+        ]
+    );
+}
+
+#[rstest]
+fn undo_and_redo_wrappers_stay_silent_when_there_is_nothing_to_do(mock: Mock) {
+    mock.open();
+    let seen = watch(&mock);
+
+    assert!(!undo_change(mock.app.handle().clone(), mock.st()).unwrap());
+    assert!(!redo_change(mock.app.handle().clone(), mock.st()).unwrap());
+
+    assert!(kinds(&seen).is_empty());
+}
+
+#[rstest]
+fn map_read_wrappers_list_get_and_build_the_panel(mock: Mock) {
+    mock.open();
+    let picture = mock.path("a.png");
+    image::RgbImage::new(8, 8).save(&picture).unwrap();
+    let asset = import_images(mock.st(), vec![picture])
+        .unwrap()
+        .remove(0)
+        .asset
+        .id;
+    let map_input = MapInput {
+        image_asset_id: asset,
+        name: Some("Crypt".into()),
+        place_id: None,
+        kind: MapKind::Interactive,
+        is_combat: false,
+        folder_id: None,
+    };
+    let map = create_map(mock.app.handle().clone(), mock.st(), map_input).unwrap();
+
+    assert_eq!(list_maps(mock.st()).unwrap()[0].id, map.id);
+    assert_eq!(get_map(mock.st(), map.id.clone()).unwrap().map, map);
+    assert_eq!(map_panel(mock.st(), map.id).unwrap().place.name, "Crypt");
+}
+
 // Without an open campaign
 
 #[rstest]
@@ -353,6 +512,11 @@ fn asset_wrappers_import_and_list(mock: Mock) {
 #[case::journal_timeline(|m: &Mock| journal_timeline(m.st()).map(drop))]
 #[case::import_images(|m: &Mock| import_images(m.st(), vec![]).map(drop))]
 #[case::list_assets(|m: &Mock| list_assets(m.st(), AssetFilter::All).map(drop))]
+#[case::list_maps(|m: &Mock| list_maps(m.st()).map(drop))]
+#[case::get_map(|m: &Mock| get_map(m.st(), "x".into()).map(drop))]
+#[case::map_panel(|m: &Mock| map_panel(m.st(), "x".into()).map(drop))]
+#[case::set_map_viewport(|m: &Mock| set_map_viewport(m.st(), "x".into(), Viewport { x: 0.0, y: 0.0, zoom: 1.0 }))]
+#[case::undo_change(|m: &Mock| undo_change(m.app.handle().clone(), m.st()).map(drop))]
 fn wrappers_fail_when_no_campaign_is_open(
     mock: Mock,
     #[case] call: fn(&Mock) -> Result<(), AppError>,

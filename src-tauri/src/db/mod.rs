@@ -4,6 +4,8 @@ pub mod entities;
 pub mod events;
 pub mod folders;
 pub mod links;
+pub mod map_items;
+pub mod maps;
 pub mod search;
 pub mod stat_templates;
 
@@ -18,6 +20,7 @@ pub static MIGRATIONS: LazyLock<Migrations<'static>> = LazyLock::new(|| {
     Migrations::new(vec![
         M::up(include_str!("../../migrations/0001_init.sql")),
         M::up(include_str!("../../migrations/0002_stat_template_meta.sql")),
+        M::up(include_str!("../../migrations/0003_map_pin_links.sql")),
     ])
 });
 
@@ -117,6 +120,25 @@ mod tests {
         };
         exec(&conn, &map("m1")).unwrap();
         assert!(exec(&conn, &map("m2")).is_err());
+    }
+
+    #[rstest]
+    fn existing_pins_become_plain_pins_and_kind_is_checked(conn: Connection) {
+        exec(&conn, NPC).unwrap();
+        exec(&conn, "INSERT INTO assets (id, sha256, file_name, mime, created_at) VALUES ('i','h','f','image/png','n')").unwrap();
+        exec(&conn, "INSERT INTO maps (id, place_id, kind, image_asset_id, width, height, grid) VALUES ('m','a','interactive','i',1,1,'{}')").unwrap();
+        let pin = |kind: &str| {
+            format!(
+                "INSERT INTO map_pins (id, map_id, x, y, color) VALUES ('{kind}','m',0,0,'blue')"
+            )
+        };
+        exec(&conn, &pin("p")).unwrap();
+        let kind: String = conn
+            .query_row("SELECT kind FROM map_pins", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(kind, "pin");
+        let bad = "INSERT INTO map_pins (id, map_id, x, y, color, kind) VALUES ('q','m',0,0,'blue','door')";
+        assert!(exec(&conn, bad).is_err());
     }
 
     #[rstest]

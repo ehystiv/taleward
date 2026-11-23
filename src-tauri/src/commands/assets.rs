@@ -1,6 +1,7 @@
 use crate::commands::campaign::{with_open, AppState};
 use crate::db::{self, assets, assets::AssetRow};
 use crate::domain::asset::{Asset, AssetFilter, ImportedAsset};
+use crate::domain::map::{MapTiles, TILE_SIZE};
 use crate::error::AppError;
 use image::{DynamicImage, ImageFormat, ImageReader};
 use rusqlite::Connection;
@@ -83,6 +84,54 @@ fn write_thumbnails(root: &Path, sha256: &str, image: &DynamicImage) -> Result<(
             .map_err(bad_image)?;
     }
     Ok(())
+}
+
+fn tiles_dir(root: &Path, sha256: &str) -> PathBuf {
+    root.join("assets").join("tiles").join(sha256)
+}
+
+/// Where the tiles of a `width` x `height` image live and how many there are.
+pub(crate) fn tile_layout(root: &Path, sha256: &str, width: u32, height: u32) -> MapTiles {
+    MapTiles {
+        size: TILE_SIZE,
+        cols: width.div_ceil(TILE_SIZE),
+        rows: height.div_ceil(TILE_SIZE),
+        dir: tiles_dir(root, sha256).to_string_lossy().into_owned(),
+    }
+}
+
+/// Cuts a map image into tiles, skipping the ones already written for this asset.
+pub(crate) fn ensure_tiles(
+    root: &Path,
+    asset: &AssetRow,
+    width: u32,
+    height: u32,
+) -> Result<MapTiles, AppError> {
+    let tiles = tile_layout(root, &asset.sha256, width, height);
+    let dir = PathBuf::from(&tiles.dir);
+    let missing: Vec<(u32, u32)> = (0..tiles.rows)
+        .flat_map(|row| (0..tiles.cols).map(move |col| (col, row)))
+        .filter(|(col, row)| !dir.join(format!("{col}_{row}.webp")).exists())
+        .collect();
+    if missing.is_empty() {
+        return Ok(tiles);
+    }
+    fs::create_dir_all(&dir)?;
+    let image = image::open(root.join(&asset.file_name)).map_err(bad_image)?;
+    for (col, row) in missing {
+        let (x, y) = (col * TILE_SIZE, row * TILE_SIZE);
+        let tile = image.crop_imm(x, y, TILE_SIZE.min(width - x), TILE_SIZE.min(height - y));
+        let path = dir.join(format!("{col}_{row}.webp"));
+        // The WebP encoder only takes 8-bit channels.
+        let saved = DynamicImage::ImageRgba8(tile.to_rgba8())
+            .save_with_format(&path, ImageFormat::WebP)
+            .map_err(bad_image);
+        if saved.is_err() {
+            let _ = fs::remove_file(&path);
+        }
+        saved?;
+    }
+    Ok(tiles)
 }
 
 /// Copies the file into the campaign and makes its thumbnails.
