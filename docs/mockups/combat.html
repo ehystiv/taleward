@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taleward Combat</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --al-ally: var(--sec-gear); --al-enemy: var(--danger); --al-neutral: var(--gold); }
+  .page { max-width: 1120px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page > header h1 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page > header p { color: var(--text-secondary); max-width: 78ch; }
+  section.panel { display: flex; flex-direction: column; gap: var(--space-3); }
+  section.panel > h2 { font-size: var(--fs-lg); }
+  p.why { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 80ch; margin: 0; }
+  .stage { position: relative; background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--radius); padding: var(--space-5); }
+  svg.lucide { width: 16px; height: 16px; }
+  .btn svg.lucide { width: 15px; height: 15px; }
+  .btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
+  kbd { font-family: var(--font-num); font-size: 0.6875rem; padding: 0 4px; border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--text-secondary); }
+  .flabel { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .input { background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text); font: inherit; padding: var(--space-1) var(--space-2); min-width: 0; }
+  .num { font-family: var(--font-num); }
+
+  /* 1. Panel */
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-4); }
+  .mapbox { position: relative; min-height: 460px; border-radius: var(--radius); border: 1px solid var(--border-subtle); background: radial-gradient(circle at 40% 45%, #3a3326, #1f1a14 60%, #0b0906); overflow: hidden; }
+  .tok { position: absolute; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); color: var(--text); background: #222; border: 4px solid var(--c, var(--al-neutral)); }
+  .tok.active { box-shadow: 0 0 0 3px var(--surface-deep), 0 0 0 6px var(--gold-light), 0 0 24px var(--gold); }
+  .tok.dead { opacity: 0.45; filter: grayscale(1); }
+  .tok .conds { position: absolute; top: -8px; right: -10px; display: flex; gap: 2px; }
+  .tok .cd { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-deep); border: 1px solid var(--cc); color: var(--cc); font-size: 10px; font-family: var(--font-num); }
+  .tok .hpbar { position: absolute; bottom: -9px; left: 4px; right: 4px; height: 4px; border-radius: 2px; background: var(--surface-deep); overflow: hidden; }
+  .tok .hpbar i { display: block; height: 100%; background: var(--sec-gear); }
+  .init { background: var(--surface-modal); border: 1px solid var(--border-subtle); border-radius: var(--radius); display: flex; flex-direction: column; }
+  .init-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-bottom: 1px solid var(--border-faint); }
+  .init-head h3 { color: var(--gold-light); margin-right: auto; }
+  .init-head .label { display: block; font-size: var(--fs-xs); color: var(--text-muted); font-family: var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
+  .roster { list-style: none; margin: 0; padding: var(--space-2); display: flex; flex-direction: column; gap: var(--space-2); }
+  .row { --c: var(--al-neutral); display: grid; grid-template-columns: 52px 36px minmax(0, 1fr); gap: var(--space-2) var(--space-3); padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--border-faint); border-left: 3px solid var(--c); background: var(--surface); align-items: center; }
+  .row.active { background: var(--active-bg); border-color: var(--gold); border-left-color: var(--c); }
+  .row.dead { opacity: 0.5; }
+  .row .ini { width: 52px; text-align: center; font-family: var(--font-num); font-size: 1.125rem; }
+  .row .av { width: 36px; height: 36px; border-radius: 50%; background: #222; border: 2px solid var(--c); }
+  .row .nm { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+  .row .nm b { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .acts { margin-left: auto; display: flex; gap: 2px; }
+  .row .acts button { width: 26px; height: 26px; display: grid; place-items: center; color: var(--text-muted); border-radius: var(--radius-sm); }
+  .row .acts button:hover { background: var(--active-bg); color: var(--gold-light); }
+  .row .line2 { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .hp { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-num); font-size: var(--fs-sm); }
+  .hp .bar { width: 70px; height: 6px; border-radius: 3px; background: var(--surface-deep); overflow: hidden; }
+  .hp .bar i { display: block; height: 100%; background: var(--sec-gear); }
+  .hp .bar i.low { background: var(--danger); }
+  .dmg { display: inline-flex; align-items: center; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+  .dmg button { width: 26px; height: 26px; display: grid; place-items: center; }
+  .dmg .minus { color: var(--danger); } .dmg .plus { color: var(--sec-gear); }
+  .dmg input { width: 42px; border: 0; border-inline: 1px solid var(--border-subtle); background: var(--surface-inset); color: var(--text); text-align: center; font-family: var(--font-num); }
+  .chip { --cc: var(--gold); display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cc) 60%, transparent); color: var(--cc); font-size: var(--fs-xs); }
+  .chip .r { font-family: var(--font-num); opacity: 0.8; }
+  .addc { color: var(--text-muted); font-size: var(--fs-xs); display: inline-flex; align-items: center; gap: 2px; }
+  .init-foot { margin-top: auto; padding: var(--space-3); border-top: 1px solid var(--border-faint); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .drop { margin: 0 var(--space-2) var(--space-2); border: 1px dashed var(--border-subtle); border-radius: var(--radius-sm); padding: var(--space-3); text-align: center; color: var(--text-muted); font-size: var(--fs-sm); }
+
+  /* 2. Conditions popover */
+  .pop { width: 320px; background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: 0 12px 40px color-mix(in srgb, var(--surface-deep) 85%, transparent); }
+  .pop-head { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); color: var(--gold-light); font-size: var(--fs-sm); }
+  .cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .copt { display: flex; align-items: center; gap: var(--space-2); padding: 4px var(--space-2); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); font-size: var(--fs-sm); color: var(--text-secondary); text-align: left; }
+  .copt[aria-pressed="true"] { border-color: var(--cc); color: var(--cc); background: color-mix(in srgb, var(--cc) 10%, transparent); }
+  .copt .rounds { margin-left: auto; width: 34px; text-align: center; }
+
+  /* 3. Context menu + start */
+  .menu { width: 240px; background: var(--surface-modal); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 4px; box-shadow: 0 12px 40px color-mix(in srgb, var(--surface-deep) 85%, transparent); }
+  .menu button { display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: 6px var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-sm); color: var(--text); text-align: left; }
+  .menu button:hover { background: var(--active-bg); }
+  .menu .sep { height: 1px; background: var(--border-faint); margin: 4px 0; }
+  .menu .k { margin-left: auto; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
+  .dialog { background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+  .dialog h3 { color: var(--gold-light); font-size: var(--fs-md); display: flex; align-items: center; gap: var(--space-2); }
+  .dialog footer { display: flex; justify-content: flex-end; gap: var(--space-2); }
+  .note { font-size: var(--fs-sm); color: var(--text-secondary); margin: 0; }
+
+  @media (max-width: 900px) { .split, .three { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Milestone 7: combat</h1>
+    <p>Builds on the approved milestone 0 Map Mode mockup (map-mode.html: initiative panel on the right, round, Next turn with <kbd>Space</kbd>, battle notes below). This page adds what milestone 7 needs in detail: adding combatants, HP and damage/heal, conditions with optional duration, the active turn on the map, defeated combatants, ending an encounter. Combat maps only; the World Map never shows the panel.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="p1">
+    <h2 id="p1">1 · Initiative panel during a fight</h2>
+    <p class="why">Rows sorted by initiative (highest first; ties keep the order they were added, drag to swap). The active row is gold and its token glows on the map. Each row: initiative (editable; typing a value centres the map on that token and flashes it), avatar ringed by alignment, name, HP current/max with bar (red under 25%), damage/heal field (type a number, then − or +; Enter = damage), conditions as chips, duplicate (adds another token of the same entity, next to it) and remove from initiative. At 0 HP a combatant is "defeated": greyed, skipped by Next turn, still listed. Next turn wraps to the top and increases the round.</p>
+    <div class="stage">
+      <div class="split">
+        <div class="mapbox" aria-hidden="true">
+          <div class="tok" style="left:120px;top:140px;--c:var(--al-ally)">M<span class="hpbar"><i style="width:80%"></i></span></div>
+          <div class="tok active" style="left:300px;top:200px;--c:var(--al-enemy)">O<span class="conds"><span class="cd" style="--cc:#c0508a">P</span><span class="cd" style="--cc:#68a0e9">2</span></span><span class="hpbar"><i style="width:45%"></i></span></div>
+          <div class="tok" style="left:200px;top:320px;--c:var(--al-ally)">L<span class="hpbar"><i style="width:100%"></i></span></div>
+          <div class="tok dead" style="left:420px;top:330px;--c:var(--al-enemy)">G</div>
+        </div>
+        <aside class="init" aria-label="Initiative">
+          <div class="init-head">
+            <div><span class="label">Initiative</span><h3>Round <span class="num">3</span></h3></div>
+            <button class="btn btn-gold btn-sm"><i data-lucide="skip-forward"></i>Next turn <kbd>Space</kbd></button>
+          </div>
+          <ul class="roster">
+            <li class="row" style="--c:var(--al-ally)"><input class="ini input" value="19" aria-label="Initiative of Maren Holt"><span class="av"></span>
+              <div class="nm"><b>Maren Holt</b><span class="acts"><button aria-label="Duplicate Maren Holt"><i data-lucide="copy"></i></button><button aria-label="Remove Maren Holt from initiative"><i data-lucide="x"></i></button></span></div>
+              <div class="line2"><span class="hp"><span class="bar"><i style="width:80%"></i></span>24/30</span><span class="dmg"><button class="minus" aria-label="Damage Maren Holt"><i data-lucide="minus"></i></button><input value="" aria-label="Damage or healing for Maren Holt"><button class="plus" aria-label="Heal Maren Holt"><i data-lucide="plus"></i></button></span><button class="addc"><i data-lucide="plus"></i>Condition</button></div>
+            </li>
+            <li class="row active" style="--c:var(--al-enemy)"><input class="ini input" value="14" aria-label="Initiative of Ogre"><span class="av"></span>
+              <div class="nm"><b>Ogre</b><span class="acts"><button aria-label="Duplicate Ogre"><i data-lucide="copy"></i></button><button aria-label="Remove Ogre from initiative"><i data-lucide="x"></i></button></span></div>
+              <div class="line2"><span class="hp"><span class="bar"><i style="width:45%"></i></span>27/59</span><span class="dmg"><button class="minus"><i data-lucide="minus"></i></button><input value="8" aria-label="Damage or healing for Ogre"><button class="plus"><i data-lucide="plus"></i></button></span><span class="chip" style="--cc:#c0508a">Poisoned</span><span class="chip" style="--cc:#68a0e9">Restrained <span class="r">2</span></span><button class="addc"><i data-lucide="plus"></i></button></div>
+            </li>
+            <li class="row" style="--c:var(--al-ally)"><input class="ini input" value="11" aria-label="Initiative of Old Lanny"><span class="av"></span>
+              <div class="nm"><b>Old Lanny</b><span class="acts"><button><i data-lucide="copy"></i></button><button><i data-lucide="x"></i></button></span></div>
+              <div class="line2"><span class="hp"><span class="bar"><i style="width:100%"></i></span>9/9</span><span class="dmg"><button class="minus"><i data-lucide="minus"></i></button><input value=""><button class="plus"><i data-lucide="plus"></i></button></span><button class="addc"><i data-lucide="plus"></i>Condition</button></div>
+            </li>
+            <li class="row dead" style="--c:var(--al-enemy)"><input class="ini input" value="7" aria-label="Initiative of Goblin 2"><span class="av"></span>
+              <div class="nm"><b>Goblin 2</b><span class="acts"><button><i data-lucide="copy"></i></button><button><i data-lucide="x"></i></button></span></div>
+              <div class="line2"><span class="hp"><span class="bar"><i class="low" style="width:0%"></i></span>0/7</span><span class="chip" style="--cc:var(--text-muted)">Defeated</span></div>
+            </li>
+          </ul>
+          <div class="drop"><i data-lucide="mouse-pointer-click"></i> Drag tokens here to add them</div>
+          <div class="init-foot">
+            <button class="btn btn-ghost btn-sm"><i data-lucide="users"></i>Add all tokens</button>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto;color:var(--danger)"><i data-lucide="flag"></i>End encounter</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p2">
+    <h2 id="p2">2 · Conditions</h2>
+    <p class="why">Click "+ Condition" (or a chip) to open the picker: the conditions of the campaign's game system, each toggleable, with an optional duration in rounds that counts down at the start of that combatant's turn and removes the condition at 0. Chips show on the row; tokens on the map show up to three small badges (first letter or rounds left) and "+N".</p>
+    <div class="stage">
+      <div class="pop" role="dialog" aria-label="Conditions of Ogre">
+        <div class="pop-head"><i data-lucide="activity"></i>Conditions · Ogre</div>
+        <div class="cgrid">
+          <button class="copt" style="--cc:#d7a42c" aria-pressed="false">Blinded</button>
+          <button class="copt" style="--cc:#9e78d2" aria-pressed="false">Charmed</button>
+          <button class="copt" style="--cc:#788de0" aria-pressed="false">Frightened</button>
+          <button class="copt" style="--cc:#3fa7a3" aria-pressed="false">Grappled</button>
+          <button class="copt" style="--cc:#b0a48c" aria-pressed="false">Prone</button>
+          <button class="copt" style="--cc:#c0508a" aria-pressed="true">Poisoned<input class="rounds input num" placeholder="—" aria-label="Rounds of Poisoned"></button>
+          <button class="copt" style="--cc:#68a0e9" aria-pressed="true">Restrained<input class="rounds input num" value="2" aria-label="Rounds of Restrained"></button>
+          <button class="copt" style="--cc:#d94c4d" aria-pressed="false">Stunned</button>
+        </div>
+        <span class="flabel">Custom</span>
+        <div style="display:flex;gap:var(--space-2)"><input class="input" style="flex:1" placeholder="e.g. Hasted" aria-label="Custom condition"><button class="btn btn-ghost btn-sm">Add</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p3">
+    <h2 id="p3">3 · Adding combatants and ending the fight</h2>
+    <p class="why">Three ways in: drag a token onto the panel, right-click a token → "Add to initiative", or "Add all tokens". On adding, HP comes from the NPC's stat with role <code>hp</code> (copied to the token, so three goblins take damage separately); tokens without an entity start empty. Initiative starts empty (rows without a value sit at the bottom); "Roll" fills it with d20 + the stat with role <code>initiative</code> when the system has one. "End encounter" asks whether to keep HP and conditions on the tokens or reset them, then clears initiative and the round. Everything persists across restarts.</p>
+    <div class="stage">
+      <div class="three">
+        <div class="menu" role="menu" aria-label="Token Ogre">
+          <button role="menuitem"><i data-lucide="pencil"></i>Edit</button>
+          <button role="menuitem"><i data-lucide="swords"></i>Add to initiative</button>
+          <button role="menuitem"><i data-lucide="activity"></i>Conditions…</button>
+          <div class="sep"></div>
+          <button role="menuitem" style="color:var(--danger)"><i data-lucide="trash-2"></i>Delete</button>
+        </div>
+        <div class="dialog" role="dialog" aria-labelledby="ri">
+          <h3 id="ri"><i data-lucide="dices"></i>Roll initiative</h3>
+          <p class="note">Rolls d20 + Initiative for the 3 combatants without a value. Existing values are kept.</p>
+          <footer><button class="btn btn-ghost btn-sm">Cancel</button><button class="btn btn-gold btn-sm">Roll</button></footer>
+        </div>
+        <div class="dialog" role="dialog" aria-labelledby="ee">
+          <h3 id="ee"><i data-lucide="flag"></i>End encounter</h3>
+          <p class="note">Clear initiative and the round counter. What about HP and conditions?</p>
+          <footer><button class="btn btn-ghost btn-sm">Cancel</button><button class="btn btn-ghost btn-sm">Keep them</button><button class="btn btn-gold btn-sm">Reset them</button></footer>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
