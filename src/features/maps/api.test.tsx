@@ -3,7 +3,7 @@ import { waitFor } from '@testing-library/react';
 import { renderWithQuery } from '../../test/renderWithQuery';
 import { mapBuilder } from '../../test/mapBuilders';
 import type { MapChange } from '../../bindings';
-import { useMapChanges } from './api';
+import { useFogChanges, useMapChanges } from './api';
 import { mapDetailBuilder, tokenBuilder } from './canvas/mapBuilders';
 import type { MapDetail } from './canvas/types';
 
@@ -38,7 +38,7 @@ describe('useMapChanges', () => {
     {
       name: 'Reloaded',
       change: { kind: 'Reloaded' } as MapChange,
-      keys: [['maps'], ['map'], ['encounter']],
+      keys: [['maps'], ['map'], ['encounter'], ['fog']],
     },
     {
       name: 'MapUpdated',
@@ -54,6 +54,19 @@ describe('useMapChanges', () => {
       name: 'a token change',
       change: { kind: 'TokenRemoved', data: { mapId: 'm1', id: 't1' } } as MapChange,
       keys: [['encounter', 'm1']],
+    },
+    {
+      name: 'a fog reset after undo',
+      change: { kind: 'FogChanged', data: { mapId: 'm1', op: { kind: 'Reset' } } } as MapChange,
+      keys: [['fog', 'm1']],
+    },
+    {
+      name: 'a fog fill',
+      change: {
+        kind: 'FogChanged',
+        data: { mapId: 'm1', op: { kind: 'Fill', data: 'cover' } },
+      } as MapChange,
+      keys: [],
     },
     {
       name: 'a pin change',
@@ -90,5 +103,29 @@ describe('useMapChanges', () => {
     unmount();
 
     await waitFor(() => expect(unlisten).toHaveBeenCalled());
+  });
+});
+
+describe('useFogChanges', () => {
+  it('passes on only the fog ops of its map', async () => {
+    let emit: (change: MapChange) => void = () => {};
+    vi.mocked(listen).mockImplementation((_event, handler) => {
+      emit = (payload) => (handler as (e: { payload: MapChange }) => void)({ payload });
+      return Promise.resolve(vi.fn());
+    });
+    const onOp = vi.fn();
+    function FogListener() {
+      useFogChanges('m1', onOp);
+      return null;
+    }
+    renderWithQuery(<FogListener />);
+    await waitFor(() => expect(listen).toHaveBeenCalled());
+    const op = { kind: 'Fill', data: 'reveal' } as const;
+
+    emit({ kind: 'FogChanged', data: { mapId: 'm2', op: { kind: 'Fill', data: 'cover' } } });
+    emit({ kind: 'FogChanged', data: { mapId: 'm1', op } });
+
+    expect(onOp).toHaveBeenCalledTimes(1);
+    expect(onOp).toHaveBeenCalledWith(op);
   });
 });

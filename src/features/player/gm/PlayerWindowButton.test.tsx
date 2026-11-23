@@ -7,8 +7,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router';
-import { act, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { i18n } from '../../../app/i18n';
 import { useLocaleStore } from '../../../app/locale-store';
 import { commands, type PlayerStatus_Serialize } from '../../../bindings';
@@ -45,14 +44,20 @@ async function setup(status: Partial<PlayerStatus_Serialize>, path = '/campaign/
       </QueryClientProvider>
     </I18nProvider>,
   );
-  const user = userEvent.setup();
   await screen.findByRole('button', { name: /Player Window/ });
-  return { user };
 }
 
-async function choose(user: ReturnType<typeof userEvent.setup>, item: string) {
-  await user.click(await screen.findByRole('button', { name: /Player Window/ }));
-  await user.click(await screen.findByRole('menuitem', { name: item }));
+// Radix opens the menu on pointer down.
+async function openMenu() {
+  fireEvent.pointerDown(await screen.findByRole('button', { name: /Player Window/ }), {
+    button: 0,
+    ctrlKey: false,
+  });
+}
+
+async function choose(item: string) {
+  await openMenu();
+  fireEvent.click(await screen.findByRole('menuitem', { name: item }));
 }
 
 beforeEach(() => {
@@ -73,49 +78,49 @@ describe('PlayerWindowButton', () => {
   });
 
   it('opens the window when it is closed', async () => {
-    const { user } = await setup({ open: false });
+    await setup({ open: false });
 
-    await choose(user, 'Open Player Window');
+    await choose('Open Player Window');
 
     expect(commands.playerWindowOpen).toHaveBeenCalled();
   });
 
   it('closes the window when it is open', async () => {
-    const { user } = await setup({});
+    await setup({});
 
-    await choose(user, 'Close Player Window');
+    await choose('Close Player Window');
 
     expect(commands.playerWindowClose).toHaveBeenCalled();
   });
 
   it('shows the map of the open screen to the players', async () => {
-    const { user } = await setup({});
+    await setup({});
 
-    await choose(user, 'Show this map to players');
+    await choose('Show this map to players');
 
     expect(commands.playerShowMap).toHaveBeenCalledWith('m1');
   });
 
   it('sends the visible rectangle of the shown map', async () => {
-    const { user } = await setup({ mapId: 'm1' });
+    await setup({ mapId: 'm1' });
 
-    await choose(user, 'Send my view');
+    await choose('Send my view');
 
     expect(commands.playerSendView).toHaveBeenCalledWith(rect);
   });
 
   it('fits the shown map', async () => {
-    const { user } = await setup({ mapId: 'm1' });
+    await setup({ mapId: 'm1' });
 
-    await choose(user, 'Fit the map for players');
+    await choose('Fit the map for players');
 
     expect(commands.playerFit).toHaveBeenCalled();
   });
 
   it('hides the shown image', async () => {
-    const { user } = await setup({ imageShown: true });
+    await setup({ imageShown: true });
 
-    await choose(user, 'Hide the shown image');
+    await choose('Hide the shown image');
 
     expect(commands.playerHideImage).toHaveBeenCalled();
   });
@@ -124,9 +129,9 @@ describe('PlayerWindowButton', () => {
     { blank: false, item: 'Blank the screen', sent: true },
     { blank: true, item: 'Unblank the screen', sent: false },
   ])('toggles the blank screen from blank=$blank', async ({ blank, item, sent }) => {
-    const { user } = await setup({ blank });
+    await setup({ blank });
 
-    await choose(user, item);
+    await choose(item);
 
     expect(commands.playerBlank).toHaveBeenCalledWith(sent);
   });
@@ -138,9 +143,9 @@ describe('PlayerWindowButton', () => {
     { name: 'Fit the map for players', path: '/', status: { mapId: null } },
     { name: 'Hide the shown image', path: '/', status: { imageShown: false } },
   ])('disables "$name" when it does not apply (at $path)', async ({ name, path, status }) => {
-    const { user } = await setup(status, path);
+    await setup(status, path);
 
-    await user.click(await screen.findByRole('button', { name: /Player Window/ }));
+    await openMenu();
 
     await waitFor(() =>
       expect(screen.getByRole('menuitem', { name })).toHaveAttribute('aria-disabled', 'true'),

@@ -9,6 +9,7 @@ import type {
   PlayerToken_Serialize,
 } from '../../../bindings';
 import { readColors, resolveColor, type CanvasColors } from '../../maps/canvas/colors';
+import { FogLayer } from '../../maps/canvas/fogLayer';
 import { gridSpec } from '../../maps/canvas/grid';
 import { GridLayer } from '../../maps/canvas/gridLayer';
 import { syncById } from '../../maps/canvas/sync';
@@ -17,7 +18,6 @@ import type { Box } from '../../maps/canvas/types';
 import { PinView, TokenView } from '../../maps/canvas/views';
 import { fitZoom } from '../../maps/canvas/viewportMath';
 import { badgeColors, pinOf, tokenOf } from './adapt';
-import { FogLayer } from './fogLayer';
 
 /** What the React host drives; the PixiJS scene implements it. */
 export interface PlayerSceneApi {
@@ -41,7 +41,8 @@ class PlayerScene implements PlayerSceneApi {
   private readonly colors: CanvasColors = readColors(getComputedStyle(document.documentElement));
   private readonly tiles: TileLayer;
   private readonly gridLayer: GridLayer;
-  private readonly fog = new FogLayer();
+  // Black and fully opaque for the players.
+  private readonly fog = new FogLayer(0x000000, 1);
   private readonly pinLayer = new Container();
   private readonly tokenLayer = new Container();
   private readonly pinViews = new Map<string, PinView>();
@@ -86,7 +87,10 @@ class PlayerScene implements PlayerSceneApi {
   setItems(tokens: readonly PlayerToken_Serialize[], pins: readonly PlayerPin_Serialize[]) {
     const style = getComputedStyle(document.documentElement);
     const colors = new Map(
-      [...badgeColors(tokens)].map(([key, css]) => [key, resolveColor(style, css, this.colors.muted)]),
+      [...badgeColors(tokens)].map(([key, css]) => [
+        key,
+        resolveColor(style, css, this.colors.muted),
+      ]),
     );
     syncById(this.pinViews, pins, {
       create: (pin) => {
@@ -121,13 +125,13 @@ class PlayerScene implements PlayerSceneApi {
 
   setFog(mask: FogMaskData) {
     this.fog
-      .setMask(mask)
+      .load(mask)
       .then(() => (this.viewport.visible = true))
       .catch(() => {});
   }
 
   applyFog(op: FogOp) {
-    this.fog.apply(op);
+    if (op.kind !== 'Reset') this.fog.apply(op);
   }
 
   showRect(rect: Box | null) {
@@ -148,6 +152,7 @@ class PlayerScene implements PlayerSceneApi {
   private tick() {
     const { x, y } = this.viewport.center;
     const zoom = this.viewport.scaled;
+    this.fog.flush();
     if (x === this.seen.x && y === this.seen.y && zoom === this.seen.zoom) return;
     const zoomed = zoom !== this.seen.zoom;
     this.seen = { x, y, zoom };

@@ -217,7 +217,7 @@ msgid "Add to initiative"
 msgstr "Aggiungi all'iniziativa"
 
 #: src/features/maps/AddUnitDialog.tsx:50
-#: src/features/maps/MapToolbar.tsx:58
+#: src/features/maps/MapToolbar.tsx:67
 msgid "Add unit"
 msgstr "Aggiungi unità"
 
@@ -349,7 +349,7 @@ msgstr "Sistemi disponibili"
 
 #. placeholder {0}: result.average.toFixed(1)
 #. placeholder {1}: result.low1.toFixed(1)
-#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:92
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:98
 msgid "Average {0} fps, 1% low {1} fps"
 msgstr "Media {0} fps, 1% più basso {1} fps"
 
@@ -359,7 +359,7 @@ msgstr "Torna ai sistemi di gioco"
 
 #: src/features/maps/combat/BattleNotes.tsx:33
 #: src/features/maps/combat/BattleNotes.tsx:56
-#: src/features/maps/MapToolbar.tsx:70
+#: src/features/maps/MapToolbar.tsx:82
 msgid "Battle notes"
 msgstr "Note di battaglia"
 
@@ -404,13 +404,17 @@ msgstr "Testo del riquadro"
 msgid "Box title"
 msgstr "Titolo del riquadro"
 
-#: src/features/maps/MapScreen.tsx:198
+#: src/features/maps/MapScreen.tsx:201
 msgid "Breadcrumb"
 msgstr "Percorso"
 
 #: src/features/maps/mapIcons.tsx:34
 msgid "Bridge"
 msgstr "Ponte"
+
+#: src/features/maps/FogOptions.tsx:57
+msgid "Brush size"
+msgstr "Dimensione pennello"
 
 #: src/features/settings/SystemChips.tsx:12
 msgid "Built-in"
@@ -601,7 +605,7 @@ msgstr "Combattimento"
 msgid "Combat map"
 msgstr "Mappa di combattimento"
 
-#: src/features/maps/MapToolbar.tsx:48
+#: src/features/maps/MapToolbar.tsx:57
 msgid "Coming in a later milestone"
 msgstr "In arrivo in una prossima fase"
 
@@ -668,6 +672,19 @@ msgstr "Condizioni…"
 #: src/features/quests/CompleteDialog.tsx:63
 msgid "Continue"
 msgstr "Continua"
+
+#: src/features/maps/FogOptions.tsx:90
+msgid "Cover"
+msgstr "Copri"
+
+#: src/features/maps/FogOptions.tsx:100
+#: src/features/maps/FogOptions.tsx:115
+msgid "Cover all"
+msgstr "Copri tutto"
+
+#: src/features/maps/FogOptions.tsx:113
+msgid "Cover the whole map?"
+msgstr "Coprire tutta la mappa?"
 
 #: src/components/section/FolderTree.tsx:161
 #: src/components/section/MoveDialog.tsx:99
@@ -1108,7 +1125,7 @@ msgstr "Fazione"
 msgid "Factions"
 msgstr "Fazioni"
 
-#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:94
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:100
 msgid "FAIL"
 msgstr "FALLITO"
 
@@ -1146,7 +1163,7 @@ msgstr "Filtro"
 msgid "Filter by type"
 msgstr "Filtra per tipo"
 
-#: src/features/maps/MapScreen.tsx:285
+#: src/features/maps/MapScreen.tsx:292
 msgid "Fit map to screen"
 msgstr "Adatta la mappa allo schermo"
 
@@ -1158,9 +1175,23 @@ msgstr "Adatta la mappa per i giocatori"
 msgid "Fog"
 msgstr "Nebbia"
 
-#: src/features/maps/MapToolbar.tsx:68
+#: src/features/maps/FogOptions.tsx:28
+#: src/features/maps/MapToolbar.tsx:78
 msgid "Fog brush"
 msgstr "Pennello nebbia"
+
+#: src/features/maps/FogOptions.tsx:107
+msgid "Fog is see-through for you; players see it opaque."
+msgstr "La nebbia per te è trasparente; i giocatori la vedono opaca."
+
+#: src/features/maps/FogOptions.tsx:73
+msgid "Fog mode"
+msgstr "Modalità nebbia"
+
+#: src/features/maps/FogOptions.tsx:28
+#: src/features/maps/MapToolbar.tsx:79
+msgid "Fog rectangle"
+msgstr "Rettangolo di nebbia"
 
 #: src/components/section/EntityForm.tsx:187
 #: src/features/factions/FactionsPage.tsx:20
@@ -1567,7 +1598,7 @@ msgstr "Principale"
 msgid "Manual order"
 msgstr "Ordine manuale"
 
-#: src/features/maps/canvas/MapCanvas.tsx:190
+#: src/features/maps/canvas/MapCanvas.tsx:234
 #: src/features/maps/MapDialog.tsx:191
 #: src/features/maps/PinPopover.tsx:159
 #: src/features/maps/PinPopover.tsx:171
@@ -1575,17 +1606,17 @@ msgid "Map"
 msgstr "Mappa"
 
 #: src/features/maps/LinkPopover.tsx:58
-#: src/features/maps/MapToolbar.tsx:65
+#: src/features/maps/MapToolbar.tsx:74
 msgid "Map link"
 msgstr "Collegamento mappa"
 
 #: src/app/sections.ts:127
-#: src/features/maps/MapScreen.tsx:201
+#: src/features/maps/MapScreen.tsx:204
 #: src/features/maps/MapsHome.tsx:123
 msgid "Map Mode"
 msgstr "Modalità mappa"
 
-#: src/features/maps/MapToolbar.tsx:51
+#: src/features/maps/MapToolbar.tsx:60
 msgid "Map tools"
 msgstr "Strumenti mappa"
 
@@ -2071,7 +2102,7 @@ msgstr "Altro…"
 msgid "Overdue"
 msgstr "Scaduta"
 
-#: src/features/maps/MapToolbar.tsx:54
+#: src/features/maps/MapToolbar.tsx:63
 msgid "Pan and zoom"
 msgstr "Sposta e zoom"
 
@@ -2083,7 +2114,7 @@ msgstr "Pergamena"
 msgid "Parent quest"
 msgstr "Missione madre"
 
-#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:94
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:100
 msgid "PASS"
 msgstr "SUPERATO"
 
@@ -2096,7 +2127,7 @@ msgstr "Scegli la cartella di una campagna. Può arrivare da un altro computer: 
 msgid "Picked up {0}."
 msgstr "{0} sollevato."
 
-#: src/features/maps/MapToolbar.tsx:64
+#: src/features/maps/MapToolbar.tsx:73
 #: src/features/maps/PinPopover.tsx:123
 msgid "Pin"
 msgstr "Segnaposto"
@@ -2345,6 +2376,19 @@ msgstr "Ripristina {0}"
 msgid "Results"
 msgstr "Risultati"
 
+#: src/features/maps/FogOptions.tsx:81
+msgid "Reveal"
+msgstr "Rivela"
+
+#: src/features/maps/FogOptions.tsx:104
+#: src/features/maps/FogOptions.tsx:115
+msgid "Reveal all"
+msgstr "Rivela tutto"
+
+#: src/features/maps/FogOptions.tsx:113
+msgid "Reveal the whole map?"
+msgstr "Rivelare tutta la mappa?"
+
 #: src/features/quests/QuestSheet.tsx:108
 #: src/features/quests/useQuestForm.tsx:74
 msgid "Reward"
@@ -2403,11 +2447,11 @@ msgstr "Regola"
 msgid "Rules"
 msgstr "Regole"
 
-#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:88
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:94
 msgid "Run benchmark"
 msgstr "Avvia il benchmark"
 
-#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:88
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:94
 msgid "Running…"
 msgstr "In corso…"
 
@@ -2490,7 +2534,7 @@ msgstr "Cerca unità"
 msgid "Sections"
 msgstr "Sezioni"
 
-#: src/features/maps/MapToolbar.tsx:55
+#: src/features/maps/MapToolbar.tsx:64
 msgid "Select"
 msgstr "Seleziona"
 
@@ -2709,7 +2753,7 @@ msgid "Text"
 msgstr "Testo"
 
 #: src/features/maps/AreaPopover.tsx:34
-#: src/features/maps/MapToolbar.tsx:66
+#: src/features/maps/MapToolbar.tsx:75
 msgid "Text area"
 msgstr "Area di testo"
 
@@ -2793,7 +2837,7 @@ msgid "To pick up a field, press space or enter. Use the arrow keys to move it, 
 msgstr "Per prendere un campo premi spazio o invio. Usa le frecce per spostarlo, spazio o invio per rilasciarlo, esc per annullare."
 
 #: src/features/maps/combat/CombatantRow.tsx:35
-#: src/features/maps/MapScreen.tsx:329
+#: src/features/maps/MapScreen.tsx:336
 #: src/features/maps/TokenPopover.tsx:63
 msgid "Token"
 msgstr "Segnalino"
@@ -3040,6 +3084,10 @@ msgstr "Anno {0}"
 msgid "Yes"
 msgstr "Sì"
 
+#: src/features/maps/FogOptions.tsx:114
+msgid "You can undo this with Ctrl+Z."
+msgstr "Puoi annullare con Ctrl+Z."
+
 #: src/features/start/StartPage.tsx:22
 msgid "Your campaign, kept in one place."
 msgstr "La tua campagna, tutta in un posto."
@@ -3057,14 +3105,14 @@ msgstr "Le tue modifiche a questo sistema non sono state salvate."
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Mesi e giorni della settimana saranno sostituiti dai 12 mesi e 7 giorni del calendario gregoriano. Nulla cambia finché non salvi."
 
-#: src/features/maps/MapScreen.tsx:263
+#: src/features/maps/MapScreen.tsx:270
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/features/maps/MapScreen.tsx:269
+#: src/features/maps/MapScreen.tsx:276
 msgid "Zoom in"
 msgstr "Ingrandisci"
 
-#: src/features/maps/MapScreen.tsx:277
+#: src/features/maps/MapScreen.tsx:284
 msgid "Zoom out"
 msgstr "Riduci"

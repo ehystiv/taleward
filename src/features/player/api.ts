@@ -50,8 +50,7 @@ export function usePlayerChanges(onFog: (op: FogOp) => void) {
 
 const status = [playerStatusQuery.queryKey];
 
-export const useOpenPlayerWindow = () =>
-  useCoreMutation(() => commands.playerWindowOpen(), status);
+export const useOpenPlayerWindow = () => useCoreMutation(() => commands.playerWindowOpen(), status);
 export const useClosePlayerWindow = () =>
   useCoreMutation(() => commands.playerWindowClose(), status);
 export const useShowMapToPlayers = () =>

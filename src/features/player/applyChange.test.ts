@@ -24,7 +24,11 @@ describe('applyPlayerChange', () => {
       change: { kind: 'TokenUpserted', data: { ...goblin, x: 5 } },
       expected: { tokens: [{ ...goblin, x: 5 }] },
     },
-    { name: 'removes a token', change: { kind: 'TokenRemoved', data: 't1' }, expected: { tokens: [] } },
+    {
+      name: 'removes a token',
+      change: { kind: 'TokenRemoved', data: 't1' },
+      expected: { tokens: [] },
+    },
     {
       name: 'adds a pin',
       change: { kind: 'PinUpserted', data: playerPinBuilder({ id: 'p2' }) },

@@ -5,11 +5,14 @@ import { createRef } from 'react';
 import { i18n } from '../../../app/i18n';
 import { commands } from '../../../bindings';
 import { renderWithQuery } from '../../../test/renderWithQuery';
+import { listen } from '@tauri-apps/api/event';
+import type { MapChange } from '../../../bindings';
 import { MapCanvas, type MapCanvasHandle, type SceneFactory } from './MapCanvas';
 import { mapDetailBuilder, tokenBuilder } from './mapBuilders';
 import type { MapSceneApi, SceneCallbacks } from './types';
 
 vi.mock('../../../bindings');
+vi.mock('@tauri-apps/api/event');
 
 const fakeScene = (): MapSceneApi => ({
   setDetail: vi.fn(),
@@ -17,6 +20,9 @@ const fakeScene = (): MapSceneApi => ({
   select: vi.fn(),
   setActiveToken: vi.fn(),
   setConditionColors: vi.fn(),
+  setFogBrush: vi.fn(),
+  setFogMask: vi.fn(),
+  applyFog: vi.fn(),
   centerOn: vi.fn(),
   fit: vi.fn(),
   zoomBy: vi.fn(),
@@ -57,10 +63,16 @@ function setup(props: Partial<Parameters<typeof MapCanvas>[0]> = {}) {
   return { scene, createScene, handlers, ref, detail, callbacks: () => callbacks, ...view };
 }
 
+const mask = { width: 4, height: 4, scale: 1, pngBase64: 'AAAA' };
+
 beforeEach(() => {
+  vi.mocked(listen).mockResolvedValue(vi.fn());
   vi.mocked(commands.listAssets).mockResolvedValue([]);
   vi.mocked(commands.moveToken).mockResolvedValue(tokenBuilder());
   vi.mocked(commands.setMapViewport).mockResolvedValue(null);
+  vi.mocked(commands.fogMask).mockResolvedValue(mask);
+  vi.mocked(commands.fogRect).mockResolvedValue(null);
+  vi.mocked(commands.fogStrokeBegin).mockResolvedValue('s1');
 });
 
 describe('MapCanvas', () => {
@@ -215,5 +227,56 @@ describe('MapCanvas', () => {
     unmount();
 
     expect(commands.setMapViewport).toHaveBeenCalledWith('m1', { x: 7, y: 8, zoom: 2 });
+  });
+
+  describe('fog', () => {
+    it('loads the mask and the brush into the scene', async () => {
+      const brush = { mode: 'cover', radius: 120 } as const;
+      const { scene } = setup({ fogBrush: brush });
+
+      await waitFor(() => expect(scene.setFogMask).toHaveBeenCalledWith(mask));
+      expect(scene.setFogBrush).toHaveBeenCalledWith(brush);
+    });
+
+    it('paints the ops the core publishes for this map only', async () => {
+      let emit: (change: MapChange) => void = () => {};
+      vi.mocked(listen).mockImplementation((_event, handler) => {
+        emit = (payload) => (handler as (e: { payload: MapChange }) => void)({ payload });
+        return Promise.resolve(vi.fn());
+      });
+      const { scene, detail } = setup();
+      await waitFor(() => expect(scene.setFogMask).toHaveBeenCalled());
+      await waitFor(() => expect(listen).toHaveBeenCalled());
+      const op = { kind: 'Fill', data: 'cover' } as const;
+
+      act(() => {
+        emit({ kind: 'FogChanged', data: { mapId: detail.map.id, op } });
+        emit({
+          kind: 'FogChanged',
+          data: { mapId: 'elsewhere', op: { kind: 'Fill', data: 'reveal' } },
+        });
+      });
+
+      expect(scene.applyFog).toHaveBeenCalledTimes(1);
+      expect(scene.applyFog).toHaveBeenCalledWith(op);
+    });
+
+    it('sends a dragged rectangle and a brush stroke to the core', async () => {
+      const { scene, callbacks } = setup();
+      await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+      const rect = { x: 1, y: 2, w: 3, h: 4 };
+
+      callbacks().fog.rect(rect, 'cover');
+      await callbacks().fog.begin('reveal');
+      await callbacks().fog.add('s1', [{ x: 1, y: 1 }], 30);
+      await callbacks().fog.end('s1');
+
+      await waitFor(() =>
+        expect(commands.fogRect).toHaveBeenCalledWith('m1', { rect, mode: 'cover' }),
+      );
+      expect(commands.fogStrokeBegin).toHaveBeenCalledWith('m1', 'reveal');
+      expect(commands.fogStrokeAdd).toHaveBeenCalledWith('s1', [{ x: 1, y: 1 }], 30);
+      expect(commands.fogStrokeEnd).toHaveBeenCalledWith('s1');
+    });
   });
 });

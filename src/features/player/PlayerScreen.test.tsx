@@ -44,7 +44,9 @@ async function setup(view = playerViewBuilder()) {
   const createScene = vi.fn(() => Promise.resolve(scene));
   renderWithQuery(<PlayerScreen createScene={createScene} />);
   await waitFor(() => expect(commands.playerView).toHaveBeenCalled());
-  await waitFor(() => expect(listen).toHaveBeenCalledWith('player://changed', expect.any(Function)));
+  await waitFor(() =>
+    expect(listen).toHaveBeenCalledWith('player://changed', expect.any(Function)),
+  );
   return { scene, createScene, emit: (c: PlayerChange) => act(() => emit(c)) };
 }
 

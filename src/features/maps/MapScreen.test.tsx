@@ -107,6 +107,8 @@ describe('map tools', () => {
     ['Pin', 'pin'],
     ['Map link', 'link'],
     ['Text area', 'area'],
+    ['Fog brush', 'fog-brush'],
+    ['Fog rectangle', 'fog-rect'],
   ])('%s switches the canvas tool and Esc returns to Select', async (label, tool) => {
     await renderMap();
 
@@ -118,19 +120,16 @@ describe('map tools', () => {
     expect(props().tool).toBe('select');
   });
 
-  it.each(['Fog brush', 'Battle notes'])(
-    '%s is disabled until a later milestone',
-    async (label) => {
-      await renderMap();
+  it.each(['Battle notes'])('%s is disabled until a later milestone', async (label) => {
+    await renderMap();
 
-      const button = screen.getByRole('button', { name: label });
-      fireEvent.click(button);
+    const button = screen.getByRole('button', { name: label });
+    fireEvent.click(button);
 
-      expect(button).toHaveAttribute('aria-disabled', 'true');
-      expect(button).toHaveAttribute('title', expect.stringContaining('later milestone'));
-      expect(props().tool).toBe('select');
-    },
-  );
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('title', expect.stringContaining('later milestone'));
+    expect(props().tool).toBe('select');
+  });
 
   it('shows the folder path above the map', async () => {
     const parent = folderBuilder({ id: 'f1', scope: 'map', name: 'Dungeons' });
@@ -735,5 +734,64 @@ describe('combat maps', () => {
 
     await screen.findByRole('menuitem', { name: 'Edit' });
     expect(screen.queryByRole('menuitem', { name: 'Add to initiative' })).toBeNull();
+  });
+});
+
+describe('fog options', () => {
+  beforeEach(() => {
+    vi.mocked(commands.fogCoverAll).mockResolvedValue(null);
+    vi.mocked(commands.fogRevealAll).mockResolvedValue(null);
+  });
+
+  it('shows no options until a fog tool is chosen', async () => {
+    await renderMap();
+
+    expect(screen.queryByRole('dialog', { name: 'Fog brush' })).not.toBeInTheDocument();
+  });
+
+  it('gives the canvas the brush size and mode chosen in the options', async () => {
+    await renderMap();
+
+    click('Fog brush');
+    type('Brush size', '150');
+    click('Cover');
+
+    expect(props().fogBrush).toEqual({ mode: 'cover', radius: 150 });
+  });
+
+  it('offers no brush size for the rectangle', async () => {
+    await renderMap();
+
+    click('Fog rectangle');
+
+    expect(screen.getByRole('dialog', { name: 'Fog rectangle' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Brush size')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['Cover all', 'fogCoverAll'],
+    ['Reveal all', 'fogRevealAll'],
+  ] as const)('%s asks first, then calls the core', async (label, command) => {
+    await renderMap();
+    click('Fog brush');
+
+    click(label);
+    expect(commands[command]).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: label }));
+
+    await waitFor(() => expect(commands[command]).toHaveBeenCalledWith('m1'));
+  });
+
+  it('does nothing when the confirmation is cancelled', async () => {
+    await renderMap();
+    click('Fog brush');
+    click('Cover all');
+
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }),
+    );
+
+    expect(commands.fogCoverAll).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 });

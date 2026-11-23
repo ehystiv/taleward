@@ -1,9 +1,12 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { listen } from '@tauri-apps/api/event';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   commands,
   type AreaInput_Deserialize,
+  type FogMode,
+  type FogOp,
+  type FogRect,
   type Grid,
   type MapChange,
   type MapInput,
@@ -31,6 +34,15 @@ export const worldMapInTrashQuery = queryOptions({
 
 export const mapPanelQuery = (id: string) =>
   queryOptions({ queryKey: ['map', id, 'panel'], queryFn: () => commands.mapPanel(id) });
+
+/** The whole fog mask; dropped with the map and refetched after undo and redo. */
+export const fogMaskQuery = (mapId: string) =>
+  queryOptions({
+    queryKey: ['fog', mapId],
+    queryFn: () => commands.fogMask(mapId),
+    staleTime: Infinity,
+    gcTime: 0,
+  });
 
 export const useMaps = () => useQuery(mapsQuery);
 export const useMap = (id: string) => useQuery(mapQuery(id));
@@ -95,6 +107,41 @@ export const useUpdateArea = () =>
   );
 export const useRemoveArea = () => useCoreMutation((id: string) => commands.removeArea(id), []);
 
+export const useFogRect = (mapId: string) =>
+  useCoreMutation((rect: FogRect) => commands.fogRect(mapId, rect), []);
+
+export const useFogFill = (mapId: string) =>
+  useCoreMutation(
+    (mode: FogMode) =>
+      mode === 'cover' ? commands.fogCoverAll(mapId) : commands.fogRevealAll(mapId),
+    [],
+  );
+
+/** The core side of a brush stroke; the scene paints it locally while these calls catch up. */
+export const fogStrokeSink = (mapId: string) => ({
+  begin: (mode: FogMode) => commands.fogStrokeBegin(mapId, mode),
+  add: commands.fogStrokeAdd,
+  end: commands.fogStrokeEnd,
+});
+
+/** Calls `onOp` with each fog op the core applies to this map, so the canvas paints it in place. */
+export function useFogChanges(mapId: string, onOp: (op: FogOp) => void) {
+  const latest = useRef(onOp);
+  useEffect(() => {
+    latest.current = onOp;
+  });
+  useEffect(() => {
+    const unlisten = listen<MapChange>('map://changed', ({ payload }) => {
+      if (payload.kind === 'FogChanged' && payload.data.mapId === mapId) {
+        latest.current(payload.data.op);
+      }
+    });
+    return () => {
+      void unlisten.then((stop) => stop());
+    };
+  }, [mapId]);
+}
+
 /** Keeps the map queries in step with the core's `map://changed` events. */
 export function useMapChanges() {
   const queryClient = useQueryClient();
@@ -105,6 +152,10 @@ export function useMapChanges() {
         void invalidate(['maps']);
         void invalidate(['map']);
         void invalidate(['encounter']);
+        void invalidate(['fog']);
+      } else if (payload.kind === 'FogChanged') {
+        // The open canvas paints fog ops itself (useFogChanges); Reset needs a fresh mask.
+        if (payload.data.op.kind === 'Reset') void invalidate(['fog', payload.data.mapId]);
       } else if (payload.kind === 'MapUpdated' || payload.kind === 'MapRemoved') {
         const id = payload.kind === 'MapUpdated' ? payload.data.id : payload.data.mapId;
         void invalidate(['maps']);
