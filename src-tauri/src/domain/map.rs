@@ -305,6 +305,16 @@ pub struct Rect {
     pub h: f64,
 }
 
+impl Rect {
+    /// Checks that the rectangle is finite and has a positive size.
+    pub fn validate(&self) -> Result<(), AppError> {
+        if !finite(&[self.x, self.y, self.w, self.h]) || self.w <= 0.0 || self.h <= 0.0 {
+            return Err(invalid("the rectangle needs a positive size"));
+        }
+        Ok(())
+    }
+}
+
 /// A text area drawn on a map.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -327,11 +337,7 @@ pub struct AreaInput {
 impl AreaInput {
     /// Checks that the rectangle has a positive size.
     pub fn validate(&self) -> Result<(), AppError> {
-        let r = &self.rect;
-        if !finite(&[r.x, r.y, r.w, r.h]) || r.w <= 0.0 || r.h <= 0.0 {
-            return Err(invalid("the area needs a positive size"));
-        }
-        Ok(())
+        self.rect.validate()
     }
 }
 

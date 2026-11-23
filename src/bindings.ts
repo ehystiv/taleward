@@ -207,8 +207,8 @@ export const commands = {
 	playerWindowClose: (options?: InvokeOptions) => __TAURI_INVOKE<null>("player_window_close", undefined, options),
 	/**  Shows a map to the players. */
 	playerShowMap: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_show_map", { mapId }, options),
-	/**  Pushes the GM's current camera to the players once. */
-	playerSendView: (viewport: Viewport, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_send_view", { viewport }, options),
+	/**  Pushes the GM's visible world rectangle to the players once. */
+	playerSendView: (rect: Rect, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_send_view", { rect }, options),
 	/**  Fits the whole map in the Player Window again. */
 	playerFit: (options?: InvokeOptions) => __TAURI_INVOKE<null>("player_fit", undefined, options),
 	/**  Shows an image (NPC portrait, illustration, item) fullscreen to the players. */
@@ -1442,8 +1442,8 @@ export type PlayerView_Deserialize = {
 	tokens: PlayerToken_Deserialize[],
 	pins: PlayerPin_Deserialize[],
 	fog?: FogMaskData | null,
-	/**  The camera the GM pushed; `None` fits the whole map. */
-	view?: Viewport | null,
+	/**  The world rectangle the GM pushed, fitted on this screen; `None` fits the whole map. */
+	view?: Rect | null,
 	image?: ImageOverlay | null,
 	blank: boolean,
 	activeTokenId?: string | null,
@@ -1455,8 +1455,8 @@ export type PlayerView_Serialize = {
 	tokens: PlayerToken_Serialize[],
 	pins: PlayerPin_Serialize[],
 	fog: FogMaskData | null,
-	/**  The camera the GM pushed; `None` fits the whole map. */
-	view: Viewport | null,
+	/**  The world rectangle the GM pushed, fitted on this screen; `None` fits the whole map. */
+	view: Rect | null,
 	image: ImageOverlay | null,
 	blank: boolean,
 	activeTokenId: string | null,

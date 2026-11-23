@@ -8,7 +8,7 @@ use crate::commands::encounters::system_of;
 use crate::commands::fog::mask_data;
 use crate::commands::maps::live_map;
 use crate::db::{assets, encounters, entities, map_items};
-use crate::domain::map::{MapChange, Token, Viewport};
+use crate::domain::map::{MapChange, Rect, Token};
 use crate::domain::player::{
     filter_change, pin_view, token_view, ImageOverlay, Known, PlayerChange, PlayerMap, PlayerView,
     Resolver,
@@ -33,7 +33,7 @@ const MAX_TITLE: usize = 200;
 pub struct PlayerState {
     map_id: Option<String>,
     known: Known,
-    view: Option<Viewport>,
+    view: Option<Rect>,
     image: Option<ImageOverlay>,
     blank: bool,
 }
@@ -138,11 +138,11 @@ pub fn show_map(state: &AppState, map_id: &str) -> Result<(), AppError> {
     })
 }
 
-/// Pushes the GM's camera to the players once.
-pub fn send_view(state: &AppState, viewport: Viewport) -> Result<(), AppError> {
-    viewport.validate()?;
+/// Pushes the GM's visible world rectangle to the players once.
+pub fn send_view(state: &AppState, rect: Rect) -> Result<(), AppError> {
+    rect.validate()?;
     with_open(state, |open| {
-        open.player.view = Some(viewport);
+        open.player.view = Some(rect);
         Ok(())
     })
 }
@@ -316,16 +316,16 @@ pub fn player_show_map<R: Runtime>(
     Ok(())
 }
 
-/// Pushes the GM's current camera to the players once.
+/// Pushes the GM's visible world rectangle to the players once.
 #[tauri::command]
 #[specta::specta]
 pub fn player_send_view<R: Runtime>(
     app: AppHandle<R>,
     state: State<'_, AppState>,
-    viewport: Viewport,
+    rect: Rect,
 ) -> Result<(), AppError> {
-    send_view(&state, viewport.clone())?;
-    announce(&app, PlayerChange::ViewSent(viewport));
+    send_view(&state, rect.clone())?;
+    announce(&app, PlayerChange::ViewSent(rect));
     Ok(())
 }
 
