@@ -248,7 +248,7 @@ describe('pins', () => {
 
     type('Label', 'Collapsed tunnel');
     fireEvent.click(screen.getByRole('radio', { name: 'Rose' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'castle' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Castle' }));
     type('Description', 'Rubble blocks the way.\nGo around.');
     click('Map');
     await screen.findByRole('option', { name: 'Port Hallow' });
@@ -362,7 +362,7 @@ describe('map links', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Leads to' }), {
       target: { value: 'm2' },
     });
-    fireEvent.click(screen.getByRole('radio', { name: 'stairs' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Stairs' }));
     fireEvent.change(screen.getByLabelText('Size'), { target: { value: '2' } });
     closePopover('Map link');
 
