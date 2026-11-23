@@ -1,6 +1,6 @@
 import { Application, Container, Graphics } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { readColors, type CanvasColors } from './colors';
+import { readColors, resolveColor, type CanvasColors } from './colors';
 import { cellCenter, gridSpec } from './grid';
 import { GridLayer } from './gridLayer';
 import { hitTest, type Hittable } from './hit';
@@ -54,6 +54,8 @@ class MapScene implements MapSceneApi {
   private detail: MapDetail;
   private tool: MapTool;
   private selection: MapTarget | null = null;
+  private activeTokenId: string | null = null;
+  private conditionColors: ReadonlyMap<string, number> = new Map();
   private sketched: Box | null = null;
   private seen = { x: NaN, y: NaN, zoom: NaN };
   private dirty = true;
@@ -136,6 +138,8 @@ class MapScene implements MapSceneApi {
     syncById(this.tokenViews, detail.tokens, {
       create: (token) => {
         const view = new TokenView(token, this.colors);
+        view.setActive(token.id === this.activeTokenId);
+        view.setConditionColors(this.conditionColors);
         this.tokenLayer.addChild(view.container);
         return view;
       },
@@ -153,6 +157,19 @@ class MapScene implements MapSceneApi {
   setTool(tool: MapTool) {
     this.tool = tool;
     this.host.style.cursor = tool === 'select' || tool === 'pan' ? '' : 'crosshair';
+  }
+
+  setActiveToken(id: string | null) {
+    this.activeTokenId = id;
+    for (const [tokenId, view] of this.tokenViews) view.setActive(tokenId === id);
+  }
+
+  setConditionColors(colors: ReadonlyMap<string, string>) {
+    const style = getComputedStyle(document.documentElement);
+    this.conditionColors = new Map(
+      [...colors].map(([key, css]) => [key, resolveColor(style, css, this.colors.muted)]),
+    );
+    for (const view of this.tokenViews.values()) view.setConditionColors(this.conditionColors);
   }
 
   select(target: MapTarget | null) {
@@ -307,6 +324,12 @@ class MapScene implements MapSceneApi {
         const at = this.snapped(t, p);
         this.movable(t)?.moveTo(at.x, at.y);
         this.select(t);
+      },
+      dragOut: (t: MapTarget, client: { x: number; y: number }) => {
+        const view = this.tokenViews.get(t.id);
+        if (view) view.moveTo(view.token.x, view.token.y);
+        this.drawSelection();
+        this.options.callbacks.onDragOut(t, client);
       },
       drop: (t: MapTarget, p: WorldPoint) => this.options.callbacks.onMove(t, this.snapped(t, p)),
       setPanEnabled: (on: boolean) =>

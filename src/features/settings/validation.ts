@@ -1,4 +1,4 @@
-import type { FieldRole, FieldType } from '../../bindings';
+import type { BoxColor, FieldRole, FieldType } from '../../bindings';
 
 export interface DraftField {
   /** Client-only identity so rows keep their place while the key is being typed. */
@@ -40,3 +40,36 @@ export function validateFields(fields: DraftField[]): Validation {
 }
 
 export const isValidSystemId = (id: string) => /^[A-Za-z0-9_-]+$/.test(id);
+
+export interface DraftCondition {
+  uid: string;
+  label: string;
+  key: string;
+  color: BoxColor;
+  /** Until the key is edited by hand it follows the label. */
+  keyTouched: boolean;
+}
+
+export type ConditionProblem = 'emptyLabel' | 'emptyKey' | 'badKey' | 'duplicateKey';
+
+const CONDITION_KEY = /^[a-z0-9_-]+$/;
+
+export const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+
+/** Mirrors the core's condition checks; the first problem of each row, by uid. */
+export function validateConditions(conditions: DraftCondition[]): Map<string, ConditionProblem> {
+  const problems = new Map<string, ConditionProblem>();
+  const keys = new Set<string>();
+  for (const c of conditions) {
+    if (!c.label.trim()) problems.set(c.uid, 'emptyLabel');
+    else if (!c.key) problems.set(c.uid, 'emptyKey');
+    else if (!CONDITION_KEY.test(c.key)) problems.set(c.uid, 'badKey');
+    else if (keys.has(c.key)) problems.set(c.uid, 'duplicateKey');
+    keys.add(c.key);
+  }
+  return problems;
+}

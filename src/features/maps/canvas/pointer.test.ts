@@ -15,6 +15,7 @@ function setup(
   grip: ReturnType<PointerApi['grip']> = null,
 ) {
   const host = document.createElement('div');
+  host.getBoundingClientRect = () => new DOMRect(0, 0, 500, 400);
   const api = {
     tool: () => tool,
     toWorld: (x: number, y: number) => ({ x, y }),
@@ -22,6 +23,7 @@ function setup(
     origin: () => ({ x: 100, y: 100 }),
     preview: vi.fn(),
     drop: vi.fn(),
+    dragOut: vi.fn(),
     setPanEnabled: vi.fn(),
     select: vi.fn(),
     background: vi.fn(),
@@ -68,6 +70,33 @@ describe('attachPointer', () => {
     expect(api.preview).toHaveBeenCalledWith(token, { x: 140, y: 120 });
     expect(api.drop).toHaveBeenCalledWith(token, { x: 140, y: 120 });
     expect(api.setPanEnabled).toHaveBeenLastCalledWith(true);
+  });
+
+  it.each([
+    ['right of the canvas', 600, 100],
+    ['below the canvas', 100, 450],
+    ['left of the canvas', -10, 100],
+  ])('reports a token released %s instead of dropping it', (_, x, y) => {
+    const { host, api } = setup(token);
+
+    fire(host, 'pointerdown', 100, 100);
+    fire(window, 'pointermove', x, y);
+    fire(window, 'pointerup', x, y);
+
+    expect(api.dragOut).toHaveBeenCalledWith(token, { x, y });
+    expect(api.drop).not.toHaveBeenCalled();
+  });
+
+  it('drops a pin released outside the canvas', () => {
+    const pin: MapTarget = { kind: 'pin', id: 'p1' };
+    const { host, api } = setup(pin);
+
+    fire(host, 'pointerdown', 100, 100);
+    fire(window, 'pointermove', 600, 100);
+    fire(window, 'pointerup', 600, 100);
+
+    expect(api.drop).toHaveBeenCalled();
+    expect(api.dragOut).not.toHaveBeenCalled();
   });
 
   it('treats a tiny movement as a click', () => {

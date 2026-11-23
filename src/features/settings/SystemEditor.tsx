@@ -8,10 +8,16 @@ import { ErrorAlert } from '../../components/ErrorAlert';
 import { toast } from '../../components/toast-store';
 import { ghostButton, goldButton, hint, label, panel, textInput } from '../../components/styles';
 import { useSaveSystem, useSystem } from './api';
+import { ConditionsEditor, newCondition } from './ConditionsEditor';
 import { FieldsTable } from './FieldsTable';
 import { OriginChip } from './SystemChips';
 import { useExportFlow } from './useExportFlow';
-import { validateFields, type DraftField } from './validation';
+import {
+  validateConditions,
+  validateFields,
+  type DraftCondition,
+  type DraftField,
+} from './validation';
 
 const LICENSES = ['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'MIT', 'OGL-1.0a'];
 const OTHER = 'other';
@@ -28,6 +34,9 @@ const toDraft = (system: GameSystem_Serialize): DraftField[] =>
     role: f.role ?? '',
     group: f.group ?? '',
   }));
+
+const toDraftConditions = (system: GameSystem_Serialize): DraftCondition[] =>
+  system.conditions.map((c) => newCondition(c));
 
 export function SystemEditorPage() {
   const { systemId } = useParams({ from: '/campaign/settings/systems/$systemId' });
@@ -55,14 +64,18 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
   });
   const [otherLicense, setOtherLicense] = useState(!LICENSES.includes(system.license));
   const [fields, setFields] = useState(() => toDraft(system));
-  const snapshot = (m: Meta, f: DraftField[]) =>
+  const [conditions, setConditions] = useState(() => toDraftConditions(system));
+  const snapshot = (m: Meta, f: DraftField[], c: DraftCondition[]) =>
     JSON.stringify([
       m,
       f.map(({ key, label, type, role, group }) => [key, label, type, role, group]),
+      c.map(({ key, label, color }) => [key, label, color]),
     ]);
-  const [saved, setSaved] = useState(() => snapshot(meta, fields));
-  const dirty = snapshot(meta, fields) !== saved;
+  const [saved, setSaved] = useState(() => snapshot(meta, fields, conditions));
+  const dirty = snapshot(meta, fields, conditions) !== saved;
   const validation = validateFields(fields);
+  const conditionProblems = validateConditions(conditions);
+  const blocked = validation.blocked || conditionProblems.size > 0;
 
   const blocker = useBlocker({
     shouldBlockFn: () => dirty,
@@ -79,7 +92,7 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
   }
 
   function submit() {
-    if (validation.blocked) return;
+    if (blocked) return;
     save.mutate(
       {
         ...system,
@@ -91,10 +104,11 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
           role: f.role || null,
           group: f.group.trim() || null,
         })),
+        conditions: conditions.map(({ key, label, color }) => ({ key, label, color })),
       },
       {
         onSuccess: () => {
-          setSaved(snapshot(meta, fields));
+          setSaved(snapshot(meta, fields, conditions));
           toast.info(t`Saved ${meta.name}`);
         },
       },
@@ -186,6 +200,11 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
           <Trans>A system needs at least one field.</Trans>
         </p>
       )}
+      <ConditionsEditor
+        conditions={conditions}
+        problems={conditionProblems}
+        onChange={setConditions}
+      />
       <ErrorAlert error={save.error ?? exportError} />
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={ghostButton} onClick={addField}>
@@ -194,17 +213,19 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
         </button>
         <span className={hint}>
           <Trans>{fields.length} fields</Trans>
-          {validation.fields.size > 0 && (
+          {' · '}
+          <Trans>{conditions.length} conditions</Trans>
+          {validation.fields.size + conditionProblems.size > 0 && (
             <>
               {' · '}
-              <Trans>{validation.fields.size} to fix before saving</Trans>
+              <Trans>{validation.fields.size + conditionProblems.size} to fix before saving</Trans>
             </>
           )}
         </span>
         <button
           type="button"
           className={`${goldButton} ml-auto`}
-          disabled={validation.blocked || save.isPending}
+          disabled={blocked || save.isPending}
           onClick={submit}
         >
           <Save aria-hidden="true" size={15} />

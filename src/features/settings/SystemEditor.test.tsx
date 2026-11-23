@@ -11,8 +11,8 @@ vi.mock('@tauri-apps/api/webview', () => ({
 
 const system = systemBuilder();
 
-async function renderEditor() {
-  const core = installFakeCore({ library: [system] });
+async function renderEditor(edited = system) {
+  const core = installFakeCore({ library: [edited] });
   const view = await renderWithProviders('/campaign/settings/systems/seventh-tide');
   await screen.findByRole('region', { name: 'System fields' });
   return { core, ...view };
@@ -89,6 +89,69 @@ describe('system editor validation', () => {
     fireEvent.click(saveButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent("Built-in systems can't be changed");
+  });
+});
+
+const stunned = { key: 'stunned', label: 'Stunned', color: 'rose' } as const;
+const prone = { key: 'prone', label: 'Prone', color: 'teal' } as const;
+const conditionKeys = () =>
+  screen.getAllByLabelText('Condition key').map((el) => (el as HTMLInputElement).value);
+const setConditionLabel = (index: number, value: string) =>
+  fireEvent.change(screen.getAllByLabelText('Condition label')[index]!, { target: { value } });
+
+describe('system editor conditions', () => {
+  it('lists the conditions of the system', async () => {
+    await renderEditor(systemBuilder({ conditions: [stunned, prone] }));
+
+    expect(conditionKeys()).toEqual(['stunned', 'prone']);
+    expect(screen.getByText(/2 conditions/)).toBeInTheDocument();
+  });
+
+  it('saves added, recolored, reordered and removed conditions', async () => {
+    await renderEditor(systemBuilder({ conditions: [stunned, prone] }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add condition' }));
+    setConditionLabel(2, 'Out of Breath!');
+    fireEvent.click(screen.getAllByLabelText('Violet')[2]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Move Out of Breath! up' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove condition Stunned' }));
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
+    expect(vi.mocked(commands.saveSystem).mock.calls[0]![0].conditions).toEqual([
+      { key: 'out_of_breath', label: 'Out of Breath!', color: 'violet' },
+      prone,
+    ]);
+  });
+
+  it('keeps the key of an existing condition when its label changes', async () => {
+    await renderEditor(systemBuilder({ conditions: [stunned] }));
+
+    setConditionLabel(0, 'Dazed');
+
+    expect(conditionKeys()).toEqual(['stunned']);
+  });
+
+  it('stops following the label once the key is edited by hand', async () => {
+    await renderEditor();
+    fireEvent.click(screen.getByRole('button', { name: 'Add condition' }));
+
+    fireEvent.change(screen.getByLabelText('Condition key'), { target: { value: 'mine' } });
+    setConditionLabel(0, 'Other');
+
+    expect(conditionKeys()).toEqual(['mine']);
+  });
+
+  it.each([
+    ['empty label', [{ ...stunned, label: ' ' }], 'Label is required.'],
+    ['empty key', [{ ...stunned, key: '' }], 'Key is required.'],
+    ['bad key', [{ ...stunned, key: 'Out Of' }], 'Use only lowercase letters, digits, - and _.'],
+    ['duplicate key', [stunned, { ...prone, key: 'stunned' }], 'Key already used.'],
+  ])('blocks Save on %s', async (_name, conditions, message) => {
+    await renderEditor(systemBuilder({ conditions }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(saveButton()).toBeDisabled();
   });
 });
 

@@ -232,6 +232,16 @@ describe('import', () => {
   });
 });
 
+describe('campaign system', () => {
+  it('shows how many conditions the campaign system has', async () => {
+    const conditions = [{ key: 'stunned', label: 'Stunned', color: 'rose' as const }];
+
+    await renderSystems({ system: systemBuilder({ conditions }) });
+
+    expect(await screen.findByText('1 conditions')).toBeInTheDocument();
+  });
+});
+
 describe('switch system', () => {
   const preview: SwitchPreview = {
     kept: [{ key: 'hp', label: 'HP max' }],
