@@ -100,6 +100,8 @@ describe('entities', () => {
     await pickFiles([imagePath]);
     await byLabel('Edit A').click();
     await $('//button[normalize-space()="Upload image"]').click();
+    // The import runs in the core; save only once the form shows the new image.
+    await expect($('//*[@role="dialog"]//img')).toBeExisting();
     await dialogButton('Save').click();
     const img = $('//article[.//button[@title="A"]]//img');
     // An <img> has no size, so is "not displayed", until it loads: wait for the load first.
