@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { sectionOfType } from '../../app/sections';
 import type { Backlink } from '../../bindings';
 import { useBacklinks } from '../../features/entities/api';
-import { hasScreen, useOpenEntity } from '../../features/entities/useOpenEntity';
+import { useOpenEntity } from '../../features/entities/useOpenEntity';
 import { ErrorAlert } from '../ErrorAlert';
 import { SheetTitle } from './SheetParts';
 
@@ -67,17 +67,13 @@ export function ReferencedBy({ id }: { id: string }) {
                 className="flex items-center gap-2 rounded-sm px-2 py-1 hover:bg-active-bg"
               >
                 {Icon && <Icon aria-hidden="true" size={16} className="shrink-0 text-(--c)" />}
-                {!hasScreen(source.type) ? (
-                  <span className="min-w-0 break-words">{source.name}</span>
-                ) : (
-                  <button
-                    type="button"
-                    className="min-w-0 break-words text-left hover:text-gold-light"
-                    onClick={() => open(source)}
-                  >
-                    {source.name}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="min-w-0 break-words text-left hover:text-gold-light"
+                  onClick={() => open(source)}
+                >
+                  {source.name}
+                </button>
                 <span className="ml-auto font-num text-xs text-text-muted">
                   {kinds.map(kindLabel).join(' · ')}
                 </span>

@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import { ArrowDownUp, Info, LayoutGrid, Search, Table } from 'lucide-react';
+import { ArrowDownUp, Info, LayoutGrid, List, Search, Table } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-/** `extra` is the section's own third view, when it has one. */
-export type SectionView = 'grid' | 'table' | 'extra';
+/** `list` is a section's own list, which replaces grid and table; `extra` is its extra view. */
+export type SectionView = 'grid' | 'table' | 'list' | 'extra';
 
 export interface ExtraView {
   /** Accessible name of its toolbar button, e.g. "Chains view". */
@@ -21,6 +21,8 @@ interface SectionToolbarProps {
   view: SectionView;
   onView: (view: SectionView) => void;
   extraView?: ExtraView;
+  /** The section has its own list view instead of the card grid and the table. */
+  hasList?: boolean;
   reorderable: boolean;
   /** Cards from several folders are shown, so manual order is off. */
   reorderBlocked: boolean;
@@ -36,6 +38,7 @@ export function SectionToolbar({
   view,
   onView,
   extraView,
+  hasList = false,
   reorderable,
   reorderBlocked,
 }: SectionToolbarProps) {
@@ -68,24 +71,38 @@ export function SectionToolbar({
           aria-label={t`View`}
           className="flex rounded-sm border border-border-subtle p-0.5"
         >
-          <button
-            type="button"
-            aria-pressed={view === 'grid'}
-            aria-label={t`Grid view`}
-            className={seg(view === 'grid')}
-            onClick={() => onView('grid')}
-          >
-            <LayoutGrid aria-hidden="true" size={16} />
-          </button>
-          <button
-            type="button"
-            aria-pressed={view === 'table'}
-            aria-label={t`Table view`}
-            className={seg(view === 'table')}
-            onClick={() => onView('table')}
-          >
-            <Table aria-hidden="true" size={16} />
-          </button>
+          {hasList ? (
+            <button
+              type="button"
+              aria-pressed={view === 'list'}
+              aria-label={t`List view`}
+              className={seg(view === 'list')}
+              onClick={() => onView('list')}
+            >
+              <List aria-hidden="true" size={16} />
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                aria-pressed={view === 'grid'}
+                aria-label={t`Grid view`}
+                className={seg(view === 'grid')}
+                onClick={() => onView('grid')}
+              >
+                <LayoutGrid aria-hidden="true" size={16} />
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === 'table'}
+                aria-label={t`Table view`}
+                className={seg(view === 'table')}
+                onClick={() => onView('table')}
+              >
+                <Table aria-hidden="true" size={16} />
+              </button>
+            </>
+          )}
           {extraView && (
             <button
               type="button"

@@ -8,7 +8,7 @@ msgstr ""
 "Language: en\n"
 
 #. placeholder {0}: e.name
-#: src/components/section/SectionPage.tsx:179
+#: src/components/section/SectionPage.tsx:185
 msgid "\"{0}\" moved to the Trash."
 msgstr "\"{0}\" moved to the Trash."
 
@@ -22,8 +22,13 @@ msgstr "\"{0}\" restored."
 msgid "\"{0}\" will be deleted for good. This can't be undone."
 msgstr "\"{0}\" will be deleted for good. This can't be undone."
 
+#. placeholder {0}: event.title
+#: src/features/journal/EventDialog.tsx:143
+msgid "\"{0}\" will be removed from the timeline."
+msgstr "\"{0}\" will be removed from the timeline."
+
 #. placeholder {0}: hits.length
-#: src/features/search/SearchPalette.tsx:93
+#: src/features/search/SearchPalette.tsx:92
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
@@ -54,7 +59,7 @@ msgstr "{0} fields"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:251
+#: src/components/section/SectionPage.tsx:257
 msgid "{0} is over {1}."
 msgstr "{0} is over {1}."
 
@@ -76,12 +81,12 @@ msgstr "{0} to fix before saving"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:260
+#: src/components/section/SectionPage.tsx:266
 msgid "{0} was dropped on {1}."
 msgstr "{0} was dropped on {1}."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:261
+#: src/components/section/SectionPage.tsx:267
 msgid "{0} was dropped."
 msgstr "{0} was dropped."
 
@@ -90,11 +95,11 @@ msgstr "{0} was dropped."
 msgid "{0} XP"
 msgstr "{0} XP"
 
-#: src/components/section/SectionPage.tsx:325
+#: src/components/section/SectionPage.tsx:334
 msgid "{title} table"
 msgstr "{title} table"
 
-#: src/components/section/SectionToolbar.tsx:54
+#: src/components/section/SectionToolbar.tsx:57
 msgid "{total} total"
 msgstr "{total} total"
 
@@ -163,7 +168,7 @@ msgid "Added, empty until filled"
 msgstr "Added, empty until filled"
 
 #. placeholder {0}: folderName(key.slice('folder-after:'.length))
-#: src/components/section/SectionPage.tsx:238
+#: src/components/section/SectionPage.tsx:244
 msgid "after {0}"
 msgstr "after {0}"
 
@@ -173,7 +178,7 @@ msgstr "after {0}"
 msgid "All"
 msgstr "All"
 
-#: src/components/section/SectionPage.tsx:163
+#: src/components/section/SectionPage.tsx:169
 msgid "All {title}"
 msgstr "All {title}"
 
@@ -242,7 +247,7 @@ msgid "Back to game systems"
 msgstr "Back to game systems"
 
 #. placeholder {0}: folderName(key.slice('folder-before:'.length))
-#: src/components/section/SectionPage.tsx:236
+#: src/components/section/SectionPage.tsx:242
 msgid "before {0}"
 msgstr "before {0}"
 
@@ -305,6 +310,7 @@ msgstr "Campaigns that use it keep their own copy."
 #: src/components/section/MoveDialog.tsx:59
 #: src/features/factions/MemberPicker.tsx:83
 #: src/features/factions/RelationsPanel.tsx:90
+#: src/features/journal/EventDialog.tsx:84
 #: src/features/quests/CompleteDialog.tsx:38
 #: src/features/settings/CampaignSystemPanel.tsx:131
 #: src/features/settings/DuplicateDialog.tsx:50
@@ -430,12 +436,26 @@ msgstr "Damage"
 msgid "Dashboard"
 msgstr "Dashboard"
 
+#: src/features/journal/useJournalForm.tsx:57
+msgid "Date"
+msgstr "Date"
+
+#: src/features/journal/useJournalForm.tsx:60
+msgid "Date kind"
+msgstr "Date kind"
+
 #: src/features/campaign/GameDateFields.tsx:40
 msgid "Day"
 msgstr "Day"
 
+#: src/features/journal/eventKinds.ts:8
+msgid "Deadline"
+msgstr "Deadline"
+
 #: src/components/section/EntityActionsBar.tsx:53
 #: src/components/section/EntityModal.tsx:115
+#: src/features/journal/EventDialog.tsx:76
+#: src/features/journal/EventDialog.tsx:144
 msgid "Delete"
 msgstr "Delete"
 
@@ -470,6 +490,10 @@ msgstr "Delete forever"
 #: src/features/trash/TrashPage.tsx:167
 msgid "Delete forever?"
 msgstr "Delete forever?"
+
+#: src/features/journal/EventDialog.tsx:142
+msgid "Delete this event?"
+msgstr "Delete this event?"
 
 #. placeholder {0}: formatRelative(row.deletedAt, i18n.locale)
 #: src/features/trash/TrashPage.tsx:125
@@ -524,7 +548,7 @@ msgstr "Dismiss message"
 msgid "Done"
 msgstr "Done"
 
-#: src/components/section/SectionToolbar.tsx:110
+#: src/components/section/SectionToolbar.tsx:127
 msgid "Drag cards to reorder"
 msgstr "Drag cards to reorder"
 
@@ -616,6 +640,10 @@ msgstr "Edit {0}"
 #: src/components/section/EntityForm.tsx:144
 msgid "Edit {singular}"
 msgstr "Edit {singular}"
+
+#: src/features/journal/EventDialog.tsx:65
+msgid "Edit event"
+msgstr "Edit event"
 
 #: src/features/spells/SpellSheet.tsx:34
 msgid "Effect"
@@ -783,7 +811,7 @@ msgstr "Gear"
 msgid "Green"
 msgstr "Green"
 
-#: src/components/section/SectionToolbar.tsx:74
+#: src/components/section/SectionToolbar.tsx:89
 msgid "Grid view"
 msgstr "Grid view"
 
@@ -795,6 +823,10 @@ msgstr "Group"
 #: src/editor/Toolbar.tsx:52
 msgid "Heading"
 msgstr "Heading"
+
+#: src/features/journal/eventKinds.ts:8
+msgid "History"
+msgstr "History"
 
 #: src/features/factions/RelationsPanel.tsx:20
 msgid "Hostile"
@@ -863,6 +895,10 @@ msgstr "Imported systems live in Taleward's library on this computer. A campaign
 msgid "In use"
 msgstr "In use"
 
+#: src/features/journal/useJournalForm.tsx:37
+msgid "In-game"
+msgstr "In-game"
+
 #: src/features/npcs/NpcsPage.tsx:40
 msgid "Init {init}"
 msgstr "Init {init}"
@@ -893,6 +929,14 @@ msgstr "Items"
 msgid "Journal"
 msgstr "Journal"
 
+#: src/features/journal/JournalPage.tsx:21
+msgid "journal entry"
+msgstr "journal entry"
+
+#: src/editor/typeLabels.ts:16
+msgid "Journal entry"
+msgstr "Journal entry"
+
 #: src/components/section/EntityForm.tsx:251
 msgid "Keep editing"
 msgstr "Keep editing"
@@ -910,6 +954,7 @@ msgstr "Key already used."
 msgid "Key is required."
 msgstr "Key is required."
 
+#: src/features/journal/EventDialog.tsx:107
 #: src/features/spells/SpellsPage.tsx:32
 #: src/features/spells/useSpellForm.tsx:81
 msgid "Kind"
@@ -957,6 +1002,10 @@ msgstr "Link an entity"
 msgid "Link an item"
 msgstr "Link an item"
 
+#: src/components/section/SectionToolbar.tsx:78
+msgid "List view"
+msgstr "List view"
+
 #: src/features/start/NewCampaignPanel.tsx:92
 msgid "Location"
 msgstr "Location"
@@ -969,7 +1018,7 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
-#: src/components/section/SectionToolbar.tsx:113
+#: src/components/section/SectionToolbar.tsx:130
 msgid "Manual order"
 msgstr "Manual order"
 
@@ -977,7 +1026,7 @@ msgstr "Manual order"
 msgid "Map Mode"
 msgstr "Map Mode"
 
-#: src/components/section/SectionToolbar.tsx:120
+#: src/components/section/SectionToolbar.tsx:137
 msgid "Matches open the folders that hold them."
 msgstr "Matches open the folders that hold them."
 
@@ -1040,7 +1089,7 @@ msgid "Moving {0}"
 msgstr "Moving {0}"
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:263
+#: src/components/section/SectionPage.tsx:269
 msgid "Moving {0} was cancelled."
 msgstr "Moving {0} was cancelled."
 
@@ -1056,13 +1105,18 @@ msgid "Neutral"
 msgstr "Neutral"
 
 #: src/components/section/EntityForm.tsx:144
-#: src/components/section/SectionPage.tsx:335
+#: src/components/section/SectionPage.tsx:344
 msgid "New {singular}"
 msgstr "New {singular}"
 
 #: src/features/start/NewCampaignPanel.tsx:48
 msgid "New campaign"
 msgstr "New campaign"
+
+#: src/features/journal/EventDialog.tsx:65
+#: src/features/journal/TimelineView.tsx:68
+msgid "New event"
+msgstr "New event"
 
 #: src/components/section/FolderTree.tsx:155
 #: src/components/section/FolderTree.tsx:159
@@ -1091,7 +1145,7 @@ msgstr "Next {singular}"
 msgid "No"
 msgstr "No"
 
-#: src/components/section/SectionPage.tsx:310
+#: src/components/section/SectionPage.tsx:317
 msgid "No {title} match your search."
 msgstr "No {title} match your search."
 
@@ -1140,7 +1194,7 @@ msgid "No maps yet."
 msgstr "No maps yet."
 
 #: src/editor/MentionPopup.tsx:137
-#: src/features/search/SearchPalette.tsx:104
+#: src/features/search/SearchPalette.tsx:103
 msgid "No matches"
 msgstr "No matches"
 
@@ -1194,6 +1248,7 @@ msgid "Note"
 msgstr "Note"
 
 #: src/app/sections.ts:110
+#: src/features/journal/EventDialog.tsx:130
 msgid "Notes"
 msgstr "Notes"
 
@@ -1220,6 +1275,11 @@ msgstr "Nothing to show yet."
 #: src/features/npcs/NpcSheet.tsx:158
 msgid "Nothing yet."
 msgstr "Nothing yet."
+
+#. placeholder {0}: formatGameTime(now, calendar, weekday)
+#: src/features/journal/TimelineView.tsx:158
+msgid "Now · {0}"
+msgstr "Now · {0}"
 
 #: src/editor/typeLabels.ts:8
 #: src/features/factions/MembersPanel.tsx:108
@@ -1251,7 +1311,7 @@ msgstr "Objectives"
 msgid "Only entries in the Trash can be deleted for good."
 msgstr "Only entries in the Trash can be deleted for good."
 
-#: src/editor/QuickView.tsx:92
+#: src/editor/QuickView.tsx:91
 msgid "Open"
 msgstr "Open"
 
@@ -1259,7 +1319,7 @@ msgstr "Open"
 msgid "Open a campaign"
 msgstr "Open a campaign"
 
-#: src/components/section/SectionToolbar.tsx:104
+#: src/components/section/SectionToolbar.tsx:121
 msgid "Open a single folder to reorder by hand."
 msgstr "Open a single folder to reorder by hand."
 
@@ -1275,6 +1335,10 @@ msgstr "or press Enter to browse"
 msgid "or write it"
 msgstr "or write it"
 
+#: src/features/journal/eventKinds.ts:8
+msgid "Other"
+msgstr "Other"
+
 #. placeholder {0}: others.length
 #: src/features/npcs/NpcSheet.tsx:108
 #: src/features/npcs/NpcStatFields.tsx:134
@@ -1289,6 +1353,10 @@ msgstr "Other stats"
 msgid "Other…"
 msgstr "Other…"
 
+#: src/features/journal/TimelineView.tsx:42
+msgid "Overdue"
+msgstr "Overdue"
+
 #: src/features/quests/ChainPanel.tsx:46
 msgid "Parent quest"
 msgstr "Parent quest"
@@ -1298,7 +1366,7 @@ msgid "Pick a campaign folder. It can come from another computer: a campaign is 
 msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:244
+#: src/components/section/SectionPage.tsx:250
 msgid "Picked up {0}."
 msgstr "Picked up {0}."
 
@@ -1368,6 +1436,14 @@ msgstr "Rare"
 #: src/features/items/useItemForm.tsx:108
 msgid "Rarity"
 msgstr "Rarity"
+
+#: src/features/journal/useJournalForm.tsx:38
+msgid "Real"
+msgstr "Real"
+
+#: src/features/journal/useJournalForm.tsx:87
+msgid "Real date"
+msgstr "Real date"
 
 #: src/components/section/ReferencedBy.tsx:52
 msgid "Referenced by"
@@ -1471,7 +1547,7 @@ msgstr "Restore"
 msgid "Restore {0}"
 msgstr "Restore {0}"
 
-#: src/features/search/SearchPalette.tsx:106
+#: src/features/search/SearchPalette.tsx:105
 msgid "Results"
 msgstr "Results"
 
@@ -1512,6 +1588,7 @@ msgid "Sage"
 msgstr "Sage"
 
 #: src/components/section/EntityForm.tsx:158
+#: src/features/journal/EventDialog.tsx:88
 #: src/features/settings/SystemEditor.tsx:211
 msgid "Save"
 msgstr "Save"
@@ -1525,8 +1602,8 @@ msgstr "Saved {0}"
 msgid "Search"
 msgstr "Search"
 
-#: src/components/section/SectionToolbar.tsx:61
-#: src/components/section/SectionToolbar.tsx:62
+#: src/components/section/SectionToolbar.tsx:64
+#: src/components/section/SectionToolbar.tsx:65
 msgid "Search {title}"
 msgstr "Search {title}"
 
@@ -1541,12 +1618,12 @@ msgid "Search by name"
 msgstr "Search by name"
 
 #: src/features/search/SearchButton.tsx:13
-#: src/features/search/SearchPalette.tsx:74
-#: src/features/search/SearchPalette.tsx:83
+#: src/features/search/SearchPalette.tsx:73
+#: src/features/search/SearchPalette.tsx:82
 msgid "Search everything"
 msgstr "Search everything"
 
-#: src/features/search/SearchPalette.tsx:100
+#: src/features/search/SearchPalette.tsx:99
 msgid "Search names and descriptions across the campaign"
 msgstr "Search names and descriptions across the campaign"
 
@@ -1562,6 +1639,10 @@ msgstr "Sections"
 #: src/components/section/CollectionDialog.tsx:84
 msgid "Select an image."
 msgstr "Select an image."
+
+#: src/features/journal/eventKinds.ts:8
+msgid "Session"
+msgstr "Session"
 
 #: src/features/start/NewCampaignPanel.tsx:87
 msgid "Sets the NPC stat fields."
@@ -1671,7 +1752,7 @@ msgstr "System editor · {0}"
 msgid "System fields"
 msgstr "System fields"
 
-#: src/components/section/SectionToolbar.tsx:83
+#: src/components/section/SectionToolbar.tsx:98
 msgid "Table view"
 msgstr "Table view"
 
@@ -1699,6 +1780,10 @@ msgstr "The folder \"{0}\" will be deleted. Folders that still hold entries cann
 #: src/features/quests/CompleteDialog.tsx:53
 msgid "The story ends here."
 msgstr "The story ends here."
+
+#: src/features/journal/TimelineView.tsx:73
+msgid "The timeline is empty. Add an event or an in-game journal entry."
+msgstr "The timeline is empty. Add an event or an in-game journal entry."
 
 #: src/features/trash/TrashPage.tsx:73
 msgid "The Trash is empty."
@@ -1728,7 +1813,20 @@ msgstr "This game system is not available."
 msgid "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 msgstr "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
 
-#: src/components/section/SectionPage.tsx:292
+#: src/features/journal/TimelineView.tsx:65
+#: src/features/journal/TimelineView.tsx:76
+msgid "Timeline"
+msgstr "Timeline"
+
+#: src/features/journal/JournalPage.tsx:35
+msgid "Timeline view"
+msgstr "Timeline view"
+
+#: src/features/journal/EventDialog.tsx:96
+msgid "Title"
+msgstr "Title"
+
+#: src/components/section/SectionPage.tsx:299
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 
@@ -1844,7 +1942,7 @@ msgstr "Version"
 msgid "Very rare"
 msgstr "Very rare"
 
-#: src/components/section/SectionToolbar.tsx:68
+#: src/components/section/SectionToolbar.tsx:71
 msgid "View"
 msgstr "View"
 
@@ -1898,6 +1996,11 @@ msgstr "XP"
 #: src/features/campaign/GameDateFields.tsx:69
 msgid "Year"
 msgstr "Year"
+
+#. placeholder {0}: row.year
+#: src/features/journal/TimelineView.tsx:82
+msgid "Year {0}"
+msgstr "Year {0}"
 
 #: src/features/npcs/useStatText.ts:9
 #: src/features/spells/SpellsPage.tsx:49
