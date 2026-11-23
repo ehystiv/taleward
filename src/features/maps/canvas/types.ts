@@ -1,0 +1,44 @@
+import type {
+  Area_Serialize as Area,
+  EntitySummary_Serialize as EntitySummary,
+  MapDetail_Serialize as MapDetail,
+  Pin_Serialize as Pin,
+  Token_Serialize as Token,
+} from '../../../bindings';
+
+export type { Area, EntitySummary, MapDetail, Pin, Token };
+
+/** What the pointer does on the map; objects are only selectable and draggable with `select`. */
+export type MapTool = 'select' | 'pan' | 'unit' | 'pin' | 'link' | 'area';
+
+/** A selectable object; links are pins whose `kind` is "link". */
+export type MapTarget = { kind: 'token' | 'pin' | 'area'; id: string };
+
+export type WorldPoint = { x: number; y: number };
+export type Box = { x: number; y: number; w: number; h: number };
+
+/** Camera state as persisted: world center and zoom. */
+export type CameraState = { x: number; y: number; zoom: number };
+
+/** Callbacks the scene raises; the host forwards them to its own props. */
+export type SceneCallbacks = {
+  onSelect(target: MapTarget | null): void;
+  onContextMenu(target: MapTarget, point: { x: number; y: number }): void;
+  onBackgroundClick(point: WorldPoint): void;
+  onMove(target: MapTarget, point: WorldPoint): void;
+  onCameraChange(camera: CameraState): void;
+};
+
+/** What the React host drives; the PixiJS scene implements it. */
+export interface MapSceneApi {
+  setDetail(detail: MapDetail, images: ReadonlyMap<string, string>): void;
+  setTool(tool: MapTool): void;
+  select(target: MapTarget | null): void;
+  centerOn(x: number, y: number): void;
+  fit(): void;
+  zoomBy(factor: number): void;
+  /** Client (window) coordinates to world and back. */
+  toWorld(clientX: number, clientY: number): WorldPoint;
+  toScreen(x: number, y: number): { x: number; y: number };
+  destroy(): void;
+}

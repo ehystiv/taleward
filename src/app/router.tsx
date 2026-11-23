@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
   createRoute,
+  lazyRouteComponent,
   createRouter,
   Outlet,
   redirect,
@@ -25,6 +26,7 @@ import { JournalPage } from '../features/journal/JournalPage';
 import { QuestsPage } from '../features/quests/QuestsPage';
 import { SpellsPage } from '../features/spells/SpellsPage';
 import { TrashPage } from '../features/trash/TrashPage';
+import { MapScreen } from '../features/maps/MapScreen';
 import { Toaster } from '../components/Toaster';
 import { sectionAt } from './sections';
 
@@ -169,6 +171,23 @@ const systemEditorRoute = createRoute({
   component: SystemEditorPage,
 });
 
+const mapRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'map/$mapId',
+  component: MapScreen,
+});
+
+// Dev-only smoothness benchmark; the DEV guard removes it from production builds.
+const benchmarkRoutes = import.meta.env.DEV
+  ? [
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: 'map-benchmark',
+        component: lazyRouteComponent(() => import('../features/maps/canvas/benchmark/MapBenchmark')),
+      }),
+    ]
+  : [];
+
 /** Sections that have no screen yet; each is replaced by its own route as it is built. */
 const placeholder = <P extends string>(path: P) =>
   createRoute({
@@ -179,6 +198,7 @@ const placeholder = <P extends string>(path: P) =>
 
 const routeTree = rootRoute.addChildren([
   startRoute,
+  ...benchmarkRoutes,
   campaignRoute.addChildren([
     dashboardRoute,
     notesRoute,
@@ -193,6 +213,7 @@ const routeTree = rootRoute.addChildren([
     settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute, calendarRoute]),
     journalRoute,
     placeholder('map'),
+    mapRoute,
     placeholder('idea'),
   ]),
 ]);

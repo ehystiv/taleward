@@ -279,6 +279,12 @@ msgstr "Author"
 msgid "Available systems"
 msgstr "Available systems"
 
+#. placeholder {0}: result.average.toFixed(1)
+#. placeholder {1}: result.low1.toFixed(1)
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:80
+msgid "Average {0} fps, 1% low {1} fps"
+msgstr "Average {0} fps, 1% low {1} fps"
+
 #: src/features/settings/SystemEditor.tsx:117
 msgid "Back to game systems"
 msgstr "Back to game systems"
@@ -499,7 +505,7 @@ msgstr "Date kind"
 msgid "Date, time and weather"
 msgstr "Date, time and weather"
 
-#: src/features/campaign/GameDateFields.tsx:40
+#: src/features/campaign/GameDateFields.tsx:36
 msgid "Day"
 msgstr "Day"
 
@@ -793,6 +799,10 @@ msgstr "Faction"
 msgid "Factions"
 msgstr "Factions"
 
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:82
+msgid "FAIL"
+msgstr "FAIL"
+
 #: src/features/quests/useQuestLabels.ts:11
 msgid "Failed"
 msgstr "Failed"
@@ -826,6 +836,10 @@ msgstr "Filter"
 #: src/features/trash/TrashPage.tsx:78
 msgid "Filter by type"
 msgstr "Filter by type"
+
+#: src/features/maps/MapScreen.tsx:43
+msgid "Fit map to screen"
+msgstr "Fit map to screen"
 
 #: src/features/campaign/weather.ts:30
 msgid "Fog"
@@ -924,7 +938,7 @@ msgstr "History"
 msgid "Hostile"
 msgstr "Hostile"
 
-#: src/features/campaign/GameDateFields.tsx:81
+#: src/features/campaign/GameDateFields.tsx:75
 msgid "Hour"
 msgstr "Hour"
 
@@ -1126,6 +1140,10 @@ msgstr "Main"
 msgid "Manual order"
 msgstr "Manual order"
 
+#: src/features/maps/canvas/MapCanvas.tsx:142
+msgid "Map"
+msgstr "Map"
+
 #: src/app/sections.ts:127
 msgid "Map Mode"
 msgstr "Map Mode"
@@ -1159,7 +1177,7 @@ msgstr "mention"
 msgid "Message"
 msgstr "Message"
 
-#: src/features/campaign/GameDateFields.tsx:95
+#: src/features/campaign/GameDateFields.tsx:88
 msgid "Minute"
 msgstr "Minute"
 
@@ -1167,7 +1185,7 @@ msgstr "Minute"
 msgid "Monday"
 msgstr "Monday"
 
-#: src/features/campaign/GameDateFields.tsx:53
+#: src/features/campaign/GameDateFields.tsx:48
 msgid "Month"
 msgstr "Month"
 
@@ -1508,6 +1526,10 @@ msgstr "Overdue"
 msgid "Parent quest"
 msgstr "Parent quest"
 
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:82
+msgid "PASS"
+msgstr "PASS"
+
 #: src/features/start/OpenCampaignPanel.tsx:27
 msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
@@ -1742,6 +1764,14 @@ msgstr "Rule"
 #: src/app/sections.ts:119
 msgid "Rules"
 msgstr "Rules"
+
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:76
+msgid "Run benchmark"
+msgstr "Run benchmark"
+
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:76
+msgid "Running…"
+msgstr "Running…"
 
 #: src/features/npcs/boxColors.ts:6
 msgid "Sage"
@@ -2192,7 +2222,7 @@ msgstr "Write an attack as free text"
 msgid "XP"
 msgstr "XP"
 
-#: src/features/campaign/GameDateFields.tsx:69
+#: src/features/campaign/GameDateFields.tsx:64
 msgid "Year"
 msgstr "Year"
 
@@ -2222,3 +2252,15 @@ msgstr "Your edits to this system have not been saved."
 #: src/features/settings/CalendarPage.tsx:153
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
+
+#: src/features/maps/MapScreen.tsx:34
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/features/maps/MapScreen.tsx:37
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#: src/features/maps/MapScreen.tsx:40
+msgid "Zoom out"
+msgstr "Zoom out"
