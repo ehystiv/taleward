@@ -24,6 +24,7 @@ const canvas = vi.hoisted(() => ({
     select: vi.fn(),
     screenToWorld: vi.fn((x: number, y: number) => ({ x: x + 1000, y: y + 500 })),
     worldToScreen: vi.fn((x: number, y: number) => ({ x, y })),
+    visibleRect: vi.fn(() => null),
   },
 }));
 vi.mock('./canvas/MapCanvas', async () => {

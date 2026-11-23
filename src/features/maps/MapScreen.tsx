@@ -39,6 +39,7 @@ import { useCampaignSystem } from '../npcs/api';
 import { boxToken } from '../npcs/boxColors';
 import { useFolders } from '../entities/folders';
 import { useGridEditor } from './useGridEditor';
+import { usePublishVisibleRect } from '../player/gm/visibleRect';
 
 const ZOOM_STEP = 1.25;
 
@@ -57,6 +58,7 @@ function MapView({ detail }: { detail: MapDetail }) {
   const mapId = detail.map.id;
   const folders = useFolders('map').data ?? [];
   const canvas = useRef<MapCanvasHandle>(null);
+  usePublishVisibleRect(canvas);
   const frame = useRef<HTMLDivElement>(null);
   const notes = useRef<HTMLTextAreaElement>(null);
   const [tool, setTool] = useState<MapTool>('select');

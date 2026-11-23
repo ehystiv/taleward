@@ -9,7 +9,7 @@
 // it snaps back and no move is saved).
 // Token and pin drops call moveToken / movePin (a failed move puts the sprite back), and the camera
 // is saved per map ~500 ms after it stops moving.
-// Ref handle (MapCanvasHandle): centerOn, fit, zoomBy, select, screenToWorld, worldToScreen (client coordinates).
+// Ref handle (MapCanvasHandle): centerOn, fit, zoomBy, select, screenToWorld, worldToScreen (client coordinates), visibleRect.
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import { thumbUrl, useAssets } from '../../entities/assets';
@@ -35,6 +35,7 @@ export type MapCanvasHandle = {
   select(target: MapTarget | null): void;
   screenToWorld(clientX: number, clientY: number): WorldPoint;
   worldToScreen(x: number, y: number): { x: number; y: number };
+  visibleRect(): Box | null;
 };
 
 export type SceneFactory = (
@@ -177,6 +178,7 @@ export function MapCanvas({
       select: (target) => sceneRef.current?.select(target),
       screenToWorld: (cx, cy) => sceneRef.current?.toWorld(cx, cy) ?? { x: cx, y: cy },
       worldToScreen: (x, y) => sceneRef.current?.toScreen(x, y) ?? { x, y },
+      visibleRect: () => sceneRef.current?.visibleRect() ?? null,
     }),
     [],
   );

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Asset } from '../../features/entities/types';
 import { thumbUrl, useAssets, useImportImages } from '../../features/entities/assets';
 import { pickImages } from '../../features/entities/pickImages';
+import { ShowToPlayersButton } from '../../features/player/gm/ShowToPlayersButton';
 import { Modal } from '../Modal';
 import { ghostButton, goldButton, textInput } from '../styles';
 import { useReuseNotice } from './useReuseNotice';
@@ -84,6 +85,7 @@ export function CollectionDialog({ selectedId, onUse, onClose }: CollectionDialo
               <span className="text-text-muted">{t`Select an image.`}</span>
             )}
           </div>
+          {picked && <ShowToPlayersButton assetId={picked.id} title={picked.name} />}
           <button type="button" className={ghostButton} onClick={onClose}>
             {t`Cancel`}
           </button>

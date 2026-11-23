@@ -50,6 +50,7 @@ use commands::systems::{
 use commands::time::{advance_time, set_calendar, set_game_time, set_weather};
 use commands::trash::{empty_trash, list_trash, purge_entity, restore_entity, trash_entity};
 use domain::map::MapChange;
+use domain::player::PlayerChange;
 use tauri::Manager;
 use tauri_specta::{collect_commands, Builder};
 
@@ -177,6 +178,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             redo_change::<tauri::Wry>
         ])
         .typ::<MapChange>()
+        .typ::<PlayerChange>()
 }
 
 /// Starts the Tauri application.

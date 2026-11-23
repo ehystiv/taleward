@@ -22,6 +22,7 @@ const fakeScene = (): MapSceneApi => ({
   zoomBy: vi.fn(),
   toWorld: vi.fn((x, y) => ({ x: x * 2, y: y * 2 })),
   toScreen: vi.fn((x, y) => ({ x: x / 2, y: y / 2 })),
+  visibleRect: vi.fn(() => ({ x: 1, y: 2, w: 3, h: 4 })),
   destroy: vi.fn(),
 });
 
@@ -140,6 +141,7 @@ describe('MapCanvas', () => {
     expect(scene.select).toHaveBeenCalledWith({ kind: 'pin', id: 'p1' });
     expect(ref.current?.screenToWorld(3, 4)).toEqual({ x: 6, y: 8 });
     expect(ref.current?.worldToScreen(6, 8)).toEqual({ x: 3, y: 4 });
+    expect(ref.current?.visibleRect()).toEqual({ x: 1, y: 2, w: 3, h: 4 });
   });
 
   it('passes the scene callbacks on to the props and the core', async () => {

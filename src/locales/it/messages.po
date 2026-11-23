@@ -84,7 +84,7 @@ msgstr "{0} è sopra {1}."
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: entities.length
-#: src/components/section/EntityModal.tsx:64
+#: src/components/section/EntityModal.tsx:65
 msgid "{0} of {1}"
 msgstr "{0} di {1}"
 
@@ -255,7 +255,7 @@ msgstr "dopo {0}"
 msgid "Alignment"
 msgstr "Schieramento"
 
-#: src/components/section/CollectionDialog.tsx:122
+#: src/components/section/CollectionDialog.tsx:124
 #: src/editor/MentionPopup.tsx:116
 #: src/features/maps/AddUnitDialog.tsx:69
 #: src/features/trash/TrashPage.tsx:85
@@ -372,6 +372,14 @@ msgstr "Sezione note di battaglia"
 msgid "before {0}"
 msgstr "prima di {0}"
 
+#: src/features/player/gm/PlayerWindowButton.tsx:27
+msgid "Blank"
+msgstr "Vuoto"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:117
+msgid "Blank the screen"
+msgstr "Oscura lo schermo"
+
 #: src/features/npcs/boxColors.ts:5
 msgid "Blue"
 msgstr "Blu"
@@ -396,7 +404,7 @@ msgstr "Testo del riquadro"
 msgid "Box title"
 msgstr "Titolo del riquadro"
 
-#: src/features/maps/MapScreen.tsx:196
+#: src/features/maps/MapScreen.tsx:198
 msgid "Breadcrumb"
 msgstr "Percorso"
 
@@ -450,7 +458,7 @@ msgid "Campfire"
 msgstr "Falò"
 
 #: src/components/ConfirmDialog.tsx:45
-#: src/components/section/CollectionDialog.tsx:88
+#: src/components/section/CollectionDialog.tsx:90
 #: src/components/section/EntityForm.tsx:154
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:60
@@ -556,6 +564,14 @@ msgstr "Clicca due angoli opposti di una cella sulla mappa."
 msgid "Close"
 msgstr "Chiudi"
 
+#: src/features/player/gm/PlayerWindowButton.tsx:81
+msgid "Close Player Window"
+msgstr "Chiudi la Finestra giocatori"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:26
+msgid "Closed"
+msgstr "Chiusa"
+
 #: src/features/campaign/weather.ts:27
 msgid "Cloudy"
 msgstr "Nuvoloso"
@@ -568,7 +584,7 @@ msgstr "Monete"
 msgid "Collapse {name}"
 msgstr "Comprimi {name}"
 
-#: src/components/section/CollectionDialog.tsx:58
+#: src/components/section/CollectionDialog.tsx:59
 #: src/features/maps/MapDialog.tsx:160
 msgid "Collection"
 msgstr "Collezione"
@@ -748,7 +764,7 @@ msgid "Defeated"
 msgstr "Sconfitto"
 
 #: src/components/section/EntityActionsBar.tsx:53
-#: src/components/section/EntityModal.tsx:115
+#: src/components/section/EntityModal.tsx:119
 #: src/features/journal/EventDialog.tsx:76
 #: src/features/journal/EventDialog.tsx:144
 #: src/features/maps/MapCard.tsx:69
@@ -887,7 +903,7 @@ msgid "Drop a <0>.taleward-system.json</0> file"
 msgstr "Trascina un file <0>.taleward-system.json</0>"
 
 #: src/components/section/EntityActionsBar.tsx:44
-#: src/components/section/EntityModal.tsx:103
+#: src/components/section/EntityModal.tsx:104
 #: src/features/settings/DuplicateDialog.tsx:47
 msgid "Duplicate"
 msgstr "Duplica"
@@ -965,7 +981,7 @@ msgid "Each role (HP, Initiative) can be used by one field only. Fields without 
 msgstr "Ogni ruolo (PF, Iniziativa) può essere usato da un solo campo. I campi senza ruolo appaiono nel loro gruppo nella scheda PNG."
 
 #: src/components/section/EntityActionsBar.tsx:26
-#: src/components/section/EntityModal.tsx:99
+#: src/components/section/EntityModal.tsx:100
 #: src/features/maps/MapCard.tsx:51
 #: src/features/maps/ObjectMenu.tsx:31
 #: src/features/maps/WorldMapBanner.tsx:53
@@ -1121,7 +1137,7 @@ msgstr "Campi mantenuti"
 msgid "Files that could not be loaded"
 msgstr "File che non è stato possibile caricare"
 
-#: src/components/section/CollectionDialog.tsx:115
+#: src/components/section/CollectionDialog.tsx:117
 msgid "Filter"
 msgstr "Filtro"
 
@@ -1130,9 +1146,13 @@ msgstr "Filtro"
 msgid "Filter by type"
 msgstr "Filtra per tipo"
 
-#: src/features/maps/MapScreen.tsx:283
+#: src/features/maps/MapScreen.tsx:285
 msgid "Fit map to screen"
 msgstr "Adatta la mappa allo schermo"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:103
+msgid "Fit the map for players"
+msgstr "Adatta la mappa per i giocatori"
 
 #: src/features/campaign/weather.ts:30
 msgid "Fog"
@@ -1275,6 +1295,14 @@ msgstr "Nascosta"
 msgid "Hidden from players"
 msgstr "Nascosto ai giocatori"
 
+#: src/features/player/gm/ShowToPlayersButton.tsx:21
+msgid "Hide from players"
+msgstr "Nascondi ai giocatori"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:110
+msgid "Hide the shown image"
+msgstr "Nascondi l'immagine mostrata"
+
 #: src/features/journal/eventKinds.ts:8
 msgid "History"
 msgstr "Storia"
@@ -1318,7 +1346,7 @@ msgstr "Idee"
 msgid "Image"
 msgstr "Immagine"
 
-#: src/components/section/CollectionDialog.tsx:138
+#: src/components/section/CollectionDialog.tsx:140
 msgid "Images"
 msgstr "Immagini"
 
@@ -1334,7 +1362,7 @@ msgstr "Importa un file di sistema"
 msgid "Import a system file…"
 msgstr "Importa un file di sistema…"
 
-#: src/components/section/CollectionDialog.tsx:63
+#: src/components/section/CollectionDialog.tsx:64
 msgid "Import images…"
 msgstr "Importa immagini…"
 
@@ -1539,7 +1567,7 @@ msgstr "Principale"
 msgid "Manual order"
 msgstr "Ordine manuale"
 
-#: src/features/maps/canvas/MapCanvas.tsx:188
+#: src/features/maps/canvas/MapCanvas.tsx:190
 #: src/features/maps/MapDialog.tsx:191
 #: src/features/maps/PinPopover.tsx:159
 #: src/features/maps/PinPopover.tsx:171
@@ -1552,7 +1580,7 @@ msgid "Map link"
 msgstr "Collegamento mappa"
 
 #: src/app/sections.ts:127
-#: src/features/maps/MapScreen.tsx:199
+#: src/features/maps/MapScreen.tsx:201
 #: src/features/maps/MapsHome.tsx:123
 msgid "Map Mode"
 msgstr "Modalità mappa"
@@ -1632,7 +1660,7 @@ msgid "Motto"
 msgstr "Motto"
 
 #: src/components/section/EntityActionsBar.tsx:35
-#: src/components/section/EntityModal.tsx:107
+#: src/components/section/EntityModal.tsx:108
 #: src/components/section/MoveDialog.tsx:64
 #: src/features/maps/MapCard.tsx:60
 msgid "Move"
@@ -1740,7 +1768,7 @@ msgstr "Nuova sotto-missione"
 msgid "Next"
 msgstr "Successiva"
 
-#: src/components/section/EntityModal.tsx:87
+#: src/components/section/EntityModal.tsx:88
 msgid "Next {singular}"
 msgstr "{singular} successiva"
 
@@ -1793,7 +1821,7 @@ msgstr "Nessuna icona"
 msgid "No ideas yet."
 msgstr "Nessuna idea per ora."
 
-#: src/components/section/CollectionDialog.tsx:135
+#: src/components/section/CollectionDialog.tsx:137
 msgid "No images found."
 msgstr "Nessuna immagine trovata."
 
@@ -1980,6 +2008,7 @@ msgstr "Opacità"
 
 #: src/editor/QuickView.tsx:91
 #: src/features/maps/WorldMapBanner.tsx:62
+#: src/features/player/gm/PlayerWindowButton.tsx:30
 msgid "Open"
 msgstr "Apri"
 
@@ -1996,13 +2025,17 @@ msgstr "Apri una campagna"
 msgid "Open a single folder to reorder by hand."
 msgstr "Apri una sola cartella per riordinare a mano."
 
-#: src/components/Header.tsx:33
+#: src/components/Header.tsx:35
 msgid "Open campaign"
 msgstr "Apri campagna"
 
 #: src/features/maps/mapIcons.tsx:50
 msgid "Open door"
 msgstr "Porta aperta"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:81
+msgid "Open Player Window"
+msgstr "Apri la Finestra giocatori"
 
 #: src/features/maps/TokenPopover.tsx:112
 msgid "Open sheet"
@@ -2082,6 +2115,14 @@ msgstr "Luogo"
 msgid "Places"
 msgstr "Luoghi"
 
+#: src/features/player/gm/PlayerWindowButton.tsx:65
+msgid "Player Window"
+msgstr "Finestra giocatori"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:61
+msgid "Player Window: {label}"
+msgstr "Finestra giocatori: {label}"
+
 #: src/components/section/ImageField.tsx:58
 msgid "PNG, JPG, WebP or GIF. Stored inside the campaign folder."
 msgstr "PNG, JPG, WebP o GIF. Salvata nella cartella della campagna."
@@ -2102,7 +2143,7 @@ msgstr "Pozione"
 msgid "Previous"
 msgstr "Precedente"
 
-#: src/components/section/EntityModal.tsx:78
+#: src/components/section/EntityModal.tsx:79
 msgid "Previous {singular}"
 msgstr "{singular} precedente"
 
@@ -2407,8 +2448,8 @@ msgstr "Cerca"
 msgid "Search {title}"
 msgstr "Cerca in {title}"
 
-#: src/components/section/CollectionDialog.tsx:109
-#: src/components/section/CollectionDialog.tsx:110
+#: src/components/section/CollectionDialog.tsx:111
+#: src/components/section/CollectionDialog.tsx:112
 msgid "Search by file name"
 msgstr "Cerca per nome del file"
 
@@ -2453,13 +2494,17 @@ msgstr "Sezioni"
 msgid "Select"
 msgstr "Seleziona"
 
-#: src/components/section/CollectionDialog.tsx:84
+#: src/components/section/CollectionDialog.tsx:85
 msgid "Select an image."
 msgstr "Seleziona un'immagine."
 
 #: src/features/maps/MapDialog.tsx:147
 msgid "Selected image"
 msgstr "Immagine selezionata"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:96
+msgid "Send my view"
+msgstr "Invia la mia vista"
 
 #: src/features/settings/CalendarPage.tsx:59
 msgid "September"
@@ -2473,7 +2518,7 @@ msgstr "Sessione"
 msgid "Sets the NPC stat fields."
 msgstr "Imposta i campi delle statistiche degli PNG."
 
-#: src/components/Header.tsx:41
+#: src/components/Header.tsx:43
 #: src/features/settings/SettingsLayout.tsx:17
 msgid "Settings"
 msgstr "Impostazioni"
@@ -2482,7 +2527,7 @@ msgstr "Impostazioni"
 msgid "Settings pages"
 msgstr "Pagine delle impostazioni"
 
-#: src/components/section/CollectionDialog.tsx:77
+#: src/components/section/CollectionDialog.tsx:78
 msgid "SHA-256 of the file contents"
 msgstr "SHA-256 del contenuto del file"
 
@@ -2493,6 +2538,22 @@ msgstr "Nave"
 #: src/features/maps/mapIcons.tsx:58
 msgid "Shop"
 msgstr "Negozio"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:89
+msgid "Show this map to players"
+msgstr "Mostra questa mappa ai giocatori"
+
+#: src/features/player/gm/ShowToPlayersButton.tsx:21
+msgid "Show to players"
+msgstr "Mostra ai giocatori"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:28
+msgid "Showing an image"
+msgstr "Immagine in mostra"
+
+#: src/features/player/gm/PlayerWindowButton.tsx:30
+msgid "Showing: {name}"
+msgstr "In mostra: {name}"
 
 #: src/features/quests/useQuestLabels.ts:6
 msgid "Side"
@@ -2732,7 +2793,7 @@ msgid "To pick up a field, press space or enter. Use the arrow keys to move it, 
 msgstr "Per prendere un campo premi spazio o invio. Usa le frecce per spostarlo, spazio o invio per rilasciarlo, esc per annullare."
 
 #: src/features/maps/combat/CombatantRow.tsx:35
-#: src/features/maps/MapScreen.tsx:327
+#: src/features/maps/MapScreen.tsx:329
 #: src/features/maps/TokenPopover.tsx:63
 msgid "Token"
 msgstr "Segnalino"
@@ -2780,6 +2841,10 @@ msgstr "Tipo"
 msgid "type @ to link"
 msgstr "scrivi @ per collegare"
 
+#: src/features/player/gm/PlayerWindowButton.tsx:117
+msgid "Unblank the screen"
+msgstr "Ripristina lo schermo"
+
 #: src/features/items/useRarityLabels.ts:8
 msgid "Uncommon"
 msgstr "Non comune"
@@ -2805,7 +2870,7 @@ msgstr "Modifiche non salvate"
 msgid "untitled"
 msgstr "senza titolo"
 
-#: src/components/section/CollectionDialog.tsx:130
+#: src/components/section/CollectionDialog.tsx:132
 msgid "Unused"
 msgstr "Inutilizzate"
 
@@ -2842,7 +2907,7 @@ msgstr "Carica immagine"
 msgid "Use dice notation like 2d6+3."
 msgstr "Usa la notazione dei dadi, come 2d6+3."
 
-#: src/components/section/CollectionDialog.tsx:97
+#: src/components/section/CollectionDialog.tsx:99
 msgid "Use image"
 msgstr "Usa immagine"
 
@@ -2860,8 +2925,8 @@ msgstr "Usa solo lettere minuscole, cifre, - e _."
 
 #. placeholder {0}: a.usedBy
 #. placeholder {0}: picked.usedBy
-#: src/components/section/CollectionDialog.tsx:80
-#: src/components/section/CollectionDialog.tsx:162
+#: src/components/section/CollectionDialog.tsx:81
+#: src/components/section/CollectionDialog.tsx:164
 msgid "used by {0}"
 msgstr "usata da {0}"
 
@@ -2890,6 +2955,10 @@ msgstr "Villaggio"
 #: src/features/npcs/boxColors.ts:11
 msgid "Violet"
 msgstr "Viola"
+
+#: src/features/player/PlayerScreen.tsx:27
+msgid "Waiting for the game master"
+msgstr "In attesa del master"
 
 #: src/features/spells/useKindLabels.ts:6
 msgid "Weapon"
@@ -2988,14 +3057,14 @@ msgstr "Le tue modifiche a questo sistema non sono state salvate."
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Mesi e giorni della settimana saranno sostituiti dai 12 mesi e 7 giorni del calendario gregoriano. Nulla cambia finché non salvi."
 
-#: src/features/maps/MapScreen.tsx:261
+#: src/features/maps/MapScreen.tsx:263
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/features/maps/MapScreen.tsx:267
+#: src/features/maps/MapScreen.tsx:269
 msgid "Zoom in"
 msgstr "Ingrandisci"
 
-#: src/features/maps/MapScreen.tsx:275
+#: src/features/maps/MapScreen.tsx:277
 msgid "Zoom out"
 msgstr "Riduci"

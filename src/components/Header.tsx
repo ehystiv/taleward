@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { FolderOpen, Settings } from 'lucide-react';
 import { useCampaign, useCloseCampaign } from '../features/campaign/api';
 import { TimeControls } from '../features/campaign/TimeControls';
+import { PlayerWindowButton } from '../features/player/gm/PlayerWindowButton';
 import { SearchButton } from '../features/search/SearchButton';
 import { SearchPalette } from '../features/search/SearchPalette';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -25,6 +26,7 @@ export function Header() {
         {campaign?.name}
       </div>
       <div className="flex items-center justify-end gap-2 max-[760px]:row-start-2">
+        <PlayerWindowButton />
         <SearchButton />
         <LanguageSwitch />
         <button

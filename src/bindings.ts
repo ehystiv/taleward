@@ -1332,6 +1332,27 @@ export type PlaceData_Serialize = {
 /**  Whether a place is a plain location or has maps. */
 export type PlaceKind = "standard" | "map";
 
+/**  Payload of the `player://changed` event, sent to the Player Window only. */
+export type PlayerChange = PlayerChange_Serialize | PlayerChange_Deserialize;
+
+/**  Payload of the `player://changed` event, sent to the Player Window only. */
+export type PlayerChange_Deserialize = 
+/**  Another map is shown: refetch the view. */
+{ kind: "MapShown" } | 
+/**  Undo, redo, or a change of the shown map itself: refetch the view. */
+{ kind: "Reloaded" } | { kind: "TokenUpserted"; data: PlayerToken_Deserialize } | { kind: "TokenRemoved"; data: string } | { kind: "PinUpserted"; data: PlayerPin_Deserialize } | { kind: "PinRemoved"; data: string } | 
+/**  The active turn, only when that token is visible to the players. */
+{ kind: "ActiveTokenChanged"; data?: string | null } | { kind: "FogChanged"; data: FogChange } | { kind: "ShowImage"; data: ImageOverlay } | { kind: "HideImage" } | { kind: "Blank"; data: boolean } | { kind: "ViewSent"; data: Rect } | { kind: "Fit" };
+
+/**  Payload of the `player://changed` event, sent to the Player Window only. */
+export type PlayerChange_Serialize = 
+/**  Another map is shown: refetch the view. */
+{ kind: "MapShown" } | 
+/**  Undo, redo, or a change of the shown map itself: refetch the view. */
+{ kind: "Reloaded" } | { kind: "TokenUpserted"; data: PlayerToken_Serialize } | { kind: "TokenRemoved"; data: string } | { kind: "PinUpserted"; data: PlayerPin_Serialize } | { kind: "PinRemoved"; data: string } | 
+/**  The active turn, only when that token is visible to the players. */
+{ kind: "ActiveTokenChanged"; data: string | null } | { kind: "FogChanged"; data: FogChange } | { kind: "ShowImage"; data: ImageOverlay } | { kind: "HideImage" } | { kind: "Blank"; data: boolean } | { kind: "ViewSent"; data: Rect } | { kind: "Fit" };
+
 /**  A condition badge: label and swatch only, no durations. */
 export type PlayerCondition = PlayerCondition_Serialize | PlayerCondition_Deserialize;
 

@@ -11,6 +11,7 @@ import {
 import { AppShell } from '../components/AppShell';
 import { EmptySection } from '../components/EmptySection';
 import { campaignQuery } from '../features/campaign/api';
+import { PlayerScreen } from '../features/player/PlayerScreen';
 import { StartPage } from '../features/start/StartPage';
 import { NotesPage } from '../features/notes/NotesPage';
 import { CalendarPage } from '../features/settings/CalendarPage';
@@ -48,6 +49,13 @@ const startRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   component: StartPage,
+});
+
+// The table screen: no shell, and it never needs the campaign UI.
+const playerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'player',
+  component: PlayerScreen,
 });
 
 const campaignRoute = createRoute({
@@ -207,6 +215,7 @@ const mapScreenRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   startRoute,
+  playerRoute,
   ...benchmarkRoutes,
   campaignRoute.addChildren([
     dashboardRoute,
