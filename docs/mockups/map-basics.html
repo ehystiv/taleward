@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taleward Map Basics</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --al-ally: var(--sec-gear); --al-enemy: var(--danger); --al-neutral: var(--gold); }
+  .page { max-width: 1120px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page > header h1 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page > header p { color: var(--text-secondary); max-width: 78ch; }
+  section.panel { display: flex; flex-direction: column; gap: var(--space-3); }
+  section.panel > h2 { font-size: var(--fs-lg); }
+  p.why { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 80ch; margin: 0; }
+  .stage { position: relative; background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--radius); padding: var(--space-5); }
+  .stage.page-bg { background: var(--bg-top); }
+  svg.lucide { width: 16px; height: 16px; }
+  .btn svg.lucide { width: 15px; height: 15px; }
+  .btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
+  .col-title { font-size: var(--fs-xs); font-family: var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .col-title::after { content: ""; flex: 1; height: 1px; background: var(--border-faint); }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field > label, .flabel { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .input { background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text); font: inherit; padding: var(--space-1) var(--space-2); min-width: 0; width: 100%; }
+  .input.num { font-family: var(--font-num); }
+  .seg { display: inline-flex; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+  .seg button { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); color: var(--text-muted); }
+  .seg button + button { border-left: 1px solid var(--border-subtle); }
+  .seg button[aria-pressed="true"] { background: var(--active-bg); color: var(--gold-light); }
+  .dialog { width: min(560px, 100%); margin: 0 auto; background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); box-shadow: 0 24px 80px color-mix(in srgb, var(--surface-deep) 90%, transparent); }
+  .dialog h3 { color: var(--gold-light); display: flex; align-items: center; gap: var(--space-2); }
+  .dialog footer { display: flex; justify-content: flex-end; gap: var(--space-3); }
+  .pop { position: absolute; width: 300px; background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: 0 12px 40px color-mix(in srgb, var(--surface-deep) 85%, transparent); z-index: 3; }
+  .pop-head { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); color: var(--gold-light); font-size: var(--fs-sm); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+  .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; }
+  .swatch[aria-checked="true"] { border-color: var(--gold-light); box-shadow: 0 0 0 2px var(--surface-modal) inset; }
+  .toggle { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-secondary); }
+  .switch { width: 34px; height: 18px; border-radius: 999px; background: var(--surface-inset); border: 1px solid var(--border-subtle); position: relative; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--text-muted); }
+  .switch.on { background: color-mix(in srgb, var(--gold) 30%, var(--surface-inset)); border-color: var(--gold); }
+  .switch.on::after { left: 18px; background: var(--gold-light); }
+
+  /* 1. Home */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .toolbar h3 { font-size: var(--fs-xl); margin-right: auto; }
+  .search { display: flex; align-items: center; gap: var(--space-2); background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0 var(--space-3); color: var(--text-muted); flex: 0 1 220px; }
+  .search input { background: none; border: 0; color: var(--text); font: inherit; font-size: var(--fs-sm); padding: var(--space-2) 0; width: 100%; outline: none; }
+  .world { position: relative; height: 220px; border-radius: var(--radius); border: 1px solid var(--gold); overflow: hidden; margin-bottom: var(--space-5); background: radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--cat-place) 45%, transparent), transparent 55%), radial-gradient(circle at 75% 65%, color-mix(in srgb, var(--cat-journal) 40%, transparent), transparent 50%), var(--surface-deep); }
+  .world .over { position: absolute; inset: auto 0 0 0; padding: var(--space-4); background: linear-gradient(transparent, color-mix(in srgb, var(--surface-deep) 92%, transparent)); display: flex; align-items: end; gap: var(--space-4); }
+  .world h4 { font-size: var(--fs-xl); color: var(--gold-light); margin-right: auto; }
+  .world .kind { font-family: var(--font-display); font-size: 0.625rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+  .world.empty { display: grid; place-items: center; text-align: center; background: var(--surface-inset); border-style: dashed; border-color: var(--border-subtle); }
+  .world.empty p { color: var(--text-secondary); font-style: italic; margin: var(--space-2) 0 var(--space-3); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: 3px var(--space-3); border: 1px solid var(--border-subtle); border-radius: 999px; font-size: var(--fs-sm); color: var(--text-secondary); background: var(--surface); }
+  .chip svg.lucide { width: 14px; height: 14px; color: var(--gold); }
+  .chip .num { font-size: var(--fs-xs); color: var(--text-muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); }
+  .grid .card { --cat: var(--cat-place); }
+  .grid .art { aspect-ratio: 16 / 10; position: relative; }
+  .badge { position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface-deep) 75%, transparent); font-size: var(--fs-xs); color: var(--sec-attacks); font-family: var(--font-display); letter-spacing: 0.06em; }
+  .card .meta { font-size: var(--fs-sm); color: var(--text-secondary); font-family: var(--font-num); }
+
+  /* 2. New map */
+  .drop { border: 1px dashed var(--border-subtle); border-radius: var(--radius); padding: var(--space-4); display: grid; grid-template-columns: 120px 1fr; gap: var(--space-4); align-items: center; }
+  .drop .art { --cat: var(--cat-place); aspect-ratio: 4 / 3; }
+  .drop small { color: var(--text-muted); font-family: var(--font-num); }
+  .radio { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .opt { text-align: left; padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius); display: flex; flex-direction: column; gap: 2px; }
+  .opt[aria-checked="true"] { border-color: var(--gold); background: var(--active-bg); }
+  .opt b { font-family: var(--font-display); color: var(--gold-light); font-weight: 600; display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); }
+  .opt small { color: var(--text-secondary); font-size: var(--fs-sm); }
+  .opt[aria-disabled="true"] { opacity: 0.5; }
+
+  /* 3. Canvas + popovers */
+  .mapframe { position: relative; height: 520px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border-subtle); background: var(--surface-deep); }
+  .mapframe svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tools { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 4px; padding: 4px; background: color-mix(in srgb, var(--surface-modal) 92%, transparent); border: 1px solid var(--border-subtle); border-radius: var(--radius); z-index: 2; }
+  .tools button { --tc: var(--gold); width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--tc); }
+  .tools button[aria-pressed="true"] { background: var(--active-bg); box-shadow: inset 2px 0 0 var(--tc); }
+  .tools .sep { height: 1px; background: var(--border-faint); margin: 2px 4px; }
+  .tools .off { opacity: 0.35; }
+  .zoombox { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 2px; padding: 2px; background: color-mix(in srgb, var(--surface-modal) 92%, transparent); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); z-index: 2; font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-secondary); }
+  .crumbs { position: absolute; top: 12px; left: 70px; display: flex; gap: var(--space-2); align-items: center; font-family: var(--font-display); font-size: var(--fs-sm); color: var(--text-muted); z-index: 2; padding: 4px 10px; background: color-mix(in srgb, var(--surface-modal) 85%, transparent); border-radius: var(--radius-sm); }
+  .crumbs b { color: var(--gold-light); font-weight: 600; }
+  .note { font-size: var(--fs-xs); color: var(--text-muted); font-style: italic; }
+
+  /* 4. Add unit */
+  .picker { width: min(760px, 100%); margin: 0 auto; background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); display: flex; flex-direction: column; box-shadow: 0 24px 80px color-mix(in srgb, var(--surface-deep) 90%, transparent); }
+  .picker header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-faint); }
+  .picker header h3 { margin-right: auto; color: var(--gold-light); }
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--space-3); padding: var(--space-4); }
+  .unit { --cat: var(--cat-npc); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: var(--space-2); display: flex; flex-direction: column; gap: 4px; text-align: left; font-size: var(--fs-sm); }
+  .unit.item { --cat: var(--cat-item); }
+  .unit .art { aspect-ratio: 1; }
+  .unit:hover { border-color: var(--gold); background: var(--active-bg); }
+  .unit .ty { font-family: var(--font-display); font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cat); }
+  .unit.new { border-style: dashed; align-items: center; justify-content: center; color: var(--gold); gap: var(--space-2); min-height: 150px; }
+  .picker footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-faint); color: var(--text-muted); font-size: var(--fs-sm); }
+
+  /* 6. Panel below */
+  .below { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); }
+  .below .desc { font-size: 1.0625rem; line-height: 1.55; margin: 0; }
+  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .links li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+  .links li:hover { background: var(--active-bg); }
+  .doors { display: grid; grid-template-columns: repeat(5, 48px); gap: var(--space-2); }
+  .door { width: 48px; height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); display: grid; place-items: center; color: var(--link-place); }
+  .door[aria-checked="true"] { border-color: var(--gold); background: var(--active-bg); }
+  .door svg.lucide { width: 22px; height: 22px; }
+
+  @media (max-width: 760px) {
+    .below, .row2, .radio { grid-template-columns: minmax(0, 1fr); }
+    .drop { grid-template-columns: 1fr; }
+    .pop { position: static; width: auto; margin-top: var(--space-3); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Milestone 6: Map Mode basics</h1>
+    <p>Completes the approved milestone 0 Map Mode mockup (map-mode.html) for what milestone 6 builds: the Map Mode home, creating a map, grid settings, adding units, pins, map links, text areas, token options and the panel below the map. Fog, initiative, battle notes and the Player Window come in milestones 7–8, so their tools are shown disabled. Static mockup; popovers shown open.</p>
+  </header>
+
+  <!-- 1 -->
+  <section class="panel" aria-labelledby="p1">
+    <h2 id="p1">1 · Map Mode home</h2>
+    <p class="why">"Map Mode" in the sidebar. A World Map banner on top (or a dashed prompt to create one; a campaign has at most one). Below, the other maps with folders (scope <code>map</code>), search, and the shared card actions (Edit, Move, Delete to Trash). Combat maps carry a sword badge. Cards show the image size in pixels.</p>
+    <div class="stage page-bg">
+      <div class="toolbar">
+        <h3>Map Mode</h3>
+        <label class="search"><i data-lucide="search"></i><input type="search" placeholder="Search maps" aria-label="Search maps"></label>
+        <button class="btn btn-gold btn-sm"><i data-lucide="plus"></i>New map</button>
+      </div>
+      <div class="world">
+        <div class="over">
+          <div><div class="kind">World map</div><h4>The Shattered Coast</h4></div>
+          <button class="btn btn-ghost btn-sm"><i data-lucide="pencil"></i>Edit</button>
+          <button class="btn btn-gold btn-sm"><i data-lucide="log-in"></i>Open</button>
+        </div>
+      </div>
+      <div class="chips" aria-label="Folders">
+        <span class="chip"><i data-lucide="folder"></i>Port Hallow <span class="num">3</span></span>
+        <span class="chip"><i data-lucide="folder"></i>Dungeons <span class="num">5</span></span>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="art"><span class="badge"><i data-lucide="swords"></i>Combat</span></div><div class="card-title">The Gullet, Lower Caves</div><div class="meta">4200 × 3000 px</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+        <article class="card"><div class="art"></div><div class="card-title">Port Hallow</div><div class="meta">6000 × 4000 px</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+        <article class="card"><div class="art"><span class="badge"><i data-lucide="swords"></i>Combat</span></div><div class="card-title">Customs House</div><div class="meta">2400 × 2400 px</div><div class="card-actions"><button><i data-lucide="pencil"></i>Edit</button><button class="move"><i data-lucide="folder-input"></i>Move</button><button class="del"><i data-lucide="trash-2"></i>Delete</button></div></article>
+      </div>
+      <div class="world empty" style="margin:var(--space-5) 0 0">
+        <div><i data-lucide="globe" style="width:28px;height:28px;color:var(--gold)"></i><p>No world map yet. Add the big picture of your setting.</p><button class="btn btn-gold btn-sm"><i data-lucide="plus"></i>Create world map</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="panel" aria-labelledby="p2">
+    <h2 id="p2">2 · New map</h2>
+    <p class="why">Pick an image (or one from the Collection), a name and a kind. Every map belongs to a Place (schema: <code>maps.place_id</code>): by default a new Place with the map's name is created (place kind "map"), or the GM links an existing Place. The Place's description is the panel below the map. "World map" is disabled when one exists.</p>
+    <div class="stage">
+      <div class="dialog" role="dialog" aria-labelledby="nm">
+        <h3 id="nm"><i data-lucide="map"></i>New map</h3>
+        <div class="drop"><div class="art"></div><div><button class="btn btn-ghost btn-sm"><i data-lucide="upload"></i>Upload image</button> <button class="btn btn-ghost btn-sm"><i data-lucide="images"></i>Collection</button><br><small>lower-caves.webp · 4200 × 3000 px</small></div></div>
+        <div class="field"><label>Name</label><input class="input" value="The Gullet, Lower Caves"></div>
+        <div class="field"><label>Kind</label>
+          <div class="radio" role="radiogroup" aria-label="Kind">
+            <button class="opt" role="radio" aria-checked="true"><b><i data-lucide="map"></i>Map</b><small>A region, town or dungeon.</small></button>
+            <button class="opt" role="radio" aria-checked="false" aria-disabled="true"><b><i data-lucide="globe"></i>World map</b><small>Already set: The Shattered Coast.</small></button>
+          </div>
+        </div>
+        <label class="toggle"><span class="switch on"></span>Combat map (tokens with initiative, from milestone 7)</label>
+        <div class="field"><label>Place</label>
+          <div class="seg" role="group" aria-label="Place"><button aria-pressed="true"><i data-lucide="plus"></i>New place</button><button aria-pressed="false"><i data-lucide="link-2"></i>Existing place</button></div>
+        </div>
+        <div class="field"><label>Folder</label><select class="input"><option>Dungeons</option></select></div>
+        <footer><button class="btn btn-ghost">Cancel</button><button class="btn btn-gold">Create map</button></footer>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="panel" aria-labelledby="p3">
+    <h2 id="p3">3 · Inside a map: grid settings</h2>
+    <p class="why">The toolbar from the milestone 0 mockup, with fog, initiative and notes disabled until later milestones. Pan with drag (or space-drag in any tool) and zoom with the wheel; the viewport is saved per map. Grid: square or hex, cell size, X/Y offset, color and opacity, show/hide. "Calibrate" asks for two clicks on opposite corners of one cell and sets size and offset from them.</p>
+    <div class="stage">
+      <div class="mapframe">
+        <svg class="map" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="sq" width="50" height="50" patternUnits="userSpaceOnUse" x="12" y="8"><path d="M50 0H0V50" fill="none" stroke="#e7ce92" stroke-opacity=".35"/></pattern>
+            <radialGradient id="cave" cx="40%" cy="45%" r="70%"><stop offset="0" stop-color="#3a3326"/><stop offset=".6" stop-color="#1f1a14"/><stop offset="1" stop-color="#0b0906"/></radialGradient>
+          </defs>
+          <rect width="1000" height="520" fill="url(#cave)"/>
+          <path d="M120 400 C 200 250, 380 220, 520 260 S 820 380, 900 180" stroke="#6f5d43" stroke-width="70" fill="none" stroke-linecap="round" opacity=".7"/>
+          <rect width="1000" height="520" fill="url(#sq)"/>
+          <!-- text area -->
+          <rect x="612" y="58" width="250" height="150" fill="#d7a42c" fill-opacity=".08" stroke="#d7a42c" stroke-dasharray="6 4"/>
+          <!-- tokens -->
+          <g><circle cx="337" cy="283" r="22" fill="#222" stroke="#2fbc64" stroke-width="4"/><text x="337" y="288" text-anchor="middle" font-size="14" fill="#e8dcc4" font-family="Cinzel">M</text></g>
+          <g><circle cx="437" cy="283" r="22" fill="#222" stroke="#2fbc64" stroke-width="4"/><text x="437" y="288" text-anchor="middle" font-size="14" fill="#e8dcc4" font-family="Cinzel">L</text></g>
+          <g><circle cx="687" cy="333" r="47" fill="#222" stroke="#e34640" stroke-width="5"/><text x="687" y="340" text-anchor="middle" font-size="20" fill="#e8dcc4" font-family="Cinzel">Ogre</text></g>
+          <!-- pins -->
+          <g transform="translate(212 170)"><path d="M0 0 C -12 -16, -12 -30, 0 -34 C 12 -30, 12 -16, 0 0Z" fill="#d94c4d" stroke="#0b0906"/><circle cy="-22" r="4" fill="#0b0906"/></g>
+          <g transform="translate(540 120)" opacity=".5"><path d="M0 0 C -12 -16, -12 -30, 0 -34 C 12 -30, 12 -16, 0 0Z" fill="#68a0e9" stroke="#0b0906" stroke-dasharray="3 2"/><circle cy="-22" r="4" fill="#0b0906"/></g>
+          <!-- door link -->
+          <g transform="translate(880 160)"><rect x="-22" y="-28" width="44" height="56" rx="6" fill="#0e0a06" stroke="#3fa7a3" stroke-width="2"/><path d="M-8 -14 h16 v30 h-16z M4 2 h1" stroke="#3fa7a3" stroke-width="2" fill="none"/></g>
+        </svg>
+        <nav class="tools" aria-label="Map tools">
+          <button style="--tc:var(--sec-spells)" aria-pressed="false" aria-label="Pan and zoom"><i data-lucide="hand"></i></button>
+          <button style="--tc:var(--cat-quest)" aria-pressed="true" aria-label="Grid settings"><i data-lucide="grid-3x3"></i></button>
+          <button style="--tc:var(--sec-gear)" aria-pressed="false" aria-label="Add unit"><i data-lucide="user-plus"></i></button>
+          <span class="sep"></span>
+          <button style="--tc:var(--sec-attacks)" aria-pressed="false" aria-label="Pin"><i data-lucide="map-pin"></i></button>
+          <button style="--tc:var(--link-place)" aria-pressed="false" aria-label="Map link"><i data-lucide="door-open"></i></button>
+          <button style="--tc:var(--act-move)" aria-pressed="false" aria-label="Text area"><i data-lucide="square-dashed"></i></button>
+          <span class="sep"></span>
+          <button class="off" aria-disabled="true" aria-label="Fog brush (milestone 8)"><i data-lucide="paintbrush"></i></button>
+          <button class="off" aria-disabled="true" aria-label="Battle notes (milestone 7)"><i data-lucide="notebook-pen"></i></button>
+        </nav>
+        <div class="crumbs"><span>Map Mode</span><i data-lucide="chevron-right"></i><span>Dungeons</span><i data-lucide="chevron-right"></i><b>The Gullet, Lower Caves</b></div>
+        <div class="pop" style="left:70px;top:58px" role="dialog" aria-label="Grid settings">
+          <div class="pop-head"><i data-lucide="grid-3x3"></i>Grid</div>
+          <div class="seg" role="group" aria-label="Grid shape"><button aria-pressed="true"><i data-lucide="square"></i>Square</button><button aria-pressed="false"><i data-lucide="hexagon"></i>Hex</button><button aria-pressed="false"><i data-lucide="eye-off"></i>Hidden</button></div>
+          <div class="row2">
+            <div class="field"><label>Cell size (px)</label><input class="input num" value="50"></div>
+            <div class="field"><label>Opacity</label><input type="range" min="0" max="100" value="35" aria-label="Grid opacity"></div>
+            <div class="field"><label>Offset X</label><input class="input num" value="12"></div>
+            <div class="field"><label>Offset Y</label><input class="input num" value="8"></div>
+          </div>
+          <div class="field"><span class="flabel">Color</span><div class="swatches" role="radiogroup" aria-label="Grid color">
+            <span class="swatch" role="radio" aria-checked="true" style="background:#e7ce92"></span><span class="swatch" role="radio" aria-checked="false" style="background:#e8dcc4"></span><span class="swatch" role="radio" aria-checked="false" style="background:#060602;border-color:#342920"></span><span class="swatch" role="radio" aria-checked="false" style="background:#3fa7a3"></span><span class="swatch" role="radio" aria-checked="false" style="background:#e34640"></span>
+          </div></div>
+          <button class="btn btn-ghost btn-sm"><i data-lucide="crosshair"></i>Calibrate with two clicks</button>
+          <p class="note" style="margin:0">Changes preview live and save when the popover closes.</p>
+        </div>
+        <div class="zoombox"><button class="icon-btn" aria-label="Zoom out"><i data-lucide="minus"></i></button>85%<button class="icon-btn" aria-label="Zoom in"><i data-lucide="plus"></i></button><button class="icon-btn" aria-label="Fit map to window"><i data-lucide="maximize"></i></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="panel" aria-labelledby="p4">
+    <h2 id="p4">4 · Add unit</h2>
+    <p class="why">Grid picker of NPCs and items with type filter and search; click places the token at the centre of the view (snapped to the grid), then drag to move. "Create NPC" opens the NPC form and drops the new NPC on the map. The same entity can be added several times (e.g. three goblins); repeated tokens get a number suffix.</p>
+    <div class="stage">
+      <div class="picker" role="dialog" aria-labelledby="au">
+        <header>
+          <h3 id="au">Add unit</h3>
+          <div class="seg" role="group" aria-label="Type"><button aria-pressed="true">All</button><button aria-pressed="false">NPCs</button><button aria-pressed="false">Items</button></div>
+          <label class="search"><i data-lucide="search"></i><input type="search" placeholder="Search" aria-label="Search units"></label>
+        </header>
+        <div class="pgrid">
+          <button class="unit"><div class="art"></div><span class="ty">NPC</span>Maren Holt</button>
+          <button class="unit"><div class="art"></div><span class="ty">NPC</span>Ogre</button>
+          <button class="unit"><div class="art"></div><span class="ty">NPC</span>Goblin</button>
+          <button class="unit item"><div class="art"></div><span class="ty">Item</span>Powder keg</button>
+          <button class="unit new"><i data-lucide="user-plus"></i>Create NPC</button>
+        </div>
+        <footer><span>Click to place at the centre of the view</span><button class="btn btn-ghost btn-sm">Close</button></footer>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="panel" aria-labelledby="p5">
+    <h2 id="p5">5 · Token, pin, map link and text area editors</h2>
+    <p class="why">Click an object to select it; its popover opens next to it. Right-click deletes pins (as in the spec) and offers Delete for the other objects too. Hidden objects are drawn dimmed for the GM (they never reach the Player Window, milestone 8). Click priority: pins, tokens and map links win over text areas. Conditions and HP on tokens arrive with combat in milestone 7.</p>
+    <div class="stage" style="min-height:420px">
+      <div class="pop" style="left:20px;top:20px" role="dialog" aria-label="Token Ogre">
+        <div class="pop-head"><i data-lucide="circle-user"></i>Ogre <span style="margin-left:auto;font-family:var(--font-num);font-size:var(--fs-xs);color:var(--text-muted)">NPC</span></div>
+        <div class="field"><label>Label</label><input class="input" value="Ogre"></div>
+        <div class="field"><span class="flabel">Size</span><div class="seg" role="group" aria-label="Token size"><button aria-pressed="false">1×1</button><button aria-pressed="true">2×2</button><button aria-pressed="false">3×3</button><button aria-pressed="false">4×4</button></div></div>
+        <div class="field"><span class="flabel">Alignment</span><div class="seg" role="group" aria-label="Alignment"><button aria-pressed="false" style="color:var(--al-ally)">Ally</button><button aria-pressed="false">Neutral</button><button aria-pressed="true" style="color:var(--al-enemy)">Enemy</button></div></div>
+        <label class="toggle"><span class="switch"></span>Hidden from players</label>
+        <div style="display:flex;gap:var(--space-2)"><button class="btn btn-ghost btn-sm"><i data-lucide="external-link"></i>Open sheet</button><button class="btn btn-ghost btn-sm" style="color:var(--danger);margin-left:auto"><i data-lucide="trash-2"></i>Remove</button></div>
+      </div>
+      <div class="pop" style="left:340px;top:20px" role="dialog" aria-label="Pin">
+        <div class="pop-head"><i data-lucide="map-pin"></i>Pin</div>
+        <div class="field"><label>Label</label><input class="input" value="Collapsed tunnel"></div>
+        <div class="field"><span class="flabel">Color</span><div class="swatches" role="radiogroup" aria-label="Pin color">
+          <span class="swatch" role="radio" aria-checked="false" style="background:#788de0"></span><span class="swatch" role="radio" aria-checked="false" style="background:#9fae7e"></span><span class="swatch" role="radio" aria-checked="false" style="background:#3fa7a3"></span><span class="swatch" role="radio" aria-checked="false" style="background:#c0508a"></span><span class="swatch" role="radio" aria-checked="true" style="background:#d94c4d"></span><span class="swatch" role="radio" aria-checked="false" style="background:#d7a42c"></span><span class="swatch" role="radio" aria-checked="false" style="background:#9e78d2"></span><span class="swatch" role="radio" aria-checked="false" style="background:#2fbc64"></span>
+        </div></div>
+        <div class="field"><label>Description</label><textarea class="input" rows="2">Rubble blocks the way north. @Old Lanny knows a way around.</textarea></div>
+        <div class="field"><label>Links to</label><select class="input"><option>Nothing</option><option selected>Entity: Old Lanny</option><option>Map: Port Hallow</option></select></div>
+        <label class="toggle"><span class="switch"></span>Hidden from players</label>
+      </div>
+      <div class="pop" style="left:660px;top:20px" role="dialog" aria-label="Map link">
+        <div class="pop-head"><i data-lucide="door-open"></i>Map link</div>
+        <div class="field"><label>Leads to</label><select class="input"><option>Port Hallow</option></select></div>
+        <div class="field"><span class="flabel">Icon</span><div class="doors" role="radiogroup" aria-label="Icon">
+          <span class="door" role="radio" aria-checked="true"><i data-lucide="door-open"></i></span><span class="door" role="radio" aria-checked="false"><i data-lucide="door-closed"></i></span><span class="door" role="radio" aria-checked="false"><i data-lucide="arrow-down-to-line"></i></span><span class="door" role="radio" aria-checked="false"><i data-lucide="arrow-up-from-line"></i></span><span class="door" role="radio" aria-checked="false"><i data-lucide="tent"></i></span>
+        </div></div>
+        <div class="field"><label>Size</label><input type="range" min="50" max="300" value="100" aria-label="Map link size"></div>
+        <p class="note" style="margin:0">Double-click the link on the map to open the other map.</p>
+      </div>
+      <div class="pop" style="left:20px;top:290px;width:400px" role="dialog" aria-label="Text area">
+        <div class="pop-head"><i data-lucide="square-dashed"></i>Text area</div>
+        <div class="field"><label>Description</label><textarea class="input" rows="2">The water here is waist-deep: difficult terrain.</textarea></div>
+        <p class="note" style="margin:0">Draw a rectangle with the Text area tool; drag its corners to resize.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="panel" aria-labelledby="p6">
+    <h2 id="p6">6 · Panel below the map</h2>
+    <p class="why">Below the canvas (collapsible): the Place's description (same rich text as the Places section, edited there via "Edit place"), quests linked to the Place, and notes linked to the Place. "Linked" means any link from that quest or note to the Place (mentions included).</p>
+    <div class="stage">
+      <div class="below">
+        <div><div class="col-title">The Gullet, Lower Caves</div><p class="desc">A drowned stretch of sea caves under the cliffs. At high tide only the upper ledge stays dry; the smugglers keep their boats tied at the far end.</p><button class="btn btn-ghost btn-sm" style="margin-top:var(--space-3)"><i data-lucide="pencil"></i>Edit place</button></div>
+        <div><div class="col-title">Quests</div><ul class="links"><li><i data-lucide="scroll-text" style="color:var(--quest-main)"></i>Debts in Saltmarket</li><li><i data-lucide="scroll-text" style="color:var(--quest-side)"></i>Smugglers' Cove</li></ul></div>
+        <div><div class="col-title">Notes</div><ul class="links"><li><i data-lucide="sticky-note" style="color:var(--cat-note)"></i>Tide tables</li></ul></div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
