@@ -50,7 +50,12 @@ describe('applyMapChange', () => {
       'ignores combat changes of another map',
       {
         kind: 'EncounterUpdated',
-        data: { mapId: 'other', round: 1, activeTokenId: null, tokens: [tokenBuilder({ id: 't9' })] },
+        data: {
+          mapId: 'other',
+          round: 1,
+          activeTokenId: null,
+          tokens: [tokenBuilder({ id: 't9' })],
+        },
       },
       (d) => d.tokens.map((t) => t.id),
       ['t1'],

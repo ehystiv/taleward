@@ -17,6 +17,10 @@ import {
 } from './api';
 import { AddUnitDialog } from './AddUnitDialog';
 import { AreaPopover } from './AreaPopover';
+import { useAddToInitiative, useRemoveFromInitiative, useSetTokenConditions } from './combat/api';
+import { BattleNotes } from './combat/BattleNotes';
+import { ConditionsPicker } from './combat/ConditionsPicker';
+import { InitiativePanel } from './combat/InitiativePanel';
 import { cellCenter, gridSpec } from './canvas/grid';
 import { MapCanvas, type MapCanvasHandle } from './canvas/MapCanvas';
 import type { Box, MapDetail, MapTarget, MapTool, WorldPoint } from './canvas/types';
@@ -33,6 +37,7 @@ import { useGridEditor } from './useGridEditor';
 const ZOOM_STEP = 1.25;
 
 type Menu = { target: MapTarget; at: { x: number; y: number } };
+type ConditionsAt = { tokenId: string; at: { x: number; y: number } };
 
 export function MapScreen({ mapId }: { mapId: string }) {
   const detail = useMap(mapId).data;
@@ -47,12 +52,15 @@ function MapView({ detail }: { detail: MapDetail }) {
   const folders = useFolders('map').data ?? [];
   const canvas = useRef<MapCanvasHandle>(null);
   const frame = useRef<HTMLDivElement>(null);
+  const notes = useRef<HTMLTextAreaElement>(null);
   const [tool, setTool] = useState<MapTool>('select');
   const [unitOpen, setUnitOpen] = useState(false);
   // The object whose popover is open, and the right-click menu.
   const [editing, setEditing] = useState<MapTarget | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
+  const [conditionsAt, setConditionsAt] = useState<ConditionsAt | null>(null);
   const { panelCollapsed, togglePanel } = useMapUiStore();
+  const isCombat = detail.map.isCombat;
 
   const addToken = useAddToken(mapId);
   const addPin = useAddPin(mapId);
@@ -61,6 +69,9 @@ function MapView({ detail }: { detail: MapDetail }) {
   const removeToken = useRemoveToken();
   const removePin = useRemovePin();
   const removeArea = useRemoveArea();
+  const addToInitiative = useAddToInitiative(mapId);
+  const removeFromInitiative = useRemoveFromInitiative();
+  const setConditions = useSetTokenConditions();
   const grid = useGridEditor(detail, setTool);
 
   // Esc closes popovers on its own (Radix); it also drops back to the Select tool.
@@ -147,6 +158,19 @@ function MapView({ detail }: { detail: MapDetail }) {
   const token =
     editing?.kind === 'token' ? detail.tokens.find((x) => x.id === editing.id) : undefined;
   const area = editing?.kind === 'area' ? detail.areas.find((a) => a.id === editing.id) : undefined;
+  const menuToken =
+    isCombat && menu?.target.kind === 'token'
+      ? detail.tokens.find((x) => x.id === menu.target.id)
+      : undefined;
+  const menuCombat = menuToken && {
+    inInitiative: menuToken.inInitiative,
+    onToggleInitiative: () =>
+      menuToken.inInitiative
+        ? removeFromInitiative.mutate(menuToken.id)
+        : addToInitiative.mutate([menuToken.id]),
+    onConditions: () => menu && setConditionsAt({ tokenId: menuToken.id, at: menu.at }),
+  };
+  const conditionsToken = conditionsAt && detail.tokens.find((x) => x.id === conditionsAt.tokenId);
   const closePopover = () => {
     setEditing(null);
     canvas.current?.select(null);
@@ -171,97 +195,133 @@ function MapView({ detail }: { detail: MapDetail }) {
         </h2>
       </nav>
       <div
-        ref={frame}
-        className="relative h-[calc(100dvh-20rem)] min-h-96 overflow-hidden rounded-sm border border-border-faint bg-surface-deep"
+        className={
+          isCombat ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]' : 'contents'
+        }
       >
-        <MapCanvas
-          ref={canvas}
-          detail={shown}
-          tool={tool}
-          onSelect={(target) => setEditing(target)}
-          onContextMenu={(target, at) => setMenu({ target, at })}
-          onBackgroundClick={onBackgroundClick}
-          onDoubleClick={(target) => {
-            const link = target.kind === 'pin' && detail.pins.find((p) => p.id === target.id);
-            if (link && link.kind === 'link' && link.targetMapId)
-              void navigate({ to: '/campaign/map/$mapId', params: { mapId: link.targetMapId } });
-          }}
-          onAreaDrawn={onAreaDrawn}
-          onAreaResize={(id, rect) => {
-            const current = detail.areas.find((a) => a.id === id);
-            updateArea.mutate({ id, input: { rect, body: current?.body ?? null } });
-          }}
-        />
-        <MapToolbar
-          tool={tool}
-          onTool={chooseTool}
-          grid={grid}
-          unitOpen={unitOpen}
-          onAddUnit={() => setUnitOpen(true)}
-        />
-        <div
-          role="group"
-          aria-label={t`Zoom`}
-          className="absolute right-3 bottom-3 flex flex-col rounded-sm border border-border-subtle bg-surface-modal/90"
-        >
-          <button
-            type="button"
-            className={iconButton}
-            aria-label={t`Zoom in`}
-            onClick={() => canvas.current?.zoomBy(ZOOM_STEP)}
+        <div className="flex min-w-0 flex-col gap-4">
+          <div
+            ref={frame}
+            className="relative h-[calc(100dvh-20rem)] min-h-96 overflow-hidden rounded-sm border border-border-faint bg-surface-deep"
           >
-            <ZoomIn size={18} />
-          </button>
-          <button
-            type="button"
-            className={iconButton}
-            aria-label={t`Zoom out`}
-            onClick={() => canvas.current?.zoomBy(1 / ZOOM_STEP)}
-          >
-            <ZoomOut size={18} />
-          </button>
-          <button
-            type="button"
-            className={iconButton}
-            aria-label={t`Fit map to screen`}
-            onClick={() => canvas.current?.fit()}
-          >
-            <Maximize size={18} />
-          </button>
+            <MapCanvas
+              ref={canvas}
+              detail={shown}
+              tool={tool}
+              onSelect={(target) => setEditing(target)}
+              onContextMenu={(target, at) => setMenu({ target, at })}
+              onBackgroundClick={onBackgroundClick}
+              onDoubleClick={(target) => {
+                const link = target.kind === 'pin' && detail.pins.find((p) => p.id === target.id);
+                if (link && link.kind === 'link' && link.targetMapId)
+                  void navigate({
+                    to: '/campaign/map/$mapId',
+                    params: { mapId: link.targetMapId },
+                  });
+              }}
+              onAreaDrawn={onAreaDrawn}
+              onAreaResize={(id, rect) => {
+                const current = detail.areas.find((a) => a.id === id);
+                updateArea.mutate({ id, input: { rect, body: current?.body ?? null } });
+              }}
+            />
+            <MapToolbar
+              tool={tool}
+              onTool={chooseTool}
+              grid={grid}
+              unitOpen={unitOpen}
+              onAddUnit={() => setUnitOpen(true)}
+              onBattleNotes={isCombat ? () => notes.current?.focus() : undefined}
+            />
+            <div
+              role="group"
+              aria-label={t`Zoom`}
+              className="absolute right-3 bottom-3 flex flex-col rounded-sm border border-border-subtle bg-surface-modal/90"
+            >
+              <button
+                type="button"
+                className={iconButton}
+                aria-label={t`Zoom in`}
+                onClick={() => canvas.current?.zoomBy(ZOOM_STEP)}
+              >
+                <ZoomIn size={18} />
+              </button>
+              <button
+                type="button"
+                className={iconButton}
+                aria-label={t`Zoom out`}
+                onClick={() => canvas.current?.zoomBy(1 / ZOOM_STEP)}
+              >
+                <ZoomOut size={18} />
+              </button>
+              <button
+                type="button"
+                className={iconButton}
+                aria-label={t`Fit map to screen`}
+                onClick={() => canvas.current?.fit()}
+              >
+                <Maximize size={18} />
+              </button>
+            </div>
+          </div>
+          {token && (
+            <TokenPopover
+              key={token.id}
+              token={token}
+              entity={detail.entities.find((e) => e.id === token.entityId)}
+              canvas={canvas}
+              onClose={closePopover}
+            />
+          )}
+          {pin &&
+            (pin.kind === 'link' ? (
+              <LinkPopover key={pin.id} link={pin} canvas={canvas} onClose={closePopover} />
+            ) : (
+              <PinPopover key={pin.id} pin={pin} canvas={canvas} onClose={closePopover} />
+            ))}
+          {area && <AreaPopover key={area.id} area={area} canvas={canvas} onClose={closePopover} />}
+          {menu && (
+            <ObjectMenu
+              at={menu.at}
+              combat={menuCombat}
+              onEdit={() => {
+                canvas.current?.select(menu.target);
+                setEditing(menu.target);
+              }}
+              onDelete={() => {
+                remove(menu.target);
+                if (editing?.id === menu.target.id) setEditing(null);
+              }}
+              onClose={() => setMenu(null)}
+            />
+          )}
+          {conditionsAt && conditionsToken && (
+            <ConditionsPicker
+              defaultOpen
+              name={
+                conditionsToken.label ??
+                detail.entities.find((e) => e.id === conditionsToken.entityId)?.name ??
+                t`Token`
+              }
+              conditions={conditionsToken.conditions}
+              onChange={(conditions) =>
+                setConditions.mutate({ tokenId: conditionsAt.tokenId, conditions })
+              }
+              onClose={() => setConditionsAt(null)}
+            >
+              <span
+                aria-hidden="true"
+                className="fixed size-0"
+                style={{ left: conditionsAt.at.x, top: conditionsAt.at.y }}
+              />
+            </ConditionsPicker>
+          )}
+          {unitOpen && <AddUnitDialog onPlace={placeUnit} onClose={() => setUnitOpen(false)} />}
+          <MapPanel mapId={mapId} collapsed={panelCollapsed} onToggle={togglePanel} />
+          {isCombat && <BattleNotes mapId={mapId} textareaRef={notes} />}
         </div>
+        {isCombat && <InitiativePanel mapId={mapId} tokens={detail.tokens} canvas={canvas} />}
       </div>
-      {token && (
-        <TokenPopover
-          key={token.id}
-          token={token}
-          entity={detail.entities.find((e) => e.id === token.entityId)}
-          canvas={canvas}
-          onClose={closePopover}
-        />
-      )}
-      {pin &&
-        (pin.kind === 'link' ? (
-          <LinkPopover key={pin.id} link={pin} canvas={canvas} onClose={closePopover} />
-        ) : (
-          <PinPopover key={pin.id} pin={pin} canvas={canvas} onClose={closePopover} />
-        ))}
-      {area && <AreaPopover key={area.id} area={area} canvas={canvas} onClose={closePopover} />}
-      {menu && (
-        <ObjectMenu
-          at={menu.at}
-          onEdit={() => {
-            canvas.current?.select(menu.target);
-            setEditing(menu.target);
-          }}
-          onDelete={() => {
-            remove(menu.target);
-            if (editing?.id === menu.target.id) setEditing(null);
-          }}
-          onClose={() => setMenu(null)}
-        />
-      )}
-      {unitOpen && <AddUnitDialog onPlace={placeUnit} onClose={() => setUnitOpen(false)} />}
-      <MapPanel mapId={mapId} collapsed={panelCollapsed} onToggle={togglePanel} />
     </section>
   );
 }

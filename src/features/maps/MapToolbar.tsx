@@ -20,12 +20,21 @@ interface MapToolbarProps {
   grid: GridEditor;
   unitOpen: boolean;
   onAddUnit: () => void;
+  /** Focuses the battle notes; only combat maps have them. */
+  onBattleNotes?: () => void;
 }
 
 const Separator = () => <span aria-hidden="true" className="my-1 h-px bg-border-faint" />;
 
 /** The vertical tool strip over the map. */
-export function MapToolbar({ tool, onTool, grid, unitOpen, onAddUnit }: MapToolbarProps) {
+export function MapToolbar({
+  tool,
+  onTool,
+  grid,
+  unitOpen,
+  onAddUnit,
+  onBattleNotes,
+}: MapToolbarProps) {
   const { t } = useLingui();
   const icon = (Icon: typeof Hand) => <Icon aria-hidden="true" size={18} />;
   const choose = (label: string, value: MapTool, Icon: typeof Hand) => (
@@ -57,7 +66,12 @@ export function MapToolbar({ tool, onTool, grid, unitOpen, onAddUnit }: MapToolb
       {choose(t`Text area`, 'area', SquareDashed)}
       <Separator />
       <ToolButton label={t`Fog brush`} icon={icon(Paintbrush)} unavailable={later} />
-      <ToolButton label={t`Battle notes`} icon={icon(NotebookPen)} unavailable={later} />
+      <ToolButton
+        label={t`Battle notes`}
+        icon={icon(NotebookPen)}
+        unavailable={onBattleNotes ? undefined : later}
+        onClick={onBattleNotes}
+      />
     </nav>
   );
 }
