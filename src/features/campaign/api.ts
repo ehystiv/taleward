@@ -1,5 +1,12 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { commands, type Campaign_Serialize } from '../../bindings';
+import {
+  commands,
+  type Calendar,
+  type Campaign_Serialize,
+  type GameTime,
+  type Weather_Deserialize,
+} from '../../bindings';
+import { useCoreMutation } from '../entities/api';
 
 export const campaignQuery = queryOptions({
   queryKey: ['campaign'],
@@ -36,6 +43,27 @@ export const useOpenCampaign = () =>
   useCampaignMutation((dir: string) => commands.openCampaign(dir));
 
 export const useCloseCampaign = () => useCampaignMutation(() => commands.closeCampaign());
+
+const campaignKeys = [campaignQuery.queryKey];
+
+export const useSetGameTime = () =>
+  useCoreMutation((time: GameTime) => commands.setGameTime(time), campaignKeys);
+
+export const useAdvanceTime = () =>
+  useCoreMutation((minutes: number) => commands.advanceTime(minutes), campaignKeys);
+
+export const useSetWeather = () =>
+  useCoreMutation(
+    (weather: Weather_Deserialize | null) => commands.setWeather(weather),
+    campaignKeys,
+  );
+
+// Dates are rendered with the calendar, so the timeline and entity lists refresh too.
+export const useSetCalendar = () =>
+  useCoreMutation(
+    (calendar: Calendar) => commands.setCalendar(calendar),
+    [...campaignKeys, ['journal-timeline'], ['entities'], ['entity']],
+  );
 
 interface CreateInput {
   parentDir: string;

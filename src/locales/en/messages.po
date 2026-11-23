@@ -341,9 +341,17 @@ msgstr "Choose a folder"
 msgid "Choose folder…"
 msgstr "Choose folder…"
 
+#: src/features/campaign/weather.ts:26
+msgid "Clear"
+msgstr "Clear"
+
 #: src/components/Modal.tsx:54
 msgid "Close"
 msgstr "Close"
+
+#: src/features/campaign/weather.ts:27
+msgid "Cloudy"
+msgstr "Cloudy"
 
 #: src/components/section/FolderTree.tsx:243
 msgid "Collapse {name}"
@@ -421,6 +429,10 @@ msgstr "Damage"
 #: src/app/sections.ts:38
 msgid "Dashboard"
 msgstr "Dashboard"
+
+#: src/features/campaign/GameDateFields.tsx:40
+msgid "Day"
+msgstr "Day"
 
 #: src/components/section/EntityActionsBar.tsx:53
 #: src/components/section/EntityModal.tsx:115
@@ -703,6 +715,10 @@ msgstr "Filter"
 msgid "Filter by type"
 msgstr "Filter by type"
 
+#: src/features/campaign/weather.ts:30
+msgid "Fog"
+msgstr "Fog"
+
 #: src/components/section/EntityForm.tsx:187
 #: src/features/factions/FactionsPage.tsx:20
 #: src/features/items/ItemsPage.tsx:54
@@ -783,6 +799,10 @@ msgstr "Heading"
 #: src/features/factions/RelationsPanel.tsx:20
 msgid "Hostile"
 msgstr "Hostile"
+
+#: src/features/campaign/GameDateFields.tsx:81
+msgid "Hour"
+msgstr "Hour"
 
 #: src/features/npcs/NpcsPage.tsx:50
 #: src/features/settings/FieldsTable.tsx:195
@@ -978,6 +998,14 @@ msgstr "mention"
 msgid "Message"
 msgstr "Message"
 
+#: src/features/campaign/GameDateFields.tsx:95
+msgid "Minute"
+msgstr "Minute"
+
+#: src/features/campaign/GameDateFields.tsx:53
+msgid "Month"
+msgstr "Month"
+
 #: src/features/factions/FactionsPage.tsx:19
 #: src/features/factions/useFactionForm.tsx:21
 msgid "Motto"
@@ -1152,6 +1180,7 @@ msgstr "No relations yet."
 msgid "No weapons or spells yet."
 msgstr "No weapons or spells yet."
 
+#: src/features/campaign/weather.ts:25
 #: src/features/settings/CampaignSystemPanel.tsx:169
 msgid "None"
 msgstr "None"
@@ -1316,6 +1345,10 @@ msgstr "Quests"
 #: src/editor/Toolbar.tsx:70
 msgid "Quote"
 msgstr "Quote"
+
+#: src/features/campaign/weather.ts:28
+msgid "Rain"
+msgstr "Rain"
 
 #: src/editor/QuickView.tsx:22
 #: src/editor/QuickView.tsx:29
@@ -1551,6 +1584,10 @@ msgstr "SHA-256 of the file contents"
 msgid "Side"
 msgstr "Side"
 
+#: src/features/campaign/weather.ts:31
+msgid "Snow"
+msgstr "Snow"
+
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:31
 msgid "Some values are not valid: {0}"
@@ -1588,6 +1625,10 @@ msgstr "Stats"
 #: src/features/quests/QuestsPage.tsx:109
 msgid "Status"
 msgstr "Status"
+
+#: src/features/campaign/weather.ts:29
+msgid "Storm"
+msgstr "Storm"
 
 #: src/features/quests/ChainPanel.tsx:51
 msgid "Sub-quests"
@@ -1833,6 +1874,10 @@ msgstr "Weapons & Spells"
 msgid "Weight"
 msgstr "Weight"
 
+#: src/features/campaign/weather.ts:32
+msgid "Wind"
+msgstr "Wind"
+
 #: src/features/npcs/useNpcForm.tsx:154
 msgid "Write a gear entry as free text"
 msgstr "Write a gear entry as free text"
@@ -1849,6 +1894,10 @@ msgstr "Write an attack as free text"
 #: src/features/quests/useQuestForm.tsx:84
 msgid "XP"
 msgstr "XP"
+
+#: src/features/campaign/GameDateFields.tsx:69
+msgid "Year"
+msgstr "Year"
 
 #: src/features/npcs/useStatText.ts:9
 #: src/features/spells/SpellsPage.tsx:49

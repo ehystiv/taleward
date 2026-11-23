@@ -55,7 +55,14 @@ export function useCoreMutation<V, R>(run: (v: V) => Promise<R>, invalidate: Que
   });
 }
 
-const entityKeys = [['entities'], ['entity'], ['trash'], ['backlinks'], ['search']];
+const entityKeys = [
+  ['entities'],
+  ['entity'],
+  ['trash'],
+  ['backlinks'],
+  ['search'],
+  ['journal-timeline'],
+];
 
 export const useCreateEntity = () =>
   useCoreMutation((input: EntityInput) => commands.createEntity(input), entityKeys);

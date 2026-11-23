@@ -51,6 +51,10 @@
   --rel-allied: var(--sec-gear);
   --rel-hostile: var(--danger);
   --rel-neutral: var(--text-muted);
+  --ev-history: var(--cat-journal);
+  --ev-deadline: var(--danger);
+  --ev-session: var(--cat-npc);
+  --ev-other: var(--text-muted);
 
   /* Derived shades, not new colors. */
   --text-secondary: color-mix(in srgb, var(--text) 72%, var(--text-muted));
@@ -109,6 +113,10 @@
   --color-rel-allied: var(--rel-allied);
   --color-rel-hostile: var(--rel-hostile);
   --color-rel-neutral: var(--rel-neutral);
+  --color-ev-history: var(--ev-history);
+  --color-ev-deadline: var(--ev-deadline);
+  --color-ev-session: var(--ev-session);
+  --color-ev-other: var(--ev-other);
   --color-act-duplicate: var(--act-duplicate);
   --color-act-move: var(--act-move);
   --color-stat-hp-bg: var(--stat-hp-bg);
