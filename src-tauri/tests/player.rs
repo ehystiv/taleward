@@ -25,9 +25,7 @@ use taleward_lib::commands::{encounters, map_items};
 use taleward_lib::domain::combat::InitiativeValue;
 use taleward_lib::domain::entity::Doc;
 use taleward_lib::domain::fog::{FogMode, FogPoint, FogRect};
-use taleward_lib::domain::map::{
-    AreaInput, ItemRef, MapChange, PinKind, Rect, Token, TokenInput, Viewport,
-};
+use taleward_lib::domain::map::{AreaInput, ItemRef, MapChange, PinKind, Rect, Token, TokenInput};
 use taleward_lib::domain::player::PlayerChange;
 use taleward_lib::error::AppError;
 use tauri::test::{mock_app, MockRuntime};
@@ -286,10 +284,11 @@ fn camera_image_and_blank_are_view_state(table: Table) {
 
     send_view(
         table.state(),
-        Viewport {
+        Rect {
             x: 5.0,
             y: 6.0,
-            zoom: 2.0,
+            w: 200.0,
+            h: 100.0,
         },
     )
     .unwrap();
@@ -299,10 +298,11 @@ fn camera_image_and_blank_are_view_state(table: Table) {
 
     assert_eq!(
         v.view,
-        Some(Viewport {
+        Some(Rect {
             x: 5.0,
             y: 6.0,
-            zoom: 2.0
+            w: 200.0,
+            h: 100.0
         })
     );
     assert_eq!(v.image.as_ref(), Some(&overlay));
@@ -321,10 +321,11 @@ fn showing_a_map_resets_the_camera(table: Table) {
     show_map(table.state(), &table.map).unwrap();
     send_view(
         table.state(),
-        Viewport {
+        Rect {
             x: 1.0,
             y: 1.0,
-            zoom: 1.0,
+            w: 1.0,
+            h: 1.0,
         },
     )
     .unwrap();
@@ -356,10 +357,11 @@ fn commands_reject_unknown_ids_and_bad_input(table: Table) {
         show_image(table.state(), "nope", "x"),
         Err(AppError::NotFound(_))
     ));
-    let bad = Viewport {
+    let bad = Rect {
         x: 0.0,
         y: 0.0,
-        zoom: 0.0,
+        w: 0.0,
+        h: 10.0,
     };
     assert!(matches!(
         send_view(table.state(), bad),
@@ -491,15 +493,16 @@ fn player_wrappers_tell_the_player_window_what_changed(table: Table) {
     let w = windows(&table);
     let (app, st) = (|| w.app.handle().clone(), || w.app.state::<AppState>());
     let asset = image_asset(&table.world, 20, 20, 9);
-    let viewport = Viewport {
+    let rect = Rect {
         x: 1.0,
         y: 2.0,
-        zoom: 1.5,
+        w: 30.0,
+        h: 20.0,
     };
 
     player_window_open(app(), st()).unwrap();
     player_show_map(app(), st(), table.map.clone()).unwrap();
-    player_send_view(app(), st(), viewport).unwrap();
+    player_send_view(app(), st(), rect).unwrap();
     player_fit(app(), st()).unwrap();
     player_show_image(app(), st(), asset, "Ogre".into()).unwrap();
     player_hide_image(app(), st()).unwrap();

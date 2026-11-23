@@ -2,8 +2,8 @@ import { Sprite, Texture } from 'pixi.js';
 import type { FogMaskData } from '../../../bindings';
 import { drawFogOp, maskToCovered, type FogSurface, type PaintableFogOp } from './fogDraw';
 
-/** The GM sees fog through this opacity; the Player Window draws it opaque. */
-const GM_ALPHA = 0.8;
+/** The GM sees fog through this opacity; the Player Window passes 1. */
+export const GM_FOG_ALPHA = 0.8;
 
 function canvasSurface(ctx: CanvasRenderingContext2D): FogSurface {
   // Covered pixels are opaque white (tinted by the sprite); revealing erases them.
@@ -53,9 +53,9 @@ export class FogLayer {
   // Ops that arrive while the mask is decoding are replayed in order afterwards.
   private waiting: PaintableFogOp[] = [];
 
-  constructor(tint: number) {
+  constructor(tint: number, alpha = GM_FOG_ALPHA) {
     this.sprite.tint = tint;
-    this.sprite.alpha = GM_ALPHA;
+    this.sprite.alpha = alpha;
     this.sprite.visible = false;
   }
 

@@ -12,7 +12,7 @@
 // Fog: `fogBrush` ({ mode, radius }) drives the 'fog-brush' and 'fog-rect' tools. The mask is
 // fetched once and painted into a canvas; ops from the core (useFogChanges) are painted in place, and
 // strokes are painted locally at once and sent to the core in per-frame batches.
-// Ref handle (MapCanvasHandle): centerOn, fit, zoomBy, select, screenToWorld, worldToScreen (client coordinates).
+// Ref handle (MapCanvasHandle): centerOn, fit, zoomBy, select, screenToWorld, worldToScreen (client coordinates), visibleRect.
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -42,6 +42,7 @@ export type MapCanvasHandle = {
   select(target: MapTarget | null): void;
   screenToWorld(clientX: number, clientY: number): WorldPoint;
   worldToScreen(x: number, y: number): { x: number; y: number };
+  visibleRect(): Box | null;
 };
 
 export type SceneFactory = (
@@ -221,6 +222,7 @@ export function MapCanvas({
       select: (target) => sceneRef.current?.select(target),
       screenToWorld: (cx, cy) => sceneRef.current?.toWorld(cx, cy) ?? { x: cx, y: cy },
       worldToScreen: (x, y) => sceneRef.current?.toScreen(x, y) ?? { x, y },
+      visibleRect: () => sceneRef.current?.visibleRect() ?? null,
     }),
     [],
   );

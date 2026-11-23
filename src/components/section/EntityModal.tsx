@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Copy, FolderInput, Pencil, Trash2 } from 'lu
 import type { KeyboardEvent } from 'react';
 import type { EntitySummary } from '../../features/entities/types';
 import { useEntity } from '../../features/entities/api';
+import { ShowToPlayersButton } from '../../features/player/gm/ShowToPlayersButton';
 import { Modal } from '../Modal';
 import { ghostButton, goldButton } from '../styles';
 import { FavoriteStar } from './FavoriteStar';
@@ -106,6 +107,9 @@ export function EntityModal({
             <FolderInput aria-hidden="true" size={16} />
             {t`Move`}
           </button>
+          {summary.imageAssetId && (
+            <ShowToPlayersButton assetId={summary.imageAssetId} title={summary.name} />
+          )}
           <button
             type="button"
             className={`${ghostButton} ml-auto hover:!text-danger`}

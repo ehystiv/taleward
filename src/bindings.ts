@@ -207,8 +207,8 @@ export const commands = {
 	playerWindowClose: (options?: InvokeOptions) => __TAURI_INVOKE<null>("player_window_close", undefined, options),
 	/**  Shows a map to the players. */
 	playerShowMap: (mapId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_show_map", { mapId }, options),
-	/**  Pushes the GM's current camera to the players once. */
-	playerSendView: (viewport: Viewport, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_send_view", { viewport }, options),
+	/**  Pushes the GM's visible world rectangle to the players once. */
+	playerSendView: (rect: Rect, options?: InvokeOptions) => __TAURI_INVOKE<null>("player_send_view", { rect }, options),
 	/**  Fits the whole map in the Player Window again. */
 	playerFit: (options?: InvokeOptions) => __TAURI_INVOKE<null>("player_fit", undefined, options),
 	/**  Shows an image (NPC portrait, illustration, item) fullscreen to the players. */
@@ -1332,6 +1332,27 @@ export type PlaceData_Serialize = {
 /**  Whether a place is a plain location or has maps. */
 export type PlaceKind = "standard" | "map";
 
+/**  Payload of the `player://changed` event, sent to the Player Window only. */
+export type PlayerChange = PlayerChange_Serialize | PlayerChange_Deserialize;
+
+/**  Payload of the `player://changed` event, sent to the Player Window only. */
+export type PlayerChange_Deserialize = 
+/**  Another map is shown: refetch the view. */
+{ kind: "MapShown" } | 
+/**  Undo, redo, or a change of the shown map itself: refetch the view. */
+{ kind: "Reloaded" } | { kind: "TokenUpserted"; data: PlayerToken_Deserialize } | { kind: "TokenRemoved"; data: string } | { kind: "PinUpserted"; data: PlayerPin_Deserialize } | { kind: "PinRemoved"; data: string } | 
+/**  The active turn, only when that token is visible to the players. */
+{ kind: "ActiveTokenChanged"; data?: string | null } | { kind: "FogChanged"; data: FogChange } | { kind: "ShowImage"; data: ImageOverlay } | { kind: "HideImage" } | { kind: "Blank"; data: boolean } | { kind: "ViewSent"; data: Rect } | { kind: "Fit" };
+
+/**  Payload of the `player://changed` event, sent to the Player Window only. */
+export type PlayerChange_Serialize = 
+/**  Another map is shown: refetch the view. */
+{ kind: "MapShown" } | 
+/**  Undo, redo, or a change of the shown map itself: refetch the view. */
+{ kind: "Reloaded" } | { kind: "TokenUpserted"; data: PlayerToken_Serialize } | { kind: "TokenRemoved"; data: string } | { kind: "PinUpserted"; data: PlayerPin_Serialize } | { kind: "PinRemoved"; data: string } | 
+/**  The active turn, only when that token is visible to the players. */
+{ kind: "ActiveTokenChanged"; data: string | null } | { kind: "FogChanged"; data: FogChange } | { kind: "ShowImage"; data: ImageOverlay } | { kind: "HideImage" } | { kind: "Blank"; data: boolean } | { kind: "ViewSent"; data: Rect } | { kind: "Fit" };
+
 /**  A condition badge: label and swatch only, no durations. */
 export type PlayerCondition = PlayerCondition_Serialize | PlayerCondition_Deserialize;
 
@@ -1442,8 +1463,8 @@ export type PlayerView_Deserialize = {
 	tokens: PlayerToken_Deserialize[],
 	pins: PlayerPin_Deserialize[],
 	fog?: FogMaskData | null,
-	/**  The camera the GM pushed; `None` fits the whole map. */
-	view?: Viewport | null,
+	/**  The world rectangle the GM pushed, fitted on this screen; `None` fits the whole map. */
+	view?: Rect | null,
 	image?: ImageOverlay | null,
 	blank: boolean,
 	activeTokenId?: string | null,
@@ -1455,8 +1476,8 @@ export type PlayerView_Serialize = {
 	tokens: PlayerToken_Serialize[],
 	pins: PlayerPin_Serialize[],
 	fog: FogMaskData | null,
-	/**  The camera the GM pushed; `None` fits the whole map. */
-	view: Viewport | null,
+	/**  The world rectangle the GM pushed, fitted on this screen; `None` fits the whole map. */
+	view: Rect | null,
 	image: ImageOverlay | null,
 	blank: boolean,
 	activeTokenId: string | null,

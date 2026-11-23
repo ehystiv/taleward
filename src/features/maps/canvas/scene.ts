@@ -236,6 +236,11 @@ class MapScene implements MapSceneApi {
     return { x: p.x + rect.left, y: p.y + rect.top };
   }
 
+  visibleRect(): Box {
+    const b = this.viewport.getVisibleBounds();
+    return { x: b.x, y: b.y, w: b.width, h: b.height };
+  }
+
   destroy() {
     this.detachPointer();
     this.tiles.destroy();

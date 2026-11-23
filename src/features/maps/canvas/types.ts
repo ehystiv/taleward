@@ -70,5 +70,7 @@ export interface MapSceneApi {
   /** Client (window) coordinates to world and back. */
   toWorld(clientX: number, clientY: number): WorldPoint;
   toScreen(x: number, y: number): { x: number; y: number };
+  /** The world rectangle currently on screen. */
+  visibleRect(): Box;
   destroy(): void;
 }

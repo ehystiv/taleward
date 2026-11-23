@@ -3,7 +3,7 @@
 use crate::domain::combat::TokenCondition;
 use crate::domain::entity::BoxColor;
 use crate::domain::fog::{FogChange, FogMaskData};
-use crate::domain::map::{Alignment, Grid, MapChange, MapTiles, Pin, PinKind, Token, Viewport};
+use crate::domain::map::{Alignment, Grid, MapChange, MapTiles, Pin, PinKind, Rect, Token};
 use crate::domain::system::SystemCondition;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -75,8 +75,8 @@ pub struct PlayerView {
     pub tokens: Vec<PlayerToken>,
     pub pins: Vec<PlayerPin>,
     pub fog: Option<FogMaskData>,
-    /// The camera the GM pushed; `None` fits the whole map.
-    pub view: Option<Viewport>,
+    /// The world rectangle the GM pushed, fitted on this screen; `None` fits the whole map.
+    pub view: Option<Rect>,
     pub image: Option<ImageOverlay>,
     pub blank: bool,
     pub active_token_id: Option<String>,
@@ -100,7 +100,7 @@ pub enum PlayerChange {
     ShowImage(ImageOverlay),
     HideImage,
     Blank(bool),
-    ViewSent(Viewport),
+    ViewSent(Rect),
     Fit,
 }
 
