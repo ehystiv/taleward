@@ -299,6 +299,12 @@ msgstr "Autore"
 msgid "Available systems"
 msgstr "Sistemi disponibili"
 
+#. placeholder {0}: result.average.toFixed(1)
+#. placeholder {1}: result.low1.toFixed(1)
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:80
+msgid "Average {0} fps, 1% low {1} fps"
+msgstr "Media {0} fps, 1% più basso {1} fps"
+
 #: src/features/settings/SystemEditor.tsx:117
 msgid "Back to game systems"
 msgstr "Torna ai sistemi di gioco"
@@ -865,6 +871,10 @@ msgstr "Fazione"
 msgid "Factions"
 msgstr "Fazioni"
 
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:82
+msgid "FAIL"
+msgstr "FALLITO"
+
 #: src/features/quests/useQuestLabels.ts:11
 msgid "Failed"
 msgstr "Fallite"
@@ -898,6 +908,10 @@ msgstr "Filtro"
 #: src/features/trash/TrashPage.tsx:78
 msgid "Filter by type"
 msgstr "Filtra per tipo"
+
+#: src/features/maps/MapScreen.tsx:53
+msgid "Fit map to screen"
+msgstr "Adatta la mappa allo schermo"
 
 #: src/features/campaign/weather.ts:30
 msgid "Fog"
@@ -1201,12 +1215,13 @@ msgstr "Principale"
 msgid "Manual order"
 msgstr "Ordine manuale"
 
+#: src/features/maps/canvas/MapCanvas.tsx:142
 #: src/features/maps/MapDialog.tsx:201
 msgid "Map"
 msgstr "Mappa"
 
 #: src/app/sections.ts:127
-#: src/features/maps/MapScreen.tsx:15
+#: src/features/maps/MapScreen.tsx:25
 #: src/features/maps/MapsHome.tsx:123
 msgid "Map Mode"
 msgstr "Modalità mappa"
@@ -1626,6 +1641,10 @@ msgstr "Scaduta"
 msgid "Parent quest"
 msgstr "Missione madre"
 
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:82
+msgid "PASS"
+msgstr "SUPERATO"
+
 #: src/features/start/OpenCampaignPanel.tsx:27
 msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 msgstr "Scegli la cartella di una campagna. Può arrivare da un altro computer: una campagna è solo una cartella che puoi copiare."
@@ -1863,6 +1882,14 @@ msgstr "Regola"
 #: src/app/sections.ts:119
 msgid "Rules"
 msgstr "Regole"
+
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:76
+msgid "Run benchmark"
+msgstr "Avvia il benchmark"
+
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:76
+msgid "Running…"
+msgstr "In corso…"
 
 #: src/features/npcs/boxColors.ts:6
 msgid "Sage"
@@ -2373,3 +2400,15 @@ msgstr "Le tue modifiche a questo sistema non sono state salvate."
 #: src/features/settings/CalendarPage.tsx:153
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Mesi e giorni della settimana saranno sostituiti dai 12 mesi e 7 giorni del calendario gregoriano. Nulla cambia finché non salvi."
+
+#: src/features/maps/MapScreen.tsx:44
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/features/maps/MapScreen.tsx:47
+msgid "Zoom in"
+msgstr "Ingrandisci"
+
+#: src/features/maps/MapScreen.tsx:50
+msgid "Zoom out"
+msgstr "Riduci"

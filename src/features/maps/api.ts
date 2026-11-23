@@ -3,6 +3,8 @@ import { listen } from '@tauri-apps/api/event';
 import { useEffect } from 'react';
 import { commands, type MapChange, type MapInput, type MapUpdate } from '../../bindings';
 import { useCoreMutation } from '../entities/api';
+import { applyMapChange } from './canvas/mapDetail';
+import type { MapDetail } from './canvas/types';
 
 export const mapsQuery = queryOptions({
   queryKey: ['maps', 'list'],
@@ -61,8 +63,14 @@ export function useMapChanges() {
         const id = payload.kind === 'MapUpdated' ? payload.data.id : payload.data.mapId;
         void invalidate(['maps']);
         void invalidate(['map', id]);
+      } else {
+        // Token, pin and area deltas patch the open map in place, so the canvas diffs sprites.
+        const key = ['map', payload.data.mapId];
+        queryClient.setQueryData<MapDetail>(
+          key,
+          (detail) => detail && applyMapChange(detail, payload),
+        );
       }
-      // Token, pin and area changes only touch the open map's own canvas state.
     });
     return () => {
       void unlisten.then((stop) => stop());

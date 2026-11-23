@@ -299,6 +299,12 @@ msgstr "Author"
 msgid "Available systems"
 msgstr "Available systems"
 
+#. placeholder {0}: result.average.toFixed(1)
+#. placeholder {1}: result.low1.toFixed(1)
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:80
+msgid "Average {0} fps, 1% low {1} fps"
+msgstr "Average {0} fps, 1% low {1} fps"
+
 #: src/features/settings/SystemEditor.tsx:117
 msgid "Back to game systems"
 msgstr "Back to game systems"
@@ -865,6 +871,10 @@ msgstr "Faction"
 msgid "Factions"
 msgstr "Factions"
 
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:82
+msgid "FAIL"
+msgstr "FAIL"
+
 #: src/features/quests/useQuestLabels.ts:11
 msgid "Failed"
 msgstr "Failed"
@@ -898,6 +908,10 @@ msgstr "Filter"
 #: src/features/trash/TrashPage.tsx:78
 msgid "Filter by type"
 msgstr "Filter by type"
+
+#: src/features/maps/MapScreen.tsx:53
+msgid "Fit map to screen"
+msgstr "Fit map to screen"
 
 #: src/features/campaign/weather.ts:30
 msgid "Fog"
@@ -1201,12 +1215,13 @@ msgstr "Main"
 msgid "Manual order"
 msgstr "Manual order"
 
+#: src/features/maps/canvas/MapCanvas.tsx:142
 #: src/features/maps/MapDialog.tsx:201
 msgid "Map"
 msgstr "Map"
 
 #: src/app/sections.ts:127
-#: src/features/maps/MapScreen.tsx:15
+#: src/features/maps/MapScreen.tsx:25
 #: src/features/maps/MapsHome.tsx:123
 msgid "Map Mode"
 msgstr "Map Mode"
@@ -1626,6 +1641,10 @@ msgstr "Overdue"
 msgid "Parent quest"
 msgstr "Parent quest"
 
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:82
+msgid "PASS"
+msgstr "PASS"
+
 #: src/features/start/OpenCampaignPanel.tsx:27
 msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
@@ -1863,6 +1882,14 @@ msgstr "Rule"
 #: src/app/sections.ts:119
 msgid "Rules"
 msgstr "Rules"
+
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:76
+msgid "Run benchmark"
+msgstr "Run benchmark"
+
+#: src/features/maps/canvas/benchmark/MapBenchmark.tsx:76
+msgid "Running…"
+msgstr "Running…"
 
 #: src/features/npcs/boxColors.ts:6
 msgid "Sage"
@@ -2373,3 +2400,15 @@ msgstr "Your edits to this system have not been saved."
 #: src/features/settings/CalendarPage.tsx:153
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
+
+#: src/features/maps/MapScreen.tsx:44
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/features/maps/MapScreen.tsx:47
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#: src/features/maps/MapScreen.tsx:50
+msgid "Zoom out"
+msgstr "Zoom out"

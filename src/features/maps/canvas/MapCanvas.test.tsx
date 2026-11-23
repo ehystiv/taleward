@@ -1,0 +1,172 @@
+import { I18nProvider } from '@lingui/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, screen, waitFor } from '@testing-library/react';
+import { createRef } from 'react';
+import { i18n } from '../../../app/i18n';
+import { commands } from '../../../bindings';
+import { renderWithQuery } from '../../../test/renderWithQuery';
+import { MapCanvas, type MapCanvasHandle, type SceneFactory } from './MapCanvas';
+import { mapDetailBuilder, tokenBuilder } from './mapBuilders';
+import type { MapSceneApi, SceneCallbacks } from './types';
+
+vi.mock('../../../bindings');
+
+const fakeScene = (): MapSceneApi => ({
+  setDetail: vi.fn(),
+  setTool: vi.fn(),
+  select: vi.fn(),
+  centerOn: vi.fn(),
+  fit: vi.fn(),
+  zoomBy: vi.fn(),
+  toWorld: vi.fn((x, y) => ({ x: x * 2, y: y * 2 })),
+  toScreen: vi.fn((x, y) => ({ x: x / 2, y: y / 2 })),
+  destroy: vi.fn(),
+});
+
+function setup(props: Partial<Parameters<typeof MapCanvas>[0]> = {}) {
+  const scene = fakeScene();
+  let callbacks!: SceneCallbacks;
+  const createScene = vi.fn<SceneFactory>((_host, options) => {
+    callbacks = options.callbacks;
+    return Promise.resolve(scene);
+  });
+  const handlers = { onSelect: vi.fn(), onContextMenu: vi.fn(), onBackgroundClick: vi.fn() };
+  const ref = createRef<MapCanvasHandle>();
+  const detail = mapDetailBuilder();
+  const view = renderWithQuery(
+    <MapCanvas
+      detail={detail}
+      tool="select"
+      {...handlers}
+      ref={ref}
+      createScene={createScene}
+      {...props}
+    />,
+  );
+  return { scene, createScene, handlers, ref, detail, callbacks: () => callbacks, ...view };
+}
+
+beforeEach(() => {
+  vi.mocked(commands.listAssets).mockResolvedValue([]);
+  vi.mocked(commands.moveToken).mockResolvedValue(tokenBuilder());
+  vi.mocked(commands.setMapViewport).mockResolvedValue(null);
+});
+
+describe('MapCanvas', () => {
+  it('starts the scene once on an accessible host element', async () => {
+    const { createScene, scene } = setup();
+
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalledWith('select'));
+
+    expect(screen.getByRole('application', { name: 'Map' })).toBeInTheDocument();
+    expect(createScene).toHaveBeenCalledTimes(1);
+  });
+
+  it('forwards detail and tool changes to the scene instead of rebuilding it', async () => {
+    const { scene, createScene, rerender, handlers, detail, queryClient } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+    const next = { ...detail, tokens: [tokenBuilder({ id: 't2' })] };
+
+    rerender(
+      <I18nProvider i18n={i18n}>
+        <QueryClientProvider client={queryClient}>
+          <MapCanvas detail={next} tool="pin" {...handlers} createScene={createScene} />
+        </QueryClientProvider>
+      </I18nProvider>,
+    );
+
+    await waitFor(() => expect(scene.setTool).toHaveBeenLastCalledWith('pin'));
+    expect(scene.setDetail).toHaveBeenLastCalledWith(next, expect.any(Map));
+    expect(createScene).toHaveBeenCalledTimes(1);
+  });
+
+  it('destroys the scene on unmount', async () => {
+    const { scene, unmount } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+
+    unmount();
+
+    expect(scene.destroy).toHaveBeenCalled();
+  });
+
+  it('destroys a scene that finished starting after unmount', async () => {
+    const { scene, unmount } = setup();
+
+    unmount();
+
+    await waitFor(() => expect(scene.destroy).toHaveBeenCalled());
+  });
+
+  it('exposes the camera and coordinate helpers through the handle', async () => {
+    const { scene, ref } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+
+    ref.current?.centerOn(1, 2);
+    ref.current?.fit();
+    ref.current?.zoomBy(2);
+    ref.current?.select({ kind: 'pin', id: 'p1' });
+
+    expect(scene.centerOn).toHaveBeenCalledWith(1, 2);
+    expect(scene.fit).toHaveBeenCalled();
+    expect(scene.zoomBy).toHaveBeenCalledWith(2);
+    expect(scene.select).toHaveBeenCalledWith({ kind: 'pin', id: 'p1' });
+    expect(ref.current?.screenToWorld(3, 4)).toEqual({ x: 6, y: 8 });
+    expect(ref.current?.worldToScreen(6, 8)).toEqual({ x: 3, y: 4 });
+  });
+
+  it('passes the scene callbacks on to the props and the core', async () => {
+    const { scene, callbacks, handlers } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+    const target = { kind: 'token', id: 't1' } as const;
+
+    callbacks().onSelect(target);
+    callbacks().onContextMenu(target, { x: 1, y: 2 });
+    callbacks().onBackgroundClick({ x: 3, y: 4 });
+    callbacks().onMove(target, { x: 50, y: 75 });
+
+    expect(handlers.onSelect).toHaveBeenCalledWith(target);
+    expect(handlers.onContextMenu).toHaveBeenCalledWith(target, { x: 1, y: 2 });
+    expect(handlers.onBackgroundClick).toHaveBeenCalledWith({ x: 3, y: 4 });
+    await waitFor(() => expect(commands.moveToken).toHaveBeenCalledWith('t1', 50, 75));
+  });
+
+  it('moves a pin with movePin', async () => {
+    vi.mocked(commands.movePin).mockResolvedValue({} as never);
+    const { scene, callbacks } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+
+    callbacks().onMove({ kind: 'pin', id: 'p1' }, { x: 5, y: 6 });
+
+    await waitFor(() => expect(commands.movePin).toHaveBeenCalledWith('p1', 5, 6));
+  });
+
+  it('saves the camera once it stops moving', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { scene, callbacks, detail } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+
+    act(() => {
+      callbacks().onCameraChange({ x: 1, y: 1, zoom: 1 });
+      callbacks().onCameraChange({ x: 10, y: 20, zoom: 0.5 });
+      vi.advanceTimersByTime(500);
+    });
+
+    expect(commands.setMapViewport).toHaveBeenCalledTimes(1);
+    expect(commands.setMapViewport).toHaveBeenCalledWith(detail.map.id, {
+      x: 10,
+      y: 20,
+      zoom: 0.5,
+    });
+    vi.useRealTimers();
+  });
+
+  it('saves a pending camera when the map closes', async () => {
+    const { scene, callbacks, unmount } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+    callbacks().onCameraChange({ x: 7, y: 8, zoom: 2 });
+
+    unmount();
+
+    expect(commands.setMapViewport).toHaveBeenCalledWith('m1', { x: 7, y: 8, zoom: 2 });
+  });
+});

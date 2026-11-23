@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
   createRoute,
+  lazyRouteComponent,
   createRouter,
   Outlet,
   redirect,
@@ -171,6 +172,19 @@ const systemEditorRoute = createRoute({
   component: SystemEditorPage,
 });
 
+// Dev-only smoothness benchmark; the DEV guard removes it from production builds.
+const benchmarkRoutes = import.meta.env.DEV
+  ? [
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: 'map-benchmark',
+        component: lazyRouteComponent(
+          () => import('../features/maps/canvas/benchmark/MapBenchmark'),
+        ),
+      }),
+    ]
+  : [];
+
 /** Sections that have no screen yet; each is replaced by its own route as it is built. */
 const placeholder = <P extends string>(path: P) =>
   createRoute({
@@ -193,6 +207,7 @@ const mapScreenRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   startRoute,
+  ...benchmarkRoutes,
   campaignRoute.addChildren([
     dashboardRoute,
     notesRoute,

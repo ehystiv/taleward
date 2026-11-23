@@ -4,6 +4,8 @@ import { renderWithQuery } from '../../test/renderWithQuery';
 import { mapBuilder } from '../../test/mapBuilders';
 import type { MapChange } from '../../bindings';
 import { useMapChanges } from './api';
+import { mapDetailBuilder, tokenBuilder } from './canvas/mapBuilders';
+import type { MapDetail } from './canvas/types';
 
 vi.mock('@tauri-apps/api/event');
 
@@ -23,7 +25,12 @@ async function mountAndEmit(change: MapChange) {
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
   await waitFor(() => expect(listen).toHaveBeenCalledWith('map://changed', expect.any(Function)));
   emit(change);
-  return { invalidated: () => invalidate.mock.calls.map(([f]) => f?.queryKey), unmount, unlisten };
+  return {
+    queryClient,
+    invalidated: () => invalidate.mock.calls.map(([f]) => f?.queryKey),
+    unmount,
+    unlisten,
+  };
 }
 
 describe('useMapChanges', () => {
@@ -48,6 +55,24 @@ describe('useMapChanges', () => {
     const { invalidated } = await mountAndEmit(change);
 
     expect(invalidated()).toEqual(keys);
+  });
+
+  it('patches the cached map with a token delta', async () => {
+    let emit: (change: MapChange) => void = () => {};
+    vi.mocked(listen).mockImplementation((_event, handler) => {
+      emit = (payload) => (handler as (e: { payload: MapChange }) => void)({ payload });
+      return Promise.resolve(() => {});
+    });
+    const { queryClient } = renderWithQuery(<Listener />);
+    queryClient.setQueryData(
+      ['map', 'm1'],
+      mapDetailBuilder({ tokens: [tokenBuilder({ id: 't1' })] }),
+    );
+    await waitFor(() => expect(listen).toHaveBeenCalled());
+
+    emit({ kind: 'TokenRemoved', data: { mapId: 'm1', id: 't1' } });
+
+    expect(queryClient.getQueryData<MapDetail>(['map', 'm1'])?.tokens).toEqual([]);
   });
 
   it('stops listening when unmounted', async () => {

@@ -37,6 +37,8 @@
     "@tiptap/starter-kit": "^3.35.0",
     "@tiptap/suggestion": "^3.35.0",
     "lucide-react": "^1.75.0",
+    "pixi-viewport": "^7.0.3",
+    "pixi.js": "^8.23.0",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
