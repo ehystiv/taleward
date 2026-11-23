@@ -54,7 +54,7 @@ describe('campaign shell', () => {
     await renderWithProviders('/campaign');
 
     expect(screen.getByText('The Drowned Lantern')).toBeInTheDocument();
-    expect(screen.getByText('1 January 1, 08:00')).toBeInTheDocument();
+    expect(screen.getByText('Monday, 1 January 1, 08:00')).toBeInTheDocument();
   });
 
   it('redirects to the start page when no campaign is open', async () => {
