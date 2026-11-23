@@ -89,6 +89,7 @@ If a script does not exist yet, add it to `package.json` during milestone 1. Bef
 ### Rust
 - Errors with `thiserror`: one serializable `AppError` enum; no `unwrap()` outside tests.
 - One command module per area in `src-tauri/src/commands/`.
+- A new Tauri command needs three edits: register it in `lib.rs`, add it to the command list in `build.rs`, and allow it in `capabilities/default.json` (or `player.json` for the Player Window); `tests/capabilities.rs` fails if one is missing.
 - UUID v7 ids as `String`; system timestamps in ISO 8601 UTC.
 - Unit tests for every query and for `data` validation, using an in-memory database.
 
