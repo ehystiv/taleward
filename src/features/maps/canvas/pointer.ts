@@ -15,6 +15,8 @@ export type PointerApi = {
   origin(target: MapTarget): WorldPoint | null;
   preview(target: MapTarget, p: WorldPoint): void;
   drop(target: MapTarget, p: WorldPoint): void;
+  /** A token released outside the host: the scene snaps it back and reports the client point. */
+  dragOut(target: MapTarget, client: { x: number; y: number }): void;
   setPanEnabled(enabled: boolean): void;
   select(target: MapTarget | null): void;
   background(p: WorldPoint): void;
@@ -71,7 +73,14 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
     if (!current || e.type === 'pointercancel') return;
     if (current.rect) api.sketch(null);
     if (current.moved) {
-      if (current.drag && current.target) api.drop(current.target, position(e, current));
+      if (current.drag && current.target) {
+        const r = host.getBoundingClientRect();
+        const outside =
+          current.target.kind === 'token' &&
+          (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+        if (outside) api.dragOut(current.target, { x: e.clientX, y: e.clientY });
+        else api.drop(current.target, position(e, current));
+      }
       if (current.rect) {
         const rect = rectBetween(current.rect.from, api.toWorld(e.clientX, e.clientY));
         if (current.rect.areaId) api.resized(current.rect.areaId, rect);

@@ -15,6 +15,8 @@ const fakeScene = (): MapSceneApi => ({
   setDetail: vi.fn(),
   setTool: vi.fn(),
   select: vi.fn(),
+  setActiveToken: vi.fn(),
+  setConditionColors: vi.fn(),
   centerOn: vi.fn(),
   fit: vi.fn(),
   zoomBy: vi.fn(),
@@ -37,6 +39,7 @@ function setup(props: Partial<Parameters<typeof MapCanvas>[0]> = {}) {
     onDoubleClick: vi.fn(),
     onAreaDrawn: vi.fn(),
     onAreaResize: vi.fn(),
+    onDragOut: vi.fn(),
   };
   const ref = createRef<MapCanvasHandle>();
   const detail = mapDetailBuilder();
@@ -85,6 +88,24 @@ describe('MapCanvas', () => {
     await waitFor(() => expect(scene.setTool).toHaveBeenLastCalledWith('pin'));
     expect(scene.setDetail).toHaveBeenLastCalledWith(next, expect.any(Map));
     expect(createScene).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the active token and condition colors to the scene', async () => {
+    const colors = new Map([['stunned', '#112233']]);
+    const { scene } = setup({ activeTokenId: 't1', conditionColors: colors });
+
+    await waitFor(() => expect(scene.setActiveToken).toHaveBeenCalledWith('t1'));
+    expect(scene.setConditionColors).toHaveBeenCalledWith(colors);
+  });
+
+  it('forwards a token dragged out of the canvas', async () => {
+    const { scene, callbacks, handlers } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+    const target = { kind: 'token', id: 't1' } as const;
+
+    callbacks().onDragOut(target, { x: 700, y: 20 });
+
+    expect(handlers.onDragOut).toHaveBeenCalledWith(target, { x: 700, y: 20 });
   });
 
   it('destroys the scene on unmount', async () => {

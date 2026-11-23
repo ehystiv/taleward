@@ -2,10 +2,14 @@ import { Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js
 import type { CanvasColors } from './colors';
 import type { Hittable } from './hit';
 import { iconTexture } from './icons';
+import { StatusOverlay } from './StatusOverlay';
+import { isDefeated } from './tokenStatus';
 import type { Area, Pin, Token } from './types';
 import { dashedRectSegments } from './viewportMath';
 
 const HIDDEN_ALPHA = 0.4;
+const DEFEATED_ALPHA = 0.45;
+const DEFEATED_TINT = 0x777777;
 
 /** A token: a circle of `size` cells with an alignment ring, the entity image or an initial. */
 export class TokenView {
@@ -20,6 +24,9 @@ export class TokenView {
     text: '',
     style: { fontFamily: 'Cinzel, serif', fontWeight: '700' },
   });
+  private readonly status: StatusOverlay;
+  private active = false;
+  private conditionColors: ReadonlyMap<string, number> = new Map();
   private imageUrl: string | null = null;
 
   constructor(
@@ -27,12 +34,20 @@ export class TokenView {
     private colors: CanvasColors,
   ) {
     this.token = token;
+    this.status = new StatusOverlay(colors);
     this.face.anchor.set(0.5);
     this.face.visible = false;
     this.face.mask = this.faceMask;
     this.initial.anchor.set(0.5);
     this.initial.resolution = 2;
-    this.container.addChild(this.base, this.face, this.faceMask, this.ring, this.initial);
+    this.container.addChild(
+      this.base,
+      this.face,
+      this.faceMask,
+      this.ring,
+      this.initial,
+      this.status.container,
+    );
   }
 
   apply(token: Token, name: string, imageUrl: string | null, cell: number) {
@@ -41,17 +56,38 @@ export class TokenView {
     const r = this.diameter / 2;
     const ring = Math.max(3, this.diameter * 0.07);
     this.container.position.set(token.x ?? 0, token.y ?? 0);
-    this.container.alpha = token.hidden ? HIDDEN_ALPHA : 1;
+    const defeated = isDefeated(token);
+    this.container.alpha = token.hidden ? HIDDEN_ALPHA : defeated ? DEFEATED_ALPHA : 1;
+    this.face.tint = defeated ? DEFEATED_TINT : 0xffffff;
     this.base.clear().circle(0, 0, r).fill(this.colors.inset);
     this.faceMask.clear().circle(0, 0, r).fill(0xffffff);
     this.ring
       .clear()
       .circle(0, 0, r - ring / 2)
-      .stroke({ width: ring, color: this.colors.alignment[token.alignment] });
+      .stroke({
+        width: ring,
+        color: defeated ? this.colors.muted : this.colors.alignment[token.alignment],
+      });
     this.initial.text = (token.label ?? name).trim().charAt(0).toUpperCase();
     this.initial.style.fontSize = this.diameter * 0.45;
     this.initial.style.fill = this.colors.text;
     this.setImage(imageUrl);
+    this.drawStatus();
+  }
+
+  setActive(active: boolean) {
+    this.active = active;
+    this.drawStatus();
+  }
+
+  setConditionColors(colors: ReadonlyMap<string, number>) {
+    this.conditionColors = colors;
+    this.drawStatus();
+  }
+
+  private drawStatus() {
+    if (!this.diameter) return; // not applied yet
+    this.status.update(this.token, this.diameter, this.active, this.conditionColors);
   }
 
   /** Dragging moves the view only; the core confirms with a delta. */

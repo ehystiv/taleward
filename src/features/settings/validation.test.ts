@@ -1,4 +1,11 @@
-import { isValidSystemId, validateFields, type DraftField } from './validation';
+import {
+  isValidSystemId,
+  slugify,
+  validateConditions,
+  validateFields,
+  type DraftCondition,
+  type DraftField,
+} from './validation';
 
 const field = (uid: string, key: string, role: DraftField['role'] = ''): DraftField => ({
   uid,
@@ -37,5 +44,36 @@ describe('isValidSystemId', () => {
     ['a.b', false],
   ])('%s -> %s', (id, valid) => {
     expect(isValidSystemId(id)).toBe(valid);
+  });
+});
+
+const condition = (uid: string, key: string, label = 'Label'): DraftCondition => ({
+  uid,
+  key,
+  label,
+  color: 'amber',
+  keyTouched: true,
+});
+
+describe('validateConditions', () => {
+  it.each([
+    ['valid', [condition('1', 'stunned'), condition('2', 'out-of_2')], undefined],
+    ['empty label', [condition('1', 'a', '  ')], 'emptyLabel'],
+    ['empty key', [condition('1', '')], 'emptyKey'],
+    ['uppercase key', [condition('1', 'Stunned')], 'badKey'],
+    ['custom prefix', [condition('1', 'custom:x')], 'badKey'],
+    ['duplicate key', [condition('1', 'a'), condition('2', 'a')], 'duplicateKey'],
+  ])('%s', (_name, conditions, problem) => {
+    expect([...validateConditions(conditions).values()][0]).toBe(problem);
+  });
+});
+
+describe('slugify', () => {
+  it.each([
+    ['Out of Breath!', 'out_of_breath'],
+    ['  Café ', 'caf'],
+    ['!!!', ''],
+  ])('%s becomes %s', (text, expected) => {
+    expect(slugify(text)).toBe(expected);
   });
 });

@@ -21,6 +21,9 @@ export function CampaignSystemPanel() {
         <div className="flex flex-col gap-1">
           <span className="font-display text-lg text-gold-light">{current.name}</span>
           <SystemMeta version={current.version} author={current.author} license={current.license} />
+          <span className={hint}>
+            <Trans>{current.conditions.length} conditions</Trans>
+          </span>
         </div>
       )}
       {picking ? (
