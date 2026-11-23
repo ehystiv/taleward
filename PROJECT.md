@@ -175,6 +175,7 @@ Click priority: pins, tokens and map links win over text areas.
 - Each row: avatar, name, initiative, current/max HP with bar, damage/heal field, duplicate, remove.
 - Auto-sort; active turn and round counter **[+]**; next-turn shortcut **[+]**.
 - Typing an initiative value centers the map on that combatant and highlights it.
+- Roll fills empty initiatives with d20 + the `initiative` role stat; HP is copied from the `hp` role stat when a token joins; at 0 HP a combatant is defeated and skipped; conditions can have a duration in rounds.
 
 **Player Window [+]**:
 
@@ -287,7 +288,8 @@ CREATE TABLE folders (
 CREATE TABLE stat_templates (
   id     TEXT PRIMARY KEY,
   name   TEXT NOT NULL,
-  fields TEXT NOT NULL                     -- JSON, see §5.3
+  fields TEXT NOT NULL,                    -- JSON, see §5.3
+  conditions TEXT NOT NULL DEFAULT '[]'  -- JSON, see §5.3
 );
 
 CREATE TABLE assets (
@@ -407,17 +409,18 @@ Stat template (`stat_templates.fields`):
 
 `role` tells Map Mode which field to use for HP and initiative. Allowed types: `number`, `modifier`, `text`, `dice`, `bool`.
 
-Game system file (`*.taleward-system.json`), format version 1:
+Game system file (`*.taleward-system.json`), format version 2:
 
 ```json
 {
   "format": "taleward-system",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "dnd5e",
   "name": "D&D 5e",
   "version": "1.0.0",
   "author": "Taleward",
   "license": "CC-BY-4.0",
+  "conditions": [ { "key": "poisoned", "label": "Poisoned", "color": "magenta" } ],
   "fields": [ /* same shape as stat_templates.fields */ ]
 }
 ```
@@ -425,7 +428,8 @@ Game system file (`*.taleward-system.json`), format version 1:
 - Built-in presets live in `src-tauri/systems/` in this format and are embedded in the core.
 - Creating a campaign copies the chosen system into `stat_templates`, so a campaign never depends on an external file.
 - Imported and user-edited systems live in an app-wide **system library** in the OS app-data folder, written only by the core. A campaign keeps its own copy of the system it uses, so editing or removing a library system never changes an existing campaign; switching to a newer version is an explicit switch.
-- Import validates `format`, `formatVersion` and every field; unknown future versions are rejected with a clear error. New parts (conditions, currency, rarities) bump `formatVersion`.
+- Import validates `format`, `formatVersion` and every field; unknown future versions are rejected with a clear error. New parts (currency, rarities) bump `formatVersion`.
+- Version 2 adds optional `conditions` (key, label, swatch color); version 1 files still import.
 - Files contain field labels only, never rules text from published books.
 
 ### 5.4 Undo/redo
