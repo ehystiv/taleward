@@ -5,7 +5,9 @@ const token: MapTarget = { kind: 'token', id: 't1' };
 const area: MapTarget = { kind: 'area', id: 'a1' };
 
 const fire = (target: EventTarget, type: string, x: number, y: number, button = 0) =>
-  target.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, button, bubbles: true, cancelable: true }));
+  target.dispatchEvent(
+    new MouseEvent(type, { clientX: x, clientY: y, button, bubbles: true, cancelable: true }),
+  );
 
 function setup(hit: MapTarget | null, tool: MapTool = 'select') {
   const host = document.createElement('div');

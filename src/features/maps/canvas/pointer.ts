@@ -18,7 +18,14 @@ export type PointerApi = {
   context(target: MapTarget, client: { x: number; y: number }): void;
 };
 
-type Press = { target: MapTarget | null; drag: boolean; startX: number; startY: number; offset: WorldPoint; moved: boolean };
+type Press = {
+  target: MapTarget | null;
+  drag: boolean;
+  startX: number;
+  startY: number;
+  offset: WorldPoint;
+  moved: boolean;
+};
 
 /**
  * Click, drag and context-menu handling. The press listener is on the capture phase of the host so
@@ -34,7 +41,8 @@ export function attachPointer(host: HTMLElement, api: PointerApi): () => void {
 
   const onMove = (e: PointerEvent) => {
     if (!press) return;
-    if (!press.moved && Math.hypot(e.clientX - press.startX, e.clientY - press.startY) < CLICK_SLOP) return;
+    if (!press.moved && Math.hypot(e.clientX - press.startX, e.clientY - press.startY) < CLICK_SLOP)
+      return;
     press.moved = true;
     if (press.drag && press.target) api.preview(press.target, position(e, press));
   };

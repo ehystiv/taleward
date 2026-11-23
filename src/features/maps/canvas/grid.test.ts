@@ -6,11 +6,26 @@ const HEX_RADIUS = 100 / Math.sqrt(3);
 
 describe('gridSpec', () => {
   it.each([
-    [{ size: 40, offsetX: 5, offsetY: 6 }, { size: 40, ox: 5, oy: 6 }],
-    [{ size: null, offsetX: null, offsetY: null }, { size: DEFAULT_CELL, ox: 0, oy: 0 }],
-    [{ size: 0, offsetX: null, offsetY: null }, { size: DEFAULT_CELL, ox: 0, oy: 0 }],
+    [
+      { size: 40, offsetX: 5, offsetY: 6 },
+      { size: 40, ox: 5, oy: 6 },
+    ],
+    [
+      { size: null, offsetX: null, offsetY: null },
+      { size: DEFAULT_CELL, ox: 0, oy: 0 },
+    ],
+    [
+      { size: 0, offsetX: null, offsetY: null },
+      { size: DEFAULT_CELL, ox: 0, oy: 0 },
+    ],
   ])('resolves %j', (grid, expected) => {
-    const spec = gridSpec({ shape: 'square', color: '#fff', opacity: null, visible: true, ...grid });
+    const spec = gridSpec({
+      shape: 'square',
+      color: '#fff',
+      opacity: null,
+      visible: true,
+      ...grid,
+    });
 
     expect(spec).toEqual({ shape: 'square', ...expected });
   });
@@ -21,7 +36,11 @@ describe('cellCenter', () => {
     [square, { x: 1, y: 1 }, { x: 25, y: 25 }],
     [square, { x: 74, y: 51 }, { x: 75, y: 75 }],
     [square, { x: -1, y: -1 }, { x: -25, y: -25 }],
-    [{ ...square, ox: 10, oy: 20 }, { x: 11, y: 21 }, { x: 35, y: 45 }],
+    [
+      { ...square, ox: 10, oy: 20 },
+      { x: 11, y: 21 },
+      { x: 35, y: 45 },
+    ],
     [hex, { x: 50, y: HEX_RADIUS }, { x: 50, y: HEX_RADIUS }],
     [hex, { x: 60, y: HEX_RADIUS + 5 }, { x: 50, y: HEX_RADIUS }],
     [hex, { x: 110, y: HEX_RADIUS * 2.4 }, { x: 100, y: HEX_RADIUS * 2.5 }],
@@ -36,7 +55,10 @@ describe('cellCenter', () => {
   it('is idempotent on hex centers', () => {
     const center = cellCenter(hex, { x: 333, y: 271 });
 
-    expect(cellCenter(hex, center)).toEqual({ x: expect.closeTo(center.x), y: expect.closeTo(center.y) });
+    expect(cellCenter(hex, center)).toEqual({
+      x: expect.closeTo(center.x),
+      y: expect.closeTo(center.y),
+    });
   });
 });
 
@@ -49,7 +71,7 @@ describe('gridSegments', () => {
   });
 
   it('starts lines at the offset', () => {
-    const segments = gridSegments({ ...square, ox: 20 }, { x: 0, y: 0, w: 60, h: 10 });
+    const segments = gridSegments({ ...square, ox: 20 }, { x: 0, y: 0, w: 80, h: 10 });
 
     expect(segments.filter((_, i) => i % 4 === 0).slice(0, 2)).toEqual([20, 70]);
   });

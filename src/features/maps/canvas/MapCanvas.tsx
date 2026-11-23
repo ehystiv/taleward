@@ -139,5 +139,12 @@ export function MapCanvas({
     [],
   );
 
-  return <div ref={hostRef} role="application" aria-label={t`Map`} className="size-full touch-none overflow-hidden" />;
+  return (
+    <div
+      ref={hostRef}
+      role="application"
+      aria-label={t`Map`}
+      className="size-full touch-none overflow-hidden"
+    />
+  );
 }

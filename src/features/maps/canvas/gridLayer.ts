@@ -39,7 +39,9 @@ export class GridLayer {
     const segments = gridSegments(spec, region);
     this.graphics.clear();
     for (let i = 0; i < segments.length; i += 4) {
-      this.graphics.moveTo(segments[i] ?? 0, segments[i + 1] ?? 0).lineTo(segments[i + 2] ?? 0, segments[i + 3] ?? 0);
+      this.graphics
+        .moveTo(segments[i] ?? 0, segments[i + 1] ?? 0)
+        .lineTo(segments[i + 2] ?? 0, segments[i + 3] ?? 0);
     }
     this.graphics.stroke({
       width: 1,

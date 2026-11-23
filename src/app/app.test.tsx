@@ -6,6 +6,7 @@ import { renderWithProviders } from '../test/renderWithProviders';
 import { sections } from './sections';
 
 vi.mock('../bindings');
+vi.mock('@tauri-apps/api/event', () => ({ listen: () => Promise.resolve(() => {}) }));
 vi.mock('@tauri-apps/api/path', () => ({
   documentDir: () => Promise.resolve('/docs'),
   join: (...parts: string[]) => Promise.resolve(parts.join('/')),

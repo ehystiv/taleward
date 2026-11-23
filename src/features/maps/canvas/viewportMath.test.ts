@@ -36,8 +36,14 @@ describe('restoreCamera', () => {
     [null, null],
     [{ x: null, y: null, zoom: null }, null],
     [{ x: 1, y: 2, zoom: null }, null],
-    [{ x: 1, y: 2, zoom: 2 }, { x: 1, y: 2, zoom: 2 }],
-    [{ x: 0, y: 0, zoom: 50 }, { x: 0, y: 0, zoom: MAX_ZOOM }],
+    [
+      { x: 1, y: 2, zoom: 2 },
+      { x: 1, y: 2, zoom: 2 },
+    ],
+    [
+      { x: 0, y: 0, zoom: 50 },
+      { x: 0, y: 0, zoom: MAX_ZOOM },
+    ],
   ])('restores %j as %j', (saved, expected) => {
     expect(restoreCamera(saved)).toEqual(expected);
   });
@@ -59,8 +65,14 @@ describe('boxes', () => {
   });
 
   it.each([
-    [{ x: 50, y: 50, w: 100, h: 100 }, { x: 50, y: 50, w: 50, h: 50 }],
-    [{ x: 200, y: 200, w: 10, h: 10 }, { x: 200, y: 200, w: 0, h: 0 }],
+    [
+      { x: 50, y: 50, w: 100, h: 100 },
+      { x: 50, y: 50, w: 50, h: 50 },
+    ],
+    [
+      { x: 200, y: 200, w: 10, h: 10 },
+      { x: 200, y: 200, w: 0, h: 0 },
+    ],
   ])('intersects with %j', (other, expected) => {
     expect(intersectBox(outer, other)).toEqual(expected);
   });
@@ -88,7 +100,6 @@ describe('tilesInBox', () => {
 
 describe('dashedRectSegments', () => {
   it('splits each edge into dashes', () => {
-    // 40 + 20 wide edges, 20 tall edges: dash 10 gap 10 gives 3 + 1 dashes per pair of edges... counted below.
     const segments = dashedRectSegments({ x: 0, y: 0, w: 40, h: 20 }, 10, 10);
 
     // Edges of 40, 20, 40, 20 hold 2, 1, 2 and 1 dashes.
@@ -96,7 +107,9 @@ describe('dashedRectSegments', () => {
   });
 
   it('clips the last dash to the edge end', () => {
-    expect(dashedRectSegments({ x: 0, y: 0, w: 15, h: 5 }, 10, 10).slice(0, 4)).toEqual([0, 0, 10, 0]);
+    expect(dashedRectSegments({ x: 0, y: 0, w: 15, h: 5 }, 10, 10).slice(0, 4)).toEqual([
+      0, 0, 10, 0,
+    ]);
   });
 
   it('draws nothing for an empty box', () => {

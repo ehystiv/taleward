@@ -190,6 +190,28 @@ fn trashing_the_place_hides_the_map_until_it_is_restored(world: World) {
 }
 
 #[rstest]
+fn the_trashed_world_map_is_reported_until_it_is_restored(world: World) {
+    let asset = image_asset(&world, 100, 100, 1);
+    let input = MapInput {
+        kind: MapKind::World,
+        ..map_input(&asset, "Realm")
+    };
+    let realm = maps::create(&world.state, input).unwrap();
+    let other = make_map(&world, "Crypt");
+    maps::trash(&world.state, &other.id).unwrap();
+    assert_eq!(maps::world_in_trash(&world.state).unwrap(), None);
+
+    maps::trash(&world.state, &realm.id).unwrap();
+    assert_eq!(
+        maps::world_in_trash(&world.state).unwrap(),
+        Some(realm.place_id.clone())
+    );
+
+    trash::restore(&world.state, &realm.place_id).unwrap();
+    assert_eq!(maps::world_in_trash(&world.state).unwrap(), None);
+}
+
+#[rstest]
 fn purging_the_place_removes_the_map(world: World) {
     let map = make_map(&world, "Crypt");
     maps::trash(&world.state, &map.id).unwrap();

@@ -11,7 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import type { EntitySummary, Folder as FolderModel } from '../../features/entities/types';
+import type { Folder as FolderModel } from '../../features/entities/types';
 import { useCreateFolder, useDeleteFolder, useRenameFolder } from '../../features/entities/folders';
 import {
   flattenFolders,
@@ -28,7 +28,8 @@ interface FolderTreeProps {
   scope: string;
   rootLabel: string;
   folders: FolderModel[];
-  entities: EntitySummary[];
+  /** Only the folder of each entry is read, so maps fit as well as entities. */
+  entities: { folderId: string | null }[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   /** Folders that must be open, e.g. because they hold search matches. */

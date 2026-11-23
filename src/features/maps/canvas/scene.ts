@@ -77,7 +77,10 @@ class MapScene implements MapSceneApi {
       .clampZoom({ minScale: MIN_ZOOM, maxScale: MAX_ZOOM });
     app.stage.addChild(this.viewport);
 
-    this.tiles = new TileLayer(options.detail.tiles, options.tileSource ?? fileTileSource(options.detail.tiles));
+    this.tiles = new TileLayer(
+      options.detail.tiles,
+      options.tileSource ?? fileTileSource(options.detail.tiles),
+    );
     this.gridLayer = new GridLayer({ w: map.width, h: map.height });
     this.viewport.addChild(
       this.tiles.container,
@@ -158,7 +161,10 @@ class MapScene implements MapSceneApi {
 
   fit() {
     const { map } = this.detail;
-    this.viewport.setZoom(fitZoom(this.viewport.screenWidth, this.viewport.screenHeight, map.width, map.height), true);
+    this.viewport.setZoom(
+      fitZoom(this.viewport.screenWidth, this.viewport.screenHeight, map.width, map.height),
+      true,
+    );
     this.viewport.moveCenter(map.width / 2, map.height / 2);
   }
 
@@ -198,7 +204,8 @@ class MapScene implements MapSceneApi {
   // Camera changes are polled: setZoom and plugins do not all raise events.
   private tick() {
     const camera = this.camera();
-    const moved = camera.x !== this.seen.x || camera.y !== this.seen.y || camera.zoom !== this.seen.zoom;
+    const moved =
+      camera.x !== this.seen.x || camera.y !== this.seen.y || camera.zoom !== this.seen.zoom;
     if (!moved && !this.dirty) return;
     const zoomed = camera.zoom !== this.seen.zoom;
     this.seen = camera;
@@ -224,7 +231,10 @@ class MapScene implements MapSceneApi {
 
   private replaceTiles() {
     this.tiles.destroy();
-    this.tiles = new TileLayer(this.detail.tiles, this.options.tileSource ?? fileTileSource(this.detail.tiles));
+    this.tiles = new TileLayer(
+      this.detail.tiles,
+      this.options.tileSource ?? fileTileSource(this.detail.tiles),
+    );
     this.viewport.addChildAt(this.tiles.container, 0);
   }
 
@@ -245,7 +255,9 @@ class MapScene implements MapSceneApi {
   private drawSelection() {
     this.overlay.clear();
     if (!this.selection) return;
-    const hit = this.hittables().find((h) => h.kind === this.selection?.kind && h.id === this.selection.id);
+    const hit = this.hittables().find(
+      (h) => h.kind === this.selection?.kind && h.id === this.selection.id,
+    );
     if (!hit) return;
     const pad = 4 / this.viewport.scaled;
     if (hit.shape === 'circle') this.overlay.circle(hit.x, hit.y, hit.r + pad);
@@ -270,19 +282,24 @@ class MapScene implements MapSceneApi {
         this.select(t);
       },
       drop: (t: MapTarget, p: WorldPoint) => this.options.callbacks.onMove(t, this.snapped(t, p)),
-      setPanEnabled: (on: boolean) => (on ? this.viewport.plugins.resume('drag') : this.viewport.plugins.pause('drag')),
+      setPanEnabled: (on: boolean) =>
+        on ? this.viewport.plugins.resume('drag') : this.viewport.plugins.pause('drag'),
       select: (t: MapTarget | null) => {
         this.select(t);
         this.options.callbacks.onSelect(t);
       },
       background: (p: WorldPoint) => this.options.callbacks.onBackgroundClick(p),
-      context: (t: MapTarget, point: { x: number; y: number }) => this.options.callbacks.onContextMenu(t, point),
+      context: (t: MapTarget, point: { x: number; y: number }) =>
+        this.options.callbacks.onContextMenu(t, point),
     };
   }
 }
 
 /** Starts PixiJS on the host element; resolves when the renderer is ready. */
-export async function createMapScene(host: HTMLElement, options: SceneOptions): Promise<MapSceneApi> {
+export async function createMapScene(
+  host: HTMLElement,
+  options: SceneOptions,
+): Promise<MapSceneApi> {
   const app = new Application();
   await app.init({
     preference: 'webgl',

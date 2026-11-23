@@ -17,6 +17,8 @@ import { CalendarPage } from '../features/settings/CalendarPage';
 import { SettingsLayout } from '../features/settings/SettingsLayout';
 import { SystemEditorPage } from '../features/settings/SystemEditor';
 import { SystemsPage } from '../features/settings/SystemsPage';
+import { MapScreen } from '../features/maps/MapScreen';
+import { MapsHome } from '../features/maps/MapsHome';
 import { PlacesPage } from '../features/places/PlacesPage';
 import { RulesPage } from '../features/rules/RulesPage';
 import { NpcsPage } from '../features/npcs/NpcsPage';
@@ -26,7 +28,6 @@ import { JournalPage } from '../features/journal/JournalPage';
 import { QuestsPage } from '../features/quests/QuestsPage';
 import { SpellsPage } from '../features/spells/SpellsPage';
 import { TrashPage } from '../features/trash/TrashPage';
-import { MapScreen } from '../features/maps/MapScreen';
 import { Toaster } from '../components/Toaster';
 import { sectionAt } from './sections';
 
@@ -171,19 +172,15 @@ const systemEditorRoute = createRoute({
   component: SystemEditorPage,
 });
 
-const mapRoute = createRoute({
-  getParentRoute: () => campaignRoute,
-  path: 'map/$mapId',
-  component: MapScreen,
-});
-
 // Dev-only smoothness benchmark; the DEV guard removes it from production builds.
 const benchmarkRoutes = import.meta.env.DEV
   ? [
       createRoute({
         getParentRoute: () => rootRoute,
         path: 'map-benchmark',
-        component: lazyRouteComponent(() => import('../features/maps/canvas/benchmark/MapBenchmark')),
+        component: lazyRouteComponent(
+          () => import('../features/maps/canvas/benchmark/MapBenchmark'),
+        ),
       }),
     ]
   : [];
@@ -195,6 +192,18 @@ const placeholder = <P extends string>(path: P) =>
     path,
     component: () => <EmptySection section={sectionAt(path)} />,
   });
+
+const mapRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'map',
+  component: MapsHome,
+});
+
+const mapScreenRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'map/$mapId',
+  component: () => <MapScreen mapId={mapScreenRoute.useParams().mapId} />,
+});
 
 const routeTree = rootRoute.addChildren([
   startRoute,
@@ -212,8 +221,8 @@ const routeTree = rootRoute.addChildren([
     trashRoute,
     settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute, calendarRoute]),
     journalRoute,
-    placeholder('map'),
     mapRoute,
+    mapScreenRoute,
     placeholder('idea'),
   ]),
 ]);

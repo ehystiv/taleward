@@ -16,7 +16,10 @@ export class TokenView {
   private readonly face = new Sprite();
   private readonly faceMask = new Graphics();
   private readonly ring = new Graphics();
-  private readonly initial = new Text({ text: '', style: { fontFamily: 'Cinzel, serif', fontWeight: '700' } });
+  private readonly initial = new Text({
+    text: '',
+    style: { fontFamily: 'Cinzel, serif', fontWeight: '700' },
+  });
   private imageUrl: string | null = null;
 
   constructor(
@@ -41,7 +44,10 @@ export class TokenView {
     this.container.alpha = token.hidden ? HIDDEN_ALPHA : 1;
     this.base.clear().circle(0, 0, r).fill(this.colors.inset);
     this.faceMask.clear().circle(0, 0, r).fill(0xffffff);
-    this.ring.clear().circle(0, 0, r - ring / 2).stroke({ width: ring, color: this.colors.alignment[token.alignment] });
+    this.ring
+      .clear()
+      .circle(0, 0, r - ring / 2)
+      .stroke({ width: ring, color: this.colors.alignment[token.alignment] });
     this.initial.text = (token.label ?? name).trim().charAt(0).toUpperCase();
     this.initial.style.fontSize = this.diameter * 0.45;
     this.initial.style.fill = this.colors.text;
@@ -187,10 +193,15 @@ export class AreaView {
   apply(area: Area) {
     this.area = area;
     const box = this.box();
-    this.container.clear().rect(box.x, box.y, box.w, box.h).fill({ color: this.colors.area, alpha: 0.08 });
+    this.container
+      .clear()
+      .rect(box.x, box.y, box.w, box.h)
+      .fill({ color: this.colors.area, alpha: 0.08 });
     const segments = dashedRectSegments(box, DASH, DASH / 2);
     for (let i = 0; i < segments.length; i += 4) {
-      this.container.moveTo(segments[i] ?? 0, segments[i + 1] ?? 0).lineTo(segments[i + 2] ?? 0, segments[i + 3] ?? 0);
+      this.container
+        .moveTo(segments[i] ?? 0, segments[i + 1] ?? 0)
+        .lineTo(segments[i + 2] ?? 0, segments[i + 3] ?? 0);
     }
     this.container.stroke({ width: 1, color: this.colors.area, alpha: 0.9, pixelLine: true });
   }

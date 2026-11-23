@@ -61,7 +61,10 @@ export default function MapBenchmark() {
       const p = (now - start) / DURATION_MS;
       const targetZoom = 0.15 * Math.exp(Math.log(10) * (0.5 - 0.5 * Math.cos(p * Math.PI * 6)));
       s.zoomBy(targetZoom / zoomOf(s));
-      s.centerOn(WORLD / 2 + 2800 * Math.cos(p * Math.PI * 4), WORLD / 2 + 2800 * Math.sin(p * Math.PI * 6));
+      s.centerOn(
+        WORLD / 2 + 2800 * Math.cos(p * Math.PI * 4),
+        WORLD / 2 + 2800 * Math.sin(p * Math.PI * 6),
+      );
       if (p < 1) return requestAnimationFrame(step);
       setResult(summarize(frames.slice(1)));
       setRunning(false);
@@ -72,7 +75,12 @@ export default function MapBenchmark() {
   return (
     <div className="flex h-dvh flex-col bg-surface-deep text-text">
       <div className="flex items-center gap-4 p-3">
-        <button type="button" onClick={run} disabled={running} className="rounded-sm bg-gold-solid px-4 py-2 text-surface-deep">
+        <button
+          type="button"
+          onClick={run}
+          disabled={running}
+          className="rounded-sm bg-gold-solid px-4 py-2 text-surface-deep"
+        >
           {running ? t`Running…` : t`Run benchmark`}
         </button>
         {result && (

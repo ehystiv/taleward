@@ -16,7 +16,14 @@ describe('syncById', () => {
   it('creates a view for each new item', () => {
     const { registry, hooks } = setup();
 
-    syncById(registry, [{ id: 'a', n: 1 }, { id: 'b', n: 2 }], hooks);
+    syncById(
+      registry,
+      [
+        { id: 'a', n: 1 },
+        { id: 'b', n: 2 },
+      ],
+      hooks,
+    );
 
     expect([...registry.keys()]).toEqual(['a', 'b']);
     expect(hooks.create).toHaveBeenCalledTimes(2);
@@ -36,7 +43,14 @@ describe('syncById', () => {
 
   it('destroys the views of removed items', () => {
     const { registry, hooks } = setup();
-    syncById(registry, [{ id: 'a', n: 1 }, { id: 'b', n: 2 }], hooks);
+    syncById(
+      registry,
+      [
+        { id: 'a', n: 1 },
+        { id: 'b', n: 2 },
+      ],
+      hooks,
+    );
     const removed = registry.get('b');
 
     syncById(registry, [{ id: 'a', n: 1 }], hooks);

@@ -65,9 +65,9 @@ export function gridSegments(g: GridSpec, box: Box): number[] {
   const right = box.x + box.w;
   const bottom = box.y + box.h;
   if (g.shape === 'square') {
-    for (let x = g.ox + Math.floor((box.x - g.ox) / g.size) * g.size; x <= right; x += g.size)
+    for (let x = g.ox + Math.ceil((box.x - g.ox) / g.size) * g.size; x <= right; x += g.size)
       out.push(x, box.y, x, bottom);
-    for (let y = g.oy + Math.floor((box.y - g.oy) / g.size) * g.size; y <= bottom; y += g.size)
+    for (let y = g.oy + Math.ceil((box.y - g.oy) / g.size) * g.size; y <= bottom; y += g.size)
       out.push(box.x, y, right, y);
     return out;
   }
@@ -86,7 +86,12 @@ export function gridSegments(g: GridSpec, box: Box): number[] {
         return [c.x + radius * Math.cos(a), c.y + radius * Math.sin(a)];
       };
       // The E, SE and SW edges; the other three belong to the neighbors.
-      for (const [from, to] of [[5, 0], [0, 1], [1, 2]] as const) out.push(...corner(from), ...corner(to));
+      for (const [from, to] of [
+        [5, 0],
+        [0, 1],
+        [1, 2],
+      ] as const)
+        out.push(...corner(from), ...corner(to));
     }
   }
   return out;

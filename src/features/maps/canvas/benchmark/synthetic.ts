@@ -21,7 +21,15 @@ export function syntheticDetail(): MapDetail {
       imageAssetId: '',
       width: WORLD,
       height: WORLD,
-      grid: { shape: 'square', size: CELL, offsetX: 0, offsetY: 0, color: '#d0ab6c', opacity: 0.4, visible: true },
+      grid: {
+        shape: 'square',
+        size: CELL,
+        offsetX: 0,
+        offsetY: 0,
+        color: '#d0ab6c',
+        opacity: 0.4,
+        visible: true,
+      },
       viewport: null,
       folderId: null,
       sort: null,
@@ -53,7 +61,9 @@ export function syntheticDetail(): MapDetail {
       scale: 1,
       hidden: false,
     })),
-    areas: [{ id: 'a0', mapId: 'benchmark', rect: { x: 3000, y: 3000, w: 1200, h: 800 }, body: null }],
+    areas: [
+      { id: 'a0', mapId: 'benchmark', rect: { x: 3000, y: 3000, w: 1200, h: 800 }, body: null },
+    ],
     entities: [],
   };
 }

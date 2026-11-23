@@ -1,3 +1,4 @@
+import { mapBuilder } from '../../../test/mapBuilders';
 import type { Area, MapDetail, Pin, Token } from './types';
 
 export const tokenBuilder = (overrides: Partial<Token> = {}): Token => ({
@@ -39,20 +40,7 @@ export const areaBuilder = (overrides: Partial<Area> = {}): Area => ({
 });
 
 export const mapDetailBuilder = (overrides: Partial<MapDetail> = {}): MapDetail => ({
-  map: {
-    id: 'm1',
-    placeId: 'pl1',
-    name: 'Gullet',
-    kind: 'interactive',
-    isCombat: false,
-    imageAssetId: 'a1',
-    width: 2000,
-    height: 1000,
-    grid: { shape: 'square', size: 50, offsetX: null, offsetY: null, color: '#d0ab6c', opacity: null, visible: true },
-    viewport: null,
-    folderId: null,
-    sort: null,
-  },
+  map: mapBuilder({ id: 'm1', name: 'Gullet', width: 2000, height: 1000 }),
   tiles: { size: 512, cols: 4, rows: 2, dir: '/c/maps/m1' },
   tokens: [],
   pins: [],

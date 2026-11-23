@@ -11,7 +11,9 @@ describe('hexToNumber', () => {
 });
 
 describe('readColors', () => {
-  const style = (vars: Record<string, string>) => ({ getPropertyValue: (name: string) => vars[name] ?? '' });
+  const style = (vars: Record<string, string>) => ({
+    getPropertyValue: (name: string) => vars[name] ?? '',
+  });
 
   it('reads token colors from the CSS variables', () => {
     const colors = readColors(style({ '--danger': ' #112233', '--cat-npc': '#445566' }));
