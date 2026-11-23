@@ -103,6 +103,21 @@ describe('timeline view', () => {
   });
 });
 
+describe('long timeline', () => {
+  it('renders only the visible rows', async () => {
+    // jsdom has no layout: give the scroll area a 600px viewport and rows 36px tall.
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(36);
+    await renderTimeline({
+      events: Array.from({ length: 250 }, (_, i) =>
+        eventBuilder({ gameDate: at(1 + (i % 28), i) }),
+      ),
+    });
+
+    expect(screen.getAllByRole('listitem').length).toBeLessThan(60);
+  });
+});
+
 describe('event dialog', () => {
   it('creates an event at the current game time by default', async () => {
     await renderTimeline();
