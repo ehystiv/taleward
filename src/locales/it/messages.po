@@ -225,14 +225,9 @@ msgstr "Aggiungi unità"
 msgid "Add weekday"
 msgstr "Aggiungi giorno della settimana"
 
-#. placeholder {0}: entity.name
-#: src/features/maps/MapScreen.tsx:128
-#~ msgid "Added {0}"
-#~ msgstr "Aggiunto {0}"
-
 #: src/features/maps/AddUnitDialog.tsx:55
 msgid "Added {lastAdded}"
-msgstr ""
+msgstr "Aggiunto {lastAdded}"
 
 #: src/features/settings/CampaignSystemPanel.tsx:104
 msgid "Added, empty until filled"
