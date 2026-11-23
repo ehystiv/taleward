@@ -11,6 +11,7 @@ use commands::entities::{
     create_entity, duplicate_entity, entity_backlinks, get_entity, list_entities, move_entity,
     set_favorite, update_entity,
 };
+use commands::events::{create_event, delete_event, journal_timeline, list_events, update_event};
 use commands::factions::{
     add_faction_members, create_faction_member, faction_members, faction_relations,
     remove_faction_member, set_faction_member_role, set_faction_relation,
@@ -24,6 +25,7 @@ use commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
     preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
 };
+use commands::time::{advance_time, set_calendar, set_game_time, set_weather};
 use commands::trash::{empty_trash, list_trash, purge_entity, restore_entity, trash_entity};
 use tauri::Manager;
 use tauri_specta::{collect_commands, Builder};
@@ -78,7 +80,16 @@ fn specta_builder() -> Builder<tauri::Wry> {
         move_folder,
         delete_folder,
         import_images,
-        list_assets
+        list_assets,
+        set_game_time,
+        advance_time,
+        set_weather,
+        set_calendar,
+        list_events,
+        create_event,
+        update_event,
+        delete_event,
+        journal_timeline
     ])
 }
 

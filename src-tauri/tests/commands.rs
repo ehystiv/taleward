@@ -1,7 +1,7 @@
 //! The `#[tauri::command]` wrappers, called through a mock app with managed state.
 mod common;
 
-use common::input;
+use common::{event_input, input};
 use rstest::{fixture, rstest};
 use std::fs;
 use taleward_lib::commands::assets::{import_images, list_assets};
@@ -12,6 +12,9 @@ use taleward_lib::commands::entities::{
     create_entity, duplicate_entity, get_entity, list_entities, move_entity, set_favorite,
     update_entity,
 };
+use taleward_lib::commands::events::{
+    create_event, delete_event, journal_timeline, list_events, update_event,
+};
 use taleward_lib::commands::folders::{
     create_folder, delete_folder, list_folders, move_folder, rename_folder,
 };
@@ -19,11 +22,13 @@ use taleward_lib::commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
     preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
 };
+use taleward_lib::commands::time::{advance_time, set_calendar, set_game_time, set_weather};
 use taleward_lib::commands::trash::{
     empty_trash, list_trash, purge_entity, restore_entity, trash_entity,
 };
 use taleward_lib::domain::asset::AssetFilter;
-use taleward_lib::domain::campaign::Campaign;
+use taleward_lib::domain::calendar::{Calendar, GameTime};
+use taleward_lib::domain::campaign::{Campaign, Weather, WeatherKind};
 use taleward_lib::domain::entity::{Entity, EntityType};
 use taleward_lib::domain::folder::Folder;
 use taleward_lib::domain::system::{GameSystem, SystemOrigin};
@@ -264,6 +269,41 @@ fn trash_wrappers_trash_restore_purge_and_empty(mock: Mock) {
 // Assets
 
 #[rstest]
+fn time_wrappers_change_the_clock_and_weather(mock: Mock) {
+    mock.open();
+
+    let advanced = advance_time(mock.st(), 1440).unwrap();
+    let weather = Weather {
+        kind: WeatherKind::Fog,
+        note: None,
+    };
+    let foggy = set_weather(mock.st(), Some(weather.clone())).unwrap();
+    let moved = set_game_time(mock.st(), GameTime::start()).unwrap();
+    let mut calendar = Calendar::gregorian();
+    calendar.epoch_year = 5;
+    let recalendared = set_calendar(mock.st(), calendar).unwrap();
+
+    assert_eq!(advanced.game_time.day, 2);
+    assert_eq!(foggy.weather, Some(weather));
+    assert_eq!(moved.game_time, GameTime::start());
+    assert_eq!(recalendared.calendar.epoch_year, 5);
+}
+
+#[rstest]
+fn event_wrappers_create_update_list_delete_and_build_the_timeline(mock: Mock) {
+    mock.open();
+
+    let event = create_event(mock.st(), event_input("Feast")).unwrap();
+    let renamed = update_event(mock.st(), event.id.clone(), event_input("Banquet")).unwrap();
+    let timeline = journal_timeline(mock.st()).unwrap();
+    delete_event(mock.st(), event.id).unwrap();
+
+    assert_eq!(renamed.title, "Banquet");
+    assert_eq!(timeline.len(), 1);
+    assert!(list_events(mock.st()).unwrap().is_empty());
+}
+
+#[rstest]
 fn asset_wrappers_import_and_list(mock: Mock) {
     mock.open();
     let picture = mock.path("a.png");
@@ -302,6 +342,15 @@ fn asset_wrappers_import_and_list(mock: Mock) {
 #[case::list_trash(|m: &Mock| list_trash(m.st(), None).map(drop))]
 #[case::purge_entity(|m: &Mock| purge_entity(m.st(), "x".into()))]
 #[case::empty_trash(|m: &Mock| empty_trash(m.st()).map(drop))]
+#[case::set_game_time(|m: &Mock| set_game_time(m.st(), GameTime::start()).map(drop))]
+#[case::advance_time(|m: &Mock| advance_time(m.st(), 60).map(drop))]
+#[case::set_weather(|m: &Mock| set_weather(m.st(), None).map(drop))]
+#[case::set_calendar(|m: &Mock| set_calendar(m.st(), Calendar::gregorian()).map(drop))]
+#[case::list_events(|m: &Mock| list_events(m.st()).map(drop))]
+#[case::create_event(|m: &Mock| create_event(m.st(), event_input("A")).map(drop))]
+#[case::update_event(|m: &Mock| update_event(m.st(), "x".into(), event_input("A")).map(drop))]
+#[case::delete_event(|m: &Mock| delete_event(m.st(), "x".into()))]
+#[case::journal_timeline(|m: &Mock| journal_timeline(m.st()).map(drop))]
 #[case::import_images(|m: &Mock| import_images(m.st(), vec![]).map(drop))]
 #[case::list_assets(|m: &Mock| list_assets(m.st(), AssetFilter::All).map(drop))]
 fn wrappers_fail_when_no_campaign_is_open(

@@ -25,6 +25,7 @@ fn body(lines: &[&str]) -> Doc {
 #[case::place(EntityType::Place)]
 #[case::item(EntityType::Item)]
 #[case::spell(EntityType::Spell)]
+#[case::journal(EntityType::Journal)]
 #[case::note(EntityType::Note)]
 #[case::rule(EntityType::Rule)]
 fn creates_every_supported_type(world: World, #[case] entity_type: EntityType) {
@@ -36,16 +37,6 @@ fn creates_every_supported_type(world: World, #[case] entity_type: EntityType) {
     assert_eq!(
         list(&world.state, entity_type, None, false).unwrap().len(),
         1
-    );
-}
-
-#[rstest]
-fn the_journal_is_not_creatable_yet(world: World) {
-    let result = create(&world.state, input(EntityType::Journal, "Soon"));
-
-    assert_eq!(
-        result.unwrap_err(),
-        AppError::UnsupportedType("journal".into())
     );
 }
 

@@ -1,4 +1,4 @@
-use super::EntityType;
+use super::{EntityType, JournalData};
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -184,6 +184,7 @@ pub enum EntityData {
     Place(PlaceData),
     Item(ItemData),
     Spell(SpellData),
+    Journal(JournalData),
     Note(EmptyData),
     Rule(EmptyData),
 }
@@ -198,6 +199,7 @@ impl EntityData {
             Self::Place(_) => EntityType::Place,
             Self::Item(_) => EntityType::Item,
             Self::Spell(_) => EntityType::Spell,
+            Self::Journal(_) => EntityType::Journal,
             Self::Note(_) => EntityType::Note,
             Self::Rule(_) => EntityType::Rule,
         }
@@ -229,6 +231,7 @@ impl EntityData {
                     ));
                 }
             }
+            Self::Journal(journal) => journal.validate()?,
             _ => {}
         }
         Ok(())
@@ -268,6 +271,7 @@ mod tests {
     #[case::item(json!({"type":"item","rarity":"very_rare","value":12.5,"weight":1,
         "attack":"1d8","range":"5 ft","attack_bonus":2,"in_party_chest":false}))]
     #[case::spell(json!({"type":"spell","spell_kind":"weapon","concentration":true,"damage":"2d6"}))]
+    #[case::journal(json!({"type":"journal","date":{"kind":"real","date":"2026-01-31"}}))]
     #[case::note(json!({"type":"note"}))]
     #[case::rule(json!({"type":"rule"}))]
     #[case::quest_empty(json!({"type":"quest"}))]
@@ -301,6 +305,7 @@ mod tests {
     }
 
     #[rstest]
+    #[case::bad_journal_date(json!({"type":"journal","date":{"kind":"real","date":"2026-02-30"}}))]
     #[case::negative_value(json!({"type":"item","value":-1}))]
     #[case::negative_weight(json!({"type":"item","weight":-0.5}))]
     #[case::duplicate_box_ids(json!({"type":"npc","extra_boxes":[

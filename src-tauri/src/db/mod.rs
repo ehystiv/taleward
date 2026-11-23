@@ -1,6 +1,7 @@
 pub mod assets;
 pub mod campaign;
 pub mod entities;
+pub mod events;
 pub mod folders;
 pub mod links;
 pub mod search;

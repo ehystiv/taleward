@@ -85,7 +85,6 @@ describe('start page: new campaign', () => {
     [{ kind: 'FolderInUse' }, 'This folder still holds entries or subfolders.'],
     [{ kind: 'NotInTrash' }, 'Only entries in the Trash can be deleted for good.'],
     [{ kind: 'InvalidInput', detail: 'weight' }, 'Some values are not valid: weight'],
-    [{ kind: 'UnsupportedType', detail: 'quest' }, 'This kind of entry is not available yet.'],
     [{ kind: 'ReadOnlySystem' }, "Built-in systems can't be changed."],
   ])('shows %j as an alert in the New campaign panel', async (error, message) => {
     vi.mocked(commands.createCampaign).mockRejectedValue(error);

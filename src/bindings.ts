@@ -101,11 +101,29 @@ export const commands = {
 	importImages: (paths: string[], options?: InvokeOptions) => __TAURI_INVOKE<ImportedAsset_Serialize[]>("import_images", { paths }, options),
 	/**  Lists the Collection's images, newest first. */
 	listAssets: (filter: AssetFilter, options?: InvokeOptions) => __TAURI_INVOKE<Asset_Serialize[]>("list_assets", { filter }, options),
+	/**  Sets the current in-game date and time. */
+	setGameTime: (time: GameTime, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("set_game_time", { time }, options),
+	/**  Advances the in-game time by a number of minutes. */
+	advanceTime: (minutes: number, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("advance_time", { minutes }, options),
+	/**  Sets or clears the weather. */
+	setWeather: (weather: Weather_Deserialize | null, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("set_weather", { weather }, options),
+	/**  Replaces the calendar of the campaign. */
+	setCalendar: (calendar: Calendar, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("set_calendar", { calendar }, options),
+	/**  Lists every event. */
+	listEvents: (options?: InvokeOptions) => __TAURI_INVOKE<Event_Serialize[]>("list_events", undefined, options),
+	/**  Creates an event. */
+	createEvent: (input: EventInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Event_Serialize>("create_event", { input }, options),
+	/**  Updates an event. */
+	updateEvent: (id: string, input: EventInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Event_Serialize>("update_event", { id, input }, options),
+	/**  Deletes an event. */
+	deleteEvent: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_event", { id }, options),
+	/**  Returns the Journal timeline. */
+	journalTimeline: (options?: InvokeOptions) => __TAURI_INVOKE<TimelineItem_Serialize[]>("journal_timeline", undefined, options),
 };
 
 /* Types */
 /**  Error returned by every command; the frontend maps `kind` to a translated message. */
-export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "ReadOnlySystem" } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "UnsupportedType"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
+export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "ReadOnlySystem" } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
 
 /**  An imported image of the campaign's Collection, with the absolute paths of its files. */
 export type Asset = Asset_Serialize | Asset_Deserialize;
@@ -198,7 +216,11 @@ export type BrokenSystem = {
 	reason: string,
 };
 
-/**  In-game calendar, stored as JSON in `campaign.calendar`. */
+/**
+ *  In-game calendar, stored as JSON in `campaign.calendar`.
+ *  Months have the same length every year and weekdays cycle continuously from the first day
+ *  of the epoch year.
+ */
 export type Calendar = {
 	months: Month[],
 	weekdays: string[],
@@ -215,7 +237,9 @@ export type Campaign_Deserialize = {
 	locale: string,
 	calendar: Calendar,
 	gameTime: GameTime,
-	weather?: string | null,
+	/**  Index into `calendar.weekdays` of the current game day. */
+	weekday: number,
+	weather?: Weather_Deserialize | null,
 	statTemplateId?: string | null,
 	createdAt: string,
 	updatedAt: string,
@@ -228,7 +252,9 @@ export type Campaign_Serialize = {
 	locale: string,
 	calendar: Calendar,
 	gameTime: GameTime,
-	weather: string | null,
+	/**  Index into `calendar.weekdays` of the current game day. */
+	weekday: number,
+	weather: Weather_Serialize | null,
 	statTemplateId: string | null,
 	createdAt: string,
 	updatedAt: string,
@@ -305,7 +331,9 @@ export type EntityData_Deserialize = {
 	type: "item",
 } & ItemData_Deserialize | {
 	type: "spell",
-} & SpellData_Deserialize | { type: "note" } | { type: "rule" };
+} & SpellData_Deserialize | {
+	type: "journal",
+} & JournalData | { type: "note" } | { type: "rule" };
 
 /**  Typed `data` of an entity, tagged by its entity type (the tag is not stored in the database). */
 export type EntityData_Serialize = {
@@ -320,7 +348,9 @@ export type EntityData_Serialize = {
 	type: "item",
 } & ItemData_Serialize | {
 	type: "spell",
-} & SpellData_Serialize | { type: "note" } | { type: "rule" };
+} & SpellData_Serialize | {
+	type: "journal",
+} & JournalData | { type: "note" } | { type: "rule" };
 
 /**  Editable fields of an entity, for create and update. */
 export type EntityInput = EntityInput_Serialize | EntityInput_Deserialize;
@@ -434,6 +464,51 @@ export type Entity_Serialize = {
 	updatedAt: string,
 };
 
+/**  An in-game event; it lives only on the Journal timeline. */
+export type Event = Event_Serialize | Event_Deserialize;
+
+/**  Editable fields of an event, for create and update. */
+export type EventInput = EventInput_Serialize | EventInput_Deserialize;
+
+/**  Editable fields of an event, for create and update. */
+export type EventInput_Deserialize = {
+	gameDate: GameTime,
+	title: string,
+	body?: string | null,
+	kind: EventKind,
+};
+
+/**  Editable fields of an event, for create and update. */
+export type EventInput_Serialize = {
+	gameDate: GameTime,
+	title: string,
+	body: string | null,
+	kind: EventKind,
+};
+
+/**  What an event on the Journal timeline is about. */
+export type EventKind = "history" | "deadline" | "session" | "other";
+
+/**  An in-game event; it lives only on the Journal timeline. */
+export type Event_Deserialize = {
+	id: string,
+	gameDate: GameTime,
+	title: string,
+	/**  Plain text. */
+	body?: string | null,
+	kind: EventKind,
+};
+
+/**  An in-game event; it lives only on the Journal timeline. */
+export type Event_Serialize = {
+	id: string,
+	gameDate: GameTime,
+	title: string,
+	/**  Plain text. */
+	body: string | null,
+	kind: EventKind,
+};
+
 /**  A titled free-text box on an NPC sheet. */
 export type ExtraBox = {
 	id: string,
@@ -519,7 +594,10 @@ export type GameSystem_Serialize = {
 	fields: StatField_Serialize[],
 };
 
-/**  Current in-game date and time, stored as JSON in `campaign.game_time`. */
+/**
+ *  An in-game date and time, stored as JSON in `campaign.game_time`, `events.game_date`
+ *  and in game-dated journal entries.
+ */
 export type GameTime = {
 	year: number,
 	month: number,
@@ -573,6 +651,16 @@ export type ItemData_Serialize = {
 	attack_bonus: number | null,
 	in_party_chest: boolean,
 };
+
+/**  Journal `data`. */
+export type JournalData = {
+	date: JournalDate,
+};
+
+/**  When a journal entry happened: in the game world or in real life (ISO `YYYY-MM-DD`). */
+export type JournalDate = {
+	kind: "game",
+} & GameTime | { kind: "real"; date: string };
 
 /**  Kind of an NPC's linked list. */
 export type LinkKind = "has_spell" | "has_item";
@@ -816,4 +904,31 @@ export type SystemSummary = {
 	author: string,
 	license: string,
 	origin: SystemOrigin,
+};
+
+/**  One row of the Journal timeline: an in-game journal entry or an event. */
+export type TimelineItem = TimelineItem_Serialize | TimelineItem_Deserialize;
+
+/**  One row of the Journal timeline: an in-game journal entry or an event. */
+export type TimelineItem_Deserialize = { kind: "entry"; date: GameTime; entry: EntitySummary_Deserialize } | { kind: "event"; date: GameTime; event: Event_Deserialize };
+
+/**  One row of the Journal timeline: an in-game journal entry or an event. */
+export type TimelineItem_Serialize = { kind: "entry"; date: GameTime; entry: EntitySummary_Serialize } | { kind: "event"; date: GameTime; event: Event_Serialize };
+
+/**  Current weather: a preset and an optional note; stored as JSON in `campaign.weather`. */
+export type Weather = Weather_Serialize | Weather_Deserialize;
+
+/**  Preset weather of the campaign. */
+export type WeatherKind = "none" | "clear" | "cloudy" | "rain" | "storm" | "fog" | "snow" | "wind";
+
+/**  Current weather: a preset and an optional note; stored as JSON in `campaign.weather`. */
+export type Weather_Deserialize = {
+	kind: WeatherKind,
+	note?: string | null,
+};
+
+/**  Current weather: a preset and an optional note; stored as JSON in `campaign.weather`. */
+export type Weather_Serialize = {
+	kind: WeatherKind,
+	note: string | null,
 };

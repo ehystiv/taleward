@@ -4,7 +4,9 @@ use common::*;
 use rstest::rstest;
 use taleward_lib::commands::campaign::{close, open};
 use taleward_lib::commands::entities::{create, duplicate, favorite, move_to, update};
-use taleward_lib::commands::{folders, trash};
+use taleward_lib::commands::{events, folders, time, trash};
+use taleward_lib::domain::calendar::{Calendar, GameTime};
+use taleward_lib::domain::campaign::{Weather, WeatherKind};
 use taleward_lib::domain::entity::{EntityData, EntityType, LinkKind, NpcData};
 use taleward_lib::error::AppError;
 use taleward_lib::undo::{redo, undo};
@@ -20,6 +22,7 @@ struct Ids {
     other_folder: String,
     deleted_folder: String,
     tight_a: String,
+    event: String,
 }
 
 /// A campaign with linked NPCs, folders, a trashed entity and a tightly packed folder.
@@ -40,6 +43,13 @@ fn seeded(w: &World) -> Ids {
     trash::trash(&w.state, &trashed.id).unwrap();
     let tight_a = make_in(w, EntityType::Npc, "P", &other_folder.id);
     let tight_b = make_in(w, EntityType::Npc, "Q", &other_folder.id);
+    let event = events::create(&w.state, event_input("Feast")).unwrap();
+    let year_end = GameTime {
+        month: 12,
+        day: 31,
+        ..GameTime::start()
+    };
+    time::set_time(&w.state, year_end).unwrap();
     taleward_lib::commands::campaign::with_open(&w.state, |open| {
         open.conn.execute(
             "UPDATE entities SET sort = 1000 WHERE id = ?1",
@@ -62,6 +72,7 @@ fn seeded(w: &World) -> Ids {
         other_folder: other_folder.id,
         deleted_folder: deleted_folder.id,
         tight_a: tight_a.id,
+        event: event.id,
     }
 }
 
@@ -137,6 +148,36 @@ fn act_folder_delete(w: &World, ids: &Ids) {
     folders::delete(&w.state, &ids.deleted_folder).unwrap();
 }
 
+fn act_advance(w: &World, _: &Ids) {
+    time::advance(&w.state, 1440).unwrap();
+}
+
+fn act_weather(w: &World, _: &Ids) {
+    let weather = Weather {
+        kind: WeatherKind::Storm,
+        note: Some("Thunder".into()),
+    };
+    time::set_weather_to(&w.state, Some(weather)).unwrap();
+}
+
+fn act_calendar_with_clamp(w: &World, _: &Ids) {
+    let mut calendar = Calendar::gregorian();
+    calendar.months.truncate(1);
+    time::set_calendar_to(&w.state, calendar).unwrap();
+}
+
+fn act_event_create(w: &World, _: &Ids) {
+    events::create(&w.state, event_input("Siege")).unwrap();
+}
+
+fn act_event_update(w: &World, ids: &Ids) {
+    events::update(&w.state, &ids.event, event_input("Renamed")).unwrap();
+}
+
+fn act_event_delete(w: &World, ids: &Ids) {
+    events::delete(&w.state, &ids.event).unwrap();
+}
+
 #[rstest]
 #[case::create(act_create as Action)]
 #[case::update(act_update as Action)]
@@ -150,6 +191,12 @@ fn act_folder_delete(w: &World, ids: &Ids) {
 #[case::folder_rename(act_folder_rename as Action)]
 #[case::folder_move(act_folder_move as Action)]
 #[case::folder_delete(act_folder_delete as Action)]
+#[case::advance_time(act_advance as Action)]
+#[case::weather(act_weather as Action)]
+#[case::calendar_with_clamp(act_calendar_with_clamp as Action)]
+#[case::event_create(act_event_create as Action)]
+#[case::event_update(act_event_update as Action)]
+#[case::event_delete(act_event_delete as Action)]
 fn undo_restores_the_exact_state_and_redo_reapplies_it(world: World, #[case] action: Action) {
     let ids = seeded(&world);
     let initial = snapshot(&world.state);

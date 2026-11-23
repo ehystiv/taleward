@@ -4,10 +4,12 @@
 use rstest::fixture;
 use taleward_lib::commands::campaign::{create, with_open, AppState};
 use taleward_lib::commands::{entities, folders};
+use taleward_lib::domain::calendar::GameTime;
 use taleward_lib::domain::entity::{
     EmptyData, Entity, EntityData, EntityInput, EntityLink, EntitySummary, EntityType, FactionData,
-    ItemData, LinkKind, NpcData, PlaceData, QuestData, SpellData,
+    ItemData, JournalData, JournalDate, LinkKind, NpcData, PlaceData, QuestData, SpellData,
 };
+use taleward_lib::domain::event::{EventInput, EventKind};
 use taleward_lib::domain::folder::Folder;
 use tempfile::TempDir;
 
@@ -46,6 +48,9 @@ pub fn input(entity_type: EntityType, name: &str) -> EntityInput {
         EntityType::Place => EntityData::Place(PlaceData::default()),
         EntityType::Item => EntityData::Item(ItemData::default()),
         EntityType::Spell => EntityData::Spell(SpellData::default()),
+        EntityType::Journal => EntityData::Journal(JournalData {
+            date: JournalDate::Game(GameTime::start()),
+        }),
         EntityType::Note => EntityData::Note(EmptyData::default()),
         EntityType::Rule => EntityData::Rule(EmptyData::default()),
         _ => EntityData::Npc(NpcData::default()),
@@ -59,6 +64,15 @@ pub fn input(entity_type: EntityType, name: &str) -> EntityInput {
         body: None,
         data,
         links: vec![],
+    }
+}
+
+pub fn event_input(title: &str) -> EventInput {
+    EventInput {
+        game_date: GameTime::start(),
+        title: title.into(),
+        body: None,
+        kind: EventKind::Other,
     }
 }
 
@@ -104,6 +118,8 @@ pub fn snapshot(state: &AppState) -> String {
         Ok([
             dump("SELECT coalesce(json_group_array(json_array(id, type, name, image_asset_id, body, body_text, data, folder_id, favorite, sort, deleted_at, created_at, updated_at)), '') FROM (SELECT * FROM entities ORDER BY id)"),
             dump("SELECT coalesce(json_group_array(json_array(id, scope, name, parent_id, sort)), '') FROM (SELECT * FROM folders ORDER BY id)"),
+            dump("SELECT coalesce(json_group_array(json_array(id, game_date, title, body, kind)), '') FROM (SELECT * FROM events ORDER BY id)"),
+            dump("SELECT json_array(calendar, game_time, weather, updated_at) FROM campaign"),
             dump("SELECT coalesce(json_group_array(json_array(from_id, to_id, kind, role, sort)), '') FROM (SELECT * FROM links ORDER BY from_id, to_id, kind)"),
         ]
         .join("\n"))

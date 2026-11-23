@@ -2,7 +2,10 @@ use crate::commands::campaign::{with_open, AppState};
 use crate::db::entities::{self, EntityRow};
 use crate::db::links::{self, LinkRow};
 use crate::db::{self, assets, folders};
-use crate::domain::entity::{Backlink, Doc, Entity, EntityInput, EntitySummary, EntityType};
+use crate::domain::entity::{
+    Backlink, Doc, Entity, EntityData, EntityInput, EntitySummary, EntityType, JournalData,
+    JournalDate,
+};
 use crate::domain::ordering;
 use crate::error::AppError;
 use crate::undo::Recorder;
@@ -71,13 +74,16 @@ fn check_links(conn: &Connection, input: &EntityInput) -> Result<(), AppError> {
 /// Validates an input and returns its trimmed name.
 fn validate(conn: &Connection, input: &EntityInput) -> Result<String, AppError> {
     let entity_type = input.entity_type;
-    if !entity_type.is_supported() {
-        return Err(AppError::UnsupportedType(entity_type.as_str().into()));
-    }
     if input.data.entity_type() != entity_type {
         return Err(invalid("data does not match the entity type"));
     }
     input.data.validate()?;
+    if let EntityData::Journal(JournalData {
+        date: JournalDate::Game(time),
+    }) = &input.data
+    {
+        db::campaign::calendar(conn)?.validate_time(time)?;
+    }
     let name = input.name.trim();
     if name.is_empty() {
         return Err(invalid("the name is empty"));

@@ -1,4 +1,5 @@
-use crate::domain::campaign::{Calendar, Campaign, GameTime};
+use crate::domain::calendar::{Calendar, GameTime};
+use crate::domain::campaign::Campaign;
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension};
 
@@ -46,7 +47,7 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
                     r.get(2)?,
                     r.get::<_, String>(3)?,
                     r.get::<_, String>(4)?,
-                    r.get(5)?,
+                    r.get::<_, Option<String>>(5)?,
                     r.get(6)?,
                     r.get(7)?,
                     r.get(8)?,
@@ -66,13 +67,16 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
             created_at,
             updated_at,
         )| {
+            let calendar: Calendar = serde_json::from_str(&calendar)?;
+            let game_time: GameTime = serde_json::from_str(&game_time)?;
             Ok(Campaign {
                 id,
                 name,
                 locale,
-                calendar: serde_json::from_str(&calendar)?,
-                game_time: serde_json::from_str(&game_time)?,
-                weather,
+                weekday: calendar.weekday(&game_time),
+                calendar,
+                game_time,
+                weather: weather.map(|w| serde_json::from_str(&w)).transpose()?,
                 stat_template_id,
                 created_at,
                 updated_at,
@@ -80,6 +84,26 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
         },
     )
     .transpose()
+}
+
+/// The campaign calendar.
+pub fn calendar(conn: &Connection) -> Result<Calendar, AppError> {
+    Ok(get(conn)?.ok_or(AppError::NotACampaign)?.calendar)
+}
+
+/// Writes the calendar, game time, weather and `updated_at` of a campaign; also used by undo.
+pub fn save(conn: &Connection, c: &Campaign) -> Result<(), AppError> {
+    let weather = c.weather.as_ref().map(serde_json::to_string).transpose()?;
+    conn.execute(
+        "UPDATE campaign SET calendar = ?1, game_time = ?2, weather = ?3, updated_at = ?4",
+        params![
+            serde_json::to_string(&c.calendar)?,
+            serde_json::to_string(&c.game_time)?,
+            weather,
+            c.updated_at
+        ],
+    )?;
+    Ok(())
 }
 
 #[cfg(test)]

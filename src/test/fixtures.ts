@@ -13,6 +13,7 @@ export const campaignFixture: Campaign_Serialize = {
     epochYear: 1,
   },
   gameTime: { year: 1, month: 1, day: 1, hour: 8, minute: 0 },
+  weekday: 0,
   weather: null,
   statTemplateId: 't1',
   createdAt: 'now',

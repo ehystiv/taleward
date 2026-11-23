@@ -3,8 +3,10 @@
 
 use crate::commands::campaign::{with_open, AppState};
 use crate::db::entities::{self, EntityRow};
-use crate::db::folders;
 use crate::db::links::{self, LinkRow};
+use crate::db::{campaign, events, folders};
+use crate::domain::campaign::Campaign;
+use crate::domain::event::Event;
 use crate::domain::folder::Folder;
 use crate::error::AppError;
 use rusqlite::{Connection, Transaction};
@@ -17,6 +19,9 @@ const CAP: usize = 100;
 pub enum RowImage {
     Entity(String, Option<EntityRow>),
     Folder(String, Option<Folder>),
+    Event(String, Option<Event>),
+    /// The calendar, game time and weather of the campaign row.
+    Campaign(Campaign),
     /// The has_spell / has_item links owned by an entity.
     Links(String, Vec<LinkRow>),
     /// The member_of / follows / sub_quest_of / faction_relation links leaving an entity.
@@ -28,6 +33,10 @@ impl RowImage {
         Ok(match self {
             Self::Entity(id, _) => Self::Entity(id.clone(), entities::row(conn, id)?),
             Self::Folder(id, _) => Self::Folder(id.clone(), folders::get(conn, id)?),
+            Self::Event(id, _) => Self::Event(id.clone(), events::get(conn, id)?),
+            Self::Campaign(_) => {
+                Self::Campaign(campaign::get(conn)?.ok_or(AppError::NotACampaign)?)
+            }
             Self::Links(id, _) => Self::Links(id.clone(), links::of(conn, id)?),
             Self::Structure(id, _) => Self::Structure(id.clone(), links::structure_of(conn, id)?),
         })
@@ -37,8 +46,10 @@ impl RowImage {
         match (self, other) {
             (Self::Entity(a, _), Self::Entity(b, _))
             | (Self::Folder(a, _), Self::Folder(b, _))
+            | (Self::Event(a, _), Self::Event(b, _))
             | (Self::Links(a, _), Self::Links(b, _))
             | (Self::Structure(a, _), Self::Structure(b, _)) => a == b,
+            (Self::Campaign(_), Self::Campaign(_)) => true,
             _ => false,
         }
     }
@@ -73,6 +84,19 @@ impl Recorder {
     /// Call before writing the folder row.
     pub fn track_folder(&mut self, conn: &Connection, id: &str) -> Result<(), AppError> {
         self.track(RowImage::Folder(id.into(), folders::get(conn, id)?));
+        Ok(())
+    }
+
+    /// Call before writing the event row (including when it is about to be created).
+    pub fn track_event(&mut self, conn: &Connection, id: &str) -> Result<(), AppError> {
+        self.track(RowImage::Event(id.into(), events::get(conn, id)?));
+        Ok(())
+    }
+
+    /// Call before changing the calendar, game time or weather.
+    pub fn track_campaign(&mut self, conn: &Connection) -> Result<(), AppError> {
+        let current = campaign::get(conn)?.ok_or(AppError::NotACampaign)?;
+        self.track(RowImage::Campaign(current));
         Ok(())
     }
 
@@ -114,12 +138,16 @@ fn apply(conn: &mut Connection, images: &[RowImage]) -> Result<(), AppError> {
         match image {
             RowImage::Entity(id, None) => entities::delete(&tx, id)?,
             RowImage::Folder(id, None) => folders::delete(&tx, id)?,
+            RowImage::Event(id, None) => events::delete(&tx, id)?,
             _ => {}
         }
     }
     for image in images {
-        if let RowImage::Folder(_, Some(folder)) = image {
-            folders::upsert(&tx, folder)?;
+        match image {
+            RowImage::Folder(_, Some(folder)) => folders::upsert(&tx, folder)?,
+            RowImage::Event(_, Some(event)) => events::upsert(&tx, event)?,
+            RowImage::Campaign(c) => campaign::save(&tx, c)?,
+            _ => {}
         }
     }
     for image in images {

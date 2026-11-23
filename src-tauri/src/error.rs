@@ -27,8 +27,6 @@ pub enum AppError {
     NotInTrash,
     #[error("invalid input: {0}")]
     InvalidInput(String),
-    #[error("unsupported entity type: {0}")]
-    UnsupportedType(String),
     #[error("I/O error: {0}")]
     Io(String),
     #[error("database error: {0}")]

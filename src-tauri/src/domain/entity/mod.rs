@@ -1,10 +1,12 @@
 mod data;
 mod doc;
+mod journal;
 mod reference;
 mod story;
 
 pub use data::*;
 pub use doc::*;
+pub use journal::*;
 pub use reference::*;
 pub use story::*;
 
@@ -57,11 +59,6 @@ impl EntityType {
     /// Parses a stored type name.
     pub fn parse(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|t| t.as_str() == name)
-    }
-
-    /// Whether entities of this type can be created yet (the journal comes later).
-    pub fn is_supported(self) -> bool {
-        self != Self::Journal
     }
 }
 

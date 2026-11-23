@@ -138,7 +138,7 @@ msgstr "Aggiungi"
 msgid "Add box"
 msgstr "Aggiungi riquadro"
 
-#: src/features/factions/MembersPanel.tsx:85
+#: src/features/factions/MembersPanel.tsx:91
 msgid "Add existing NPCs"
 msgstr "Aggiungi PNG esistenti"
 
@@ -961,12 +961,12 @@ msgstr "Modalità mappa"
 msgid "Matches open the folders that hold them."
 msgstr "I risultati aprono le cartelle che li contengono."
 
-#: src/features/factions/MembersPanel.tsx:75
+#: src/features/factions/MembersPanel.tsx:81
 msgid "Members"
 msgstr "Membri"
 
 #. placeholder {0}: members.length
-#: src/features/factions/MembersPanel.tsx:76
+#: src/features/factions/MembersPanel.tsx:82
 msgid "Members · {0}"
 msgstr "Membri · {0}"
 
@@ -1043,7 +1043,7 @@ msgstr "Nuova campagna"
 msgid "New folder"
 msgstr "Nuova cartella"
 
-#: src/features/factions/MembersPanel.tsx:89
+#: src/features/factions/MembersPanel.tsx:95
 msgid "New NPC in faction"
 msgstr "Nuovo PNG nella fazione"
 
@@ -1193,7 +1193,7 @@ msgid "Nothing yet."
 msgstr "Ancora nulla."
 
 #: src/editor/typeLabels.ts:8
-#: src/features/factions/MembersPanel.tsx:102
+#: src/features/factions/MembersPanel.tsx:108
 #: src/features/npcs/NpcsPage.tsx:63
 msgid "NPC"
 msgstr "PNG"
@@ -1363,7 +1363,7 @@ msgid "Remove"
 msgstr "Rimuovi"
 
 #. placeholder {0}: npc.name
-#: src/features/factions/MembersPanel.tsx:40
+#: src/features/factions/MembersPanel.tsx:46
 msgid "Remove {0}"
 msgstr "Rimuovi {0}"
 
@@ -1447,14 +1447,14 @@ msgstr "Risultati"
 msgid "Reward"
 msgstr "Ricompensa"
 
-#: src/features/factions/MembersPanel.tsx:56
+#: src/features/factions/MembersPanel.tsx:62
 #: src/features/settings/FieldsTable.tsx:88
 #: src/features/settings/FieldsTable.tsx:187
 msgid "Role"
 msgstr "Ruolo"
 
 #. placeholder {0}: npc.name
-#: src/features/factions/MembersPanel.tsx:55
+#: src/features/factions/MembersPanel.tsx:61
 msgid "Role of {0}"
 msgstr "Ruolo di {0}"
 
@@ -1559,7 +1559,7 @@ msgstr "Alcuni valori non sono validi: {0}"
 #. placeholder {0}: String(error)
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:12
-#: src/features/campaign/errors.ts:39
+#: src/features/campaign/errors.ts:37
 msgid "Something went wrong: {0}"
 msgstr "Qualcosa è andato storto: {0}"
 
@@ -1680,8 +1680,8 @@ msgid "This game system is not available."
 msgstr "Questo sistema di gioco non è disponibile."
 
 #: src/features/campaign/errors.ts:35
-msgid "This kind of entry is not available yet."
-msgstr "Questo tipo di voce non è ancora disponibile."
+#~ msgid "This kind of entry is not available yet."
+#~ msgstr "Questo tipo di voce non è ancora disponibile."
 
 #: src/features/campaign/errors.ts:15
 msgid "This name cannot be used as a folder name. Avoid slashes, colons, question marks and a trailing dot."
