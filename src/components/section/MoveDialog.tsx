@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Check, FolderInput, FolderPlus } from 'lucide-react';
 import { useState } from 'react';
-import type { EntitySummary, Folder } from '../../features/entities/types';
+import type { Folder } from '../../features/entities/types';
 import { useCreateFolder } from '../../features/entities/folders';
 import { flattenFolders } from '../../features/entities/folderTree';
 import { Modal } from '../Modal';
@@ -11,7 +11,8 @@ import { FolderNameDialog } from './FolderNameDialog';
 interface MoveDialogProps {
   scope: string;
   rootLabel: string;
-  entity: EntitySummary;
+  /** Anything with a name and a folder: an entity or a map. */
+  entity: { name: string; folderId: string | null };
   folders: Folder[];
   onMove: (folderId: string | null) => void;
   onClose: () => void;

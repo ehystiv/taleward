@@ -16,6 +16,8 @@ import { CalendarPage } from '../features/settings/CalendarPage';
 import { SettingsLayout } from '../features/settings/SettingsLayout';
 import { SystemEditorPage } from '../features/settings/SystemEditor';
 import { SystemsPage } from '../features/settings/SystemsPage';
+import { MapScreen } from '../features/maps/MapScreen';
+import { MapsHome } from '../features/maps/MapsHome';
 import { PlacesPage } from '../features/places/PlacesPage';
 import { RulesPage } from '../features/rules/RulesPage';
 import { NpcsPage } from '../features/npcs/NpcsPage';
@@ -177,6 +179,18 @@ const placeholder = <P extends string>(path: P) =>
     component: () => <EmptySection section={sectionAt(path)} />,
   });
 
+const mapRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'map',
+  component: MapsHome,
+});
+
+const mapScreenRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'map/$mapId',
+  component: () => <MapScreen mapId={mapScreenRoute.useParams().mapId} />,
+});
+
 const routeTree = rootRoute.addChildren([
   startRoute,
   campaignRoute.addChildren([
@@ -192,7 +206,8 @@ const routeTree = rootRoute.addChildren([
     trashRoute,
     settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute, calendarRoute]),
     journalRoute,
-    placeholder('map'),
+    mapRoute,
+    mapScreenRoute,
     placeholder('idea'),
   ]),
 ]);
