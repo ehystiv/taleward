@@ -233,7 +233,7 @@ describe('pins', () => {
     await waitFor(() =>
       expect(commands.addPin).toHaveBeenCalledWith(
         'm1',
-        expect.objectContaining({ kind: 'pin', x: 30, y: 40, color: 'blue', icon: null }),
+        expect.objectContaining({ kind: 'pin', x: 30, y: 40, color: 'blue', icon: null, scale: 1 }),
       ),
     );
     expect(within(dialog).getByLabelText('Label')).toBeInTheDocument();
@@ -263,7 +263,7 @@ describe('pins', () => {
         kind: 'pin',
         x: 10,
         y: 20,
-        scale: null,
+        scale: 1,
         color: 'rose',
         icon: 'castle',
         hidden: true,

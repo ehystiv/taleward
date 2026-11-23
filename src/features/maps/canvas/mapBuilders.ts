@@ -26,7 +26,7 @@ export const pinBuilder = (overrides: Partial<Pin> = {}): Pin => ({
   targetEntityId: null,
   targetMapId: null,
   icon: null,
-  scale: null,
+  scale: 1,
   hidden: false,
   ...overrides,
 });

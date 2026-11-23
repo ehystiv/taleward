@@ -116,7 +116,7 @@ function MapView({ detail }: { detail: MapDetail }) {
         y: point.y,
         color: 'blue', // the first swatch
         icon: isLink ? 'door' : null,
-        scale: isLink ? 1 : null,
+        scale: 1,
         hidden: false,
       },
       {
