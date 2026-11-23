@@ -35,7 +35,11 @@ async function mountAndEmit(change: MapChange) {
 
 describe('useMapChanges', () => {
   it.each([
-    { name: 'Reloaded', change: { kind: 'Reloaded' } as MapChange, keys: [['maps'], ['map']] },
+    {
+      name: 'Reloaded',
+      change: { kind: 'Reloaded' } as MapChange,
+      keys: [['maps'], ['map'], ['encounter']],
+    },
     {
       name: 'MapUpdated',
       change: { kind: 'MapUpdated', data: mapBuilder({ id: 'm1' }) } as MapChange,
@@ -49,6 +53,11 @@ describe('useMapChanges', () => {
     {
       name: 'a token change',
       change: { kind: 'TokenRemoved', data: { mapId: 'm1', id: 't1' } } as MapChange,
+      keys: [['encounter', 'm1']],
+    },
+    {
+      name: 'a pin change',
+      change: { kind: 'PinRemoved', data: { mapId: 'm1', id: 'p1' } } as MapChange,
       keys: [],
     },
   ])('invalidates $keys on $name', async ({ change, keys }) => {

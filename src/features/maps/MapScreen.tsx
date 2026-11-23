@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronRight, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { iconButton } from '../../components/styles';
 import { toast } from '../../components/toast-store';
 import {
@@ -17,7 +17,12 @@ import {
 } from './api';
 import { AddUnitDialog } from './AddUnitDialog';
 import { AreaPopover } from './AreaPopover';
-import { useAddToInitiative, useRemoveFromInitiative, useSetTokenConditions } from './combat/api';
+import {
+  useAddToInitiative,
+  useEncounter,
+  useRemoveFromInitiative,
+  useSetTokenConditions,
+} from './combat/api';
 import { BattleNotes } from './combat/BattleNotes';
 import { ConditionsPicker } from './combat/ConditionsPicker';
 import { InitiativePanel } from './combat/InitiativePanel';
@@ -31,6 +36,8 @@ import { useMapUiStore } from './mapUiStore';
 import { ObjectMenu } from './ObjectMenu';
 import { PinPopover } from './PinPopover';
 import { TokenPopover } from './TokenPopover';
+import { useCampaignSystem } from '../npcs/api';
+import { boxToken } from '../npcs/boxColors';
 import { useFolders } from '../entities/folders';
 import { useGridEditor } from './useGridEditor';
 
@@ -73,6 +80,12 @@ function MapView({ detail }: { detail: MapDetail }) {
   const removeFromInitiative = useRemoveFromInitiative();
   const setConditions = useSetTokenConditions();
   const grid = useGridEditor(detail, setTool);
+  const activeTokenId = useEncounter(mapId).data?.activeTokenId ?? null;
+  const systemConditions = useCampaignSystem().data?.conditions;
+  const conditionColors = useMemo(
+    () => new Map((systemConditions ?? []).map((c) => [c.key, boxToken(c.color)])),
+    [systemConditions],
+  );
 
   // Esc closes popovers on its own (Radix); it also drops back to the Select tool.
   useEffect(() => {
@@ -207,6 +220,15 @@ function MapView({ detail }: { detail: MapDetail }) {
             <MapCanvas
               ref={canvas}
               detail={shown}
+              activeTokenId={isCombat ? activeTokenId : null}
+              conditionColors={conditionColors}
+              onDragOut={(target, { x, y }) => {
+                const overPanel = document
+                  .elementFromPoint(x, y)
+                  ?.closest('[data-initiative-drop]');
+                if (isCombat && target.kind === 'token' && overPanel)
+                  addToInitiative.mutate([target.id]);
+              }}
               tool={tool}
               onSelect={(target) => setEditing(target)}
               onContextMenu={(target, at) => setMenu({ target, at })}

@@ -679,6 +679,31 @@ describe('combat maps', () => {
     await waitFor(() => expect(commands.removeFromInitiative).toHaveBeenCalledWith('t1'));
   });
 
+  it.each([
+    ['the panel', true, ['t1']],
+    ['the map', false, undefined],
+  ])('dragging a token onto %s', async (_name, overPanel, added) => {
+    await renderMap({ detail: combatDetail() });
+    const panel = screen.getByRole('complementary', { name: 'Initiative' });
+    vi.spyOn(document, 'elementFromPoint').mockReturnValue(overPanel ? panel : document.body);
+
+    act(() => props().onDragOut?.(target, { x: 5, y: 5 }));
+
+    if (added)
+      await waitFor(() => expect(commands.addToInitiative).toHaveBeenCalledWith('m1', added));
+    else expect(commands.addToInitiative).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it('passes the active token to the canvas', async () => {
+    await renderMap({
+      detail: combatDetail(true),
+      encounters: { m1: { round: 1, activeTokenId: 't1', combatants: [] } },
+    });
+
+    await waitFor(() => expect(props().activeTokenId).toBe('t1'));
+  });
+
   it('opens the conditions of a token from its menu', async () => {
     await renderMap({ detail: combatDetail() });
 
