@@ -6,10 +6,13 @@ import {
   MousePointer2,
   NotebookPen,
   Paintbrush,
+  Square,
   SquareDashed,
   UserPlus,
 } from 'lucide-react';
-import type { MapTool } from './canvas/types';
+import type { FogMode } from '../../bindings';
+import type { FogBrush, MapTool } from './canvas/types';
+import { FogOptions } from './FogOptions';
 import { GridSettings } from './GridSettings';
 import type { GridEditor } from './useGridEditor';
 import { ToolButton } from './ToolButton';
@@ -18,6 +21,9 @@ interface MapToolbarProps {
   tool: MapTool;
   onTool: (tool: MapTool) => void;
   grid: GridEditor;
+  fog: FogBrush;
+  onFog: (brush: FogBrush) => void;
+  onFogFill: (mode: FogMode) => void;
   unitOpen: boolean;
   onAddUnit: () => void;
   /** Focuses the battle notes; only combat maps have them. */
@@ -31,6 +37,9 @@ export function MapToolbar({
   tool,
   onTool,
   grid,
+  fog,
+  onFog,
+  onFogFill,
   unitOpen,
   onAddUnit,
   onBattleNotes,
@@ -65,7 +74,10 @@ export function MapToolbar({
       {choose(t`Map link`, 'link', DoorOpen)}
       {choose(t`Text area`, 'area', SquareDashed)}
       <Separator />
-      <ToolButton label={t`Fog brush`} icon={icon(Paintbrush)} unavailable={later} />
+      <FogOptions tool={tool} brush={fog} onBrush={onFog} onFill={onFogFill}>
+        {choose(t`Fog brush`, 'fog-brush', Paintbrush)}
+        {choose(t`Fog rectangle`, 'fog-rect', Square)}
+      </FogOptions>
       <ToolButton
         label={t`Battle notes`}
         icon={icon(NotebookPen)}

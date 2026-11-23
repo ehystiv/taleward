@@ -4,6 +4,7 @@ import { renderWithQuery } from '../../test/renderWithQuery';
 import { mapBuilder } from '../../test/mapBuilders';
 import type { MapChange } from '../../bindings';
 import { useMapChanges } from './api';
+import { subscribeFog } from './canvas/fogBus';
 import { mapDetailBuilder, tokenBuilder } from './canvas/mapBuilders';
 import type { MapDetail } from './canvas/types';
 
@@ -38,7 +39,7 @@ describe('useMapChanges', () => {
     {
       name: 'Reloaded',
       change: { kind: 'Reloaded' } as MapChange,
-      keys: [['maps'], ['map'], ['encounter']],
+      keys: [['maps'], ['map'], ['encounter'], ['fog']],
     },
     {
       name: 'MapUpdated',
@@ -54,6 +55,19 @@ describe('useMapChanges', () => {
       name: 'a token change',
       change: { kind: 'TokenRemoved', data: { mapId: 'm1', id: 't1' } } as MapChange,
       keys: [['encounter', 'm1']],
+    },
+    {
+      name: 'a fog reset after undo',
+      change: { kind: 'FogChanged', data: { mapId: 'm1', op: { kind: 'Reset' } } } as MapChange,
+      keys: [['fog', 'm1']],
+    },
+    {
+      name: 'a fog fill',
+      change: {
+        kind: 'FogChanged',
+        data: { mapId: 'm1', op: { kind: 'Fill', data: 'cover' } },
+      } as MapChange,
+      keys: [],
     },
     {
       name: 'a pin change',
@@ -82,6 +96,17 @@ describe('useMapChanges', () => {
     emit({ kind: 'TokenRemoved', data: { mapId: 'm1', id: 't1' } });
 
     expect(queryClient.getQueryData<MapDetail>(['map', 'm1'])?.tokens).toEqual([]);
+  });
+
+  it('forwards a fog op to the canvas of that map', async () => {
+    const listener = vi.fn();
+    const stop = subscribeFog('m1', listener);
+    const op = { kind: 'Fill', data: 'reveal' } as const;
+
+    await mountAndEmit({ kind: 'FogChanged', data: { mapId: 'm1', op } });
+
+    expect(listener).toHaveBeenCalledWith(op);
+    stop();
   });
 
   it('stops listening when unmounted', async () => {

@@ -1,5 +1,8 @@
 import { Application, Container, Graphics } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
+import { FogLayer } from './fogLayer';
+import type { FogMaskData, FogOp } from '../../../bindings';
+import { FogStrokeSession } from './fogStroke';
 import { readColors, resolveColor, type CanvasColors } from './colors';
 import { cellCenter, gridSpec } from './grid';
 import { GridLayer } from './gridLayer';
@@ -11,6 +14,7 @@ import { fileTileSource, TileLayer, type TileSource } from './tiles';
 import type {
   Box,
   EntitySummary,
+  FogBrush,
   MapDetail,
   MapSceneApi,
   MapTarget,
@@ -23,6 +27,8 @@ import { clampZoom, fitZoom, MAX_ZOOM, MIN_ZOOM, restoreCamera } from './viewpor
 
 /** Half the side of an area's resize grip, in screen pixels. */
 const GRIP_PX = 5;
+/** Dashes around the brush cursor circle. */
+const CURSOR_DASHES = 28;
 
 export type SceneOptions = {
   detail: MapDetail;
@@ -50,6 +56,8 @@ class MapScene implements MapSceneApi {
   private readonly pinLayer = new Container();
   private readonly tokenLayer = new Container();
   private readonly overlay = new Graphics();
+  private readonly cursor = new Graphics();
+  private readonly fog: FogLayer;
   private readonly detachPointer: () => void;
   private detail: MapDetail;
   private tool: MapTool;
@@ -57,6 +65,9 @@ class MapScene implements MapSceneApi {
   private activeTokenId: string | null = null;
   private conditionColors: ReadonlyMap<string, number> = new Map();
   private sketched: Box | null = null;
+  private brush: FogBrush = { mode: 'reveal', radius: 80 };
+  private brushAt: WorldPoint | null = null;
+  private stroke: { session: FogStrokeSession; last: WorldPoint } | null = null;
   private seen = { x: NaN, y: NaN, zoom: NaN };
   private dirty = true;
   private ready = false;
@@ -88,6 +99,7 @@ class MapScene implements MapSceneApi {
       options.detail.tiles,
       options.tileSource ?? fileTileSource(options.detail.tiles),
     );
+    this.fog = new FogLayer(this.colors.deep);
     this.gridLayer = new GridLayer({ w: map.width, h: map.height });
     this.viewport.addChild(
       this.tiles.container,
@@ -95,6 +107,8 @@ class MapScene implements MapSceneApi {
       this.areaLayer,
       this.pinLayer,
       this.tokenLayer,
+      this.fog.sprite,
+      this.cursor,
       this.overlay,
     );
 
@@ -156,7 +170,23 @@ class MapScene implements MapSceneApi {
 
   setTool(tool: MapTool) {
     this.tool = tool;
-    this.host.style.cursor = tool === 'select' || tool === 'pan' ? '' : 'crosshair';
+    this.host.style.cursor =
+      tool === 'select' || tool === 'pan' ? '' : tool === 'fog-brush' ? 'none' : 'crosshair';
+    if (tool !== 'fog-brush') this.brushAt = null;
+    this.drawCursor();
+  }
+
+  setFogBrush(brush: FogBrush) {
+    this.brush = brush;
+    this.drawCursor();
+  }
+
+  setFogMask(mask: FogMaskData) {
+    void this.fog.load(mask).catch(() => {});
+  }
+
+  applyFog(op: FogOp) {
+    if (op.kind !== 'Reset') this.fog.apply(op);
   }
 
   setActiveToken(id: string | null) {
@@ -209,6 +239,7 @@ class MapScene implements MapSceneApi {
   destroy() {
     this.detachPointer();
     this.tiles.destroy();
+    this.fog.destroy();
     this.app.destroy(true, { children: true });
   }
 
@@ -225,6 +256,8 @@ class MapScene implements MapSceneApi {
 
   // Camera changes are polled: setZoom and plugins do not all raise events.
   private tick() {
+    this.stroke?.session.flush();
+    this.fog.flush();
     const camera = this.camera();
     const moved =
       camera.x !== this.seen.x || camera.y !== this.seen.y || camera.zoom !== this.seen.zoom;
@@ -248,6 +281,7 @@ class MapScene implements MapSceneApi {
     if (zoomed) {
       for (const pin of this.pinViews.values()) pin.setZoom(zoom);
       this.drawSelection();
+      this.drawCursor();
     }
   }
 
@@ -302,6 +336,35 @@ class MapScene implements MapSceneApi {
     }
   }
 
+  // A dashed circle of the brush radius; Pixi has no dashed strokes, so it is drawn as short arcs.
+  private drawCursor() {
+    this.cursor.clear();
+    const at = this.brushAt;
+    if (!at || this.tool !== 'fog-brush') return;
+    const px = 1 / this.viewport.scaled;
+    const step = (Math.PI * 2) / CURSOR_DASHES;
+    for (let i = 0; i < CURSOR_DASHES; i++) {
+      const from = i * step;
+      this.cursor
+        .moveTo(
+          at.x + Math.cos(from) * this.brush.radius,
+          at.y + Math.sin(from) * this.brush.radius,
+        )
+        .arc(at.x, at.y, this.brush.radius, from, from + step * 0.6);
+    }
+    this.cursor.stroke({ width: 2 * px, color: this.colors.selection });
+    this.cursor.circle(at.x, at.y, 3 * px).fill(this.colors.selection);
+  }
+
+  private hoverAt(p: WorldPoint | null) {
+    this.brushAt = p;
+    this.drawCursor();
+  }
+
+  private paintStroke(points: WorldPoint[]) {
+    this.fog.apply({ kind: 'Stroke', data: { points, ...this.brush } });
+  }
+
   private grip(p: WorldPoint) {
     const area =
       this.selection?.kind === 'area' ? this.areaViews.get(this.selection.id) : undefined;
@@ -347,6 +410,30 @@ class MapScene implements MapSceneApi {
         this.sketched = rect;
         this.drawSelection();
       },
+      fogStart: (p: WorldPoint) => {
+        const { mode, radius } = this.brush;
+        this.stroke = {
+          session: new FogStrokeSession(this.options.callbacks.fog, mode, radius),
+          last: p,
+        };
+        this.stroke.session.add(p);
+        this.paintStroke([p]);
+      },
+      fogMove: (p: WorldPoint) => {
+        const stroke = this.stroke;
+        if (!stroke) return;
+        // Sub-pixel jitter adds points without changing the stroke.
+        if (Math.hypot(p.x - stroke.last.x, p.y - stroke.last.y) < this.brush.radius / 10) return;
+        this.paintStroke([stroke.last, p]);
+        stroke.session.add(p);
+        stroke.last = p;
+      },
+      fogEnd: () => {
+        this.stroke?.session.end();
+        this.stroke = null;
+      },
+      hover: (p: WorldPoint | null) => this.hoverAt(p),
+      fogRect: (rect: Box) => this.options.callbacks.fog.rect(rect, this.brush.mode),
       drawn: (rect: Box) => this.options.callbacks.onAreaDrawn(rect),
       resized: (id: string, rect: Box) => this.options.callbacks.onAreaResize(id, rect),
     };
