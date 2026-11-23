@@ -102,13 +102,15 @@ describe('entities', () => {
     await $('//button[normalize-space()="Upload image"]').click();
     await dialogButton('Save').click();
     const img = $('//article[.//button[@title="A"]]//img');
-    await expect(img).toBeDisplayed();
+    // An <img> has no size, so is "not displayed", until it loads: wait for the load first.
+    await expect(img).toBeExisting();
     // Loaded for real: proves the CSP and the asset-protocol scope allow campaign files.
     await browser
       .waitUntil(async () => (await imageState()).naturalWidth > 0, { timeout: 10_000 })
       .catch(async () => {
         throw new Error(`Image did not load: ${JSON.stringify(await imageState())}`);
       });
+    await expect(img).toBeDisplayed();
 
     await browser.reloadSession();
 
