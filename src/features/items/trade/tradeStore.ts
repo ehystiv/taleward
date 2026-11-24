@@ -4,11 +4,8 @@ import type { OfferRow } from './tradeMath';
 export type Side = 'offered' | 'received';
 
 interface TradeState {
-  /** The campaign the rows belong to; another campaign starts with an empty trade. */
-  campaignId: string | null;
   offered: OfferRow[];
   received: OfferRow[];
-  bind: (campaignId: string) => void;
   addItem: (side: Side, item: { id: string; name: string; value: number | null }) => void;
   addFree: (side: Side, label: string) => void;
   update: (
@@ -30,9 +27,7 @@ export const useTradeStore = create<TradeState>((set) => {
   const edit = (side: Side, change: (rows: OfferRow[]) => OfferRow[]) =>
     set((s) => ({ [side]: change(s[side]) }) as Pick<TradeState, Side>);
   return {
-    campaignId: null,
     ...empty,
-    bind: (campaignId) => set((s) => (s.campaignId === campaignId ? s : { campaignId, ...empty })),
     addItem: (side, item) =>
       edit(side, (rows) =>
         rows.some((r) => r.itemId === item.id)

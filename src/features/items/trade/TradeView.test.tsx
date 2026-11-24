@@ -22,7 +22,7 @@ const items = [
 ];
 
 async function renderTrade() {
-  useTradeStore.setState({ campaignId: null, offered: [], received: [] });
+  useTradeStore.getState().clear();
   const core = installFakeCore({ entities: items });
   await renderWithProviders('/campaign/items');
   await screen.findByRole('heading', { name: 'Items' });
@@ -68,6 +68,25 @@ describe('trade catalog', () => {
     });
 
     expect(catalogNames()).toEqual(['Tide key']);
+  });
+});
+
+describe('long catalog', () => {
+  it('renders only the visible rows', async () => {
+    // jsdom has no layout: give the scroll area a 600px viewport and rows 40px tall.
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(40);
+    useTradeStore.getState().clear();
+    installFakeCore({
+      entities: Array.from({ length: 250 }, (_, i) => item(`Item ${i}`, null, i)),
+    });
+    await renderWithProviders('/campaign/items');
+    await screen.findByText('250 total');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trade' }));
+
+    await screen.findByRole('region', { name: 'Catalog' });
+    expect(within(catalog()).getAllByRole('listitem').length).toBeLessThan(40);
   });
 });
 

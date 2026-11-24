@@ -95,7 +95,7 @@ export function ItemsPage() {
         of: () => inAll,
         includes: (item, tab) => tab === inAll || isInChest(item),
       }}
-      renderTabHeader={(tab, entries) => tab === inChest && <ChestSummaryBar items={entries} />}
+      renderTabHeader={(tab) => tab === inChest && <ChestSummaryBar />}
       extraView={{ label: t`Trade`, Icon: Scale, render: () => <TradeView /> }}
     />
   );

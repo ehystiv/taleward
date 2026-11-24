@@ -3,8 +3,7 @@ import { useTradeStore } from './tradeStore';
 const tide = { id: 'i1', name: 'Tide key', value: 150 };
 
 beforeEach(() => {
-  useTradeStore.setState({ campaignId: null, offered: [], received: [] });
-  useTradeStore.getState().bind('c1');
+  useTradeStore.getState().clear();
 });
 
 describe('trade store', () => {
@@ -45,16 +44,6 @@ describe('trade store', () => {
 
     remove('received', id);
     expect(useTradeStore.getState().received).toEqual([]);
-  });
-
-  it('is kept for the same campaign and cleared for another', () => {
-    useTradeStore.getState().addItem('offered', tide);
-
-    useTradeStore.getState().bind('c1');
-    expect(useTradeStore.getState().offered).toHaveLength(1);
-
-    useTradeStore.getState().bind('c2');
-    expect(useTradeStore.getState().offered).toEqual([]);
   });
 
   it('clears both sides', () => {

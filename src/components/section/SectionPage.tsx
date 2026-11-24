@@ -75,8 +75,8 @@ export interface SectionPageProps {
   ) => ReactNode;
   /** Tabs that split the list, e.g. by status. */
   tabs?: TabsConfig;
-  /** Shown under the tab strip for the open tab, e.g. a summary of its entries. */
-  renderTabHeader?: (tab: string, entries: EntitySummary[]) => ReactNode;
+  /** Shown under the tab strip for the open tab, e.g. a summary. */
+  renderTabHeader?: (tab: string) => ReactNode;
   /** A third view that replaces the folders and the list. */
   extraView?: ExtraView & { render: () => ReactNode };
   /** Dialogs of the section; rendered inside the page so they can use `useSectionApi`. */
@@ -314,7 +314,7 @@ export function SectionPage(props: SectionPageProps) {
               />
               <div aria-label={title} className="min-w-0">
                 {tabs && <SectionTabs tabs={tabs} counts={inScope} value={tab} onChange={setTab} />}
-                {tabs && props.renderTabHeader?.(tab, list)}
+                {tabs && props.renderTabHeader?.(tab)}
                 {list.length === 0 ? (
                   <p className="italic text-text-secondary">
                     {searching ? t`No ${title} match your search.` : emptyText}

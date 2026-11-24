@@ -122,7 +122,7 @@ msgstr "Tabella: {title}"
 msgid "{total} total"
 msgstr "{total} in totale"
 
-#: src/features/items/ChestSummaryBar.tsx:24
+#: src/features/items/ChestSummaryBar.tsx:26
 msgid "{withoutValue, plural, one {# item has no value} other {# items have no value}}"
 msgstr "{withoutValue, plural, one {# oggetto senza valore} other {# oggetti senza valore}}"
 
@@ -603,7 +603,7 @@ msgid "Choose the map image."
 msgstr "Scegli l'immagine della mappa."
 
 #: src/features/campaign/weather.ts:26
-#: src/features/items/trade/TradeView.tsx:30
+#: src/features/items/trade/TradeView.tsx:20
 msgid "Clear"
 msgstr "Sereno"
 
@@ -2242,7 +2242,7 @@ msgstr "Luogo"
 msgid "Places"
 msgstr "Luoghi"
 
-#: src/features/items/trade/TradeView.tsx:35
+#: src/features/items/trade/TradeView.tsx:25
 msgid "Player offer"
 msgstr "Offerta dei giocatori"
 
@@ -2354,7 +2354,7 @@ msgstr "Reale"
 msgid "Real date"
 msgstr "Data reale"
 
-#: src/features/items/trade/TradeView.tsx:36
+#: src/features/items/trade/TradeView.tsx:26
 msgid "Received offer"
 msgstr "Offerta ricevuta"
 
@@ -3019,8 +3019,8 @@ msgid "Tower"
 msgstr "Torre"
 
 #: src/features/items/ItemsPage.tsx:99
-#: src/features/items/trade/TradeView.tsx:25
-#: src/features/items/trade/TradeView.tsx:27
+#: src/features/items/trade/TradeView.tsx:15
+#: src/features/items/trade/TradeView.tsx:17
 msgid "Trade"
 msgstr "Scambio"
 
@@ -3153,7 +3153,7 @@ msgid "used by {0}"
 msgstr "usata da {0}"
 
 #: src/editor/QuickView.tsx:23
-#: src/features/items/ChestSummaryBar.tsx:17
+#: src/features/items/ChestSummaryBar.tsx:19
 #: src/features/items/ItemSheet.tsx:42
 #: src/features/items/ItemsPage.tsx:61
 #: src/features/items/trade/Catalog.tsx:110
@@ -3220,7 +3220,7 @@ msgstr "Nome del giorno della settimana {n}"
 msgid "Weekdays"
 msgstr "Giorni della settimana"
 
-#: src/features/items/ChestSummaryBar.tsx:20
+#: src/features/items/ChestSummaryBar.tsx:22
 #: src/features/items/ItemSheet.tsx:45
 #: src/features/items/ItemsPage.tsx:69
 #: src/features/items/useItemForm.tsx:126

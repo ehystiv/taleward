@@ -69,6 +69,21 @@ describe('party chest tabs', () => {
   });
 });
 
+describe('chest summary', () => {
+  it('totals the whole chest whatever the search hides', async () => {
+    await renderItems([
+      item('Lantern', { in_party_chest: true, value: 400, weight: 10 }),
+      item('Rope', { in_party_chest: true, value: 12, weight: 8 }),
+    ]);
+    fireEvent.click(await screen.findByRole('tab', { name: /^Party chest/ }));
+    fireEvent.change(screen.getByLabelText('Search Items'), { target: { value: 'rope' } });
+
+    expect(screen.queryByRole('button', { name: 'Lantern' })).not.toBeInTheDocument();
+    expect(screen.getByText('412 gp')).toBeInTheDocument();
+    expect(screen.getByText('18')).toBeInTheDocument();
+  });
+});
+
 describe('campaign currency', () => {
   it('labels values on the card, in the sheet and in the form', async () => {
     await renderItems([item('Lantern', { value: 40 })], {
