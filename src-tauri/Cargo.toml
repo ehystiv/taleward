@@ -1,6 +1,7 @@
 [package]
 name = "taleward"
 version = "0.1.0"
+license = "AGPL-3.0-or-later"
 description = "Offline campaign manager for tabletop RPG game masters"
 edition = "2021"
 
