@@ -1,4 +1,5 @@
 pub mod archive;
+pub mod backups;
 pub mod commands;
 pub mod db;
 pub mod domain;
@@ -8,7 +9,7 @@ pub mod settings;
 pub mod undo;
 
 use commands::assets::{import_images, list_assets};
-use commands::backups::{create_backup, list_backups, restore_backup};
+use commands::backups::{backup_warning, create_backup, list_backups, restore_backup};
 use commands::campaign::{
     close_campaign, create_campaign, get_campaign, open_campaign, rename_campaign, set_background,
     set_currency, AppState,
@@ -218,6 +219,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             undo_change::<tauri::Wry>,
             redo_change::<tauri::Wry>,
             list_backups,
+            backup_warning,
             create_backup,
             restore_backup::<tauri::Wry>,
             export_campaign_zip,

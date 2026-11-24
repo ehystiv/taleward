@@ -1,3 +1,4 @@
+use crate::backups;
 use crate::commands::fog::FogStore;
 use crate::commands::player::{close_window, PlayerState};
 use crate::commands::settings::{remember_open, sync_name, SettingsFile};
@@ -23,16 +24,19 @@ pub struct OpenCampaign {
     pub undo: UndoStack,
     pub fog: FogStore,
     pub player: PlayerState,
+    /// Why the automatic backup made on opening failed, if it did.
+    pub backup_warning: Option<String>,
 }
 
 impl OpenCampaign {
-    fn new(root: PathBuf, conn: Connection) -> Self {
+    pub(crate) fn new(root: PathBuf, conn: Connection) -> Self {
         Self {
             root,
             conn,
             undo: UndoStack::default(),
             fog: FogStore::default(),
             player: PlayerState::default(),
+            backup_warning: None,
         }
     }
 
@@ -141,7 +145,7 @@ pub fn set_background_to(state: &AppState, asset_id: Option<String>) -> Result<C
     })
 }
 
-fn poisoned<T>(_: T) -> AppError {
+pub(crate) fn poisoned<T>(_: T) -> AppError {
     AppError::Io("application state is poisoned".into())
 }
 
@@ -180,9 +184,13 @@ pub fn open(state: &AppState, dir: &str) -> Result<Campaign, AppError> {
     if !db_path.is_file() {
         return Err(AppError::NotACampaign);
     }
+    // Before migrations, so a faulty one can be recovered from. Opening goes on if it fails.
+    let backup_warning = backups::auto(&root).err().map(|e| e.to_string());
     let conn = db::open(&db_path)?;
     let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
-    install(state, Some(OpenCampaign::new(root, conn)))?;
+    let mut open = OpenCampaign::new(root, conn);
+    open.backup_warning = backup_warning;
+    install(state, Some(open))?;
     Ok(campaign)
 }
 
@@ -200,7 +208,10 @@ pub fn close(state: &AppState) -> Result<(), AppError> {
 }
 
 /// Lets the webview load the open campaign's images through the asset protocol.
-fn allow_assets<R: Runtime>(app: &AppHandle<R>, state: &AppState) -> Result<(), AppError> {
+pub(crate) fn allow_assets<R: Runtime>(
+    app: &AppHandle<R>,
+    state: &AppState,
+) -> Result<(), AppError> {
     let dir = with_open(state, |open| Ok(open.root.join("assets")))?;
     app.asset_protocol_scope()
         .allow_directory(dir, true)

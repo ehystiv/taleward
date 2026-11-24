@@ -278,6 +278,8 @@ export const commands = {
 	redoChange: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("redo_change", undefined, options),
 	/**  Lists the backups of a campaign. */
 	listBackups: (dir: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Backup[]>("list_backups", { dir }, options),
+	/**  Why the automatic backup made when the campaign was opened failed, if it did. */
+	backupWarning: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("backup_warning", undefined, options),
 	/**  Takes a manual backup of the open campaign. */
 	createBackup: (options?: InvokeOptions) => __TAURI_INVOKE<Backup>("create_backup", undefined, options),
 	/**  Restores a backup and opens the restored campaign. */
