@@ -188,6 +188,15 @@ fn summaries(rows: Vec<EntityRow>) -> Result<Vec<EntitySummary>, AppError> {
     rows.iter().map(EntityRow::summary).collect()
 }
 
+/// Every entity row, Trash included, oldest first.
+pub fn all_rows(conn: &Connection) -> Result<Vec<EntityRow>, AppError> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT {COLUMNS} FROM entities ORDER BY created_at, id"
+    ))?;
+    let rows = stmt.query_map([], map_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
 /// Lists non-deleted entities of a type ordered by sort.
 /// `folder_id: None` means the root (or every folder with `include_subfolders`);
 /// `Some(f)` means folder `f` (plus its descendants with `include_subfolders`).

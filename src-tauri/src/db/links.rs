@@ -31,6 +31,15 @@ pub fn of(conn: &Connection, from_id: &str) -> Result<Vec<LinkRow>, AppError> {
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
+/// Every link of every kind, in list order.
+pub fn all(conn: &Connection) -> Result<Vec<LinkRow>, AppError> {
+    let mut stmt = conn.prepare(
+        "SELECT from_id, to_id, kind, role, sort FROM links ORDER BY sort, from_id, to_id",
+    )?;
+    let rows = stmt.query_map([], map_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
 fn map_row(r: &Row) -> rusqlite::Result<LinkRow> {
     Ok(LinkRow {
         from_id: r.get(0)?,

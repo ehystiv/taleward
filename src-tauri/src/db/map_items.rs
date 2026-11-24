@@ -133,6 +133,13 @@ pub fn pins_of(conn: &Connection, map_id: &str) -> Result<Vec<Pin>, AppError> {
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
+/// The pins and links of every map, oldest first.
+pub fn all_pins(conn: &Connection) -> Result<Vec<Pin>, AppError> {
+    let mut stmt = conn.prepare(&format!("{PIN} ORDER BY id"))?;
+    let rows = stmt.query_map([], pin_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
 /// Inserts a pin, or overwrites it when the id exists.
 pub fn upsert_pin(conn: &Connection, p: &Pin) -> Result<(), AppError> {
     let body = p.body.as_ref().map(serde_json::to_string).transpose()?;
@@ -181,6 +188,13 @@ pub fn area(conn: &Connection, id: &str) -> Result<Option<Area>, AppError> {
 pub fn areas_of(conn: &Connection, map_id: &str) -> Result<Vec<Area>, AppError> {
     let mut stmt = conn.prepare(&format!("{AREA} WHERE map_id = ?1 ORDER BY id"))?;
     let rows = stmt.query_map([map_id], area_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// The text areas of every map, oldest first.
+pub fn all_areas(conn: &Connection) -> Result<Vec<Area>, AppError> {
+    let mut stmt = conn.prepare(&format!("{AREA} ORDER BY id"))?;
+    let rows = stmt.query_map([], area_row)?;
     Ok(rows.collect::<Result<_, _>>()?)
 }
 

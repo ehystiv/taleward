@@ -51,6 +51,13 @@ pub fn list(conn: &Connection, scope: &str) -> Result<Vec<Folder>, AppError> {
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
+/// Every folder of every scope, in list order.
+pub fn all(conn: &Connection) -> Result<Vec<Folder>, AppError> {
+    let mut stmt = conn.prepare(&format!("SELECT {COLUMNS} FROM folders ORDER BY sort, id"))?;
+    let rows = stmt.query_map([], map_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
 /// Sibling folders as `(id, sort)` ordered by sort, excluding `exclude_id`.
 pub fn siblings(
     conn: &Connection,

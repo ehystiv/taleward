@@ -200,7 +200,10 @@ pub fn close(state: &AppState) -> Result<(), AppError> {
 }
 
 /// Lets the webview load the open campaign's images through the asset protocol.
-fn allow_assets<R: Runtime>(app: &AppHandle<R>, state: &AppState) -> Result<(), AppError> {
+pub(crate) fn allow_assets<R: Runtime>(
+    app: &AppHandle<R>,
+    state: &AppState,
+) -> Result<(), AppError> {
     let dir = with_open(state, |open| Ok(open.root.join("assets")))?;
     app.asset_protocol_scope()
         .allow_directory(dir, true)
