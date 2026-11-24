@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taleward Items and Idea</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  .page { max-width: 1120px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page > header h1 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page > header p { color: var(--text-secondary); max-width: 78ch; }
+  section.panel { display: flex; flex-direction: column; gap: var(--space-3); }
+  section.panel > h2 { font-size: var(--fs-lg); }
+  p.why { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 82ch; margin: 0; }
+  .stage { background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--radius); padding: var(--space-5); }
+  .stage.page-bg { background: var(--bg-top); }
+  svg.lucide { width: 16px; height: 16px; }
+  .btn svg.lucide { width: 15px; height: 15px; }
+  .btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
+  .col-title { font-size: var(--fs-xs); font-family: var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .col-title::after { content: ""; flex: 1; height: 1px; background: var(--border-faint); }
+  .input { background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text); font: inherit; padding: var(--space-1) var(--space-2); min-width: 0; width: 100%; }
+  .input.num, .num { font-family: var(--font-num); }
+  .flabel { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+  .toolbar h3 { font-size: var(--fs-xl); margin-right: auto; }
+  .tabs { display: inline-flex; border-bottom: 1px solid var(--border-faint); gap: var(--space-4); margin-bottom: var(--space-4); }
+  .tabs button { padding: var(--space-2) 0; font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.06em; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--gold-light); border-bottom-color: var(--gold); }
+  .tabs .n { font-family: var(--font-num); font-size: var(--fs-xs); margin-left: var(--space-1); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-4); }
+  .grid .card { --cat: var(--cat-item); }
+  .grid .art { aspect-ratio: 4 / 3; }
+  .card .row { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-secondary); }
+  .chestmark { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-size: var(--fs-xs); }
+  .summary { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-3); margin-bottom: var(--space-4); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); border-left: 3px solid var(--gold); border-radius: var(--radius); background: color-mix(in srgb, var(--gold) 8%, var(--surface-modal)); }
+  .summary b { font-family: var(--font-num); font-weight: 500; color: var(--gold-light); }
+  .menu { width: 260px; background: var(--surface-modal); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 4px; }
+  .menu button { display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: 6px var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-sm); color: var(--text); text-align: left; }
+  .menu button:hover { background: var(--active-bg); }
+  .menu .sep { height: 1px; background: var(--border-faint); margin: 4px 0; }
+
+  /* Trade */
+  .trade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); gap: var(--space-4); }
+  .col { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .cat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .cat li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: var(--space-2); align-items: center; padding: var(--space-1) 0; border-top: 1px solid var(--border-faint); font-size: var(--fs-sm); }
+  .cat .p { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-secondary); }
+  .ic { width: 26px; height: 26px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--gold); }
+  .ic:hover { background: var(--active-bg); }
+  table.offer { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  table.offer th { text-align: left; font-family: var(--font-display); font-weight: 500; font-variant: small-caps; color: var(--text-muted); font-size: var(--fs-xs); padding: 2px 4px; }
+  table.offer td { padding: 2px 4px; border-top: 1px solid var(--border-faint); }
+  table.offer td.r, table.offer th.r { text-align: right; font-family: var(--font-num); }
+  table.offer .input { padding: 1px 4px; }
+  .total { display: flex; justify-content: space-between; margin-top: auto; padding-top: var(--space-2); border-top: 1px solid var(--border-subtle); font-family: var(--font-display); }
+  .total b { font-family: var(--font-num); color: var(--gold-light); font-weight: 500; }
+  .fair { --c: var(--sec-gear); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-3); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); border-radius: var(--radius); background: color-mix(in srgb, var(--c) 10%, var(--surface-modal)); }
+  .fair.off { --c: var(--act-move); }
+  .fair svg { color: var(--c); }
+  .fair b { color: var(--c); font-weight: 600; }
+  .fair .num { margin-left: auto; }
+
+  /* Idea */
+  .steps { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-5); }
+  .rail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rail button { display: flex; align-items: center; gap: var(--space-3); width: 100%; text-align: left; padding: var(--space-2) var(--space-3); border-left: 2px solid transparent; border-radius: var(--radius-sm); color: var(--text-secondary); }
+  .rail button[aria-current="step"] { background: var(--active-bg); border-left-color: var(--gold); color: var(--gold-light); }
+  .rail .num { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-subtle); display: grid; place-items: center; font-size: var(--fs-xs); }
+  .rail .ok { margin-left: auto; color: var(--sec-gear); }
+  .tip { padding: var(--space-3); border-left: 3px solid var(--gold); background: var(--surface-inset); border-radius: var(--radius-sm); color: var(--text-secondary); font-style: italic; margin: 0; }
+  .sugs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .sugs button { padding: 2px var(--space-3); border: 1px solid var(--border-subtle); border-radius: 999px; font-size: var(--fs-sm); color: var(--text-secondary); }
+  .sugs button:hover { border-color: var(--gold); color: var(--gold-light); }
+  .stepbody { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-faint); }
+  .foot .sp { margin-left: auto; }
+  .done { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--sec-gear); font-size: var(--fs-sm); }
+  .pad { min-height: 180px; padding: var(--space-4); background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 1.125rem; line-height: 1.55; }
+  .pad p { margin: 0 0 var(--space-2); }
+  .tb { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--border-subtle); border-bottom: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+  .tb span { width: 30px; height: 30px; display: grid; place-items: center; color: var(--text-secondary); }
+  table.map { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  table.map th, table.map td { text-align: left; padding: var(--space-2); border-top: 1px solid var(--border-faint); vertical-align: top; }
+  table.map th { font-family: var(--font-display); font-weight: 500; color: var(--gold); }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 860px) { .trade, .steps { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Milestone 9: advanced items and Idea</h1>
+    <p>Party chest and Trade in the Items section; Scratchpad and the seven-step guided path with Transfer in the Idea section. Static mockup. All tips and suggestions shown here are placeholders written for this project.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="p1">
+    <h2 id="p1">1 · Items: party chest and assigning</h2>
+    <p class="why">The Items section gains tabs: All items and Party chest (shared SectionPage tabs). The chest shows how many items it holds, total value and total weight; items without a value count as 0 and are reported. "Assign" on a card or sheet puts the item in the chest or on an NPC. Assigning to an NPC adds it to that NPC's Gear (the link that already exists), so it shows on both sheets. The chest and NPC gear are independent: one "Dagger" can be in the chest and on two NPCs.</p>
+    <div class="stage page-bg">
+      <div class="toolbar"><h3>Items</h3><button class="btn btn-ghost btn-sm"><i data-lucide="scale"></i>Trade</button></div>
+      <div class="tabs" role="tablist" aria-label="Items"><button role="tab" aria-selected="false">All items<span class="n">31</span></button><button role="tab" aria-selected="true">Party chest<span class="n">3</span></button></div>
+      <div class="summary"><span>Value <b>412 gp</b></span><span>Weight <b>18.5</b></span><span style="color:var(--text-muted)">1 item has no value</span></div>
+      <div class="grid">
+        <article class="card"><div class="art"></div><div class="card-title">Lantern of the Drowned</div><div class="row"><span>Rare</span><span class="num">400 gp</span></div><span class="chestmark"><i data-lucide="package"></i>Party chest</span></article>
+        <article class="card"><div class="art"></div><div class="card-title">Rope, silk</div><div class="row"><span>Common</span><span class="num">12 gp</span></div><span class="chestmark"><i data-lucide="package"></i>Party chest</span></article>
+        <div class="menu" role="menu" aria-label="Assign Lantern of the Drowned">
+          <button role="menuitem"><i data-lucide="package-minus"></i>Take out of the party chest</button>
+          <div class="sep"></div>
+          <button role="menuitem"><i data-lucide="user-plus"></i>Assign to an NPC…</button>
+          <button role="menuitem"><i data-lucide="user-minus"></i>Remove from Maren Holt</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p2">
+    <h2 id="p2">2 · Trade</h2>
+    <p class="why">Catalog on the left: every item (an item without a value starts at 0; Grimoire weapons have no value, so they are not listed), searchable, sorted by name, value or rarity; two arrows add a row to either side. Offers: quantity and unit price are editable (the price starts from the item's value; changing it here does not change the item). "Free row" adds a label and a value (coins, a favor). The bar shows the difference and whether the trade is fair (within 10% of the larger side). The trade stays until cleared or the campaign is closed; nothing is saved to disk.</p>
+    <div class="stage page-bg">
+      <div class="toolbar"><h3 style="font-size:var(--fs-lg)">Trade</h3><button class="btn btn-ghost btn-sm"><i data-lucide="eraser"></i>Clear</button></div>
+      <div class="trade">
+        <div class="col">
+          <div class="col-title">Catalog</div>
+          <div style="display:flex;gap:var(--space-2)"><input class="input" placeholder="Search" aria-label="Search the catalog"><select class="input" aria-label="Sort by" style="width:auto"><option>Name</option><option>Value</option><option>Rarity</option></select></div>
+          <ul class="cat">
+            <li>Lantern of the Drowned<span class="p">400</span><button class="ic" aria-label="Add Lantern of the Drowned to the player offer"><i data-lucide="arrow-right"></i></button><button class="ic" aria-label="Add Lantern of the Drowned to the received offer"><i data-lucide="arrow-right-to-line"></i></button></li>
+            <li>Rope, silk<span class="p">12</span><button class="ic" aria-label="Add Rope, silk to the player offer"><i data-lucide="arrow-right"></i></button><button class="ic" aria-label="Add Rope, silk to the received offer"><i data-lucide="arrow-right-to-line"></i></button></li>
+            <li>Tide key<span class="p">150</span><button class="ic" aria-label="Add Tide key to the player offer"><i data-lucide="arrow-right"></i></button><button class="ic" aria-label="Add Tide key to the received offer"><i data-lucide="arrow-right-to-line"></i></button></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="col-title">Player offer</div>
+          <div class="scroll"><table class="offer"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th><th></th></tr></thead><tbody>
+            <tr><td>Rope, silk</td><td class="r"><input class="input num" value="3" style="width:44px" aria-label="Quantity of Rope, silk"></td><td class="r"><input class="input num" value="12" style="width:60px" aria-label="Price of Rope, silk"></td><td class="r">36</td><td><button class="ic" aria-label="Remove Rope, silk"><i data-lucide="x"></i></button></td></tr>
+            <tr><td><input class="input" value="A favor owed" aria-label="Free row label"></td><td class="r">1</td><td class="r"><input class="input num" value="110" style="width:60px" aria-label="Price of A favor owed"></td><td class="r">110</td><td><button class="ic" aria-label="Remove A favor owed"><i data-lucide="x"></i></button></td></tr>
+          </tbody></table></div>
+          <button class="btn btn-ghost btn-sm" style="align-self:flex-start"><i data-lucide="plus"></i>Free row</button>
+          <div class="total">Total <b>146 gp</b></div>
+        </div>
+        <div class="col">
+          <div class="col-title">Received offer</div>
+          <div class="scroll"><table class="offer"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th><th></th></tr></thead><tbody>
+            <tr><td>Tide key</td><td class="r"><input class="input num" value="1" style="width:44px" aria-label="Quantity of Tide key"></td><td class="r"><input class="input num" value="150" style="width:60px" aria-label="Price of Tide key"></td><td class="r">150</td><td><button class="ic" aria-label="Remove Tide key"><i data-lucide="x"></i></button></td></tr>
+          </tbody></table></div>
+          <button class="btn btn-ghost btn-sm" style="align-self:flex-start"><i data-lucide="plus"></i>Free row</button>
+          <div class="total">Total <b>150 gp</b></div>
+        </div>
+      </div>
+      <div class="fair"><i data-lucide="scale"></i><b>Fair trade</b><span>The players are 4 gp short.</span><span class="num">146 / 150</span></div>
+      <div class="fair off"><i data-lucide="triangle-alert"></i><b>Uneven trade</b><span>The players gain 90 gp.</span><span class="num">60 / 150</span></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p3">
+    <h2 id="p3">3 · Idea: scratchpad</h2>
+    <p class="why">The Idea section has two tabs: Scratchpad and Guided path. One rich-text area with the same editor as descriptions, @ links included, saved automatically while typing. Chips open the quick view as usual, but the scratchpad is not an entity, so it does not appear in "Referenced by" or search.</p>
+    <div class="stage page-bg">
+      <div class="tabs" role="tablist" aria-label="Idea"><button role="tab" aria-selected="true">Scratchpad</button><button role="tab" aria-selected="false">Guided path</button></div>
+      <div class="tb" aria-hidden="true"><span><i data-lucide="bold"></i></span><span><i data-lucide="italic"></i></span><span><i data-lucide="heading"></i></span><span><i data-lucide="list"></i></span><span><i data-lucide="quote"></i></span><span><i data-lucide="at-sign"></i></span></div>
+      <div class="pad"><p>What if the tide stopped for one night?</p><p>The bell-ringer knows why, and nobody asks her.</p></div>
+      <p class="why" style="margin-top:var(--space-2)">Saved</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p4">
+    <h2 id="p4">4 · Idea: guided path</h2>
+    <p class="why">Seven steps on the left, in any order; a check marks transferred steps. Each step: a short tip, suggestion chips (a click adds the text to the field), and its fields, saved automatically. Transfer creates the entities below in one undo step and remembers them: the button becomes "Open" plus "Transfer again" when the created entity is in the Trash or purged. Editing the step later does not change what was created. Transfer is disabled until the step's name is filled in.</p>
+    <div class="stage page-bg">
+      <div class="steps">
+        <ol class="rail">
+          <li><button><span class="num">1</span>Setting<i data-lucide="check" class="ok"></i></button></li>
+          <li><button><span class="num">2</span>Inciting incident<i data-lucide="check" class="ok"></i></button></li>
+          <li><button><span class="num">3</span>Backstory</button></li>
+          <li><button aria-current="step"><span class="num">4</span>Antagonist</button></li>
+          <li><button><span class="num">5</span>Character hooks</button></li>
+          <li><button><span class="num">6</span>Fork in the story</button></li>
+          <li><button><span class="num">7</span>Five-room dungeon</button></li>
+        </ol>
+        <div class="stepbody">
+          <h3 style="color:var(--gold-light)">Antagonist</h3>
+          <p class="tip">Give them a reason they believe in. A villain who thinks they are helping is harder to stop.</p>
+          <div class="field"><span class="flabel">Name</span><input class="input" value="Ilvra Saltmane" aria-label="Name"></div>
+          <div class="field"><span class="flabel">Look</span><textarea class="input" rows="2" aria-label="Look">Barnacled coat, a voice like wet rope.</textarea></div>
+          <div class="field"><span class="flabel">Motivation</span><textarea class="input" rows="2" aria-label="Motivation">She made a promise to the sea and is late in keeping it.</textarea></div>
+          <div class="sugs" aria-label="Suggestions"><button>Repays an old debt</button><button>Protects a secret heir</button><button>Wants to be forgiven</button><button>Fears what comes next</button></div>
+          <div class="foot"><span class="why">Creates an NPC linked to the Setting and the Inciting incident.</span><span class="sp"></span><button class="btn btn-gold btn-sm"><i data-lucide="arrow-right-from-line"></i>Transfer</button></div>
+          <div class="foot"><span class="done"><i data-lucide="check"></i>Transferred to Ilvra Saltmane</span><span class="sp"></span><button class="btn btn-ghost btn-sm"><i data-lucide="external-link"></i>Open</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p5">
+    <h2 id="p5">5 · What Transfer creates</h2>
+    <p class="why">Proposed defined behavior. "Mentions" means @ links added at the end of the description, so they show as chips and in "Referenced by". A link is only set if the other step was already transferred and is not in the Trash.</p>
+    <div class="stage scroll">
+      <table class="map">
+        <thead><tr><th>Step</th><th>Creates</th><th>Links set</th></tr></thead>
+        <tbody>
+          <tr><td>1 Setting</td><td>Place</td><td>None (it is the first)</td></tr>
+          <tr><td>2 Inciting incident</td><td>Quest, main, active</td><td>Mentions the Setting</td></tr>
+          <tr><td>3 Backstory</td><td>Note</td><td>Mentions the Setting and the Inciting incident</td></tr>
+          <tr><td>4 Antagonist</td><td>NPC (look and motivation in the description)</td><td>Mentions the Setting and the Inciting incident</td></tr>
+          <tr><td>5 Character hooks</td><td>Note</td><td>Mentions the Inciting incident</td></tr>
+          <tr><td>6 Fork in the story</td><td>Two quests, one per outcome</td><td>Sub-quests of the Inciting incident</td></tr>
+          <tr><td>7 Five-room dungeon</td><td>One Place and five child Places, in order</td><td>Dungeon located in the Setting; each room located in the dungeon</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
