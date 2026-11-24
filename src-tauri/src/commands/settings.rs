@@ -1,4 +1,5 @@
-use crate::commands::campaign::{with_open, AppState, DB_FILE};
+use crate::backups;
+use crate::commands::campaign::{with_open, AppState};
 use crate::db;
 use crate::domain::settings::{AppSettings, Locale, RecentCampaign, RecentEntry};
 use crate::error::AppError;
@@ -49,7 +50,7 @@ pub fn recent(file: &Path) -> Vec<RecentCampaign> {
         .recent
         .into_iter()
         .map(|e| RecentCampaign {
-            exists: Path::new(&e.path).join(DB_FILE).is_file(),
+            exists: backups::is_campaign_folder(Path::new(&e.path)),
             path: e.path,
             name: e.name,
             opened_at: e.opened_at,

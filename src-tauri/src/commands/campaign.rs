@@ -180,9 +180,15 @@ pub fn create(
 /// Opens an existing campaign folder, closing any previous one.
 pub fn open(state: &AppState, dir: &str) -> Result<Campaign, AppError> {
     let root = PathBuf::from(dir);
+    // Finishes or undoes a restore the app was killed in.
+    backups::recover(&root)?;
     let db_path = root.join(DB_FILE);
     if !db_path.is_file() {
         return Err(AppError::NotACampaign);
+    }
+    // An empty or truncated file must not be migrated into a blank campaign.
+    if !backups::has_campaign(&db_path) {
+        return Err(AppError::DamagedCampaign);
     }
     // Before migrations, so a faulty one can be recovered from. Opening goes on if it fails.
     let backup_warning = backups::auto(&root).err().map(|e| e.to_string());
@@ -237,7 +243,7 @@ pub fn create_campaign<R: Runtime>(
 }
 
 /// Opens an existing campaign folder.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn open_campaign<R: Runtime>(
     app: AppHandle<R>,

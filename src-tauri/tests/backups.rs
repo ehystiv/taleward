@@ -51,6 +51,15 @@ fn root_files(w: &World) -> Vec<String> {
         .collect()
 }
 
+/// The folders that keep the files a restore replaced when no backup held them.
+fn kept_folders(w: &World) -> Vec<PathBuf> {
+    root_files(w)
+        .into_iter()
+        .filter(|n| n.starts_with("campaign.damaged-"))
+        .map(|n| root(w).join(n))
+        .collect()
+}
+
 fn kinds(w: &World) -> Vec<BackupKind> {
     list(&w.state, None)
         .unwrap()
@@ -59,13 +68,21 @@ fn kinds(w: &World) -> Vec<BackupKind> {
         .collect()
 }
 
-fn touch_in_the_future(path: &Path) {
+fn set_mtime(path: &Path, time: SystemTime) {
     File::options()
         .write(true)
         .open(path)
         .unwrap()
-        .set_modified(SystemTime::now() + Duration::from_secs(60))
+        .set_modified(time)
         .unwrap();
+}
+
+fn touch_in_the_future(path: &Path) {
+    set_mtime(path, SystemTime::now() + Duration::from_secs(60));
+}
+
+fn touch_in_the_past(path: &Path) {
+    set_mtime(path, SystemTime::now() - Duration::from_secs(60));
 }
 
 /// Puts a zip named like a backup into `backups/`, holding the given files.
@@ -165,6 +182,7 @@ fn listing_a_folder_works_without_an_open_campaign(world: World) {
 fn opening_a_changed_campaign_makes_one_automatic_backup_and_an_unchanged_one_none(world: World) {
     let dir = world.campaign_dir();
     close(&world.state).unwrap();
+    touch_in_the_past(&db_path(&world));
 
     open(&world.state, &dir).unwrap();
     let first = list(&world.state, None).unwrap();
@@ -444,13 +462,10 @@ fn a_damaged_database_is_recovered_and_kept_aside(world: World) {
 
     assert_eq!(campaign.name, "Saga");
     assert_eq!(npc_count(&world), 1);
-    let kept: Vec<_> = root_files(&world)
-        .into_iter()
-        .filter(|n| n.starts_with("campaign.damaged-"))
-        .collect();
+    let kept = kept_folders(&world);
     assert_eq!(kept.len(), 1);
     assert_eq!(
-        fs::read(root(&world).join(&kept[0])).unwrap(),
+        fs::read(kept[0].join("campaign.sqlite")).unwrap(),
         vec![5u8; 8192]
     );
     assert_eq!(kinds(&world), [BackupKind::Manual]);
