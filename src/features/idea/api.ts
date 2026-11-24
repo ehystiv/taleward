@@ -8,6 +8,7 @@ import {
   type TransferLabels,
 } from '../../bindings';
 import { entityKeys, guidedPathKey, useCoreMutation } from '../entities/api';
+import { useAutosaveMutation } from '../entities/autosave';
 import type { Doc } from '../entities/types';
 
 const scratchpadKey = ['scratchpad'];
@@ -27,9 +28,8 @@ export const useGuidedPath = () =>
 /** Saves the scratchpad and keeps the cache current, so a remounted editor starts from the latest text. */
 export function useSaveScratchpad() {
   const queryClient = useQueryClient();
-  const { mutateAsync } = useCoreMutation(
-    (body: Doc_Deserialize | null) => commands.setScratchpad(body),
-    [],
+  const { mutateAsync } = useAutosaveMutation((body: Doc_Deserialize | null) =>
+    commands.setScratchpad(body),
   );
   return useCallback(
     (body: Doc_Deserialize | null) => {
@@ -43,9 +43,8 @@ export function useSaveScratchpad() {
 /** Saves one step's fields; autosave is not an undo step, so nothing is invalidated. */
 export function useSaveGuidedStep(index: number) {
   const queryClient = useQueryClient();
-  const { mutateAsync } = useCoreMutation(
-    (step: GuidedStep_Serialize) => commands.saveGuidedStep(step),
-    [],
+  const { mutateAsync } = useAutosaveMutation((step: GuidedStep_Serialize) =>
+    commands.saveGuidedStep(step),
   );
   return useCallback(
     (step: GuidedStep_Serialize) => {

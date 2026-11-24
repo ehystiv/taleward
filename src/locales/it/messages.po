@@ -514,13 +514,13 @@ msgstr "Torna ai sistemi di gioco"
 msgid "Backstory"
 msgstr "Retroscena"
 
-#: src/features/maps/combat/BattleNotes.tsx:33
-#: src/features/maps/combat/BattleNotes.tsx:56
+#: src/features/maps/combat/BattleNotes.tsx:22
+#: src/features/maps/combat/BattleNotes.tsx:44
 #: src/features/maps/MapToolbar.tsx:82
 msgid "Battle notes"
 msgstr "Note di battaglia"
 
-#: src/features/maps/combat/BattleNotes.tsx:51
+#: src/features/maps/combat/BattleNotes.tsx:39
 msgid "Battle notes section"
 msgstr "Sezione note di battaglia"
 
@@ -1533,7 +1533,7 @@ msgstr "Equipaggiamento"
 msgid "Give them a goal they believe is right, so the party can understand them even while stopping them."
 msgstr "Dagli uno scopo che ritiene giusto, così il gruppo può capirlo anche mentre lo ferma."
 
-#: src/features/maps/combat/BattleNotes.tsx:57
+#: src/features/maps/combat/BattleNotes.tsx:45
 msgid "GM only"
 msgstr "Solo GM"
 
@@ -2385,7 +2385,7 @@ msgstr "Apri una campagna"
 msgid "Open a single folder to reorder by hand."
 msgstr "Apri una sola cartella per riordinare a mano."
 
-#: src/components/Header.tsx:35
+#: src/components/Header.tsx:58
 msgid "Open campaign"
 msgstr "Apri campagna"
 
@@ -2996,7 +2996,7 @@ msgstr "Imposta i campi delle statistiche degli PNG."
 msgid "Setting"
 msgstr "Ambientazione"
 
-#: src/components/Header.tsx:43
+#: src/components/Header.tsx:66
 #: src/features/settings/SettingsLayout.tsx:17
 msgid "Settings"
 msgstr "Impostazioni"

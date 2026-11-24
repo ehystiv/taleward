@@ -5,6 +5,7 @@ import {
   useQuery,
   useQueryClient,
   type QueryKey,
+  type UseMutationOptions,
 } from '@tanstack/react-query';
 import { toast } from '../../components/toast-store';
 import { commands, type EntityInput, type EntityType } from '../../bindings';
@@ -44,10 +45,15 @@ export const useSearchEntities = (query: string) =>
   });
 
 /** Mutation that reports failures as a toast and refreshes the given queries on success. */
-export function useCoreMutation<V, R>(run: (v: V) => Promise<R>, invalidate: QueryKey[]) {
+export function useCoreMutation<V, R>(
+  run: (v: V) => Promise<R>,
+  invalidate: QueryKey[],
+  options: Pick<UseMutationOptions<R, Error, V>, 'mutationKey' | 'scope'> = {},
+) {
   const queryClient = useQueryClient();
   const message = useErrorMessage();
   return useMutation({
+    ...options,
     mutationFn: run,
     onSuccess: () =>
       Promise.all(invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey }))),

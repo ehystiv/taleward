@@ -519,13 +519,13 @@ msgstr "Back to game systems"
 msgid "Backstory"
 msgstr "Backstory"
 
-#: src/features/maps/combat/BattleNotes.tsx:33
-#: src/features/maps/combat/BattleNotes.tsx:56
+#: src/features/maps/combat/BattleNotes.tsx:22
+#: src/features/maps/combat/BattleNotes.tsx:44
 #: src/features/maps/MapToolbar.tsx:82
 msgid "Battle notes"
 msgstr "Battle notes"
 
-#: src/features/maps/combat/BattleNotes.tsx:51
+#: src/features/maps/combat/BattleNotes.tsx:39
 msgid "Battle notes section"
 msgstr "Battle notes section"
 
@@ -1538,7 +1538,7 @@ msgstr "Gear"
 msgid "Give them a goal they believe is right, so the party can understand them even while stopping them."
 msgstr "Give them a goal they believe is right, so the party can understand them even while stopping them."
 
-#: src/features/maps/combat/BattleNotes.tsx:57
+#: src/features/maps/combat/BattleNotes.tsx:45
 msgid "GM only"
 msgstr "GM only"
 
@@ -2390,7 +2390,7 @@ msgstr "Open a campaign"
 msgid "Open a single folder to reorder by hand."
 msgstr "Open a single folder to reorder by hand."
 
-#: src/components/Header.tsx:35
+#: src/components/Header.tsx:58
 msgid "Open campaign"
 msgstr "Open campaign"
 
@@ -3001,7 +3001,7 @@ msgstr "Sets the NPC stat fields."
 msgid "Setting"
 msgstr "Setting"
 
-#: src/components/Header.tsx:43
+#: src/components/Header.tsx:66
 #: src/features/settings/SettingsLayout.tsx:17
 msgid "Settings"
 msgstr "Settings"

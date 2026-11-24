@@ -3,8 +3,8 @@ import { ErrorAlert } from '../../components/ErrorAlert';
 import { RichTextEditor } from '../../editor/RichTextEditor';
 import type { Doc } from '../entities/types';
 import { useSaveScratchpad, useScratchpad } from './api';
+import { useAutosave } from '../entities/autosave';
 import { SaveStatus } from './SaveStatus';
-import { useAutosave } from './useAutosave';
 
 const labelId = 'scratchpad-label';
 

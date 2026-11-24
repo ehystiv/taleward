@@ -7,6 +7,7 @@ import {
   type Weather_Deserialize,
 } from '../../bindings';
 import { useCoreMutation } from '../entities/api';
+import { autosaveScope } from '../entities/autosave';
 import { useTradeStore } from '../items/trade/tradeStore';
 
 export const campaignQuery = queryOptions({
@@ -26,14 +27,26 @@ export const useSystems = () => useQuery(systemsQuery);
 
 export const useCampaign = () => useQuery(campaignQuery);
 
-/** Mutation that stores the returned campaign (or null) as the open campaign. */
+// Queries about the app and not the open campaign; they survive a campaign change.
+const appWideKeys = ['systems', 'system', 'player'];
+
+/**
+ * Mutation that stores the returned campaign (or null) as the open campaign. It joins the
+ * autosave scope, so no save of the previous campaign can run after it.
+ */
 function useCampaignMutation<V>(run: (variables: V) => Promise<Campaign_Serialize | null | void>) {
   const queryClient = useQueryClient();
   return useMutation({
+    ...autosaveScope,
     mutationFn: run,
     onSuccess: (campaign) => {
-      // Open, create and close all end the current campaign's in-memory trade.
+      // Open, create and close all end the current campaign's in-memory trade and cached data.
       useTradeStore.getState().clear();
+      // Only unobserved queries: the screens that showed the old campaign are gone by now.
+      queryClient.removeQueries({
+        type: 'inactive',
+        predicate: ({ queryKey }) => !appWideKeys.includes(String(queryKey[0])),
+      });
       queryClient.setQueryData(campaignQuery.queryKey, campaign ?? null);
     },
   });

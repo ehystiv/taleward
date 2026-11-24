@@ -5,9 +5,9 @@ import type { GuidedStepView_Serialize } from '../../bindings';
 import { goldButton, ghostButton, label, textInput } from '../../components/styles';
 import { useOpenEntity } from '../entities/useOpenEntity';
 import { useSaveGuidedStep, useTransferStep } from './api';
+import { useAutosave } from '../entities/autosave';
 import { SaveStatus } from './SaveStatus';
 import { roomTitle, steps, toStep, toValues, type FieldDef, type Values } from './stepContent';
-import { useAutosave } from './useAutosave';
 
 interface StepPanelProps {
   /** Position in the path, 0 to 6. */

@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import type { SaveStatus as Status } from './useAutosave';
+import type { SaveStatus as Status } from '../entities/autosave';
 
 /** Quiet live status of an autosaving area. */
 export function SaveStatus({ status }: { status: Status }) {

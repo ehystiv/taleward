@@ -1,7 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { useNavigate } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import { FolderOpen, Settings } from 'lucide-react';
+import { useLayoutEffect, useRef } from 'react';
 import { useCampaign, useCloseCampaign } from '../features/campaign/api';
+import { watchAutosaves } from '../features/entities/autosave';
 import { TimeControls } from '../features/campaign/TimeControls';
 import { PlayerWindowButton } from '../features/player/gm/PlayerWindowButton';
 import { SearchButton } from '../features/search/SearchButton';
@@ -16,6 +19,26 @@ export function Header() {
   const navigate = useNavigate();
   const { data: campaign } = useCampaign();
   const close = useCloseCampaign();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const left = useRef(() => {});
+  useLayoutEffect(() => () => left.current(), []);
+
+  // Leave first so the screens save what they still hold, then close once every save is done.
+  // If one failed, go back: the unsaved text is still in the cache and the toast says why.
+  async function closeCampaign() {
+    const settled = watchAutosaves(queryClient);
+    const unmounted = new Promise<void>((resolve) => (left.current = resolve));
+    await navigate({ to: '/' });
+    await unmounted;
+    const closed =
+      (await settled()) &&
+      (await close.mutateAsync().then(
+        () => true,
+        () => false,
+      ));
+    if (!closed) router.history.back();
+  }
 
   return (
     <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border-faint px-4 py-3 max-[760px]:grid-cols-[minmax(0,1fr)_auto]">
@@ -33,7 +56,7 @@ export function Header() {
           type="button"
           className={iconButton}
           aria-label={t`Open campaign`}
-          onClick={() => close.mutate(undefined, { onSuccess: () => navigate({ to: '/' }) })}
+          onClick={() => void closeCampaign()}
         >
           <FolderOpen aria-hidden="true" size={16} />
         </button>
