@@ -142,21 +142,109 @@ msgstr "Da 1 a 12 caratteri."
 msgid "2d6+3"
 msgstr "2d6+3"
 
+#: src/features/idea/stepContent.ts:195
+msgid "A banquet table laid for guests long gone"
+msgstr "Una tavola imbandita per ospiti scomparsi da tempo"
+
+#: src/features/idea/stepContent.ts:84
+msgid "A border fort running out of supplies"
+msgstr "Un forte di confine che sta finendo le scorte"
+
+#: src/features/idea/stepContent.ts:82
+msgid "A caravan city that never stays in one place"
+msgstr "Una città di carovane che non resta mai nello stesso posto"
+
+#: src/features/idea/stepContent.ts:102
+msgid "A child hands over a key nobody can identify"
+msgstr "Un bambino consegna una chiave che nessuno riconosce"
+
+#: src/features/idea/stepContent.ts:159
+msgid "A debt is called in at the worst moment"
+msgstr "Un debito viene riscosso nel momento peggiore"
+
+#: src/features/idea/stepContent.ts:118
+msgid "A family split by an inheritance"
+msgstr "Una famiglia divisa da un'eredità"
+
+#: src/features/idea/stepContent.ts:116
+msgid "A festival that ended in a fire no one explains"
+msgstr "Una festa finita in un incendio che nessuno spiega"
+
+#: src/features/idea/stepContent.ts:83
+msgid "A flooded valley with rooftops above the water"
+msgstr "Una valle allagata con i tetti sopra l'acqua"
+
 #: src/features/campaign/errors.ts:17
 msgid "A folder with this name already exists here and is not empty. Pick another name or location."
 msgstr "Qui esiste già una cartella con questo nome e non è vuota. Scegli un altro nome o un'altra posizione."
+
+#: src/features/idea/stepContent.ts:160
+msgid "A former teacher leaves a final request"
+msgstr "Un ex maestro lascia un'ultima richiesta"
+
+#: src/features/idea/stepContent.ts:115
+msgid "A founder who left the city in disgrace"
+msgstr "Un fondatore che lasciò la città in disgrazia"
 
 #: src/features/settings/SystemsPage.tsx:14
 msgid "A game system decides which stat fields NPCs carry. Import community systems or shape your own."
 msgstr "Un sistema di gioco decide quali campi statistica hanno gli PNG. Importa sistemi della community o creane uno tuo."
 
+#: src/features/idea/stepContent.ts:80
+msgid "A harbor town built on the back of a sleeping giant"
+msgstr "Una città portuale costruita sulla schiena di un gigante addormentato"
+
+#: src/features/idea/stepContent.ts:157
+msgid "A letter arrives from a relative thought lost"
+msgstr "Arriva una lettera da un parente creduto perduto"
+
+#: src/features/idea/stepContent.ts:196
+msgid "A lever that opens one door and shuts another"
+msgstr "Una leva che apre una porta e ne chiude un'altra"
+
+#: src/features/idea/stepContent.ts:198
+msgid "A mirror showing the room as it once was"
+msgstr "Uno specchio che mostra la stanza com'era un tempo"
+
+#: src/features/idea/stepContent.ts:81
+msgid "A monastery where every bell has been silenced"
+msgstr "Un monastero dove ogni campana è stata ridotta al silenzio"
+
+#: src/features/idea/stepContent.ts:117
+msgid "A promise made to something that is still waiting"
+msgstr "Una promessa fatta a qualcosa che sta ancora aspettando"
+
+#: src/features/idea/stepContent.ts:161
+msgid "A recurring dream matches the opening events"
+msgstr "Un sogno ricorrente combacia con i primi eventi"
+
 #: src/features/maps/MapDialog.tsx:193
 msgid "A region, town or dungeon."
 msgstr "Una regione, una città o un dungeon."
 
+#: src/features/idea/stepContent.ts:193
+msgid "A rope bridge over a drowned stair"
+msgstr "Un ponte di corda sopra una scalinata sommersa"
+
+#: src/features/idea/stepContent.ts:98
+msgid "A stranger arrives carrying a dead noble's seal"
+msgstr "Uno straniero arriva con il sigillo di un nobile defunto"
+
 #: src/features/settings/SystemEditor.tsx:200
 msgid "A system needs at least one field."
 msgstr "Un sistema richiede almeno un campo."
+
+#: src/features/idea/stepContent.ts:100
+msgid "A tax collector vanishes on the road"
+msgstr "Un esattore scompare lungo la strada"
+
+#: src/features/idea/stepContent.ts:114
+msgid "A treaty signed under false names"
+msgstr "Un trattato firmato sotto falso nome"
+
+#: src/features/idea/stepContent.ts:119
+msgid "A war everyone now calls a misunderstanding"
+msgstr "Una guerra che ora tutti chiamano un malinteso"
 
 #: src/features/spells/useKindLabels.ts:6
 msgid "Ability"
@@ -321,9 +409,33 @@ msgstr "Già impostata: {0}."
 msgid "Amber"
 msgstr "Ambra"
 
+#: src/features/idea/stepContent.ts:174
+msgid "An ally is lost and a rival becomes grateful"
+msgstr "Un alleato è perduto e un rivale diventa riconoscente"
+
+#: src/features/idea/stepContent.ts:158
+msgid "An heirloom starts behaving strangely"
+msgstr "Un cimelio di famiglia inizia a comportarsi in modo strano"
+
+#: src/features/idea/stepContent.ts:156
+msgid "An old rival turns up asking for help"
+msgstr "Un vecchio rivale si presenta chiedendo aiuto"
+
+#: src/features/idea/stepContent.ts:85
+msgid "An orchard kingdom where the trees whisper at night"
+msgstr "Un regno di frutteti dove gli alberi sussurrano di notte"
+
 #: src/features/settings/FieldsTable.tsx:229
 msgid "Another field already has this role."
 msgstr "Un altro campo ha già questo ruolo."
+
+#: src/features/idea/stepContent.ts:191
+msgid "Answer one question per room and the dungeon tells its own story. Chips add a scene to the first room."
+msgstr "Rispondi a una domanda per stanza e il dungeon racconta la sua storia. I suggerimenti aggiungono una scena alla prima stanza."
+
+#: src/features/idea/stepContent.ts:128
+msgid "Antagonist"
+msgstr "Antagonista"
 
 #: src/features/settings/CalendarPage.tsx:54
 msgid "April"
@@ -398,13 +510,17 @@ msgstr "Media {0} fps, 1% più basso {1} fps"
 msgid "Back to game systems"
 msgstr "Torna ai sistemi di gioco"
 
-#: src/features/maps/combat/BattleNotes.tsx:33
-#: src/features/maps/combat/BattleNotes.tsx:56
+#: src/features/idea/stepContent.ts:111
+msgid "Backstory"
+msgstr "Retroscena"
+
+#: src/features/maps/combat/BattleNotes.tsx:22
+#: src/features/maps/combat/BattleNotes.tsx:44
 #: src/features/maps/MapToolbar.tsx:82
 msgid "Battle notes"
 msgstr "Note di battaglia"
 
-#: src/features/maps/combat/BattleNotes.tsx:51
+#: src/features/maps/combat/BattleNotes.tsx:39
 msgid "Battle notes section"
 msgstr "Sezione note di battaglia"
 
@@ -412,6 +528,10 @@ msgstr "Sezione note di battaglia"
 #: src/components/section/SectionPage.tsx:244
 msgid "before {0}"
 msgstr "prima di {0}"
+
+#: src/features/idea/stepContent.ts:132
+msgid "Believes the old order must fall to save the new one"
+msgstr "Crede che il vecchio ordine debba cadere per salvare il nuovo"
 
 #: src/features/player/gm/PlayerWindowButton.tsx:27
 msgid "Blank"
@@ -576,6 +696,10 @@ msgstr "Le modifiche si applicano al salvataggio; la data attuale viene mantenut
 msgid "Changes preview live and save when you close this."
 msgstr "Le modifiche si vedono subito e si salvano alla chiusura."
 
+#: src/features/idea/stepContent.ts:153
+msgid "Character hooks"
+msgstr "Spunti per i personaggi"
+
 #: src/features/start/OpenCampaignPanel.tsx:15
 msgid "Choose a campaign folder"
 msgstr "Scegli la cartella di una campagna"
@@ -593,6 +717,10 @@ msgstr "Scegli una mappa"
 #: src/features/maps/MapDialog.tsx:252
 msgid "Choose a place"
 msgstr "Scegli un luogo"
+
+#: src/features/idea/stepContent.ts:95
+msgid "Choose an event nobody can ignore, one that asks for a response this week and not someday."
+msgstr "Scegli un evento che nessuno può ignorare, che chiede una risposta questa settimana e non un giorno qualunque."
 
 #: src/features/start/OpenCampaignPanel.tsx:36
 msgid "Choose folder…"
@@ -725,6 +853,10 @@ msgstr "Condizioni di {name}"
 msgid "Conditions…"
 msgstr "Condizioni…"
 
+#: src/features/places/PlaceSheet.tsx:47
+msgid "Contains"
+msgstr "Contiene"
+
 #: src/features/quests/CompleteDialog.tsx:63
 msgid "Continue"
 msgstr "Continua"
@@ -771,6 +903,34 @@ msgstr "Creato {0}"
 #: src/features/start/NewCampaignPanel.tsx:111
 msgid "Creates a folder with the campaign name here, holding the campaign file and an assets folder."
 msgstr "Crea qui una cartella con il nome della campagna, che contiene il file della campagna e una cartella assets."
+
+#: src/features/idea/stepContent.ts:166
+msgid "Creates a Note that mentions the Inciting incident."
+msgstr "Crea una Nota che menziona l'Evento scatenante."
+
+#: src/features/idea/stepContent.ts:124
+msgid "Creates a Note that mentions the Setting and the Inciting incident."
+msgstr "Crea una Nota che menziona l'Ambientazione e l'Evento scatenante."
+
+#: src/features/idea/stepContent.ts:206
+msgid "Creates a Place located in the Setting, with five rooms inside it."
+msgstr "Crea un Luogo situato nell'Ambientazione, con cinque stanze al suo interno."
+
+#: src/features/idea/stepContent.ts:90
+msgid "Creates a Place."
+msgstr "Crea un Luogo."
+
+#: src/features/idea/stepContent.ts:107
+msgid "Creates an active main Quest that mentions the Setting."
+msgstr "Crea una Missione principale attiva che menziona l'Ambientazione."
+
+#: src/features/idea/stepContent.ts:149
+msgid "Creates an NPC that mentions the Setting and the Inciting incident."
+msgstr "Crea un PNG che menziona l'Ambientazione e l'Evento scatenante."
+
+#: src/features/idea/stepContent.ts:186
+msgid "Creates two sub-quests of the Inciting incident."
+msgstr "Crea due sotto-missioni dell'Evento scatenante."
 
 #: src/features/maps/mapIcons.tsx:40
 msgid "Crossed swords"
@@ -918,9 +1078,14 @@ msgstr "Le voci eliminate restano qui finché non svuoti il Cestino."
 msgid "Deleted entries will appear here so you can restore them."
 msgstr "Le voci eliminate compariranno qui, così potrai ripristinarle."
 
+#: src/features/idea/stepContent.ts:171
+msgid "Describe two paths that each cost something, so neither one is plainly the right answer."
+msgstr "Descrivi due strade che costano entrambe qualcosa, così che nessuna sia chiaramente quella giusta."
+
 #: src/components/section/EntityForm.tsx:225
 #: src/features/factions/FactionSheet.tsx:36
 #: src/features/factions/FactionSheet.tsx:37
+#: src/features/idea/stepContent.ts:39
 #: src/features/items/ItemSheet.tsx:69
 #: src/features/maps/AreaPopover.tsx:42
 #: src/features/maps/PinPopover.tsx:143
@@ -983,6 +1148,10 @@ msgstr "Trascina un file .taleward-system.json o premi Invio per sfogliare"
 #: src/features/settings/ImportPanel.tsx:78
 msgid "Drop a <0>.taleward-system.json</0> file"
 msgstr "Trascina un file <0>.taleward-system.json</0>"
+
+#: src/features/idea/stepContent.ts:201
+msgid "Dungeon name"
+msgstr "Nome del dungeon"
 
 #: src/components/section/EntityActionsBar.tsx:44
 #: src/components/section/EntityModal.tsx:104
@@ -1150,6 +1319,10 @@ msgstr "Anno di epoca"
 msgid "Every month and weekday needs a name, and every month at least 1 day."
 msgstr "Ogni mese e giorno della settimana ha bisogno di un nome, e ogni mese di almeno 1 giorno."
 
+#: src/features/idea/stepContent.ts:99
+msgid "Every ship in the harbor is found empty"
+msgstr "Ogni nave del porto viene trovata vuota"
+
 #: src/features/start/StartPage.tsx:31
 msgid "Everything stays on this computer. No account needed."
 msgstr "Tutto resta su questo computer. Nessun account necessario."
@@ -1232,6 +1405,18 @@ msgstr "Filtro"
 msgid "Filter by type"
 msgstr "Filtra per tipo"
 
+#: src/features/idea/stepContent.ts:181
+msgid "First outcome"
+msgstr "Primo esito"
+
+#: src/features/idea/stepContent.ts:181
+msgid "First outcome details"
+msgstr "Dettagli del primo esito"
+
+#: src/features/idea/stepContent.ts:181
+msgid "First outcome name"
+msgstr "Nome del primo esito"
+
 #: src/features/maps/MapScreen.tsx:292
 msgid "Fit map to screen"
 msgstr "Adatta la mappa allo schermo"
@@ -1239,6 +1424,10 @@ msgstr "Adatta la mappa allo schermo"
 #: src/features/player/gm/PlayerWindowButton.tsx:103
 msgid "Fit the map for players"
 msgstr "Adatta la mappa per i giocatori"
+
+#: src/features/idea/stepContent.ts:190
+msgid "Five-room dungeon"
+msgstr "Dungeon a cinque stanze"
 
 #: src/features/campaign/weather.ts:30
 msgid "Fog"
@@ -1284,6 +1473,10 @@ msgstr "Nome della cartella"
 #: src/components/section/FolderTree.tsx:118
 msgid "Folders"
 msgstr "Cartelle"
+
+#: src/features/idea/stepContent.ts:170
+msgid "Fork in the story"
+msgstr "Bivio della storia"
 
 #: src/features/settings/ImportPanel.tsx:61
 msgid "Format version 1 · <0>.taleward-system.json</0>"
@@ -1336,7 +1529,11 @@ msgstr "equipaggiamento"
 msgid "Gear"
 msgstr "Equipaggiamento"
 
-#: src/features/maps/combat/BattleNotes.tsx:57
+#: src/features/idea/stepContent.ts:129
+msgid "Give them a goal they believe is right, so the party can understand them even while stopping them."
+msgstr "Dagli uno scopo che ritiene giusto, così il gruppo può capirlo anche mentre lo ferma."
+
+#: src/features/maps/combat/BattleNotes.tsx:45
 msgid "GM only"
 msgstr "Solo GM"
 
@@ -1385,6 +1582,10 @@ msgstr "Vista a griglia"
 #: src/features/settings/FieldsTable.tsx:202
 msgid "Group"
 msgstr "Gruppo"
+
+#: src/features/idea/IdeaPage.tsx:28
+msgid "Guided path"
+msgstr "Percorso guidato"
 
 #: src/editor/Toolbar.tsx:52
 msgid "Heading"
@@ -1452,6 +1653,7 @@ msgid "Id"
 msgstr "Id"
 
 #: src/app/sections.ts:136
+#: src/features/idea/IdeaPage.tsx:23
 msgid "Idea"
 msgstr "Idee"
 
@@ -1501,6 +1703,10 @@ msgstr "In uso"
 msgid "In-game"
 msgstr "In gioco"
 
+#: src/features/idea/stepContent.ts:94
+msgid "Inciting incident"
+msgstr "Evento scatenante"
+
 #: src/features/npcs/NpcsPage.tsx:40
 msgid "Init {init}"
 msgstr "Iniz. {init}"
@@ -1519,6 +1725,14 @@ msgstr "Iniziativa di {name}"
 #: src/features/maps/GridSettings.tsx:16
 msgid "Ink"
 msgstr "Inchiostro"
+
+#: src/features/idea/stepContent.ts:135
+msgid "Is afraid of a future only they can see"
+msgstr "Teme un futuro che solo lui o lei può vedere"
+
+#: src/features/idea/stepContent.ts:133
+msgid "Is protecting someone who does not know it"
+msgstr "Sta proteggendo qualcuno che non lo sa"
 
 #: src/editor/Toolbar.tsx:46
 msgid "Italic"
@@ -1662,6 +1876,10 @@ msgstr "Collega a"
 msgid "List view"
 msgstr "Vista elenco"
 
+#: src/features/places/PlaceSheet.tsx:46
+msgid "Located in"
+msgstr "Si trova in"
+
 #: src/features/start/NewCampaignPanel.tsx:92
 msgid "Location"
 msgstr "Posizione"
@@ -1669,6 +1887,14 @@ msgstr "Posizione"
 #: src/features/maps/mapIcons.tsx:47
 msgid "Locked chest"
 msgstr "Forziere chiuso"
+
+#: src/features/idea/stepContent.ts:134
+msgid "Longs to be remembered after a life of being overlooked"
+msgstr "Desidera essere ricordato dopo una vita passata inosservata"
+
+#: src/features/idea/stepContent.ts:142
+msgid "Look"
+msgstr "Aspetto"
 
 #: src/features/npcs/boxColors.ts:8
 msgid "Magenta"
@@ -1769,6 +1995,10 @@ msgstr "Mesi"
 msgid "Months, weekdays and the epoch year of your world. Months keep the same length every year."
 msgstr "Mesi, giorni della settimana e anno di epoca del tuo mondo. I mesi hanno la stessa durata ogni anno."
 
+#: src/features/idea/stepContent.ts:143
+msgid "Motivation"
+msgstr "Motivazione"
+
 #: src/features/factions/FactionsPage.tsx:19
 #: src/features/factions/useFactionForm.tsx:21
 msgid "Motto"
@@ -1830,6 +2060,7 @@ msgstr "Lo spostamento di {0} è stato annullato."
 
 #: src/components/section/EntityForm.tsx:171
 #: src/components/section/EntityTable.tsx:32
+#: src/features/idea/stepContent.ts:38
 #: src/features/items/trade/Catalog.tsx:109
 #: src/features/maps/MapDialog.tsx:171
 #: src/features/settings/DuplicateDialog.tsx:58
@@ -2021,6 +2252,10 @@ msgstr "Nessuna mappa del mondo. Aggiungi il quadro generale della tua ambientaz
 msgid "None"
 msgstr "Nessuno"
 
+#: src/features/idea/SaveStatus.tsx:11
+msgid "Not saved"
+msgstr "Non salvato"
+
 #: src/features/notes/NotesPage.tsx:22
 msgid "note"
 msgstr "nota"
@@ -2129,12 +2364,15 @@ msgid "Opacity"
 msgstr "Opacità"
 
 #: src/editor/QuickView.tsx:95
+#: src/features/idea/StepPanel.tsx:132
 #: src/features/maps/WorldMapBanner.tsx:62
 #: src/features/player/gm/PlayerWindowButton.tsx:30
 msgid "Open"
 msgstr "Apri"
 
+#. placeholder {0}: entity.name
 #. placeholder {0}: world.name
+#: src/features/idea/StepPanel.tsx:128
 #: src/features/maps/WorldMapBanner.tsx:58
 msgid "Open {0}"
 msgstr "Apri {0}"
@@ -2147,7 +2385,7 @@ msgstr "Apri una campagna"
 msgid "Open a single folder to reorder by hand."
 msgstr "Apri una sola cartella per riordinare a mano."
 
-#: src/components/Header.tsx:35
+#: src/components/Header.tsx:58
 msgid "Open campaign"
 msgstr "Apri campagna"
 
@@ -2214,9 +2452,17 @@ msgstr "Cassa del gruppo"
 msgid "PASS"
 msgstr "SUPERATO"
 
+#: src/features/idea/stepContent.ts:178
+msgid "Peace holds, but only for a season"
+msgstr "La pace regge, ma solo per una stagione"
+
 #: src/features/start/OpenCampaignPanel.tsx:27
 msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 msgstr "Scegli la cartella di una campagna. Può arrivare da un altro computer: una campagna è solo una cartella che puoi copiare."
+
+#: src/features/idea/stepContent.ts:112
+msgid "Pick one buried event from before the story began, and decide who still remembers it."
+msgstr "Scegli un evento sepolto, precedente all'inizio della storia, e decidi chi se lo ricorda ancora."
 
 #. placeholder {0}: nameOf(active.id)
 #: src/components/section/SectionPage.tsx:252
@@ -2554,6 +2800,22 @@ msgstr "Tira iniziativa"
 msgid "Rolls d20 plus the initiative modifier for the {0} combatants without a value. Existing values are kept."
 msgstr "Tira d20 più il modificatore di iniziativa per i {0} combattenti senza valore. I valori esistenti restano."
 
+#: src/features/idea/stepContent.ts:36
+msgid "Room {n}"
+msgstr "Stanza {n}"
+
+#: src/features/idea/stepContent.ts:69
+msgid "Room {n} details"
+msgstr "Dettagli della stanza {n}"
+
+#: src/features/idea/stepContent.ts:68
+msgid "Room {n} name"
+msgstr "Nome della stanza {n}"
+
+#: src/features/idea/stepContent.ts:197
+msgid "Roots that have grown through the walls"
+msgstr "Radici cresciute attraverso i muri"
+
 #: src/features/npcs/boxColors.ts:9
 msgid "Rose"
 msgstr "Rosa"
@@ -2608,10 +2870,23 @@ msgstr "Sabato"
 msgid "Save"
 msgstr "Salva"
 
+#: src/features/idea/SaveStatus.tsx:10
+msgid "Saved"
+msgstr "Salvato"
+
 #. placeholder {0}: meta.name
 #: src/features/settings/SystemEditor.tsx:112
 msgid "Saved {0}"
 msgstr "Salvato {0}"
+
+#: src/features/idea/SaveStatus.tsx:9
+msgid "Saving…"
+msgstr "Salvataggio…"
+
+#: src/features/idea/IdeaPage.tsx:25
+#: src/features/idea/Scratchpad.tsx:17
+msgid "Scratchpad"
+msgstr "Blocco appunti"
 
 #: src/features/maps/mapIcons.tsx:56
 msgid "Scroll"
@@ -2673,6 +2948,18 @@ msgstr "Cerca nel catalogo"
 msgid "Search units"
 msgstr "Cerca unità"
 
+#: src/features/idea/stepContent.ts:182
+msgid "Second outcome"
+msgstr "Secondo esito"
+
+#: src/features/idea/stepContent.ts:182
+msgid "Second outcome details"
+msgstr "Dettagli del secondo esito"
+
+#: src/features/idea/stepContent.ts:182
+msgid "Second outcome name"
+msgstr "Nome del secondo esito"
+
 #: src/components/Sidebar.tsx:14
 msgid "Sections"
 msgstr "Sezioni"
@@ -2705,7 +2992,11 @@ msgstr "Sessione"
 msgid "Sets the NPC stat fields."
 msgstr "Imposta i campi delle statistiche degli PNG."
 
-#: src/components/Header.tsx:43
+#: src/features/idea/stepContent.ts:77
+msgid "Setting"
+msgstr "Ambientazione"
+
+#: src/components/Header.tsx:66
 #: src/features/settings/SettingsLayout.tsx:17
 msgid "Settings"
 msgstr "Impostazioni"
@@ -2808,9 +3099,17 @@ msgstr "Scale in salita"
 msgid "Start the next quest in this chain."
 msgstr "Avvia la missione successiva della catena."
 
+#: src/features/idea/stepContent.ts:78
+msgid "Start with a place the party can picture in a single sentence, then add one thing about it that feels off."
+msgstr "Parti da un luogo che il gruppo riesce a immaginare in una sola frase, poi aggiungi qualcosa che non quadra."
+
 #: src/features/npcs/NpcStatFields.tsx:100
 msgid "Stats"
 msgstr "Statistiche"
+
+#: src/features/idea/stepContent.ts:194
+msgid "Statues that turn to face the intruder"
+msgstr "Statue che si voltano verso l'intruso"
 
 #: src/features/quests/QuestSheet.tsx:54
 #: src/features/quests/QuestsPage.tsx:109
@@ -2820,6 +3119,10 @@ msgstr "Stato"
 #: src/features/settings/ConditionsEditor.tsx:47
 msgid "Statuses a token can carry in combat, such as Stunned. Labels only, no rules."
 msgstr "Stati che un token può avere in combattimento, come Stordito. Solo nomi, senza regole."
+
+#: src/features/idea/GuidedPath.tsx:20
+msgid "Steps"
+msgstr "Passaggi"
 
 #: src/features/campaign/weather.ts:29
 msgid "Storm"
@@ -2833,6 +3136,10 @@ msgstr "Sotto-missioni"
 #: src/features/quests/ChainsView.tsx:64
 msgid "Sub-quests of {0}"
 msgstr "Sotto-missioni di {0}"
+
+#: src/features/idea/StepPanel.tsx:105
+msgid "Suggestions"
+msgstr "Suggerimenti"
 
 #: src/features/settings/CalendarPage.tsx:66
 msgid "Sunday"
@@ -2921,13 +3228,25 @@ msgstr "La cartella «{0}» verrà eliminata. Le cartelle che contengono ancora 
 msgid "The label shown next to item values, such as gp or crowns."
 msgstr "La sigla mostrata accanto al valore degli oggetti, come mo o corone."
 
+#: src/features/idea/stepContent.ts:101
+msgid "The night watch reports a light where none should be"
+msgstr "La guardia notturna segnala una luce dove non dovrebbe essercene"
+
 #: src/features/items/trade/FairnessBar.tsx:22
 msgid "The other side gains {amount}."
 msgstr "L'altra parte guadagna {amount}."
 
+#: src/features/idea/stepContent.ts:177
+msgid "The party gains a stronghold and a powerful enemy"
+msgstr "Il gruppo ottiene una roccaforte e un nemico potente"
+
 #: src/features/items/trade/FairnessBar.tsx:20
 msgid "The players gain {amount}."
 msgstr "I giocatori guadagnano {amount}."
+
+#: src/features/idea/stepContent.ts:175
+msgid "The relic is destroyed along with its curse"
+msgstr "La reliquia viene distrutta insieme alla sua maledizione"
 
 #: src/features/quests/CompleteDialog.tsx:53
 msgid "The story ends here."
@@ -2937,9 +3256,21 @@ msgstr "La storia finisce qui."
 msgid "The timeline is empty. Add an event or an in-game journal entry."
 msgstr "La cronologia è vuota. Aggiungi un evento o una voce del diario con data di gioco."
 
+#: src/features/idea/stepContent.ts:173
+msgid "The town is saved, but its secret comes out"
+msgstr "La città è salva, ma il suo segreto viene a galla"
+
+#: src/features/idea/stepContent.ts:97
+msgid "The town's only well turns bitter overnight"
+msgstr "L'unico pozzo della città diventa amaro in una notte"
+
 #: src/features/trash/TrashPage.tsx:73
 msgid "The Trash is empty."
 msgstr "Il Cestino è vuoto."
+
+#: src/features/idea/stepContent.ts:176
+msgid "The villain escapes and the prisoners go free"
+msgstr "Il cattivo fugge e i prigionieri vengono liberati"
 
 #: src/features/maps/MapDialog.tsx:204
 msgid "The world map is in the Trash. Restore it first."
@@ -3023,6 +3354,19 @@ msgstr "Torre"
 #: src/features/items/trade/TradeView.tsx:17
 msgid "Trade"
 msgstr "Scambio"
+
+#: src/features/idea/StepPanel.tsx:141
+msgid "Transfer"
+msgstr "Trasferisci"
+
+#: src/features/idea/GuidedPath.tsx:36
+msgid "Transferred"
+msgstr "Trasferito"
+
+#. placeholder {0}: entity.name
+#: src/features/idea/StepPanel.tsx:124
+msgid "Transferred to {0}"
+msgstr "Trasferito in {0}"
 
 #: src/features/maps/mapIcons.tsx:65
 msgid "Trap"
@@ -3188,6 +3532,14 @@ msgstr "Viola"
 msgid "Waiting for the game master"
 msgstr "In attesa del master"
 
+#: src/features/idea/stepContent.ts:136
+msgid "Wants back what was taken from them years ago"
+msgstr "Rivuole ciò che gli è stato tolto anni fa"
+
+#: src/features/idea/stepContent.ts:131
+msgid "Wants to repay a debt that is not theirs"
+msgstr "Vuole ripagare un debito che non è suo"
+
 #: src/features/spells/useKindLabels.ts:6
 msgid "Weapon"
 msgstr "Arma"
@@ -3227,6 +3579,26 @@ msgstr "Giorni della settimana"
 msgid "Weight"
 msgstr "Peso"
 
+#: src/features/idea/stepContent.ts:59
+msgid "What did they come here to face?"
+msgstr "Cosa sono venuti ad affrontare?"
+
+#: src/features/idea/stepContent.ts:60
+msgid "What do they carry out, or leave behind?"
+msgstr "Cosa portano via, o lasciano indietro?"
+
+#: src/features/idea/stepContent.ts:57
+msgid "What here cannot be solved by force?"
+msgstr "Cosa, qui, non si risolve con la forza?"
+
+#: src/features/idea/stepContent.ts:56
+msgid "What tells the party they have arrived?"
+msgstr "Cosa fa capire al gruppo di essere arrivato?"
+
+#: src/features/idea/stepContent.ts:58
+msgid "Where does their plan stop working?"
+msgstr "Dove il loro piano smette di funzionare?"
+
 #: src/features/campaign/weather.ts:32
 msgid "Wind"
 msgstr "Vento"
@@ -3249,6 +3621,10 @@ msgstr "Scrivi un incantesimo come testo libero"
 #: src/features/npcs/useNpcForm.tsx:126
 msgid "Write an attack as free text"
 msgstr "Scrivi un attacco come testo libero"
+
+#: src/features/idea/stepContent.ts:154
+msgid "Write one line per character tying them to the opening events, something each player would care about personally."
+msgstr "Scrivi una riga per personaggio che lo leghi agli eventi iniziali, qualcosa che stia a cuore a ciascun giocatore."
 
 #: src/features/quests/QuestsPage.tsx:87
 #: src/features/quests/useQuestForm.tsx:84

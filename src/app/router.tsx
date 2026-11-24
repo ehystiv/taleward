@@ -25,6 +25,7 @@ import { PlacesPage } from '../features/places/PlacesPage';
 import { RulesPage } from '../features/rules/RulesPage';
 import { NpcsPage } from '../features/npcs/NpcsPage';
 import { FactionsPage } from '../features/factions/FactionsPage';
+import { IdeaPage } from '../features/idea/IdeaPage';
 import { ItemsPage } from '../features/items/ItemsPage';
 import { JournalPage } from '../features/journal/JournalPage';
 import { QuestsPage } from '../features/quests/QuestsPage';
@@ -200,13 +201,11 @@ const benchmarkRoutes = import.meta.env.DEV
     ]
   : [];
 
-/** Sections that have no screen yet; each is replaced by its own route as it is built. */
-const placeholder = <P extends string>(path: P) =>
-  createRoute({
-    getParentRoute: () => campaignRoute,
-    path,
-    component: () => <EmptySection section={sectionAt(path)} />,
-  });
+const ideaRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: 'idea',
+  component: IdeaPage,
+});
 
 const mapRoute = createRoute({
   getParentRoute: () => campaignRoute,
@@ -245,7 +244,7 @@ const routeTree = rootRoute.addChildren([
     journalRoute,
     mapRoute,
     mapScreenRoute,
-    placeholder('idea'),
+    ideaRoute,
   ]),
 ]);
 

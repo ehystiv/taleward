@@ -1,10 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { NotebookPen } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type Ref } from 'react';
+import { useState, type Ref } from 'react';
 import { label, textInput } from '../../../components/styles';
+import { useAutosave } from '../../entities/autosave';
 import { useBattleNotes, useSaveBattleNotes } from './api';
-
-const SAVE_DELAY_MS = 600;
 
 interface BattleNotesProps {
   mapId: string;
@@ -15,17 +14,7 @@ interface BattleNotesProps {
 function NotesEditor({ mapId, initial, textareaRef }: BattleNotesProps & { initial: string }) {
   const { t } = useLingui();
   const [text, setText] = useState(initial);
-  const save = useSaveBattleNotes(mapId).mutate;
-  const pending = useRef<{ timer: number; text: string } | null>(null);
-
-  // Typing is saved after a pause, and anything still waiting is saved on leaving.
-  const flush = useCallback(() => {
-    if (!pending.current) return;
-    window.clearTimeout(pending.current.timer);
-    save(pending.current.text);
-    pending.current = null;
-  }, [save]);
-  useEffect(() => flush, [flush]);
+  const { schedule } = useAutosave(useSaveBattleNotes(mapId));
 
   return (
     <textarea
@@ -35,8 +24,7 @@ function NotesEditor({ mapId, initial, textareaRef }: BattleNotesProps & { initi
       value={text}
       onChange={(e) => {
         setText(e.target.value);
-        if (pending.current) window.clearTimeout(pending.current.timer);
-        pending.current = { text: e.target.value, timer: window.setTimeout(flush, SAVE_DELAY_MS) };
+        schedule(e.target.value);
       }}
     />
   );

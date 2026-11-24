@@ -1,10 +1,12 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import {
   commands,
   type InitiativeValue_Deserialize,
   type TokenCondition_Deserialize,
 } from '../../../bindings';
 import { useCoreMutation } from '../../entities/api';
+import { useAutosaveMutation } from '../../entities/autosave';
 
 export const encounterQuery = (mapId: string) =>
   queryOptions({ queryKey: ['encounter', mapId], queryFn: () => commands.getEncounter(mapId) });
@@ -49,5 +51,17 @@ export const useDuplicateCombatant = () =>
 export const useEndEncounter = (mapId: string) =>
   useCoreMutation((reset: boolean) => commands.endEncounter(mapId, reset), []);
 
-export const useSaveBattleNotes = (mapId: string) =>
-  useCoreMutation((text: string) => commands.setBattleNotes(mapId, text), []);
+/** Saves the notes and keeps the cache current, so they reopen with the latest text. */
+export function useSaveBattleNotes(mapId: string) {
+  const queryClient = useQueryClient();
+  const { mutateAsync } = useAutosaveMutation((text: string) =>
+    commands.setBattleNotes(mapId, text),
+  );
+  return useCallback(
+    (text: string) => {
+      queryClient.setQueryData(battleNotesQuery(mapId).queryKey, text);
+      return mutateAsync(text);
+    },
+    [queryClient, mutateAsync, mapId],
+  );
+}
