@@ -143,7 +143,7 @@ describe('trade offers', () => {
     setField('Price of Rope', '146');
     expect(screen.getByRole('status')).toHaveTextContent('Fair trade');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear trade' }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Quantity of Rope')).not.toBeInTheDocument();
   });

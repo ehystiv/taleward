@@ -17,7 +17,7 @@ export function TradeView() {
         <h3 className="text-lg">{t`Trade`}</h3>
         <button type="button" className={ghostButton} onClick={clear}>
           <Eraser aria-hidden="true" size={16} />
-          {t`Clear`}
+          {t`Clear trade`}
         </button>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)] gap-4 max-[860px]:grid-cols-1">

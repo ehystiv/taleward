@@ -731,13 +731,16 @@ msgid "Choose the map image."
 msgstr "Scegli l'immagine della mappa."
 
 #: src/features/campaign/weather.ts:26
-#: src/features/items/trade/TradeView.tsx:20
 msgid "Clear"
 msgstr "Sereno"
 
 #: src/features/maps/combat/EndEncounterDialog.tsx:44
 msgid "Clear the initiative and the round counter. What about HP and conditions?"
 msgstr "Azzera iniziativa e contatore dei round. Cosa fare di PF e condizioni?"
+
+#: src/features/items/trade/TradeView.tsx:20
+msgid "Clear trade"
+msgstr "Svuota lo scambio"
 
 #: src/features/maps/AddUnitDialog.tsx:55
 msgid "Click to place at the centre of the view"
