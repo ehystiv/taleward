@@ -60,7 +60,7 @@ describe('item sheet', () => {
 
     const sheet = await openSheet('Tide key');
 
-    for (const text of ['Value', '250', 'Weight', '0.5', 'Attack bonus', '+2', 'Item']) {
+    for (const text of ['Value', '250 gp', 'Weight', '0.5', 'Attack bonus', '+2', 'Item']) {
       expect(within(sheet).getByText(text)).toBeInTheDocument();
     }
     for (const hidden of ['Attack', 'Range']) {
@@ -80,9 +80,9 @@ describe('item sheet', () => {
 });
 
 describe('item form validation', () => {
-  const invalid: [string, string][] = [
-    ['Value', '-1'],
-    ['Value', 'abc'],
+  const invalid: [string | RegExp, string][] = [
+    [/^Value/, '-1'],
+    [/^Value/, 'abc'],
     ['Weight', '-0.5'],
     ['Attack bonus', 'two'],
     ['Attack bonus', '+1.5'],
@@ -117,7 +117,7 @@ describe('item lifecycle', () => {
     click('New item');
     type(/^Name/, 'Tide key');
     type('Rarity', 'very_rare');
-    type('Value', '250');
+    type(/^Value/, '250');
     type('Weight', '0.5');
     type('Attack', '1d4 piercing');
     type('Range', '5 ft');
@@ -138,7 +138,7 @@ describe('item lifecycle', () => {
     click('Edit Tide key');
     await screen.findByRole('dialog', { name: 'Edit item' });
     expect(screen.getByLabelText('Attack bonus')).toHaveValue('+2');
-    type('Value', '300');
+    type(/^Value/, '300');
     type('Range', '');
     click('Save');
     await waitFor(() => expect(commands.updateEntity).toHaveBeenCalled());
@@ -162,7 +162,7 @@ describe('item lifecycle', () => {
     click('Edit Tide key');
     await screen.findByRole('dialog', { name: 'Edit item' });
 
-    type('Value', '9');
+    type(/^Value/, '9');
 
     expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
   });
@@ -174,7 +174,7 @@ describe('item card and table', () => {
 
     await screen.findByText('Rare');
 
-    expect(screen.getByText('120 · —')).toBeInTheDocument();
+    expect(screen.getByText('120 gp · —')).toBeInTheDocument();
   });
 
   it('lists rarity, value, weight and folder columns in the table', async () => {
@@ -189,7 +189,7 @@ describe('item card and table', () => {
     }
     const row = within(table).getByRole('row', { name: /Tide key/ });
     expect(within(row).getByText('Rare')).toBeInTheDocument();
-    expect(within(row).getByText('120')).toBeInTheDocument();
+    expect(within(row).getByText('120 gp')).toBeInTheDocument();
     expect(within(row).getByText('0.1')).toBeInTheDocument();
   });
 

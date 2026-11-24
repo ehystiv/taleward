@@ -65,6 +65,13 @@ export const useSetCalendar = () =>
     [...campaignKeys, ['journal-timeline'], ['entities'], ['entity']],
   );
 
+// Values everywhere are shown with the currency, so entity lists and sheets refresh too.
+export const useSetCurrency = () =>
+  useCoreMutation(
+    (currency: string) => commands.setCurrency(currency),
+    [...campaignKeys, ['entities'], ['entity']],
+  );
+
 interface CreateInput {
   parentDir: string;
   name: string;

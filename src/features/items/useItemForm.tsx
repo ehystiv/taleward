@@ -13,6 +13,7 @@ import {
   parseBonus,
   rarities,
 } from './itemData';
+import { useCurrency } from './useCurrency';
 import { useRarityLabels } from './useRarityLabels';
 
 /** Everything the form edits, as typed text. */
@@ -45,6 +46,7 @@ const textOrNull = (text: string) => (text.trim() === '' ? null : text.trim());
 export function useItemForm(entity: Entity | null): TypeForm {
   const { t } = useLingui();
   const rarityLabels = useRarityLabels();
+  const currency = useCurrency();
   const [initial] = useState(() => initialDraft(entity));
   const [draft, setDraft] = useState(initial);
   const patch = (changes: Partial<Draft>) => setDraft((d) => ({ ...d, ...changes }));
@@ -120,7 +122,7 @@ export function useItemForm(entity: Entity | null): TypeForm {
             ))}
           </select>
         </div>
-        {textField('item-value', t`Value`, 'value', value.ok, amountError)}
+        {textField('item-value', t`Value (${currency})`, 'value', value.ok, amountError)}
         {textField('item-weight', t`Weight`, 'weight', weight.ok, amountError)}
         {textField('item-attack', t`Attack`, 'attack', true, '', t`e.g. 1d8+3 slashing`)}
         {textField('item-range', t`Range`, 'range', true, '', t`e.g. 30 ft`)}
