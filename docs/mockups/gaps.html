@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taleward Dashboard and Gaps</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --new-muted: #94826f; }
+  .page { max-width: 1120px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page > header h1 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page > header p { color: var(--text-secondary); max-width: 80ch; }
+  .page > header a { color: var(--gold); }
+  section.panel { display: flex; flex-direction: column; gap: var(--space-3); }
+  section.panel > h2 { font-size: var(--fs-lg); }
+  p.why { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 84ch; margin: 0; }
+  .stage { background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--radius); padding: var(--space-5); }
+  .stage.page-bg { background: var(--bg-top); }
+  svg.lucide { width: 16px; height: 16px; }
+  .btn svg.lucide { width: 15px; height: 15px; }
+  .btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
+  kbd { font-family: var(--font-num); font-size: 0.6875rem; padding: 0 4px; border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--text-secondary); }
+  .input { background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text); font: inherit; padding: var(--space-1) var(--space-2); width: 100%; min-width: 0; }
+  .flabel { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--new-muted); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .hdr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface-deep); border-radius: var(--radius); }
+  .hdr .sp { margin-left: auto; }
+  .icon-btn[disabled] { opacity: 0.35; }
+  .toast { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border-subtle); border-radius: var(--radius); background: var(--surface-modal); }
+  .recent { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .recent li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); border: 1px solid var(--border-faint); }
+  .recent b { font-family: var(--font-display); font-weight: 600; color: var(--text); display: block; }
+  .recent .path, .recent .when { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--new-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent li.gone { opacity: 0.75; }
+  .recent li.gone b { color: var(--text-secondary); }
+  .recent .warn { color: var(--danger); font-size: var(--fs-xs); }
+  .bgs { display: flex; gap: var(--space-3); align-items: center; }
+  .bgs .art { width: 160px; aspect-ratio: 16 / 9; --cat: var(--cat-place); }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-secondary); }
+  .crumbs svg { width: 13px; height: 13px; }
+  .tree { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .tree li { display: flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-2); border-radius: var(--radius-sm); }
+  .tree li:hover { background: var(--active-bg); }
+  .tree .act { margin-left: auto; color: var(--gold); font-size: var(--fs-sm); display: inline-flex; gap: 4px; align-items: center; }
+  .col-title { font-size: var(--fs-xs); font-family: var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--new-muted); margin-bottom: var(--space-2); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid color-mix(in srgb, var(--link-place) 55%, transparent); border-radius: 999px; color: var(--link-place); font-size: var(--fs-sm); }
+  .sample { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--surface); }
+  table.m { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  table.m th, table.m td { text-align: left; padding: var(--space-2); border-top: 1px solid var(--border-faint); }
+  table.m th { font-family: var(--font-display); font-weight: 500; color: var(--gold); }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } .recent li { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Milestone 10: Dashboard and gaps</h1>
+    <p>What PROJECT.md requires and no milestone covered. The Dashboard is built as in the approved <a href="dashboard.html">milestone 0 mockup</a> (time strip with weather and quick advance, a counter per section with a quick +, up to five active quests, the latest journal entry, a prompt in empty sections). This page shows the rest.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="p1">
+    <h2 id="p1">1 · Undo and redo</h2>
+    <p class="why">Two buttons in the header, disabled when there is nothing to undo or redo, and <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> (also <kbd>Ctrl</kbd>+<kbd>Y</kbd>). While the focus is in a text field the shortcuts keep their normal text meaning, and they do nothing while a dialog is open, so nothing changes under an open form. A short toast confirms. At least 20 steps, as the core already keeps; the list is cleared when the campaign closes. Autosaved text is not part of it.</p>
+    <div class="stage page-bg">
+      <div class="hdr"><span>14 Frostwane 1123</span><span class="sp"></span><button class="icon-btn" aria-label="Undo"><i data-lucide="undo-2"></i></button><button class="icon-btn" aria-label="Redo" disabled><i data-lucide="redo-2"></i></button><button class="icon-btn" aria-label="Search everything"><i data-lucide="search"></i></button><button class="icon-btn" aria-label="Settings"><i data-lucide="settings"></i></button></div>
+      <div style="margin-top:var(--space-4)"><span class="toast"><i data-lucide="undo-2" style="color:var(--gold)"></i>Last change undone</span></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p2">
+    <h2 id="p2">2 · Start screen: recent campaigns</h2>
+    <p class="why">Under the two existing panels, most recent first, at most 10. A click opens the campaign. A folder that was moved or deleted stays listed as "Not found" and can only be removed from the list; removing never touches the files. The list is kept by the app, not by a campaign.</p>
+    <div class="stage page-bg">
+      <ul class="recent">
+        <li><div><b>The Drowned Lantern</b><span class="path">~/Documents/Taleward/The Drowned Lantern</span></div><span class="when">today, 21:40</span><button class="icon-btn" aria-label="Remove The Drowned Lantern from the list"><i data-lucide="x"></i></button></li>
+        <li class="gone"><div><b>Ashes of the North</b><span class="path">/Volumes/Backup/Ashes of the North</span></div><span class="warn">Not found</span><button class="icon-btn" aria-label="Remove Ashes of the North from the list"><i data-lucide="x"></i></button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p3">
+    <h2 id="p3">3 · Settings: Campaign</h2>
+    <p class="why">A new first page in Settings. The name is what the app shows; the folder on disk keeps its name, so nothing that points to it breaks. Language is remembered by the app and used from the next start (the EN/IT switch in the header stays). The background is an image from the Collection or a new one, shown behind the campaign screens under a dark veil so text keeps its contrast; it is not shown on maps or in the Player Window.</p>
+    <div class="stage page-bg">
+      <div class="two">
+        <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+          <div class="field"><span class="flabel">Campaign name</span><input class="input" value="The Drowned Lantern" aria-label="Campaign name"></div>
+          <div class="field"><span class="flabel">Folder</span><span class="num" style="font-size:var(--fs-sm);color:var(--new-muted)">~/Documents/Taleward/The Drowned Lantern</span></div>
+          <div class="field"><span class="flabel">Language</span><select class="input" aria-label="Language"><option>English</option><option>Italiano</option></select></div>
+          <div><button class="btn btn-gold btn-sm">Save</button></div>
+        </div>
+        <div class="field"><span class="flabel">Background</span><div class="bgs"><div class="art"></div><div style="display:flex;flex-direction:column;gap:var(--space-2)"><button class="btn btn-ghost btn-sm"><i data-lucide="upload"></i>Upload image</button><button class="btn btn-ghost btn-sm"><i data-lucide="images"></i>Collection</button><button class="btn btn-ghost btn-sm"><i data-lucide="x"></i>Remove</button></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p4">
+    <h2 id="p4">4 · Places inside places</h2>
+    <p class="why">The Place form gets a "Located in" field (search, or none). A place cannot be inside itself or inside something it contains. The sheet shows the whole path on top and "Contains" with a quick "New place inside". Deleting a place to the Trash does not delete what it contains; the children show no parent until it is restored.</p>
+    <div class="stage">
+      <div class="two">
+        <div>
+          <div class="crumbs"><span>The Shattered Coast</span><i data-lucide="chevron-right"></i><span>Port Hallow</span><i data-lucide="chevron-right"></i><b style="color:var(--gold-light)">Customs House</b></div>
+          <div class="col-title" style="margin-top:var(--space-4)">Contains</div>
+          <ul class="tree"><li><i data-lucide="map-pin" style="color:var(--cat-place)"></i>Ledger room</li><li><i data-lucide="map-pin" style="color:var(--cat-place)"></i>Cellar<button class="act"><i data-lucide="plus"></i>New place inside</button></li></ul>
+        </div>
+        <div class="field"><span class="flabel">Located in (form)</span><input class="input" value="Port Hallow" aria-label="Located in"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p5">
+    <h2 id="p5">5 · Notes linked to a place, and the world map</h2>
+    <p class="why">Notes get a "Linked to" field: one or more places. A map and its place are the same thing in Taleward, so this covers maps too, and linked notes show in the panel below the map. On the world map, double-clicking a pin that links to a place opens that place's map; if the place has no map, its sheet opens. On other maps a double-click on such a pin opens the sheet.</p>
+    <div class="stage"><div class="field"><span class="flabel">Linked to</span><div style="display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center"><span class="chip">Port Hallow<i data-lucide="x"></i></span><span class="chip">The Gullet<i data-lucide="x"></i></span><button class="btn btn-ghost btn-sm"><i data-lucide="plus"></i>Add a place</button></div></div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="p6">
+    <h2 id="p6">6 · Readable muted text</h2>
+    <p class="why">The muted color fails WCAG AA on every background. The new one is the darkest tried that passes everywhere. It also makes secondary text slightly lighter, since that is mixed from it.</p>
+    <div class="stage">
+      <div class="two" style="margin-bottom:var(--space-4)">
+        <div class="sample" style="color:#7e6d5d">Now #7e6d5d: click to place at the centre of the view</div>
+        <div class="sample" style="color:#94826f">New #94826f: click to place at the centre of the view</div>
+      </div>
+      <div class="scroll"><table class="m"><thead><tr><th>Background</th><th>Now</th><th>New (needs 4.5)</th></tr></thead><tbody>
+        <tr><td>Modal</td><td class="num">3.98</td><td class="num">5.34</td></tr>
+        <tr><td>Surface</td><td class="num">3.81</td><td class="num">5.11</td></tr>
+        <tr><td>Page, top and bottom</td><td class="num">3.85 / 3.76</td><td class="num">5.17 / 5.04</td></tr>
+        <tr><td>Highlighted row</td><td class="num">3.50</td><td class="num">4.70</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
