@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-place-parent"
+description = "Enables the set_place_parent command without any pre-configured scope."
+commands.allow = ["set_place_parent"]
+
+[[permission]]
+identifier = "deny-set-place-parent"
+description = "Denies the set_place_parent command without any pre-configured scope."
+commands.deny = ["set_place_parent"]

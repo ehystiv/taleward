@@ -3,12 +3,15 @@ pub mod db;
 pub mod domain;
 pub mod error;
 pub mod library;
+pub mod settings;
 pub mod undo;
 
 use commands::assets::{import_images, list_assets};
 use commands::campaign::{
-    close_campaign, create_campaign, get_campaign, open_campaign, set_currency, AppState,
+    close_campaign, create_campaign, get_campaign, open_campaign, rename_campaign, set_background,
+    set_currency, AppState,
 };
+use commands::dashboard::dashboard;
 use commands::encounters::{
     add_all_to_initiative, add_to_initiative, apply_hp_change, duplicate_combatant, end_encounter,
     get_battle_notes, get_encounter, next_turn, remove_from_initiative, set_battle_notes, set_hp,
@@ -29,17 +32,18 @@ use commands::fog::{
 };
 use commands::folders::{create_folder, delete_folder, list_folders, move_folder, rename_folder};
 use commands::guided::{get_guided_path, save_guided_step, transfer_guided_step};
-use commands::history::{redo_change, undo_change};
+use commands::history::{history_status, redo_change, undo_change};
 use commands::items::{assign_item, item_holders, set_in_party_chest, unassign_item};
 use commands::map_items::{
     add_area, add_pin, add_token, move_pin, move_token, remove_area, remove_pin, remove_token,
     update_area, update_pin, update_token,
 };
 use commands::maps::{
-    create_map, get_map, list_maps, map_panel, move_map, set_map_grid, set_map_viewport, trash_map,
-    update_map, world_map_in_trash,
+    create_map, get_map, list_maps, map_of_place, map_panel, move_map, set_map_grid,
+    set_map_viewport, trash_map, update_map, world_map_in_trash,
 };
-use commands::places::place_tree;
+use commands::notes::{note_places, set_note_places};
+use commands::places::{create_place_inside, place_tree, set_place_parent};
 use commands::player::{
     player_blank, player_fit, player_hide_image, player_send_view, player_show_image,
     player_show_map, player_status, player_view, player_window_close, player_window_open,
@@ -49,6 +53,9 @@ use commands::quests::{
 };
 use commands::scratchpad::{get_scratchpad, set_scratchpad};
 use commands::search::search_entities;
+use commands::settings::{
+    app_settings, recent_campaigns, remove_recent_campaign, set_locale, SettingsFile,
+};
 use commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
     preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
@@ -77,6 +84,13 @@ fn specta_builder() -> Builder<tauri::Wry> {
             close_campaign::<tauri::Wry>,
             get_campaign,
             set_currency,
+            rename_campaign,
+            set_background,
+            recent_campaigns,
+            remove_recent_campaign,
+            app_settings,
+            set_locale,
+            dashboard,
             list_systems,
             get_system,
             import_system,
@@ -107,6 +121,11 @@ fn specta_builder() -> Builder<tauri::Wry> {
             unassign_item,
             item_holders,
             place_tree,
+            set_place_parent,
+            create_place_inside,
+            set_note_places,
+            note_places,
+            map_of_place,
             get_scratchpad,
             set_scratchpad,
             get_guided_path,
@@ -191,6 +210,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             player_blank::<tauri::Wry>,
             player_status::<tauri::Wry>,
             player_view,
+            history_status,
             undo_change::<tauri::Wry>,
             redo_change::<tauri::Wry>
         ])
@@ -214,9 +234,11 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
         .setup(|app| {
-            let dir = app.path().app_data_dir()?.join("systems");
+            let data_dir = app.path().app_data_dir()?;
+            let dir = data_dir.join("systems");
             std::fs::create_dir_all(&dir)?;
             app.manage(LibraryDir(dir));
+            app.manage(SettingsFile(data_dir.join("settings.json")));
             // Debounced fog saving: masks that were quiet for a second are written to disk.
             let handle = app.handle().clone();
             std::thread::spawn(move || loop {

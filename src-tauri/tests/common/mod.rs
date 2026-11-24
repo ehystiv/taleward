@@ -17,6 +17,7 @@ use taleward_lib::domain::folder::Folder;
 use taleward_lib::domain::map::{
     Alignment, Map, MapInput, MapKind, MapUpdate, PinInput, PinKind, Token, TokenInput,
 };
+use taleward_lib::undo::{redo, undo};
 use tempfile::TempDir;
 
 /// An open campaign in a temporary directory.
@@ -115,23 +116,59 @@ pub fn npcs(w: &World, folder_id: Option<&str>) -> Vec<EntitySummary> {
     entities::list(&w.state, EntityType::Npc, folder_id, false).unwrap()
 }
 
-/// Dumps every row of the tables the core writes, to compare whole states.
+/// Every table the core writes: name, columns to dump, ordering.
+const TABLES: [(&str, &str, &str); 14] = [
+    ("campaign", "id, name, locale, calendar, game_time, weather, stat_template_id, background_asset_id, currency, created_at, updated_at", "id"),
+    ("assets", "id, sha256, file_name, mime, width, height, in_collection, created_at, original_name", "id"),
+    ("stat_templates", "id, name, fields, system_id, version, author, license, conditions", "id"),
+    ("folders", "id, scope, name, parent_id, sort", "id"),
+    ("entities", "id, type, name, image_asset_id, body, body_text, data, folder_id, favorite, sort, deleted_at, created_at, updated_at", "id"),
+    ("links", "from_id, to_id, kind, role, sort", "from_id, to_id, kind"),
+    ("maps", "id, place_id, kind, is_combat, image_asset_id, width, height, grid, fog_asset_id, viewport, battle_notes, folder_id, sort", "id"),
+    ("map_tokens", "id, map_id, entity_id, label, x, y, size, alignment, hp, hp_max, initiative, in_initiative, conditions, hidden", "id"),
+    ("map_pins", "id, map_id, x, y, color, label, body, target_entity_id, target_map_id, scale, hidden, kind, icon", "id"),
+    ("map_areas", "id, map_id, geometry, body", "id"),
+    ("encounters", "map_id, round, active_token_id", "map_id"),
+    ("events", "id, game_date, title, body, kind", "id"),
+    ("guided_path", "step, data", "step"),
+    ("scratchpad", "id, body", "id"),
+];
+
+/// Dumps every row of every table the core writes, to compare whole states.
 pub fn snapshot(state: &AppState) -> String {
     with_open(state, |open| {
-        let dump = |sql: &str| -> String {
-            open.conn.query_row(sql, [], |r| r.get(0)).unwrap()
-        };
-        Ok([
-            dump("SELECT coalesce(json_group_array(json_array(id, type, name, image_asset_id, body, body_text, data, folder_id, favorite, sort, deleted_at, created_at, updated_at)), '') FROM (SELECT * FROM entities ORDER BY id)"),
-            dump("SELECT coalesce(json_group_array(json_array(id, scope, name, parent_id, sort)), '') FROM (SELECT * FROM folders ORDER BY id)"),
-            dump("SELECT coalesce(json_group_array(json_array(id, game_date, title, body, kind)), '') FROM (SELECT * FROM events ORDER BY id)"),
-            dump("SELECT json_array(calendar, game_time, weather, currency, updated_at) FROM campaign"),
-            dump("SELECT coalesce(json_group_array(json_array(from_id, to_id, kind, role, sort)), '') FROM (SELECT * FROM links ORDER BY from_id, to_id, kind)"),
-            dump("SELECT coalesce(json_group_array(json_array(step, data)), '') FROM (SELECT * FROM guided_path ORDER BY step)"),
-        ]
-        .join("\n"))
+        let dumps = TABLES.map(|(table, columns, order)| {
+
+            let sql = format!(
+                "SELECT coalesce(json_group_array(json_array({columns})), '') FROM (SELECT * FROM {table} ORDER BY {order})"
+            );
+            let dump: String = open.conn.query_row(&sql, [], |r| r.get(0)).unwrap();
+            format!("{table}: {dump}")
+        });
+        Ok(dumps.join("\n"))
     })
     .unwrap()
+}
+
+/// Fails with only the table dumps that differ, since a whole snapshot is far too long to read.
+pub fn assert_same_snapshot(actual: &str, expected: &str, context: &str) {
+    for (a, e) in actual.lines().zip(expected.lines()) {
+        assert!(a == e, "{context}:\n  now: {a}\n  was: {e}");
+    }
+}
+
+/// Runs a write, then checks that undo restores the exact state and redo applies it again.
+pub fn assert_undoable(w: &World, write: impl FnOnce()) {
+    let initial = snapshot(&w.state);
+    write();
+    let changed = snapshot(&w.state);
+    assert_ne!(changed, initial, "the write changed nothing");
+
+    assert!(undo(&w.state).unwrap());
+    assert_same_snapshot(&snapshot(&w.state), &initial, "undo did not restore");
+
+    assert!(redo(&w.state).unwrap());
+    assert_same_snapshot(&snapshot(&w.state), &changed, "redo did not reapply");
 }
 
 /// Imports a solid image of the given size and returns its asset id; `shade` makes it unique.

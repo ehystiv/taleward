@@ -21,6 +21,7 @@ use taleward_lib::commands::player::{
     player_blank, player_fit, player_hide_image, player_send_view, player_show_image,
     player_show_map, player_status, player_view, player_window_close, player_window_open,
 };
+use taleward_lib::commands::settings::SettingsFile;
 use taleward_lib::commands::{encounters, map_items};
 use taleward_lib::domain::combat::InitiativeValue;
 use taleward_lib::domain::entity::Doc;
@@ -407,6 +408,7 @@ fn windows(table: &Table) -> Windows {
     let state = AppState::default();
     taleward_lib::commands::campaign::open(&state, &source).unwrap();
     app.manage(state);
+    app.manage(SettingsFile(table.world.dir.path().join("settings.json")));
     let record = |label: &str| {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::default())
@@ -532,6 +534,7 @@ fn player_wrappers_tell_the_player_window_what_changed(table: Table) {
 fn fog_wrappers_tell_both_windows_and_undo_resets_the_fog(table: Table) {
     let w = windows(&table);
     let (app, st) = (|| w.app.handle().clone(), || w.app.state::<AppState>());
+    let settings = || w.app.state::<SettingsFile>();
     player_show_map(app(), st(), table.map.clone()).unwrap();
     let point = FogPoint { x: 10.0, y: 10.0 };
 
@@ -550,8 +553,8 @@ fn fog_wrappers_tell_both_windows_and_undo_resets_the_fog(table: Table) {
     fog_rect(app(), st(), table.map.clone(), rect).unwrap();
     fog_cover_all(app(), st(), table.map.clone()).unwrap();
     fog_reveal_all(app(), st(), table.map.clone()).unwrap();
-    undo_change(app(), st()).unwrap();
-    redo_change(app(), st()).unwrap();
+    undo_change(app(), settings(), st()).unwrap();
+    redo_change(app(), settings(), st()).unwrap();
 
     let mut player = vec!["MapShown".to_string()];
     player.extend(vec!["FogChanged".to_string(); 6]);

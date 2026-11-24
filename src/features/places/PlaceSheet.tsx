@@ -43,7 +43,7 @@ export function PlaceSheet({ place, color }: { place: Entity; color: string }) {
         <RichText doc={place.body} />
         {tree && (
           <>
-            <PlaceList title={t`Located in`} places={tree.parent ? [tree.parent] : []} />
+            <PlaceList title={t`Located in`} places={tree.ancestors.slice(-1)} />
             <PlaceList title={t`Contains`} places={tree.children} />
           </>
         )}

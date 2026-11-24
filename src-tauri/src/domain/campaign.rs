@@ -39,6 +39,9 @@ pub struct Campaign {
     pub stat_template_id: Option<String>,
     /// Label of the money unit shown next to item values, e.g. "gp".
     pub currency: String,
+    pub background_asset_id: Option<String>,
+    /// The campaign folder on disk (empty for an in-memory database).
+    pub folder: String,
     pub created_at: String,
     pub updated_at: String,
 }

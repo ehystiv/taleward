@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rename-campaign"
+description = "Enables the rename_campaign command without any pre-configured scope."
+commands.allow = ["rename_campaign"]
+
+[[permission]]
+identifier = "deny-rename-campaign"
+description = "Denies the rename_campaign command without any pre-configured scope."
+commands.deny = ["rename_campaign"]

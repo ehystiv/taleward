@@ -212,6 +212,8 @@ pub fn delete_token(state: &AppState, id: &str) -> Result<ItemRef, AppError> {
         open.write(|tx, rec| {
             let token = live_token(tx, id)?;
             rec.track_token(tx, id)?;
+            // Deleting the active token clears the encounter's active turn; undo must put it back.
+            rec.track_encounter(tx, &token.map_id)?;
             map_items::delete_token(tx, id)?;
             Ok(ItemRef {
                 map_id: token.map_id,

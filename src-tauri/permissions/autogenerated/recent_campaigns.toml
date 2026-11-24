@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recent-campaigns"
+description = "Enables the recent_campaigns command without any pre-configured scope."
+commands.allow = ["recent_campaigns"]
+
+[[permission]]
+identifier = "deny-recent-campaigns"
+description = "Denies the recent_campaigns command without any pre-configured scope."
+commands.deny = ["recent_campaigns"]

@@ -2,6 +2,7 @@ use crate::domain::calendar::{Calendar, GameTime};
 use crate::domain::campaign::Campaign;
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension};
+use std::path::Path;
 
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
@@ -37,7 +38,7 @@ pub fn set_stat_template(conn: &Connection, stat_template_id: &str) -> Result<()
 pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
     let row = conn
         .query_row(
-            "SELECT id, name, locale, calendar, game_time, weather, stat_template_id, currency, created_at, updated_at
+            "SELECT id, name, locale, calendar, game_time, weather, stat_template_id, currency, background_asset_id, created_at, updated_at
              FROM campaign LIMIT 1",
             [],
             |r| {
@@ -52,6 +53,7 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
                     r.get(7)?,
                     r.get(8)?,
                     r.get(9)?,
+                    r.get(10)?,
                 ))
             },
         )
@@ -66,6 +68,7 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
             weather,
             stat_template_id,
             currency,
+            background_asset_id,
             created_at,
             updated_at,
         )| {
@@ -81,6 +84,13 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
                 weather: weather.map(|w| serde_json::from_str(&w)).transpose()?,
                 stat_template_id,
                 currency,
+                background_asset_id,
+                folder: conn
+                    .path()
+                    .map(Path::new)
+                    .and_then(Path::parent)
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
                 created_at,
                 updated_at,
             })
@@ -94,16 +104,20 @@ pub fn calendar(conn: &Connection) -> Result<Calendar, AppError> {
     Ok(get(conn)?.ok_or(AppError::NotACampaign)?.calendar)
 }
 
-/// Writes the editable fields (calendar, time, weather, currency) and `updated_at`; also used by undo.
+/// Writes the editable fields (name, calendar, time, weather, currency, background) and
+/// `updated_at`; also used by undo.
 pub fn save(conn: &Connection, c: &Campaign) -> Result<(), AppError> {
     let weather = c.weather.as_ref().map(serde_json::to_string).transpose()?;
     conn.execute(
-        "UPDATE campaign SET calendar = ?1, game_time = ?2, weather = ?3, currency = ?4, updated_at = ?5",
+        "UPDATE campaign SET name = ?1, calendar = ?2, game_time = ?3, weather = ?4, currency = ?5,
+           background_asset_id = ?6, updated_at = ?7",
         params![
+            c.name,
             serde_json::to_string(&c.calendar)?,
             serde_json::to_string(&c.game_time)?,
             weather,
             c.currency,
+            c.background_asset_id,
             c.updated_at
         ],
     )?;

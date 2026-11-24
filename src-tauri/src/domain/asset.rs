@@ -15,7 +15,7 @@ pub struct Asset {
     pub width: Option<u32>,
     pub height: Option<u32>,
     pub created_at: String,
-    /// Non-deleted entities using this image.
+    /// Non-deleted entities using this image, plus one when it is the campaign background.
     pub used_by: u32,
     pub size_bytes: u32,
     pub path: String,

@@ -1,7 +1,8 @@
 use crate::commands::fog::FogStore;
 use crate::commands::player::{close_window, PlayerState};
+use crate::commands::settings::{remember_open, sync_name, SettingsFile};
 use crate::commands::systems::{find, LibraryDir};
-use crate::db;
+use crate::db::{self, assets};
 use crate::domain::campaign::Campaign;
 use crate::error::AppError;
 use crate::undo::{Recorder, UndoStack};
@@ -11,8 +12,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, Runtime, State};
 
-const DB_FILE: &str = "campaign.sqlite";
+pub(crate) const DB_FILE: &str = "campaign.sqlite";
 const MAX_CURRENCY_CHARS: usize = 12;
+const MAX_NAME_CHARS: usize = 120;
 
 /// The campaign currently open: its folder and database connection.
 pub struct OpenCampaign {
@@ -111,6 +113,34 @@ pub fn set_currency_to(state: &AppState, currency: &str) -> Result<Campaign, App
     })
 }
 
+/// Renames the campaign as the app shows it, 1 to 120 characters once trimmed. The folder on
+/// disk keeps its name.
+pub fn rename_to(state: &AppState, name: &str) -> Result<Campaign, AppError> {
+    let name = name.trim();
+    if !(1..=MAX_NAME_CHARS).contains(&name.chars().count()) {
+        return Err(AppError::InvalidInput(
+            "the name must have 1 to 120 characters".into(),
+        ));
+    }
+    edit(state, |c| {
+        c.name = name.into();
+        Ok(())
+    })
+}
+
+/// Sets the background image of the campaign screens to a Collection asset, or clears it.
+pub fn set_background_to(state: &AppState, asset_id: Option<String>) -> Result<Campaign, AppError> {
+    if let Some(id) = &asset_id {
+        if !with_open(state, |open| assets::exists(&open.conn, id))? {
+            return Err(AppError::NotFound(id.clone()));
+        }
+    }
+    edit(state, |c| {
+        c.background_asset_id = asset_id;
+        Ok(())
+    })
+}
+
 fn poisoned<T>(_: T) -> AppError {
     AppError::Io("application state is poisoned".into())
 }
@@ -183,6 +213,7 @@ fn allow_assets<R: Runtime>(app: &AppHandle<R>, state: &AppState) -> Result<(), 
 pub fn create_campaign<R: Runtime>(
     app: AppHandle<R>,
     lib: State<'_, LibraryDir>,
+    settings: State<'_, SettingsFile>,
     state: State<'_, AppState>,
     parent_dir: String,
     name: String,
@@ -190,6 +221,7 @@ pub fn create_campaign<R: Runtime>(
 ) -> Result<Campaign, AppError> {
     let campaign = create(&state, &lib.0, &parent_dir, &name, &system_id)?;
     allow_assets(&app, &state)?;
+    remember_open(&settings.0, &state);
     Ok(campaign)
 }
 
@@ -198,11 +230,13 @@ pub fn create_campaign<R: Runtime>(
 #[specta::specta]
 pub fn open_campaign<R: Runtime>(
     app: AppHandle<R>,
+    settings: State<'_, SettingsFile>,
     state: State<'_, AppState>,
     dir: String,
 ) -> Result<Campaign, AppError> {
     let campaign = open(&state, &dir)?;
     allow_assets(&app, &state)?;
+    remember_open(&settings.0, &state);
     Ok(campaign)
 }
 
@@ -229,4 +263,27 @@ pub fn get_campaign(state: State<'_, AppState>) -> Result<Option<Campaign>, AppE
 #[specta::specta]
 pub fn set_currency(state: State<'_, AppState>, currency: String) -> Result<Campaign, AppError> {
     set_currency_to(&state, &currency)
+}
+
+/// Renames the open campaign (not its folder).
+#[tauri::command]
+#[specta::specta]
+pub fn rename_campaign(
+    settings: State<'_, SettingsFile>,
+    state: State<'_, AppState>,
+    name: String,
+) -> Result<Campaign, AppError> {
+    let campaign = rename_to(&state, &name)?;
+    sync_name(&settings.0, &state);
+    Ok(campaign)
+}
+
+/// Sets or clears the campaign background image.
+#[tauri::command]
+#[specta::specta]
+pub fn set_background(
+    state: State<'_, AppState>,
+    asset_id: Option<String>,
+) -> Result<Campaign, AppError> {
+    set_background_to(&state, asset_id)
 }

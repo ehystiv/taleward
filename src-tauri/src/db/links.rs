@@ -9,7 +9,7 @@ const OWNED_KINDS: &str = "('has_spell', 'has_item', 'mention')";
 /// Kinds the quest, faction and transfer commands write; entity form saves never touch them.
 /// The owner is `from_id` (for relations, the smaller faction id: one row per pair).
 const STRUCTURE_KINDS: &str =
-    "('member_of', 'follows', 'sub_quest_of', 'faction_relation', 'located_in')";
+    "('member_of', 'follows', 'sub_quest_of', 'faction_relation', 'located_in', 'note_of')";
 
 /// A full `links` row.
 #[derive(Debug, Clone, PartialEq)]
@@ -58,7 +58,7 @@ pub fn replace(conn: &Connection, from_id: &str, rows: &[LinkRow]) -> Result<(),
     })
 }
 
-/// Outgoing member_of / follows / sub_quest_of / faction_relation / located_in links of an entity.
+/// Outgoing member_of / follows / sub_quest_of / faction_relation / located_in / note_of links of an entity.
 pub fn structure_of(conn: &Connection, from_id: &str) -> Result<Vec<LinkRow>, AppError> {
     let mut stmt = conn.prepare(&format!(
         "SELECT from_id, to_id, kind, role, sort FROM links
@@ -114,6 +114,15 @@ pub fn get(
             map_row,
         )
         .optional()?)
+}
+
+/// The `sort` that puts a new link of `kind` after every existing one arriving at `to_id`.
+pub fn next_sort(conn: &Connection, to_id: &str, kind: &str) -> Result<f64, AppError> {
+    Ok(conn.query_row(
+        "SELECT coalesce(max(sort) + 1, 0) FROM links WHERE to_id = ?1 AND kind = ?2",
+        params![to_id, kind],
+        |r| r.get(0),
+    )?)
 }
 
 /// Removes one link.

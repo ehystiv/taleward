@@ -1,9 +1,13 @@
 mod common;
 
-use common::{snapshot, world, World};
+use common::{image_asset, snapshot, world, World};
 use rstest::{fixture, rstest};
-use taleward_lib::commands::campaign::{close, create, current, open, set_currency_to, AppState};
+use taleward_lib::commands::assets;
+use taleward_lib::commands::campaign::{
+    close, create, current, open, rename_to, set_background_to, set_currency_to, AppState,
+};
 use taleward_lib::db;
+use taleward_lib::domain::asset::AssetFilter;
 use taleward_lib::domain::system::built_in_systems;
 use taleward_lib::error::AppError;
 use taleward_lib::undo::{redo, undo};
@@ -230,4 +234,97 @@ fn changing_the_currency_is_one_undo_step(world: World) {
     redo(&world.state).unwrap();
 
     assert_eq!(snapshot(&world.state), changed);
+}
+
+#[rstest]
+#[case::plain("Ashes", "Ashes")]
+#[case::trimmed("  Ashes of the North  ", "Ashes of the North")]
+#[case::characters_a_folder_cannot_hold("What: if?", "What: if?")]
+#[case::longest(&"é".repeat(120), &"é".repeat(120))]
+fn renaming_saves_the_trimmed_name_and_keeps_the_folder(
+    world: World,
+    #[case] given: &str,
+    #[case] saved: &str,
+) {
+    let renamed = rename_to(&world.state, given).unwrap();
+
+    assert_eq!(renamed.name, saved);
+    assert_eq!(current(&world.state).unwrap().unwrap().name, saved);
+    assert!(world.dir.path().join("Saga/campaign.sqlite").is_file());
+    assert!(renamed.folder.ends_with("Saga"));
+}
+
+#[rstest]
+#[case::empty("")]
+#[case::blank("   ")]
+#[case::too_long(&"x".repeat(121))]
+fn an_invalid_name_is_refused_and_changes_nothing(world: World, #[case] given: &str) {
+    let before = snapshot(&world.state);
+
+    let result = rename_to(&world.state, given);
+
+    assert!(matches!(result, Err(AppError::InvalidInput(_))));
+    assert_eq!(snapshot(&world.state), before);
+    assert!(!undo(&world.state).unwrap());
+}
+
+#[rstest]
+fn renaming_is_one_undo_step(world: World) {
+    rename_to(&world.state, "Ashes").unwrap();
+
+    undo(&world.state).unwrap();
+    assert_eq!(current(&world.state).unwrap().unwrap().name, "Saga");
+    redo(&world.state).unwrap();
+
+    assert_eq!(current(&world.state).unwrap().unwrap().name, "Ashes");
+}
+
+#[rstest]
+fn the_background_is_set_cleared_and_undone(world: World) {
+    let asset = image_asset(&world, 10, 10, 1);
+    assert_eq!(
+        current(&world.state).unwrap().unwrap().background_asset_id,
+        None
+    );
+
+    let set = set_background_to(&world.state, Some(asset.clone())).unwrap();
+    let cleared = set_background_to(&world.state, None).unwrap();
+    undo(&world.state).unwrap();
+
+    assert_eq!(set.background_asset_id, Some(asset.clone()));
+    assert_eq!(cleared.background_asset_id, None);
+    let now = current(&world.state).unwrap().unwrap();
+    assert_eq!(now.background_asset_id, Some(asset));
+}
+
+#[rstest]
+fn an_unknown_background_asset_is_refused(world: World) {
+    let result = set_background_to(&world.state, Some("nope".into()));
+
+    assert_eq!(result.unwrap_err(), AppError::NotFound("nope".into()));
+    assert!(!undo(&world.state).unwrap());
+}
+
+#[rstest]
+fn the_background_counts_as_a_use_of_its_image(world: World) {
+    let asset = image_asset(&world, 10, 10, 1);
+    let used_by = |w: &World| assets::list(&w.state, AssetFilter::All).unwrap()[0].used_by;
+    assert_eq!(used_by(&world), 0);
+
+    set_background_to(&world.state, Some(asset)).unwrap();
+
+    assert_eq!(used_by(&world), 1);
+    assert!(assets::list(&world.state, AssetFilter::Unused)
+        .unwrap()
+        .is_empty());
+}
+
+#[rstest]
+fn the_campaign_knows_its_folder(world: World) {
+    let campaign = current(&world.state).unwrap().unwrap();
+
+    assert_eq!(
+        std::fs::canonicalize(&campaign.folder).unwrap(),
+        std::fs::canonicalize(world.campaign_dir()).unwrap()
+    );
 }

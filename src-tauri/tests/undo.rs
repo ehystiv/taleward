@@ -199,17 +199,8 @@ fn act_event_delete(w: &World, ids: &Ids) {
 #[case::event_delete(act_event_delete as Action)]
 fn undo_restores_the_exact_state_and_redo_reapplies_it(world: World, #[case] action: Action) {
     let ids = seeded(&world);
-    let initial = snapshot(&world.state);
 
-    action(&world, &ids);
-    let changed = snapshot(&world.state);
-    assert_ne!(changed, initial);
-
-    assert!(undo(&world.state).unwrap());
-    assert_eq!(snapshot(&world.state), initial);
-
-    assert!(redo(&world.state).unwrap());
-    assert_eq!(snapshot(&world.state), changed);
+    assert_undoable(&world, || action(&world, &ids));
 }
 
 #[rstest]

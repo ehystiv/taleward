@@ -7,8 +7,10 @@ use std::fs;
 use std::sync::{Arc, Mutex};
 use taleward_lib::commands::assets::{import_images, list_assets};
 use taleward_lib::commands::campaign::{
-    close_campaign, create_campaign, get_campaign, open_campaign, set_currency, AppState,
+    close_campaign, create_campaign, get_campaign, open_campaign, rename_campaign, set_background,
+    set_currency, AppState,
 };
+use taleward_lib::commands::dashboard::dashboard;
 use taleward_lib::commands::encounters::{
     add_all_to_initiative, add_to_initiative, apply_hp_change, duplicate_combatant, end_encounter,
     get_battle_notes, get_encounter, next_turn, remove_from_initiative, set_battle_notes, set_hp,
@@ -25,18 +27,22 @@ use taleward_lib::commands::folders::{
     create_folder, delete_folder, list_folders, move_folder, rename_folder,
 };
 use taleward_lib::commands::guided::{get_guided_path, save_guided_step, transfer_guided_step};
-use taleward_lib::commands::history::{redo_change, undo_change};
+use taleward_lib::commands::history::{history_status, redo_change, undo_change};
 use taleward_lib::commands::items::{assign_item, item_holders, set_in_party_chest, unassign_item};
 use taleward_lib::commands::map_items::{
     add_area, add_pin, add_token, move_pin, move_token, remove_area, remove_pin, remove_token,
     update_area, update_pin, update_token,
 };
 use taleward_lib::commands::maps::{
-    create_map, get_map, list_maps, map_panel, move_map, set_map_grid, set_map_viewport, trash_map,
-    update_map, MAP_CHANGED,
+    create_map, get_map, list_maps, map_of_place, map_panel, move_map, set_map_grid,
+    set_map_viewport, trash_map, update_map, MAP_CHANGED,
 };
-use taleward_lib::commands::places::place_tree;
+use taleward_lib::commands::notes::{note_places, set_note_places};
+use taleward_lib::commands::places::{create_place_inside, place_tree, set_place_parent};
 use taleward_lib::commands::scratchpad::{get_scratchpad, set_scratchpad};
+use taleward_lib::commands::settings::{
+    app_settings, recent_campaigns, remove_recent_campaign, set_locale, SettingsFile,
+};
 use taleward_lib::commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
     preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
@@ -55,6 +61,7 @@ use taleward_lib::domain::guided::{GuidedStep, StepText, TransferLabels};
 use taleward_lib::domain::map::{
     AreaInput, Grid, MapChange, MapInput, MapKind, MapUpdate, PinKind, Rect, Viewport,
 };
+use taleward_lib::domain::settings::Locale;
 use taleward_lib::domain::system::{GameSystem, SystemOrigin};
 use taleward_lib::error::AppError;
 use tauri::test::{mock_app, MockRuntime};
@@ -73,6 +80,7 @@ fn mock() -> Mock {
     let app = mock_app();
     app.manage(AppState::default());
     app.manage(LibraryDir(dir.path().join("library")));
+    app.manage(SettingsFile(dir.path().join("settings.json")));
     Mock { app, dir }
 }
 
@@ -85,6 +93,10 @@ impl Mock {
         self.app.state()
     }
 
+    fn settings(&self) -> State<'_, SettingsFile> {
+        self.app.state()
+    }
+
     fn path(&self, name: &str) -> String {
         self.dir.path().join(name).to_str().unwrap().into()
     }
@@ -94,6 +106,7 @@ impl Mock {
         create_campaign(
             self.app.handle().clone(),
             self.lib(),
+            self.settings(),
             self.st(),
             self.dir.path().to_str().unwrap().into(),
             "Saga".into(),
@@ -131,14 +144,25 @@ fn campaign_wrappers_create_close_and_reopen(mock: Mock) {
     assert_eq!(get_campaign(mock.st()).unwrap().unwrap().id, created.id);
     close_campaign(mock.app.handle().clone(), mock.st()).unwrap();
     assert!(get_campaign(mock.st()).unwrap().is_none());
-    let reopened = open_campaign(mock.app.handle().clone(), mock.st(), mock.path("Saga")).unwrap();
+    let reopened = open_campaign(
+        mock.app.handle().clone(),
+        mock.settings(),
+        mock.st(),
+        mock.path("Saga"),
+    )
+    .unwrap();
 
     assert_eq!(reopened.id, created.id);
 }
 
 #[rstest]
 fn open_campaign_rejects_a_folder_that_is_not_a_campaign(mock: Mock) {
-    let err = open_campaign(mock.app.handle().clone(), mock.st(), mock.path("nothing"));
+    let err = open_campaign(
+        mock.app.handle().clone(),
+        mock.settings(),
+        mock.st(),
+        mock.path("nothing"),
+    );
 
     assert_eq!(err.unwrap_err(), AppError::NotACampaign);
 }
@@ -427,8 +451,8 @@ fn map_wrappers_emit_one_change_per_write_and_none_for_the_viewport(mock: Mock) 
     let area = add_area(app(), mock.st(), map.id.clone(), area_input.clone()).unwrap();
     update_area(app(), mock.st(), area.id.clone(), area_input).unwrap();
     remove_area(app(), mock.st(), area.id).unwrap();
-    undo_change(app(), mock.st()).unwrap();
-    redo_change(app(), mock.st()).unwrap();
+    undo_change(app(), mock.settings(), mock.st()).unwrap();
+    redo_change(app(), mock.settings(), mock.st()).unwrap();
     trash_map(app(), mock.st(), map.id.clone()).unwrap();
 
     assert_eq!(
@@ -461,8 +485,8 @@ fn undo_and_redo_wrappers_stay_silent_when_there_is_nothing_to_do(mock: Mock) {
     mock.open();
     let seen = watch(&mock);
 
-    assert!(!undo_change(mock.app.handle().clone(), mock.st()).unwrap());
-    assert!(!redo_change(mock.app.handle().clone(), mock.st()).unwrap());
+    assert!(!undo_change(mock.app.handle().clone(), mock.settings(), mock.st()).unwrap());
+    assert!(!redo_change(mock.app.handle().clone(), mock.settings(), mock.st()).unwrap());
 
     assert!(kinds(&seen).is_empty());
 }
@@ -573,7 +597,116 @@ fn item_and_idea_wrappers_write_and_read_through_the_core(mock: Mock) {
     let path = transfer_guided_step(mock.st(), 1, labels).unwrap();
     assert_eq!(get_guided_path(mock.st()).unwrap(), path);
     let place = path.steps[0].created[0].id.clone();
-    assert_eq!(place_tree(mock.st(), place).unwrap().parent, None);
+    assert_eq!(place_tree(mock.st(), place).unwrap().ancestors, vec![]);
+}
+
+#[rstest]
+fn app_settings_wrappers_remember_campaigns_and_the_language(mock: Mock) {
+    assert!(recent_campaigns(mock.settings()).is_empty());
+    assert_eq!(app_settings(mock.settings()).locale, None);
+
+    mock.open();
+    let renamed = rename_campaign(mock.settings(), mock.st(), "Ashes".into()).unwrap();
+    set_locale(mock.settings(), Locale::It).unwrap();
+
+    assert_eq!(renamed.name, "Ashes");
+    let listed = recent_campaigns(mock.settings());
+    assert_eq!((listed[0].name.as_str(), listed[0].exists), ("Ashes", true));
+    assert_eq!(listed[0].path, mock.path("Saga"));
+    assert_eq!(app_settings(mock.settings()).locale, Some(Locale::It));
+    remove_recent_campaign(mock.settings(), mock.path("Saga")).unwrap();
+    assert!(recent_campaigns(mock.settings()).is_empty());
+    assert!(fs::metadata(mock.path("Saga/campaign.sqlite")).is_ok());
+}
+
+#[rstest]
+fn undo_and_redo_wrappers_keep_the_recent_name_in_step_with_the_campaign(mock: Mock) {
+    let app = || mock.app.handle().clone();
+    mock.open();
+    rename_campaign(mock.settings(), mock.st(), "Ashes".into()).unwrap();
+
+    undo_change(app(), mock.settings(), mock.st()).unwrap();
+    let undone = recent_campaigns(mock.settings())[0].name.clone();
+    redo_change(app(), mock.settings(), mock.st()).unwrap();
+
+    assert_eq!(undone, "Saga");
+    assert_eq!(recent_campaigns(mock.settings())[0].name, "Ashes");
+}
+
+#[rstest]
+fn opening_a_campaign_succeeds_even_when_the_settings_cannot_be_written(mock: Mock) {
+    mock.app
+        .manage(SettingsFile(mock.dir.path().join("no/such/settings.json")));
+    mock.open();
+    close_campaign(mock.app.handle().clone(), mock.st()).unwrap();
+
+    let reopened = open_campaign(
+        mock.app.handle().clone(),
+        mock.settings(),
+        mock.st(),
+        mock.path("Saga"),
+    );
+
+    assert!(reopened.is_ok());
+}
+
+#[rstest]
+fn history_status_follows_undo_and_redo(mock: Mock) {
+    let app = || mock.app.handle().clone();
+    mock.open();
+    let status = || history_status(mock.st()).unwrap();
+    assert_eq!((status().can_undo, status().can_redo), (false, false));
+
+    mock.npc("Aria");
+    assert_eq!((status().can_undo, status().can_redo), (true, false));
+    undo_change(app(), mock.settings(), mock.st()).unwrap();
+
+    assert_eq!((status().can_undo, status().can_redo), (false, true));
+}
+
+#[rstest]
+fn campaign_place_note_map_and_dashboard_wrappers_work_through_the_core(mock: Mock) {
+    let campaign = mock.open();
+    assert!(campaign.folder.ends_with("Saga"));
+    let picture = mock.path("a.png");
+    image::RgbImage::new(8, 8).save(&picture).unwrap();
+    let image = import_images(mock.st(), vec![picture]).unwrap()[0]
+        .asset
+        .id
+        .clone();
+    let with_background = set_background(mock.st(), Some(image)).unwrap();
+    assert!(with_background.background_asset_id.is_some());
+
+    let port = create_entity(mock.st(), input(EntityType::Place, "Port")).unwrap();
+    let cellar = create_place_inside(
+        mock.st(),
+        port.id.clone(),
+        input(EntityType::Place, "Cellar"),
+    )
+    .unwrap();
+    let customs = create_entity(mock.st(), input(EntityType::Place, "Customs")).unwrap();
+    set_place_parent(mock.st(), customs.id.clone(), Some(port.id.clone())).unwrap();
+    let tree = place_tree(mock.st(), cellar.id.clone()).unwrap();
+    assert_eq!(tree.ancestors[0].id, port.id);
+    assert_eq!(
+        place_tree(mock.st(), port.id.clone())
+            .unwrap()
+            .children
+            .len(),
+        2
+    );
+
+    let note = create_entity(mock.st(), input(EntityType::Note, "Rumour")).unwrap();
+    set_note_places(mock.st(), note.id.clone(), vec![port.id.clone()]).unwrap();
+    assert_eq!(note_places(mock.st(), note.id).unwrap()[0].id, port.id);
+
+    assert_eq!(map_of_place(mock.st(), port.id).unwrap(), None);
+    let counts = dashboard(mock.st()).unwrap().counts;
+    let places = counts
+        .iter()
+        .find(|c| c.entity_type == EntityType::Place)
+        .unwrap();
+    assert_eq!(places.count, 3);
 }
 
 // Without an open campaign
@@ -628,7 +761,16 @@ fn item_and_idea_wrappers_write_and_read_through_the_core(mock: Mock) {
 #[case::get_guided_path(|m: &Mock| get_guided_path(m.st()).map(drop))]
 #[case::save_guided_step(|m: &Mock| save_guided_step(m.st(), GuidedStep::Setting(StepText::default())))]
 #[case::transfer_guided_step(|m: &Mock| transfer_guided_step(m.st(), 1, TransferLabels { room_names: Default::default() }).map(drop))]
-#[case::undo_change(|m: &Mock| undo_change(m.app.handle().clone(), m.st()).map(drop))]
+#[case::rename_campaign(|m: &Mock| rename_campaign(m.settings(), m.st(), "A".into()).map(drop))]
+#[case::set_background(|m: &Mock| set_background(m.st(), None).map(drop))]
+#[case::set_place_parent(|m: &Mock| set_place_parent(m.st(), "x".into(), None))]
+#[case::create_place_inside(|m: &Mock| create_place_inside(m.st(), "x".into(), input(EntityType::Place, "A")).map(drop))]
+#[case::set_note_places(|m: &Mock| set_note_places(m.st(), "x".into(), vec![]))]
+#[case::note_places(|m: &Mock| note_places(m.st(), "x".into()).map(drop))]
+#[case::map_of_place(|m: &Mock| map_of_place(m.st(), "x".into()).map(drop))]
+#[case::dashboard(|m: &Mock| dashboard(m.st()).map(drop))]
+#[case::history_status(|m: &Mock| history_status(m.st()).map(drop))]
+#[case::undo_change(|m: &Mock| undo_change(m.app.handle().clone(), m.settings(), m.st()).map(drop))]
 fn wrappers_fail_when_no_campaign_is_open(
     mock: Mock,
     #[case] call: fn(&Mock) -> Result<(), AppError>,

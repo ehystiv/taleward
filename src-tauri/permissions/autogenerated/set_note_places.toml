@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-note-places"
+description = "Enables the set_note_places command without any pre-configured scope."
+commands.allow = ["set_note_places"]
+
+[[permission]]
+identifier = "deny-set-note-places"
+description = "Denies the set_note_places command without any pre-configured scope."
+commands.deny = ["set_note_places"]

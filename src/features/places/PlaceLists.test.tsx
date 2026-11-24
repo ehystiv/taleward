@@ -20,7 +20,7 @@ describe('place sheet lists', () => {
   it('shows where the place is and what it contains, in order', async () => {
     const sheet = await openSheet({
       harbor: {
-        parent: summaryOf(lighthouse),
+        ancestors: [summaryOf(lighthouse)],
         children: [summaryOf(docks), summaryOf(lighthouse)],
       },
     });
@@ -45,7 +45,7 @@ describe('place sheet lists', () => {
   });
 
   it('opens the sheet of a listed place', async () => {
-    const sheet = await openSheet({ harbor: { parent: null, children: [summaryOf(docks)] } });
+    const sheet = await openSheet({ harbor: { ancestors: [], children: [summaryOf(docks)] } });
 
     fireEvent.click(await within(sheet).findByRole('button', { name: 'Docks' }));
 

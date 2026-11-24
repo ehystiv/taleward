@@ -17,6 +17,8 @@ export const campaignFixture: Campaign_Serialize = {
   weather: null,
   statTemplateId: 't1',
   currency: 'gp',
+  backgroundAssetId: null,
+  folder: '/campaigns/The Drowned Lantern',
   createdAt: 'now',
   updatedAt: 'now',
 };

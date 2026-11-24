@@ -15,6 +15,20 @@ export const commands = {
 	getCampaign: (options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize | null>("get_campaign", undefined, options),
 	/**  Sets the currency label shown next to item values. */
 	setCurrency: (currency: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("set_currency", { currency }, options),
+	/**  Renames the open campaign (not its folder). */
+	renameCampaign: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("rename_campaign", { name }, options),
+	/**  Sets or clears the campaign background image. */
+	setBackground: (assetId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("set_background", { assetId }, options),
+	/**  Lists the recent campaigns, newest first. */
+	recentCampaigns: (options?: InvokeOptions) => __TAURI_INVOKE<RecentCampaign[]>("recent_campaigns", undefined, options),
+	/**  Removes a campaign from the recent list without touching its files. */
+	removeRecentCampaign: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_recent_campaign", { path }, options),
+	/**  Returns the app settings. */
+	appSettings: (options?: InvokeOptions) => __TAURI_INVOKE<AppSettings_Serialize>("app_settings", undefined, options),
+	/**  Saves the language used from the next start. */
+	setLocale: (locale: Locale, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_locale", { locale }, options),
+	/**  Returns what the Dashboard shows. */
+	dashboard: (options?: InvokeOptions) => __TAURI_INVOKE<Dashboard_Serialize>("dashboard", undefined, options),
 	/**  Lists the game systems available when creating a campaign, and broken library files. */
 	listSystems: (options?: InvokeOptions) => __TAURI_INVOKE<SystemList>("list_systems", undefined, options),
 	/**  Returns a built-in or library system. */
@@ -73,8 +87,18 @@ export const commands = {
 	unassignItem: (itemId: string, npcId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("unassign_item", { itemId, npcId }, options),
 	/**  Lists the NPCs that carry an item. */
 	itemHolders: (itemId: string, options?: InvokeOptions) => __TAURI_INVOKE<EntitySummary_Serialize[]>("item_holders", { itemId }, options),
-	/**  Returns where a place is located and what it contains. */
+	/**  Returns the places a place sits in and what it contains. */
 	placeTree: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<PlaceTree_Serialize>("place_tree", { id }, options),
+	/**  Moves a place inside another place, or to the top level with no parent. */
+	setPlaceParent: (id: string, parentId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_place_parent", { id, parentId }, options),
+	/**  Creates a place inside another place. */
+	createPlaceInside: (parentId: string, input: EntityInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("create_place_inside", { parentId, input }, options),
+	/**  Links a note to places (replacing its earlier links). */
+	setNotePlaces: (id: string, placeIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("set_note_places", { id, placeIds }, options),
+	/**  Lists the places a note is linked to. */
+	notePlaces: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<EntitySummary_Serialize[]>("note_places", { id }, options),
+	/**  Returns the map of a Place, if it has one (for the world map's double-click). */
+	mapOfPlace: (placeId: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("map_of_place", { placeId }, options),
 	/**  Returns the scratchpad text. */
 	getScratchpad: (options?: InvokeOptions) => __TAURI_INVOKE<Doc_Serialize | null>("get_scratchpad", undefined, options),
 	/**  Saves the scratchpad text; `None` clears it. */
@@ -246,6 +270,8 @@ export const commands = {
 	 *  allows this command.
 	 */
 	playerView: (options?: InvokeOptions) => __TAURI_INVOKE<PlayerView_Serialize>("player_view", undefined, options),
+	/**  Whether there is something to undo or redo. */
+	historyStatus: (options?: InvokeOptions) => __TAURI_INVOKE<HistoryStatus>("history_status", undefined, options),
 	/**  Undoes the latest write. Any write may have touched a map, so the windows are told to reload. */
 	undoChange: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("undo_change", undefined, options),
 	/**  Redoes the latest undone write. */
@@ -275,6 +301,19 @@ export type Antagonist_Serialize = {
 
 /**  Error returned by every command; the frontend maps `kind` to a translated message. */
 export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "ReadOnlySystem" } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
+
+/**  The app-wide settings the frontend reads. */
+export type AppSettings = AppSettings_Serialize | AppSettings_Deserialize;
+
+/**  The app-wide settings the frontend reads. */
+export type AppSettings_Deserialize = {
+	locale?: Locale | null,
+};
+
+/**  The app-wide settings the frontend reads. */
+export type AppSettings_Serialize = {
+	locale: Locale | null,
+};
 
 /**  A text area drawn on a map. */
 export type Area = Area_Serialize | Area_Deserialize;
@@ -330,7 +369,7 @@ export type Asset_Deserialize = {
 	width?: number | null,
 	height?: number | null,
 	createdAt: string,
-	/**  Non-deleted entities using this image. */
+	/**  Non-deleted entities using this image, plus one when it is the campaign background. */
 	usedBy: number,
 	sizeBytes: number,
 	path: string,
@@ -350,7 +389,7 @@ export type Asset_Serialize = {
 	width: number | null,
 	height: number | null,
 	createdAt: string,
-	/**  Non-deleted entities using this image. */
+	/**  Non-deleted entities using this image, plus one when it is the campaign background. */
 	usedBy: number,
 	sizeBytes: number,
 	path: string,
@@ -436,6 +475,9 @@ export type Campaign_Deserialize = {
 	statTemplateId?: string | null,
 	/**  Label of the money unit shown next to item values, e.g. "gp". */
 	currency: string,
+	backgroundAssetId?: string | null,
+	/**  The campaign folder on disk (empty for an in-memory database). */
+	folder: string,
 	createdAt: string,
 	updatedAt: string,
 };
@@ -453,6 +495,9 @@ export type Campaign_Serialize = {
 	statTemplateId: string | null,
 	/**  Label of the money unit shown next to item values, e.g. "gp". */
 	currency: string,
+	backgroundAssetId: string | null,
+	/**  The campaign folder on disk (empty for an in-memory database). */
+	folder: string,
 	createdAt: string,
 	updatedAt: string,
 };
@@ -516,6 +561,29 @@ export type Combatant_Serialize = {
 	defeated: boolean,
 	/**  The NPC's stat with the `initiative` role, for rolling d20 + modifier. */
 	initiativeModifier: number | null,
+};
+
+/**  What the Dashboard shows besides the clock: counters and the most recent story. */
+export type Dashboard = Dashboard_Serialize | Dashboard_Deserialize;
+
+/**  What the Dashboard shows besides the clock: counters and the most recent story. */
+export type Dashboard_Deserialize = {
+	/**  One entry per section, empty ones included. */
+	counts: EntityCount[],
+	/**  At most five, most recently updated first. */
+	activeQuests: EntitySummary_Deserialize[],
+	/**  The newest in-game entry, or the newest real-dated one when none is in-game. */
+	latestJournal?: Entity_Deserialize | null,
+};
+
+/**  What the Dashboard shows besides the clock: counters and the most recent story. */
+export type Dashboard_Serialize = {
+	/**  One entry per section, empty ones included. */
+	counts: EntityCount[],
+	/**  At most five, most recently updated first. */
+	activeQuests: EntitySummary_Serialize[],
+	/**  The newest in-game entry, or the newest real-dated one when none is in-game. */
+	latestJournal: Entity_Serialize | null,
 };
 
 /**  A typed ProseMirror node (TipTap JSON). */
@@ -606,6 +674,12 @@ export type Encounter_Serialize = {
 
 /**  A full entity, as shown in its sheet. */
 export type Entity = Entity_Serialize | Entity_Deserialize;
+
+/**  How many live entities a section holds. */
+export type EntityCount = {
+	type: EntityType,
+	count: number,
+};
 
 /**  Typed `data` of an entity, tagged by its entity type (the tag is not stored in the database). */
 export type EntityData = EntityData_Serialize | EntityData_Deserialize;
@@ -1044,6 +1118,12 @@ export type GuidedStep_Serialize = {
 	step: "dungeon",
 } & Dungeon_Serialize;
 
+/**  What the undo and redo buttons can do right now. */
+export type HistoryStatus = {
+	canUndo: boolean,
+	canRedo: boolean,
+};
+
 /**  An image shown fullscreen to the players. */
 export type ImageOverlay = {
 	/**  Absolute path of the image file, for the asset protocol. */
@@ -1130,6 +1210,9 @@ export type JournalDate = {
 
 /**  Kind of an NPC's linked list. */
 export type LinkKind = "has_spell" | "has_item";
+
+/**  A language the app is translated into. */
+export type Locale = "en" | "it";
 
 /**  A map; its name is the name of its Place. */
 export type Map = Map_Serialize | Map_Deserialize;
@@ -1474,18 +1557,20 @@ export type PlaceData_Serialize = {
 /**  Whether a place is a plain location or has maps. */
 export type PlaceKind = "standard" | "map";
 
-/**  The place a place sits in and the places it contains, for its sheet. */
+/**  The places a place sits in and the places it contains, for its sheet. */
 export type PlaceTree = PlaceTree_Serialize | PlaceTree_Deserialize;
 
-/**  The place a place sits in and the places it contains, for its sheet. */
+/**  The places a place sits in and the places it contains, for its sheet. */
 export type PlaceTree_Deserialize = {
-	parent?: EntitySummary_Deserialize | null,
+	/**  Live places from the outermost one down to the direct parent. */
+	ancestors: EntitySummary_Deserialize[],
 	children: EntitySummary_Deserialize[],
 };
 
-/**  The place a place sits in and the places it contains, for its sheet. */
+/**  The places a place sits in and the places it contains, for its sheet. */
 export type PlaceTree_Serialize = {
-	parent: EntitySummary_Serialize | null,
+	/**  Live places from the outermost one down to the direct parent. */
+	ancestors: EntitySummary_Serialize[],
 	children: EntitySummary_Serialize[],
 };
 
@@ -1688,6 +1773,14 @@ export type QuestStatus = "active" | "completed" | "failed";
 
 /**  Item rarity, from common to artifact. */
 export type Rarity = "common" | "uncommon" | "rare" | "very_rare" | "legendary" | "artifact";
+
+/**  A recent campaign as listed, with whether its folder still holds a campaign. */
+export type RecentCampaign = {
+	path: string,
+	name: string,
+	openedAt: string,
+	exists: boolean,
+};
 
 /**  A rectangle in image pixels. */
 export type Rect = {

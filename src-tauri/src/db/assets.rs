@@ -1,7 +1,7 @@
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension};
 
-/// An `assets` row plus how many live entities use it.
+/// An `assets` row plus how many live entities (and the campaign background) use it.
 pub struct AssetRow {
     pub id: String,
     pub sha256: String,
@@ -17,6 +17,7 @@ pub struct AssetRow {
 
 const SELECT: &str = "SELECT a.id, a.sha256, a.file_name, a.mime, a.width, a.height, a.created_at,
     a.original_name, (SELECT count(*) FROM entities e WHERE e.image_asset_id = a.id AND e.deleted_at IS NULL)
+      + (SELECT count(*) FROM campaign c WHERE c.background_asset_id = a.id)
     FROM assets a";
 
 fn map(r: &rusqlite::Row) -> rusqlite::Result<AssetRow> {

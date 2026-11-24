@@ -30,11 +30,11 @@ pub enum RowImage {
     Area(String, Option<Area>),
     /// The round counter and active token of a map, keyed by map id.
     Encounter(String, Option<EncounterState>),
-    /// The calendar, game time, weather and currency of the campaign row.
+    /// The editable fields of the campaign row: name, calendar, game time, weather, currency, background.
     Campaign(Campaign),
     /// The has_spell / has_item links owned by an entity.
     Links(String, Vec<LinkRow>),
-    /// The member_of / follows / sub_quest_of / faction_relation / located_in links leaving an entity.
+    /// The member_of / follows / sub_quest_of / faction_relation / located_in / note_of links leaving an entity.
     Structure(String, Vec<LinkRow>),
     /// The entity ids a guided-path step created, keyed by step; its fields are never rolled back.
     GuidedCreated(u8, Vec<String>),
@@ -157,7 +157,7 @@ impl Recorder {
         Ok(())
     }
 
-    /// Call before changing the calendar, game time, weather or currency.
+    /// Call before changing the name, calendar, game time, weather, currency or background.
     pub fn track_campaign(&mut self, conn: &Connection) -> Result<(), AppError> {
         let current = campaign::get(conn)?.ok_or(AppError::NotACampaign)?;
         self.track(RowImage::Campaign(current));
@@ -244,7 +244,15 @@ fn apply(conn: &mut Connection, fog: &mut FogStore, images: &[RowImage]) -> Resu
     }
     for image in images {
         if let RowImage::Map(_, Some(map)) = image {
-            maps::upsert(&tx, map)?;
+            // The camera is saved outside the history: keep where it is now.
+            let viewport = maps::get(&tx, &map.id)?.map_or(map.viewport.clone(), |m| m.viewport);
+            maps::upsert(
+                &tx,
+                &Map {
+                    viewport,
+                    ..map.clone()
+                },
+            )?;
         }
     }
     for image in images {
@@ -312,6 +320,11 @@ impl UndoStack {
         self.redo.clear();
     }
 
+    /// Whether there is a step to undo and one to redo.
+    pub fn status(&self) -> (bool, bool) {
+        (!self.undo.is_empty(), !self.redo.is_empty())
+    }
+
     /// Reverts the latest change; returns false when there is nothing to undo.
     pub fn undo(&mut self, conn: &mut Connection, fog: &mut FogStore) -> Result<bool, AppError> {
         let Some(change) = self.undo.pop() else {
@@ -339,7 +352,7 @@ impl UndoStack {
     }
 }
 
-/// Undoes the latest write of the open campaign (UI arrives in milestone 10).
+/// Undoes the latest write of the open campaign.
 pub fn undo(state: &AppState) -> Result<bool, AppError> {
     with_open(state, |open| open.undo.undo(&mut open.conn, &mut open.fog))
 }
@@ -347,4 +360,9 @@ pub fn undo(state: &AppState) -> Result<bool, AppError> {
 /// Redoes the latest undone write of the open campaign.
 pub fn redo(state: &AppState) -> Result<bool, AppError> {
     with_open(state, |open| open.undo.redo(&mut open.conn, &mut open.fog))
+}
+
+/// Whether the open campaign has something to undo and something to redo.
+pub fn status(state: &AppState) -> Result<(bool, bool), AppError> {
+    with_open(state, |open| Ok(open.undo.status()))
 }

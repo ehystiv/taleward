@@ -466,7 +466,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     return Promise.resolve(null);
   });
   vi.mocked(commands.placeTree).mockImplementation((id) =>
-    Promise.resolve(core.placeTrees[id] ?? { parent: null, children: [] }),
+    Promise.resolve(core.placeTrees[id] ?? { ancestors: [], children: [] }),
   );
   vi.mocked(commands.getGuidedPath).mockImplementation(() =>
     Promise.resolve({

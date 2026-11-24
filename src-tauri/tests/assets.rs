@@ -7,6 +7,7 @@ use std::fs;
 use std::path::Path;
 use taleward_lib::commands::assets::{import, import_images, list, list_assets};
 use taleward_lib::commands::campaign::{close_campaign, create_campaign, open_campaign, AppState};
+use taleward_lib::commands::settings::SettingsFile;
 use taleward_lib::commands::systems::LibraryDir;
 use taleward_lib::commands::{entities, trash};
 use taleward_lib::domain::asset::AssetFilter;
@@ -151,12 +152,14 @@ fn opening_a_campaign_allows_its_assets_in_the_asset_protocol() {
     let library = tempfile::tempdir().unwrap();
     app.manage(AppState::default());
     app.manage(LibraryDir(library.path().to_path_buf()));
+    app.manage(SettingsFile(library.path().join("settings.json")));
     let parent = tempfile::tempdir().unwrap();
     let src = tempfile::tempdir().unwrap();
     let parent_dir = parent.path().to_str().unwrap().to_string();
 
     create_campaign(
         app.handle().clone(),
+        app.state(),
         app.state(),
         app.state(),
         parent_dir,
@@ -168,7 +171,7 @@ fn opening_a_campaign_allows_its_assets_in_the_asset_protocol() {
         import_images(app.state(), vec![picture(src.path(), "a.png", 10, 10, 1)]).unwrap();
     close_campaign(app.handle().clone(), app.state()).unwrap();
     let campaign_dir = parent.path().join("Saga").to_str().unwrap().to_string();
-    open_campaign(app.handle().clone(), app.state(), campaign_dir).unwrap();
+    open_campaign(app.handle().clone(), app.state(), app.state(), campaign_dir).unwrap();
 
     assert!(app
         .asset_protocol_scope()

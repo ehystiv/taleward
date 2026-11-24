@@ -219,6 +219,12 @@
           "markdownDescription": "Enables the advance_time command without any pre-configured scope."
         },
         {
+          "description": "Enables the app_settings command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-app-settings",
+          "markdownDescription": "Enables the app_settings command without any pre-configured scope."
+        },
+        {
           "description": "Enables the apply_hp_change command without any pre-configured scope.",
           "type": "string",
           "const": "allow-apply-hp-change",
@@ -279,10 +285,22 @@
           "markdownDescription": "Enables the create_map command without any pre-configured scope."
         },
         {
+          "description": "Enables the create_place_inside command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-create-place-inside",
+          "markdownDescription": "Enables the create_place_inside command without any pre-configured scope."
+        },
+        {
           "description": "Enables the create_sub_quest command without any pre-configured scope.",
           "type": "string",
           "const": "allow-create-sub-quest",
           "markdownDescription": "Enables the create_sub_quest command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the dashboard command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-dashboard",
+          "markdownDescription": "Enables the dashboard command without any pre-configured scope."
         },
         {
           "description": "Enables the delete_event command without any pre-configured scope.",
@@ -447,6 +465,12 @@
           "markdownDescription": "Enables the get_system command without any pre-configured scope."
         },
         {
+          "description": "Enables the history_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-history-status",
+          "markdownDescription": "Enables the history_status command without any pre-configured scope."
+        },
+        {
           "description": "Enables the import_images command without any pre-configured scope.",
           "type": "string",
           "const": "allow-import-images",
@@ -513,6 +537,12 @@
           "markdownDescription": "Enables the list_trash command without any pre-configured scope."
         },
         {
+          "description": "Enables the map_of_place command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-map-of-place",
+          "markdownDescription": "Enables the map_of_place command without any pre-configured scope."
+        },
+        {
           "description": "Enables the map_panel command without any pre-configured scope.",
           "type": "string",
           "const": "allow-map-panel",
@@ -553,6 +583,12 @@
           "type": "string",
           "const": "allow-next-turn",
           "markdownDescription": "Enables the next_turn command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the note_places command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-note-places",
+          "markdownDescription": "Enables the note_places command without any pre-configured scope."
         },
         {
           "description": "Enables the open_campaign command without any pre-configured scope.",
@@ -651,6 +687,12 @@
           "markdownDescription": "Enables the quest_chains command without any pre-configured scope."
         },
         {
+          "description": "Enables the recent_campaigns command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-recent-campaigns",
+          "markdownDescription": "Enables the recent_campaigns command without any pre-configured scope."
+        },
+        {
           "description": "Enables the redo_change command without any pre-configured scope.",
           "type": "string",
           "const": "allow-redo-change",
@@ -681,6 +723,12 @@
           "markdownDescription": "Enables the remove_pin command without any pre-configured scope."
         },
         {
+          "description": "Enables the remove_recent_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-recent-campaign",
+          "markdownDescription": "Enables the remove_recent_campaign command without any pre-configured scope."
+        },
+        {
           "description": "Enables the remove_system command without any pre-configured scope.",
           "type": "string",
           "const": "allow-remove-system",
@@ -691,6 +739,12 @@
           "type": "string",
           "const": "allow-remove-token",
           "markdownDescription": "Enables the remove_token command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the rename_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-rename-campaign",
+          "markdownDescription": "Enables the rename_campaign command without any pre-configured scope."
         },
         {
           "description": "Enables the rename_folder command without any pre-configured scope.",
@@ -721,6 +775,12 @@
           "type": "string",
           "const": "allow-search-entities",
           "markdownDescription": "Enables the search_entities command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_background command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-background",
+          "markdownDescription": "Enables the set_background command without any pre-configured scope."
         },
         {
           "description": "Enables the set_battle_notes command without any pre-configured scope.",
@@ -783,6 +843,12 @@
           "markdownDescription": "Enables the set_initiatives command without any pre-configured scope."
         },
         {
+          "description": "Enables the set_locale command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-locale",
+          "markdownDescription": "Enables the set_locale command without any pre-configured scope."
+        },
+        {
           "description": "Enables the set_map_grid command without any pre-configured scope.",
           "type": "string",
           "const": "allow-set-map-grid",
@@ -793,6 +859,18 @@
           "type": "string",
           "const": "allow-set-map-viewport",
           "markdownDescription": "Enables the set_map_viewport command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_note_places command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-note-places",
+          "markdownDescription": "Enables the set_note_places command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_place_parent command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-place-parent",
+          "markdownDescription": "Enables the set_place_parent command without any pre-configured scope."
         },
         {
           "description": "Enables the set_quest_status command without any pre-configured scope.",
@@ -945,6 +1023,12 @@
           "markdownDescription": "Denies the advance_time command without any pre-configured scope."
         },
         {
+          "description": "Denies the app_settings command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-app-settings",
+          "markdownDescription": "Denies the app_settings command without any pre-configured scope."
+        },
+        {
           "description": "Denies the apply_hp_change command without any pre-configured scope.",
           "type": "string",
           "const": "deny-apply-hp-change",
@@ -1005,10 +1089,22 @@
           "markdownDescription": "Denies the create_map command without any pre-configured scope."
         },
         {
+          "description": "Denies the create_place_inside command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-create-place-inside",
+          "markdownDescription": "Denies the create_place_inside command without any pre-configured scope."
+        },
+        {
           "description": "Denies the create_sub_quest command without any pre-configured scope.",
           "type": "string",
           "const": "deny-create-sub-quest",
           "markdownDescription": "Denies the create_sub_quest command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the dashboard command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-dashboard",
+          "markdownDescription": "Denies the dashboard command without any pre-configured scope."
         },
         {
           "description": "Denies the delete_event command without any pre-configured scope.",
@@ -1173,6 +1269,12 @@
           "markdownDescription": "Denies the get_system command without any pre-configured scope."
         },
         {
+          "description": "Denies the history_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-history-status",
+          "markdownDescription": "Denies the history_status command without any pre-configured scope."
+        },
+        {
           "description": "Denies the import_images command without any pre-configured scope.",
           "type": "string",
           "const": "deny-import-images",
@@ -1239,6 +1341,12 @@
           "markdownDescription": "Denies the list_trash command without any pre-configured scope."
         },
         {
+          "description": "Denies the map_of_place command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-map-of-place",
+          "markdownDescription": "Denies the map_of_place command without any pre-configured scope."
+        },
+        {
           "description": "Denies the map_panel command without any pre-configured scope.",
           "type": "string",
           "const": "deny-map-panel",
@@ -1279,6 +1387,12 @@
           "type": "string",
           "const": "deny-next-turn",
           "markdownDescription": "Denies the next_turn command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the note_places command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-note-places",
+          "markdownDescription": "Denies the note_places command without any pre-configured scope."
         },
         {
           "description": "Denies the open_campaign command without any pre-configured scope.",
@@ -1377,6 +1491,12 @@
           "markdownDescription": "Denies the quest_chains command without any pre-configured scope."
         },
         {
+          "description": "Denies the recent_campaigns command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-recent-campaigns",
+          "markdownDescription": "Denies the recent_campaigns command without any pre-configured scope."
+        },
+        {
           "description": "Denies the redo_change command without any pre-configured scope.",
           "type": "string",
           "const": "deny-redo-change",
@@ -1407,6 +1527,12 @@
           "markdownDescription": "Denies the remove_pin command without any pre-configured scope."
         },
         {
+          "description": "Denies the remove_recent_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-recent-campaign",
+          "markdownDescription": "Denies the remove_recent_campaign command without any pre-configured scope."
+        },
+        {
           "description": "Denies the remove_system command without any pre-configured scope.",
           "type": "string",
           "const": "deny-remove-system",
@@ -1417,6 +1543,12 @@
           "type": "string",
           "const": "deny-remove-token",
           "markdownDescription": "Denies the remove_token command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the rename_campaign command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-rename-campaign",
+          "markdownDescription": "Denies the rename_campaign command without any pre-configured scope."
         },
         {
           "description": "Denies the rename_folder command without any pre-configured scope.",
@@ -1447,6 +1579,12 @@
           "type": "string",
           "const": "deny-search-entities",
           "markdownDescription": "Denies the search_entities command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_background command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-background",
+          "markdownDescription": "Denies the set_background command without any pre-configured scope."
         },
         {
           "description": "Denies the set_battle_notes command without any pre-configured scope.",
@@ -1509,6 +1647,12 @@
           "markdownDescription": "Denies the set_initiatives command without any pre-configured scope."
         },
         {
+          "description": "Denies the set_locale command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-locale",
+          "markdownDescription": "Denies the set_locale command without any pre-configured scope."
+        },
+        {
           "description": "Denies the set_map_grid command without any pre-configured scope.",
           "type": "string",
           "const": "deny-set-map-grid",
@@ -1519,6 +1663,18 @@
           "type": "string",
           "const": "deny-set-map-viewport",
           "markdownDescription": "Denies the set_map_viewport command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_note_places command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-note-places",
+          "markdownDescription": "Denies the set_note_places command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_place_parent command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-place-parent",
+          "markdownDescription": "Denies the set_place_parent command without any pre-configured scope."
         },
         {
           "description": "Denies the set_quest_status command without any pre-configured scope.",

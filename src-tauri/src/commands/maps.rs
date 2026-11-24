@@ -330,6 +330,11 @@ pub fn trash(state: &AppState, id: &str) -> Result<MapRef, AppError> {
     })
 }
 
+/// The id of the live map of a Place, if it has one.
+pub fn of_place(state: &AppState, place_id: &str) -> Result<Option<String>, AppError> {
+    with_open(state, |open| maps::live_of_place(&open.conn, place_id))
+}
+
 /// The Place of a map and the live quests and notes linked to it (any kind of link).
 pub fn panel(state: &AppState, id: &str) -> Result<MapPanel, AppError> {
     with_open(state, |open| {
@@ -452,4 +457,14 @@ pub fn trash_map<R: Runtime>(
 #[specta::specta]
 pub fn map_panel(state: State<'_, AppState>, id: String) -> Result<MapPanel, AppError> {
     panel(&state, &id)
+}
+
+/// Returns the map of a Place, if it has one (for the world map's double-click).
+#[tauri::command]
+#[specta::specta]
+pub fn map_of_place(
+    state: State<'_, AppState>,
+    place_id: String,
+) -> Result<Option<String>, AppError> {
+    of_place(&state, &place_id)
 }

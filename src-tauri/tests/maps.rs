@@ -574,6 +574,21 @@ fn the_panel_lists_live_quests_and_notes_linking_to_the_place(world: World) {
 }
 
 #[rstest]
+fn a_place_knows_its_live_map(world: World) {
+    let map = make_map(&world, "Crypt");
+    let bare = make(&world, EntityType::Place, "Bare");
+
+    assert_eq!(
+        maps::of_place(&world.state, &map.place_id).unwrap(),
+        Some(map.id.clone())
+    );
+    assert_eq!(maps::of_place(&world.state, &bare.id).unwrap(), None);
+    assert_eq!(maps::of_place(&world.state, "nope").unwrap(), None);
+    trash::trash(&world.state, &map.place_id).unwrap();
+    assert_eq!(maps::of_place(&world.state, &map.place_id).unwrap(), None);
+}
+
+#[rstest]
 fn the_panel_returns_the_place_body(world: World) {
     let map = make_map(&world, "Crypt");
     let npc = make(&world, EntityType::Npc, "Aria");

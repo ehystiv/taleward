@@ -485,9 +485,9 @@ fn place_tree_lists_where_a_place_is_and_what_it_contains(world: World) {
     let top = tree(&world.state, &setting).unwrap();
     let middle = tree(&world.state, &dungeon).unwrap();
 
-    assert_eq!(top.parent, None);
+    assert!(top.ancestors.is_empty());
     assert_eq!(names(&top.children), ["Sunken Vault"]);
-    assert_eq!(names(&[middle.parent.unwrap()]), ["Saltmarsh"]);
+    assert_eq!(names(&middle.ancestors), ["Saltmarsh"]);
     assert_eq!(
         names(&middle.children),
         ["Gate", "Room 2", "Hall", "Crypt", "Altar"]
@@ -521,10 +521,10 @@ fn location_links_survive_form_saves_and_are_not_duplicated(world: World) {
     let copy = duplicate(&world.state, &dungeon.id).unwrap();
 
     assert_eq!(
-        tree(&world.state, &dungeon.id).unwrap().parent.unwrap().id,
+        tree(&world.state, &dungeon.id).unwrap().ancestors[0].id,
         setting
     );
-    assert_eq!(tree(&world.state, &copy.id).unwrap().parent, None);
+    assert!(tree(&world.state, &copy.id).unwrap().ancestors.is_empty());
 }
 
 #[rstest]

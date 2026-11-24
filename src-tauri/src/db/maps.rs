@@ -71,6 +71,18 @@ pub fn live(conn: &Connection, id: &str) -> Result<Option<Map>, AppError> {
         .optional()?)
 }
 
+/// The id of the live map of a Place, if it has one.
+pub fn live_of_place(conn: &Connection, place_id: &str) -> Result<Option<String>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT m.id FROM maps m JOIN entities e ON e.id = m.place_id
+             WHERE m.place_id = ?1 AND e.deleted_at IS NULL",
+            [place_id],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
 /// Inserts a map, or overwrites it when the id exists (the name belongs to its Place).
 pub fn upsert(conn: &Connection, m: &Map) -> Result<(), AppError> {
     let viewport = m.viewport.as_ref().map(serde_json::to_string).transpose()?;

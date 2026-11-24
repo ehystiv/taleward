@@ -29,7 +29,7 @@ pub enum EntityType {
 }
 
 impl EntityType {
-    const ALL: [Self; 9] = [
+    pub const ALL: [Self; 9] = [
         Self::Quest,
         Self::Npc,
         Self::Faction,

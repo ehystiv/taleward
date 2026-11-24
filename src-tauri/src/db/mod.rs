@@ -1,5 +1,6 @@
 pub mod assets;
 pub mod campaign;
+pub mod dashboard;
 pub mod encounters;
 pub mod entities;
 pub mod events;

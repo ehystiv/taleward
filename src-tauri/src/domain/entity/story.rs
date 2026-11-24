@@ -71,10 +71,11 @@ pub struct Relation {
     pub kind: RelationKind,
 }
 
-/// The place a place sits in and the places it contains, for its sheet.
+/// The places a place sits in and the places it contains, for its sheet.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaceTree {
-    pub parent: Option<EntitySummary>,
+    /// Live places from the outermost one down to the direct parent.
+    pub ancestors: Vec<EntitySummary>,
     pub children: Vec<EntitySummary>,
 }
