@@ -249,6 +249,12 @@
           "markdownDescription": "Enables the complete_quest command without any pre-configured scope."
         },
         {
+          "description": "Enables the create_backup command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-create-backup",
+          "markdownDescription": "Enables the create_backup command without any pre-configured scope."
+        },
+        {
           "description": "Enables the create_campaign command without any pre-configured scope.",
           "type": "string",
           "const": "allow-create-campaign",
@@ -349,6 +355,24 @@
           "type": "string",
           "const": "allow-entity-backlinks",
           "markdownDescription": "Enables the entity_backlinks command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the export_campaign_zip command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-export-campaign-zip",
+          "markdownDescription": "Enables the export_campaign_zip command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the export_markdown command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-export-markdown",
+          "markdownDescription": "Enables the export_markdown command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the export_pack command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-export-pack",
+          "markdownDescription": "Enables the export_pack command without any pre-configured scope."
         },
         {
           "description": "Enables the export_system command without any pre-configured scope.",
@@ -471,10 +495,22 @@
           "markdownDescription": "Enables the history_status command without any pre-configured scope."
         },
         {
+          "description": "Enables the import_campaign_zip command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-import-campaign-zip",
+          "markdownDescription": "Enables the import_campaign_zip command without any pre-configured scope."
+        },
+        {
           "description": "Enables the import_images command without any pre-configured scope.",
           "type": "string",
           "const": "allow-import-images",
           "markdownDescription": "Enables the import_images command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the import_pack command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-import-pack",
+          "markdownDescription": "Enables the import_pack command without any pre-configured scope."
         },
         {
           "description": "Enables the import_system command without any pre-configured scope.",
@@ -499,6 +535,12 @@
           "type": "string",
           "const": "allow-list-assets",
           "markdownDescription": "Enables the list_assets command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_backups command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-backups",
+          "markdownDescription": "Enables the list_backups command without any pre-configured scope."
         },
         {
           "description": "Enables the list_entities command without any pre-configured scope.",
@@ -663,6 +705,18 @@
           "markdownDescription": "Enables the player_window_open command without any pre-configured scope."
         },
         {
+          "description": "Enables the preview_pack_export command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-preview-pack-export",
+          "markdownDescription": "Enables the preview_pack_export command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the preview_pack_import command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-preview-pack-import",
+          "markdownDescription": "Enables the preview_pack_import command without any pre-configured scope."
+        },
+        {
           "description": "Enables the preview_system_switch command without any pre-configured scope.",
           "type": "string",
           "const": "allow-preview-system-switch",
@@ -751,6 +805,12 @@
           "type": "string",
           "const": "allow-rename-folder",
           "markdownDescription": "Enables the rename_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the restore_backup command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-restore-backup",
+          "markdownDescription": "Enables the restore_backup command without any pre-configured scope."
         },
         {
           "description": "Enables the restore_entity command without any pre-configured scope.",
@@ -1053,6 +1113,12 @@
           "markdownDescription": "Denies the complete_quest command without any pre-configured scope."
         },
         {
+          "description": "Denies the create_backup command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-create-backup",
+          "markdownDescription": "Denies the create_backup command without any pre-configured scope."
+        },
+        {
           "description": "Denies the create_campaign command without any pre-configured scope.",
           "type": "string",
           "const": "deny-create-campaign",
@@ -1153,6 +1219,24 @@
           "type": "string",
           "const": "deny-entity-backlinks",
           "markdownDescription": "Denies the entity_backlinks command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the export_campaign_zip command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-export-campaign-zip",
+          "markdownDescription": "Denies the export_campaign_zip command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the export_markdown command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-export-markdown",
+          "markdownDescription": "Denies the export_markdown command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the export_pack command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-export-pack",
+          "markdownDescription": "Denies the export_pack command without any pre-configured scope."
         },
         {
           "description": "Denies the export_system command without any pre-configured scope.",
@@ -1275,10 +1359,22 @@
           "markdownDescription": "Denies the history_status command without any pre-configured scope."
         },
         {
+          "description": "Denies the import_campaign_zip command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-import-campaign-zip",
+          "markdownDescription": "Denies the import_campaign_zip command without any pre-configured scope."
+        },
+        {
           "description": "Denies the import_images command without any pre-configured scope.",
           "type": "string",
           "const": "deny-import-images",
           "markdownDescription": "Denies the import_images command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the import_pack command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-import-pack",
+          "markdownDescription": "Denies the import_pack command without any pre-configured scope."
         },
         {
           "description": "Denies the import_system command without any pre-configured scope.",
@@ -1303,6 +1399,12 @@
           "type": "string",
           "const": "deny-list-assets",
           "markdownDescription": "Denies the list_assets command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_backups command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-backups",
+          "markdownDescription": "Denies the list_backups command without any pre-configured scope."
         },
         {
           "description": "Denies the list_entities command without any pre-configured scope.",
@@ -1467,6 +1569,18 @@
           "markdownDescription": "Denies the player_window_open command without any pre-configured scope."
         },
         {
+          "description": "Denies the preview_pack_export command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-preview-pack-export",
+          "markdownDescription": "Denies the preview_pack_export command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the preview_pack_import command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-preview-pack-import",
+          "markdownDescription": "Denies the preview_pack_import command without any pre-configured scope."
+        },
+        {
           "description": "Denies the preview_system_switch command without any pre-configured scope.",
           "type": "string",
           "const": "deny-preview-system-switch",
@@ -1555,6 +1669,12 @@
           "type": "string",
           "const": "deny-rename-folder",
           "markdownDescription": "Denies the rename_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the restore_backup command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-restore-backup",
+          "markdownDescription": "Denies the restore_backup command without any pre-configured scope."
         },
         {
           "description": "Denies the restore_entity command without any pre-configured scope.",

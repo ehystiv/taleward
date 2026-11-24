@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-campaign-zip"
+description = "Enables the export_campaign_zip command without any pre-configured scope."
+commands.allow = ["export_campaign_zip"]
+
+[[permission]]
+identifier = "deny-export-campaign-zip"
+description = "Denies the export_campaign_zip command without any pre-configured scope."
+commands.deny = ["export_campaign_zip"]

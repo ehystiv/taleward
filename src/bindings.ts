@@ -276,6 +276,26 @@ export const commands = {
 	undoChange: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("undo_change", undefined, options),
 	/**  Redoes the latest undone write. */
 	redoChange: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("redo_change", undefined, options),
+	/**  Lists the backups of a campaign. */
+	listBackups: (dir: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Backup[]>("list_backups", { dir }, options),
+	/**  Takes a manual backup of the open campaign. */
+	createBackup: (options?: InvokeOptions) => __TAURI_INVOKE<Backup>("create_backup", undefined, options),
+	/**  Restores a backup and opens the restored campaign. */
+	restoreBackup: (dir: string | null, file: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("restore_backup", { dir, file }, options),
+	/**  Exports the open campaign as a zip file. */
+	exportCampaignZip: (dest: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("export_campaign_zip", { dest }, options),
+	/**  Imports a campaign zip as a new campaign and opens it. */
+	importCampaignZip: (zipPath: string, parentDir: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("import_campaign_zip", { zipPath, parentDir }, options),
+	/**  Exports the open campaign as Markdown files. */
+	exportMarkdown: (parentDir: string, options?: InvokeOptions) => __TAURI_INVOKE<MarkdownExport>("export_markdown", { parentDir }, options),
+	/**  Previews a pack export. */
+	previewPackExport: (selection: PackSelection, options?: InvokeOptions) => __TAURI_INVOKE<PackExportPreview>("preview_pack_export", { selection }, options),
+	/**  Exports a content pack. */
+	exportPack: (meta: PackMeta, selection: PackSelection, dest: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("export_pack", { meta, selection, dest }, options),
+	/**  Previews a pack import. */
+	previewPackImport: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<PackPreview_Serialize>("preview_pack_import", { path }, options),
+	/**  Imports a content pack into the open campaign. */
+	importPack: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<PackImportResult>("import_pack", { path }, options),
 };
 
 /* Types */
@@ -300,7 +320,7 @@ export type Antagonist_Serialize = {
 };
 
 /**  Error returned by every command; the frontend maps `kind` to a translated message. */
-export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "ReadOnlySystem" } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
+export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "ReadOnlySystem" } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "DamagedCampaign" } | { kind: "InvalidArchive"; detail: string } | { kind: "InvalidPack"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
 
 /**  The app-wide settings the frontend reads. */
 export type AppSettings = AppSettings_Serialize | AppSettings_Deserialize;
@@ -438,6 +458,18 @@ export type Backlink_Serialize = {
 	/**  The `links.kind` of the incoming link, e.g. `mention` or `has_item`. */
 	kind: string,
 };
+
+/**  A database snapshot in the campaign's `backups/` folder. */
+export type Backup = {
+	/**  File name inside `backups/`. */
+	file: string,
+	createdAt: string,
+	kind: BackupKind,
+	sizeBytes: number,
+};
+
+/**  Why a backup was made. */
+export type BackupKind = "Automatic" | "Manual" | "BeforeRestore";
 
 /**  Swatches available to NPC extra boxes. */
 export type BoxColor = "blue" | "sage" | "teal" | "magenta" | "rose" | "amber" | "violet" | "green";
@@ -1415,6 +1447,12 @@ export type Mark = {
 	type: string,
 };
 
+/**  Result of a Markdown export: the folder written and how many files it holds. */
+export type MarkdownExport = {
+	path: string,
+	files: number,
+};
+
 /**  An NPC in a faction, with the role it plays there. */
 export type Member = Member_Serialize | Member_Deserialize;
 
@@ -1464,6 +1502,74 @@ export type Objective = {
 	id: string,
 	text: string,
 	done: boolean,
+};
+
+/**  What exporting a selection would write, including what the export adds on its own. */
+export type PackExportPreview = {
+	entities: number,
+	maps: number,
+	images: number,
+	/**  Places pulled in so maps and nested places keep their parents. */
+	addedPlaces: number,
+	/**  Mentions of entities outside the pack, which become plain text. */
+	plainMentions: number,
+};
+
+/**  What an import added. */
+export type PackImportResult = {
+	entities: number,
+	maps: number,
+};
+
+/**  Descriptive fields of a content pack, written to its manifest. */
+export type PackMeta = {
+	name: string,
+	version: string,
+	author: string,
+	license: string,
+};
+
+/**  What importing a pack would add to the open campaign. */
+export type PackPreview = PackPreview_Serialize | PackPreview_Deserialize;
+
+/**  What importing a pack would add to the open campaign. */
+export type PackPreview_Deserialize = {
+	meta: PackMeta,
+	/**  Name of the game system the pack was made for, when its manifest says so. */
+	systemName?: string | null,
+	/**  Name of the open campaign's game system. */
+	campaignSystem: string,
+	counts: PackTypeCount[],
+	maps: number,
+	images: number,
+	/**  The pack holds a world map and the campaign already has one. */
+	worldMapBecomesInteractive: boolean,
+};
+
+/**  What importing a pack would add to the open campaign. */
+export type PackPreview_Serialize = {
+	meta: PackMeta,
+	/**  Name of the game system the pack was made for, when its manifest says so. */
+	systemName: string | null,
+	/**  Name of the open campaign's game system. */
+	campaignSystem: string,
+	counts: PackTypeCount[],
+	maps: number,
+	images: number,
+	/**  The pack holds a world map and the campaign already has one. */
+	worldMapBecomesInteractive: boolean,
+};
+
+/**  What the GM picked to put in a pack. */
+export type PackSelection = {
+	entityIds: string[],
+	mapIds: string[],
+};
+
+/**  Entities of one type found in a pack. */
+export type PackTypeCount = {
+	entityType: EntityType,
+	count: number,
 };
 
 /**  A pin or map link. Its body is not an entity, so it creates no `mention` links. */

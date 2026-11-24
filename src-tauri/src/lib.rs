@@ -1,3 +1,4 @@
+pub mod archive;
 pub mod commands;
 pub mod db;
 pub mod domain;
@@ -7,6 +8,7 @@ pub mod settings;
 pub mod undo;
 
 use commands::assets::{import_images, list_assets};
+use commands::backups::{create_backup, list_backups, restore_backup};
 use commands::campaign::{
     close_campaign, create_campaign, get_campaign, open_campaign, rename_campaign, set_background,
     set_currency, AppState,
@@ -43,6 +45,7 @@ use commands::maps::{
     set_map_viewport, trash_map, update_map, world_map_in_trash,
 };
 use commands::notes::{note_places, set_note_places};
+use commands::packs::{export_pack, import_pack, preview_pack_export, preview_pack_import};
 use commands::places::{create_place_inside, place_tree, set_place_parent};
 use commands::player::{
     player_blank, player_fit, player_hide_image, player_send_view, player_show_image,
@@ -61,6 +64,7 @@ use commands::systems::{
     preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
 };
 use commands::time::{advance_time, set_calendar, set_game_time, set_weather};
+use commands::transfer::{export_campaign_zip, export_markdown, import_campaign_zip};
 use commands::trash::{empty_trash, list_trash, purge_entity, restore_entity, trash_entity};
 use domain::map::MapChange;
 use domain::player::PlayerChange;
@@ -212,7 +216,17 @@ fn specta_builder() -> Builder<tauri::Wry> {
             player_view,
             history_status,
             undo_change::<tauri::Wry>,
-            redo_change::<tauri::Wry>
+            redo_change::<tauri::Wry>,
+            list_backups,
+            create_backup,
+            restore_backup::<tauri::Wry>,
+            export_campaign_zip,
+            import_campaign_zip::<tauri::Wry>,
+            export_markdown,
+            preview_pack_export,
+            export_pack,
+            preview_pack_import,
+            import_pack
         ])
         .typ::<MapChange>()
         .typ::<PlayerChange>()

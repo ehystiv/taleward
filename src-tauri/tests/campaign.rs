@@ -328,3 +328,12 @@ fn the_campaign_knows_its_folder(world: World) {
         std::fs::canonicalize(world.campaign_dir()).unwrap()
     );
 }
+
+#[rstest]
+fn open_reports_a_file_that_is_not_a_database_as_damaged(parent: TempDir) {
+    std::fs::write(parent.path().join("campaign.sqlite"), vec![7u8; 4096]).unwrap();
+
+    let result = open(&AppState::default(), path(&parent));
+
+    assert_eq!(result.unwrap_err(), AppError::DamagedCampaign);
+}

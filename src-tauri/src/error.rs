@@ -27,6 +27,12 @@ pub enum AppError {
     NotInTrash,
     #[error("invalid input: {0}")]
     InvalidInput(String),
+    #[error("the campaign database is damaged")]
+    DamagedCampaign,
+    #[error("invalid archive: {0}")]
+    InvalidArchive(String),
+    #[error("invalid content pack: {0}")]
+    InvalidPack(String),
     #[error("I/O error: {0}")]
     Io(String),
     #[error("database error: {0}")]
@@ -41,13 +47,20 @@ impl From<std::io::Error> for AppError {
 
 impl From<rusqlite::Error> for AppError {
     fn from(e: rusqlite::Error) -> Self {
-        Self::Database(e.to_string())
+        use rusqlite::ErrorCode::{DatabaseCorrupt, NotADatabase};
+        match e.sqlite_error_code() {
+            Some(DatabaseCorrupt | NotADatabase) => Self::DamagedCampaign,
+            _ => Self::Database(e.to_string()),
+        }
     }
 }
 
 impl From<rusqlite_migration::Error> for AppError {
     fn from(e: rusqlite_migration::Error) -> Self {
-        Self::Database(e.to_string())
+        match e {
+            rusqlite_migration::Error::RusqliteError { err, .. } => err.into(),
+            other => Self::Database(other.to_string()),
+        }
     }
 }
 
@@ -82,5 +95,13 @@ mod tests {
             rusqlite_migration::MigrationDefinitionError::NoMigrationsDefined,
         ));
         assert!(matches!(mig, AppError::Database(_)));
+    }
+
+    #[rstest]
+    #[case(rusqlite::ffi::SQLITE_NOTADB)]
+    #[case(rusqlite::ffi::SQLITE_CORRUPT)]
+    fn maps_corruption_to_damaged_campaign(#[case] code: i32) {
+        let e = rusqlite::Error::SqliteFailure(rusqlite::ffi::Error::new(code), None);
+        assert_eq!(AppError::from(e), AppError::DamagedCampaign);
     }
 }

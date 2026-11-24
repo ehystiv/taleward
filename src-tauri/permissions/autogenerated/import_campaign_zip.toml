@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-import-campaign-zip"
+description = "Enables the import_campaign_zip command without any pre-configured scope."
+commands.allow = ["import_campaign_zip"]
+
+[[permission]]
+identifier = "deny-import-campaign-zip"
+description = "Denies the import_campaign_zip command without any pre-configured scope."
+commands.deny = ["import_campaign_zip"]

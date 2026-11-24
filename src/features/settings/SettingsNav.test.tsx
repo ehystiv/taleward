@@ -24,7 +24,7 @@ describe('settings navigation', () => {
 
     const nav = await screen.findByRole('navigation', { name: 'Settings pages' });
 
-    expect(within(nav).getAllByRole('link')).toHaveLength(4);
+    expect(within(nav).getAllByRole('link')).toHaveLength(6);
     expect(within(nav).getByRole('link', { name: 'Campaign' })).toHaveAttribute(
       'aria-current',
       'page',

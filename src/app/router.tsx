@@ -16,6 +16,8 @@ import { StartPage } from '../features/start/StartPage';
 import { NotesPage } from '../features/notes/NotesPage';
 import { CampaignPage } from '../features/settings/CampaignPage';
 import { CalendarPage } from '../features/settings/CalendarPage';
+import { BackupsPage } from '../features/settings/BackupsPage';
+import { TransferPage } from '../features/settings/TransferPage';
 import { CurrencyPage } from '../features/settings/CurrencyPage';
 import { SettingsLayout } from '../features/settings/SettingsLayout';
 import { SystemEditorPage } from '../features/settings/SystemEditor';
@@ -190,6 +192,18 @@ const currencyRoute = createRoute({
   component: CurrencyPage,
 });
 
+const backupsRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'backups',
+  component: BackupsPage,
+});
+
+const transferRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'transfer',
+  component: TransferPage,
+});
+
 const systemEditorRoute = createRoute({
   getParentRoute: () => settingsRoute,
   path: 'systems/$systemId',
@@ -249,6 +263,8 @@ const routeTree = rootRoute.addChildren([
       systemEditorRoute,
       calendarRoute,
       currencyRoute,
+      backupsRoute,
+      transferRoute,
     ]),
     journalRoute,
     mapRoute,

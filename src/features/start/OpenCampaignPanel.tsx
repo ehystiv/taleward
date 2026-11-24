@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { FolderOpen } from 'lucide-react';
 import { useOpenCampaign } from '../campaign/api';
 import { ErrorAlert } from '../../components/ErrorAlert';
+import { ImportZipButton } from './ImportZipButton';
 import { pickFolder } from './pickFolder';
 import { ghostButton, panel, panelTitle } from '../../components/styles';
 
@@ -35,6 +36,7 @@ export function OpenCampaignPanel() {
           <FolderOpen aria-hidden="true" size={16} />
           <Trans>Choose folder…</Trans>
         </button>
+        <ImportZipButton />
       </div>
     </section>
   );

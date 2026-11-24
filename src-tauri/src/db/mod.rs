@@ -58,6 +58,15 @@ pub fn open_in_memory() -> Result<Connection, AppError> {
     prepare(Connection::open_in_memory()?)
 }
 
+/// Writes a consistent copy of the database to `dest`, which must not exist yet.
+pub fn snapshot(conn: &Connection, dest: &Path) -> Result<(), AppError> {
+    let dest = dest
+        .to_str()
+        .ok_or_else(|| AppError::Io("the path is not valid UTF-8".into()))?;
+    conn.execute("VACUUM INTO ?1", [dest])?;
+    Ok(())
+}
+
 fn prepare(mut conn: Connection) -> Result<Connection, AppError> {
     // Off by default in SQLite; the schema relies on cascades.
     conn.pragma_update(None, "foreign_keys", "ON")?;
@@ -90,6 +99,30 @@ mod tests {
 
     const NPC: &str = "INSERT INTO entities (id, type, name, body_text, created_at, updated_at)
         VALUES ('a', 'npc', 'Aria', 'loves dragons', 'now', 'now')";
+
+    #[rstest]
+    fn snapshot_copies_the_data_to_a_new_file(conn: Connection) {
+        exec(&conn, NPC).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("copy.sqlite");
+
+        snapshot(&conn, &dest).unwrap();
+
+        let copy = open(&dest).unwrap();
+        let name: String = copy
+            .query_row("SELECT name FROM entities", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(name, "Aria");
+    }
+
+    #[rstest]
+    fn snapshot_refuses_an_existing_file(conn: Connection) {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("copy.sqlite");
+        std::fs::write(&dest, vec![1u8; 4096]).unwrap();
+
+        assert!(snapshot(&conn, &dest).is_err());
+    }
 
     #[test]
     fn migrations_are_valid() {

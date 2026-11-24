@@ -556,6 +556,11 @@ msgstr "Sfondo"
 msgid "Backstory"
 msgstr "Retroscena"
 
+#: src/features/settings/BackupsPage.tsx:6
+#: src/features/settings/SettingsLayout.tsx:73
+msgid "Backups"
+msgstr "Backup"
+
 #: src/features/maps/combat/BattleNotes.tsx:22
 #: src/features/maps/combat/BattleNotes.tsx:44
 #: src/features/maps/MapToolbar.tsx:82
@@ -640,7 +645,7 @@ msgid "by {author}"
 msgstr "di {author}"
 
 #: src/features/settings/CalendarPage.tsx:21
-#: src/features/settings/SettingsLayout.tsx:48
+#: src/features/settings/SettingsLayout.tsx:57
 msgid "Calendar"
 msgstr "Calendario"
 
@@ -653,7 +658,7 @@ msgid "Camp"
 msgstr "Accampamento"
 
 #: src/features/settings/CampaignPage.tsx:20
-#: src/features/settings/SettingsLayout.tsx:32
+#: src/features/settings/SettingsLayout.tsx:41
 msgid "Campaign"
 msgstr "Campagna"
 
@@ -761,7 +766,7 @@ msgstr "Le modifiche si vedono subito e si salvano alla chiusura."
 msgid "Character hooks"
 msgstr "Spunti per i personaggi"
 
-#: src/features/start/OpenCampaignPanel.tsx:15
+#: src/features/start/OpenCampaignPanel.tsx:16
 msgid "Choose a campaign folder"
 msgstr "Scegli la cartella di una campagna"
 
@@ -783,7 +788,7 @@ msgstr "Scegli un luogo"
 msgid "Choose an event nobody can ignore, one that asks for a response this week and not someday."
 msgstr "Scegli un evento che nessuno può ignorare, che chiede una risposta questa settimana e non un giorno qualunque."
 
-#: src/features/start/OpenCampaignPanel.tsx:36
+#: src/features/start/OpenCampaignPanel.tsx:37
 msgid "Choose folder…"
 msgstr "Scegli cartella…"
 
@@ -1006,7 +1011,7 @@ msgid "Crossed swords"
 msgstr "Spade incrociate"
 
 #: src/features/settings/CurrencyPage.tsx:14
-#: src/features/settings/SettingsLayout.tsx:56
+#: src/features/settings/SettingsLayout.tsx:65
 msgid "Currency"
 msgstr "Valuta"
 
@@ -1393,7 +1398,7 @@ msgstr "Ogni mese e giorno della settimana ha bisogno di un nome, e ogni mese di
 msgid "Every ship in the harbor is found empty"
 msgstr "Ogni nave del porto viene trovata vuota"
 
-#: src/features/start/StartPage.tsx:33
+#: src/features/start/StartPage.tsx:35
 msgid "Everything stays on this computer. No account needed."
 msgstr "Tutto resta su questo computer. Nessun account necessario."
 
@@ -1590,7 +1595,7 @@ msgstr "Sistema di gioco"
 msgid "Game system: {0}"
 msgstr "Sistema di gioco: {0}"
 
-#: src/features/settings/SettingsLayout.tsx:40
+#: src/features/settings/SettingsLayout.tsx:49
 #: src/features/settings/SystemsPage.tsx:11
 msgid "Game systems"
 msgstr "Sistemi di gioco"
@@ -1751,6 +1756,11 @@ msgstr "Importa un file di sistema"
 #: src/features/settings/ImportPanel.tsx:58
 msgid "Import a system file…"
 msgstr "Importa un file di sistema…"
+
+#: src/features/settings/SettingsLayout.tsx:81
+#: src/features/settings/TransferPage.tsx:8
+msgid "Import and export"
+msgstr "Importa ed esporta"
 
 #: src/components/section/CollectionDialog.tsx:64
 msgid "Import images…"
@@ -2572,7 +2582,7 @@ msgstr "Apri"
 msgid "Open {0}"
 msgstr "Apri {0}"
 
-#: src/features/start/OpenCampaignPanel.tsx:24
+#: src/features/start/OpenCampaignPanel.tsx:25
 msgid "Open a campaign"
 msgstr "Apri una campagna"
 
@@ -2580,7 +2590,7 @@ msgstr "Apri una campagna"
 msgid "Open a single folder to reorder by hand."
 msgstr "Apri una sola cartella per riordinare a mano."
 
-#: src/components/Header.tsx:60
+#: src/components/Header.tsx:62
 msgid "Open campaign"
 msgstr "Apri campagna"
 
@@ -2651,7 +2661,7 @@ msgstr "SUPERATO"
 msgid "Peace holds, but only for a season"
 msgstr "La pace regge, ma solo per una stagione"
 
-#: src/features/start/OpenCampaignPanel.tsx:27
+#: src/features/start/OpenCampaignPanel.tsx:28
 msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 msgstr "Scegli la cartella di una campagna. Può arrivare da un altro computer: una campagna è solo una cartella che puoi copiare."
 
@@ -3233,12 +3243,12 @@ msgstr "Imposta i campi delle statistiche degli PNG."
 msgid "Setting"
 msgstr "Ambientazione"
 
-#: src/components/Header.tsx:68
-#: src/features/settings/SettingsLayout.tsx:17
+#: src/components/Header.tsx:70
+#: src/features/settings/SettingsLayout.tsx:26
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: src/features/settings/SettingsLayout.tsx:23
+#: src/features/settings/SettingsLayout.tsx:32
 msgid "Settings pages"
 msgstr "Pagine delle impostazioni"
 
@@ -3295,7 +3305,7 @@ msgstr "Alcuni valori non sono validi: {0}"
 #. placeholder {0}: String(error)
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:15
-#: src/features/campaign/errors.ts:40
+#: src/features/campaign/errors.ts:46
 msgid "Something went wrong: {0}"
 msgstr "Qualcosa è andato storto: {0}"
 
@@ -3430,7 +3440,7 @@ msgstr "Vista a tabella"
 msgid "Take out of the party chest"
 msgstr "Togli dalla cassa del gruppo"
 
-#: src/features/start/StartPage.tsx:16
+#: src/features/start/StartPage.tsx:18
 msgid "Taleward"
 msgstr "Taleward"
 
@@ -3541,9 +3551,23 @@ msgstr "La mappa del mondo è nel Cestino. Ripristinala per riaverla."
 msgid "These library files could not be loaded"
 msgstr "Questi file della libreria non si sono potuti caricare"
 
+#: src/features/campaign/errors.ts:38
+msgid "This campaign's database is damaged and cannot be opened. Restore one of its backups."
+msgstr "Il database di questa campagna è danneggiato e non si può aprire. Ripristina uno dei suoi backup."
+
 #: src/features/campaign/errors.ts:28
 msgid "This entry no longer exists. It may have been deleted."
 msgstr "Questa voce non esiste più. Potrebbe essere stata eliminata."
+
+#. placeholder {0}: error.detail
+#: src/features/campaign/errors.ts:42
+msgid "This file is not a valid content pack: {0}"
+msgstr "Questo file non è un pacchetto di contenuti valido: {0}"
+
+#. placeholder {0}: error.detail
+#: src/features/campaign/errors.ts:40
+msgid "This file is not a valid Taleward archive: {0}"
+msgstr "Questo file non è un archivio Taleward valido: {0}"
 
 #: src/features/campaign/errors.ts:30
 msgid "This folder still holds entries or subfolders. Move or delete them first."
@@ -3922,7 +3946,7 @@ msgstr "Sì"
 msgid "You can undo this with Ctrl+Z."
 msgstr "Puoi annullare con Ctrl+Z."
 
-#: src/features/start/StartPage.tsx:23
+#: src/features/start/StartPage.tsx:25
 msgid "Your campaign, kept in one place."
 msgstr "La tua campagna, tutta in un posto."
 

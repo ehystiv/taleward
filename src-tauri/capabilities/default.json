@@ -141,6 +141,16 @@
     "allow-player-status",
     "allow-history-status",
     "allow-undo-change",
-    "allow-redo-change"
+    "allow-redo-change",
+    "allow-list-backups",
+    "allow-create-backup",
+    "allow-restore-backup",
+    "allow-export-campaign-zip",
+    "allow-import-campaign-zip",
+    "allow-export-markdown",
+    "allow-preview-pack-export",
+    "allow-export-pack",
+    "allow-preview-pack-import",
+    "allow-import-pack"
   ]
 }

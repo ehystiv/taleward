@@ -138,6 +138,16 @@ fn main() {
             "history_status",
             "undo_change",
             "redo_change",
+            "list_backups",
+            "create_backup",
+            "restore_backup",
+            "export_campaign_zip",
+            "import_campaign_zip",
+            "export_markdown",
+            "preview_pack_export",
+            "export_pack",
+            "preview_pack_import",
+            "import_pack",
         ]),
     ))
     .expect("failed to run tauri-build");

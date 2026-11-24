@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { useCampaign, useCloseCampaign } from '../features/campaign/api';
 import { watchAutosaves } from '../features/entities/autosave';
 import { TimeControls } from '../features/campaign/TimeControls';
+import { HelpButton } from '../features/help/HelpButton';
 import { PlayerWindowButton } from '../features/player/gm/PlayerWindowButton';
 import { SearchButton } from '../features/search/SearchButton';
 import { SearchPalette } from '../features/search/SearchPalette';
@@ -54,6 +55,7 @@ export function Header() {
         <HistoryButtons />
         <SearchButton />
         <LanguageSwitch />
+        <HelpButton />
         <button
           type="button"
           className={iconButton}

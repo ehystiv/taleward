@@ -34,6 +34,12 @@ export function useErrorMessage() {
         return t`Some values are not valid: ${error.detail}`;
       case 'ReadOnlySystem':
         return t`Built-in systems can't be changed. Duplicate it to make your own version.`;
+      case 'DamagedCampaign':
+        return t`This campaign's database is damaged and cannot be opened. Restore one of its backups.`;
+      case 'InvalidArchive':
+        return t`This file is not a valid Taleward archive: ${error.detail}`;
+      case 'InvalidPack':
+        return t`This file is not a valid content pack: ${error.detail}`;
       case 'InvalidSystem':
       case 'Io':
       case 'Database':

@@ -1,14 +1,14 @@
-import { open, save } from '@tauri-apps/plugin-dialog';
+import { pickFile, pickSavePath } from '../start/pickFile';
 
 /** The dialog filters on the last extension, so a `.taleward-system.json` file matches `json`. */
-const filters = (name: string) => [{ name, extensions: ['json'] }];
+const EXTENSION = 'json';
 
 /** Asks which system file to import; null when cancelled. */
-export async function pickSystemFile(title: string, filterName: string): Promise<string | null> {
-  return open({ title, multiple: false, directory: false, filters: filters(filterName) });
+export function pickSystemFile(title: string, filterName: string): Promise<string | null> {
+  return pickFile(title, filterName, EXTENSION);
 }
 
 /** Asks where to save a system; null when cancelled. */
-export async function pickExportPath(id: string, filterName: string): Promise<string | null> {
-  return save({ defaultPath: `${id}.taleward-system.json`, filters: filters(filterName) });
+export function pickExportPath(id: string, filterName: string): Promise<string | null> {
+  return pickSavePath(`${id}.taleward-system.json`, filterName, EXTENSION);
 }

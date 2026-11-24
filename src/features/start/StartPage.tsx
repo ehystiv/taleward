@@ -1,5 +1,6 @@
 import { Trans } from '@lingui/react/macro';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { HelpButton } from '../help/HelpButton';
 import { NewCampaignPanel } from './NewCampaignPanel';
 import { OpenCampaignPanel } from './OpenCampaignPanel';
 import { RecentCampaigns } from './RecentCampaigns';
@@ -7,7 +8,8 @@ import { RecentCampaigns } from './RecentCampaigns';
 export function StartPage() {
   return (
     <div className="grid min-h-full grid-rows-[auto_1fr_auto] px-4">
-      <div className="flex justify-end py-3">
+      <div className="flex items-center justify-end gap-2 py-3">
+        <HelpButton />
         <LanguageSwitch />
       </div>
       <main className="mx-auto grid w-[min(880px,100%)] gap-6 self-center py-6">
