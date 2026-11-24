@@ -111,7 +111,7 @@ AC: switching the campaign template loses no data (unused fields stay in `data` 
 
 - Rarity (common, uncommon, rare, very rare, legendary, artifact), value, weight, attack, range, attack bonus, description.
 - Assign to an NPC or to the **party chest**.
-- **Trade**: catalog with search and sorting; "player offer" and "received offer" columns with quantity, price and total; free rows with a value; difference and fair-trade indicator.
+- **Trade**: catalog with search and sorting; "player offer" and "received offer" columns with quantity, price and total; free rows with a value; difference and fair-trade indicator. Trade is a calculator: it changes no items.
 
 ### 3.9 Weapons and spells (Grimoire)
 
@@ -127,7 +127,7 @@ AC: switching the campaign template loses no data (unused fields stay in `data` 
 - **Scratchpad**: one rich-text area, autosaved.
 - **Guided path** in 7 steps: setting, inciting incident, backstory, antagonist (name, look, motivation), PC hooks, narrative fork (two outcomes), five-room dungeon.
 - Each step: short tip, clickable suggestion chips, text field.
-- "Transfer" button on each step: creates the matching entity (antagonist → NPC, setting → Place, rooms → child Places, inciting incident → Quest) with links already set **[+ defined behavior]**.
+- "Transfer" button on each step, one undo step **[+ defined behavior]**: setting → Place; inciting incident → main Quest; backstory → Note; antagonist → NPC; PC hooks → Note; fork → two sub-quests of the incident; dungeon → a Place located in the setting with five child Places. Other relations are mentions in the description; links are set only to steps already transferred (ADR 0019).
 - All tips and suggestions are written by us (see §11).
 
 ### 3.12 Time and calendar
@@ -237,6 +237,7 @@ CREATE TABLE campaign (
   calendar            TEXT NOT NULL,       -- JSON: months, weekdays, epoch year
   game_time           TEXT NOT NULL,       -- JSON: { year, month, day, hour, minute }
   weather             TEXT,
+  currency            TEXT NOT NULL DEFAULT 'gp',
   stat_template_id    TEXT,
   background_asset_id TEXT,
   created_at          TEXT NOT NULL,
@@ -665,6 +666,5 @@ One milestone at a time. A milestone is done only when it is usable at the table
 ## 12. Open decisions
 
 - License: MIT or AGPL-3.0.
-- Item currency: single (gold pieces) or configurable per campaign (default: configurable, one currency).
 - Stat templates to ship beyond D&D 5e and Generic.
 - Content pack format (draft: zip with `manifest.json`, `entities.json`, `maps/`, `images/`).
