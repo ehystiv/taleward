@@ -12,10 +12,17 @@ interface ImageFieldProps {
   value: string | null;
   onChange: (assetId: string | null) => void;
   color: string;
+  /** Size and shape of the preview; a portrait by default. */
+  frameClassName?: string;
 }
 
 /** Portrait frame with Upload, From Collection and Remove. */
-export function ImageField({ value, onChange, color }: ImageFieldProps) {
+export function ImageField({
+  value,
+  onChange,
+  color,
+  frameClassName = 'aspect-[3/4] w-full',
+}: ImageFieldProps) {
   const { t } = useLingui();
   const [browsing, setBrowsing] = useState(false);
   const importImages = useImportImages();
@@ -34,7 +41,7 @@ export function ImageField({ value, onChange, color }: ImageFieldProps) {
       <EntityImage
         assetId={value}
         color={color}
-        className="aspect-[3/4] w-full border border-border-subtle"
+        className={`${frameClassName} border border-border-subtle`}
       />
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={ghostButton} onClick={() => void upload()}>

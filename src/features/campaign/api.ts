@@ -1,4 +1,11 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type Query,
+  type QueryClient,
+} from '@tanstack/react-query';
 import {
   commands,
   type Calendar,
@@ -9,6 +16,7 @@ import {
 import { useCoreMutation } from '../entities/api';
 import { autosaveScope } from '../entities/autosave';
 import { useTradeStore } from '../items/trade/tradeStore';
+import { recentCampaignsQuery } from './recent';
 
 export const campaignQuery = queryOptions({
   queryKey: ['campaign'],
@@ -27,8 +35,14 @@ export const useSystems = () => useQuery(systemsQuery);
 
 export const useCampaign = () => useQuery(campaignQuery);
 
-// Queries about the app and not the open campaign; they survive a campaign change.
+// Queries about the app and not the open campaign; they survive a campaign change or an undo.
 const appWideKeys = ['systems', 'system'];
+export const isCampaignScoped = ({ queryKey }: Pick<Query, 'queryKey'>) =>
+  !appWideKeys.includes(String(queryKey[0]));
+
+/** Reloads everything the open campaign shows, e.g. after an undo changed it behind the screens. */
+export const invalidateCampaignData = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({ predicate: isCampaignScoped });
 
 /**
  * Mutation that stores the returned campaign (or null) as the open campaign. It joins the
@@ -45,9 +59,11 @@ function useCampaignMutation<V>(run: (variables: V) => Promise<Campaign_Serializ
       // Only unobserved queries: the screens that showed the old campaign are gone by now.
       queryClient.removeQueries({
         type: 'inactive',
-        predicate: ({ queryKey }) => !appWideKeys.includes(String(queryKey[0])),
+        predicate: isCampaignScoped,
       });
       queryClient.setQueryData(campaignQuery.queryKey, campaign ?? null);
+      // The core moves the campaign to the top of the recent list on open and create.
+      void queryClient.invalidateQueries({ queryKey: recentCampaignsQuery.queryKey });
     },
   });
 }
@@ -63,6 +79,16 @@ export const useOpenCampaign = () =>
 export const useCloseCampaign = () => useCampaignMutation(() => commands.closeCampaign());
 
 const campaignKeys = [campaignQuery.queryKey];
+
+export const useRenameCampaign = () =>
+  useCoreMutation((name: string) => commands.renameCampaign(name), campaignKeys);
+
+// The Collection counts the background among the uses of an image.
+export const useSetBackground = () =>
+  useCoreMutation(
+    (assetId: string | null) => commands.setBackground(assetId),
+    [...campaignKeys, ['assets']],
+  );
 
 export const useSetGameTime = () =>
   useCoreMutation((time: GameTime) => commands.setGameTime(time), campaignKeys);

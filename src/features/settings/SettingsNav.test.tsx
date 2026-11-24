@@ -8,14 +8,14 @@ vi.mock('@tauri-apps/api/webview', () => ({
 }));
 
 describe('settings navigation', () => {
-  it('opens the Game systems page from the header Settings button', async () => {
+  it('opens the Campaign page from the header Settings button', async () => {
     installFakeCore();
     const { router } = await renderWithProviders('/campaign');
 
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
 
-    expect(await screen.findByRole('heading', { name: 'Game systems' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/campaign/settings/systems');
+    expect(await screen.findByRole('heading', { name: 'Campaign' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/campaign/settings/campaign');
   });
 
   it('lists the settings pages in the sub-nav and marks the current one', async () => {
@@ -24,8 +24,8 @@ describe('settings navigation', () => {
 
     const nav = await screen.findByRole('navigation', { name: 'Settings pages' });
 
-    expect(within(nav).getAllByRole('link')).toHaveLength(3);
-    expect(within(nav).getByRole('link', { name: 'Game systems' })).toHaveAttribute(
+    expect(within(nav).getAllByRole('link')).toHaveLength(4);
+    expect(within(nav).getByRole('link', { name: 'Campaign' })).toHaveAttribute(
       'aria-current',
       'page',
     );

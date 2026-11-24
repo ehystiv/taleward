@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useLocaleStore } from '../app/locale-store';
+import { useChangeLocale } from '../features/settings/locale';
 import type { Locale } from '../app/i18n';
 
 const options: { locale: Locale; short: string; name: string }[] = [
@@ -9,7 +10,8 @@ const options: { locale: Locale; short: string; name: string }[] = [
 
 export function LanguageSwitch() {
   const { t } = useLingui();
-  const { locale, setLocale } = useLocaleStore();
+  const locale = useLocaleStore((s) => s.locale);
+  const setLocale = useChangeLocale();
   return (
     <div role="group" aria-label={t`Language`} className="mr-2 flex gap-1 font-num text-xs">
       {options.map((o) => (

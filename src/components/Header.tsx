@@ -9,6 +9,7 @@ import { TimeControls } from '../features/campaign/TimeControls';
 import { PlayerWindowButton } from '../features/player/gm/PlayerWindowButton';
 import { SearchButton } from '../features/search/SearchButton';
 import { SearchPalette } from '../features/search/SearchPalette';
+import { HistoryButtons } from './HistoryButtons';
 import { LanguageSwitch } from './LanguageSwitch';
 
 const iconButton =
@@ -50,6 +51,7 @@ export function Header() {
       </div>
       <div className="flex items-center justify-end gap-2 max-[760px]:row-start-2">
         <PlayerWindowButton />
+        <HistoryButtons />
         <SearchButton />
         <LanguageSwitch />
         <button

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Link, Outlet } from '@tanstack/react-router';
-import { CalendarDays, ChevronRight, Coins, Dices, Settings } from 'lucide-react';
+import { BookMarked, CalendarDays, ChevronRight, Coins, Dices, Settings } from 'lucide-react';
 
 const item =
   'flex items-center gap-3 rounded-sm border-l-2 border-transparent px-3 py-2 font-display text-sm tracking-[0.06em] text-text-secondary [font-variant:small-caps] hover:bg-active-bg/60 hover:text-text max-[760px]:whitespace-nowrap max-[760px]:border-l-0 max-[760px]:border-b-2';
@@ -23,6 +23,14 @@ export function SettingsLayout() {
           aria-label={t`Settings pages`}
           className="flex flex-col gap-0.5 self-start max-[760px]:flex-row max-[760px]:overflow-x-auto max-[760px]:border-b max-[760px]:border-border-faint"
         >
+          <Link
+            to="/campaign/settings/campaign"
+            className={item}
+            activeProps={{ className: active }}
+          >
+            <BookMarked aria-hidden="true" size={16} />
+            <Trans>Campaign</Trans>
+          </Link>
           <Link
             to="/campaign/settings/systems"
             className={item}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronRight, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { iconButton } from '../../components/styles';
+import { toast } from '../../components/toast-store';
 import {
   useAddArea,
   useAddPin,
@@ -48,8 +49,16 @@ type Menu = { target: MapTarget; at: { x: number; y: number } };
 type ConditionsAt = { tokenId: string; at: { x: number; y: number } };
 
 export function MapScreen({ mapId }: { mapId: string }) {
-  const detail = useMap(mapId).data;
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const { data: detail, isError } = useMap(mapId);
   useMapChanges();
+  // The map can vanish under the screen, e.g. by undoing its creation.
+  useEffect(() => {
+    if (!isError) return;
+    toast.info(t`This map no longer exists.`);
+    void navigate({ to: '/campaign/map', replace: true });
+  }, [isError, navigate, t]);
   return detail && <MapView key={mapId} detail={detail} />;
 }
 
