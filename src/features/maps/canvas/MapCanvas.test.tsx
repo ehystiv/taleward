@@ -3,6 +3,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { i18n } from '../../../app/i18n';
+import { createQueryClient } from '../../../app/queryClient';
+import { saveAllPending } from '../../entities/autosave';
 import { commands } from '../../../bindings';
 import { renderWithQuery } from '../../../test/renderWithQuery';
 import { listen } from '@tauri-apps/api/event';
@@ -227,6 +229,16 @@ describe('MapCanvas', () => {
     unmount();
 
     expect(commands.setMapViewport).toHaveBeenCalledWith('m1', { x: 7, y: 8, zoom: 2 });
+  });
+
+  it('saves a pending camera when the window is closing', async () => {
+    const { scene, callbacks } = setup();
+    await waitFor(() => expect(scene.setTool).toHaveBeenCalled());
+    callbacks().onCameraChange({ x: 3, y: 4, zoom: 1.5 });
+
+    await saveAllPending(createQueryClient());
+
+    expect(commands.setMapViewport).toHaveBeenCalledWith('m1', { x: 3, y: 4, zoom: 1.5 });
   });
 
   describe('fog', () => {

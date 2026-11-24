@@ -17,6 +17,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { thumbUrl, useAssets } from '../../entities/assets';
+import { registerFlusher } from '../../entities/autosave';
 import { fogMaskQuery, fogStrokeSink, useFogChanges, useFogRect } from '../api';
 import { saveViewport, useMoveObject } from './mapDetail';
 import type {
@@ -153,9 +154,11 @@ export function MapCanvas({
     const flush = () => {
       if (!pending) return;
       clearTimeout(pending.timer);
-      void saveViewport(mapId, pending.camera);
+      const saved = saveViewport(mapId, pending.camera);
       pending = null;
+      return saved;
     };
+    const unregister = registerFlusher(flush);
     const callbacks: SceneCallbacks = {
       onSelect: (target) => latest.current.handlers.onSelect(target),
       onContextMenu: (target, point) => latest.current.handlers.onContextMenu(target, point),
@@ -197,7 +200,8 @@ export function MapCanvas({
       .catch(() => {});
     return () => {
       cancelled = true;
-      flush();
+      unregister();
+      void flush();
       sceneRef.current = null;
       scene?.destroy();
     };

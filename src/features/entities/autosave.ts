@@ -41,6 +41,25 @@ export function watchAutosaves(queryClient: QueryClient) {
     });
 }
 
+const flushers = new Set<() => Promise<unknown> | void>();
+
+/** Registers a debounced write so closing the window can submit it early; returns its undo. */
+export function registerFlusher(flush: () => Promise<unknown> | void) {
+  flushers.add(flush);
+  return () => void flushers.delete(flush);
+}
+
+/**
+ * Submits every debounced write and waits for all saves to finish.
+ * Resolves to false if one failed.
+ */
+export async function saveAllPending(queryClient: QueryClient) {
+  const settled = watchAutosaves(queryClient);
+  const flushed = await Promise.all([...flushers].map((flush) => flush()));
+  const clean = await settled();
+  return clean && flushed.every((ok) => ok !== false);
+}
+
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 /**
@@ -91,6 +110,8 @@ export function useAutosave<T>(save: (value: T) => Promise<unknown>) {
     },
     [flush],
   );
+
+  useEffect(() => registerFlusher(flush), [flush]);
 
   // A layout effect, so the save is queued in the same commit that removes the screen.
   useLayoutEffect(

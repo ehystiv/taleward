@@ -233,6 +233,33 @@ fn specta_builder() -> Builder<tauri::Wry> {
 }
 
 /// Starts the Tauri application.
+/// Cmd+Q on macOS ends the process without a close request, so pending text would be lost.
+/// The Quit item closes the main window instead, which runs the same save-then-close flow.
+#[cfg(target_os = "macos")]
+fn quit_through_main_window(app: &tauri::App) -> tauri::Result<()> {
+    use tauri::menu::{Menu, MenuItem, MenuItemKind};
+    const QUIT: &str = "quit";
+    let menu = Menu::default(app.handle())?;
+    if let Some(MenuItemKind::Submenu(app_menu)) = menu.items()?.into_iter().next() {
+        // The default quit item is the last one of the application menu.
+        app_menu.remove_at(app_menu.items()?.len() - 1)?;
+        let quit = MenuItem::with_id(app, QUIT, "Quit Taleward", true, Some("Cmd+Q"))?;
+        app_menu.append(&quit)?;
+    }
+    app.set_menu(menu)?;
+    app.on_menu_event(|app, event| {
+        if event.id() == QUIT {
+            match app.get_webview_window("main") {
+                Some(window) => {
+                    let _ = window.close();
+                }
+                None => app.exit(0),
+            }
+        }
+    });
+    Ok(())
+}
+
 pub fn run() {
     let builder = specta_builder();
 
@@ -253,6 +280,8 @@ pub fn run() {
             std::fs::create_dir_all(&dir)?;
             app.manage(LibraryDir(dir));
             app.manage(SettingsFile(data_dir.join("settings.json")));
+            #[cfg(target_os = "macos")]
+            quit_through_main_window(app)?;
             // Debounced fog saving: masks that were quiet for a second are written to disk.
             let handle = app.handle().clone();
             std::thread::spawn(move || loop {
