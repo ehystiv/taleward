@@ -7,7 +7,6 @@ import type { Entity } from '../entities/types';
 import { useCreatePlaceInside, usePlaceDescendants, usePlaceTree, useSetPlaceParent } from './api';
 import { PlacePicker } from './PlacePicker';
 
-// Interactive and world maps arrive in milestone 6.
 export const newPlaceData: EntityData = { type: 'place', place_kind: 'standard' };
 
 /**
@@ -19,9 +18,10 @@ export function usePlaceForm(entity: Entity | null, presetParent: string | null)
   const [preset] = useState(presetParent);
   // `undefined` means the parent was not touched, so the stored one stands.
   const [chosen, setChosen] = useState<string | null | undefined>(undefined);
+  const [opened, setOpened] = useState(false);
   const tree = usePlaceTree(entity?.id ?? null).data;
   const stored = entity ? (tree?.ancestors.at(-1)?.id ?? null) : preset;
-  const descendants = usePlaceDescendants(entity?.id ?? null).data ?? [];
+  const descendants = usePlaceDescendants(entity?.id ?? null, opened).data ?? [];
   const create = useCreateEntity();
   const update = useUpdateEntity();
   const createInside = useCreatePlaceInside();
@@ -49,6 +49,7 @@ export function usePlaceForm(entity: Entity | null, presetParent: string | null)
         value={parentId}
         hidden={entity ? [entity.id, ...descendants] : []}
         onChange={setChosen}
+        onOpen={() => setOpened(true)}
       />
     ),
     extras: null,

@@ -30,6 +30,7 @@ describe('place form: located in', () => {
       harbor: { ancestors: [], children: [summaryOf(docks)] },
       docks: { ancestors: [], children: [summaryOf(pier)] },
     });
+    fireEvent.focus(screen.getByRole('searchbox', { name: 'Located in' }));
 
     await waitFor(() =>
       expect(within(parents()).queryByRole('button', { name: 'Pier' })).not.toBeInTheDocument(),
@@ -37,6 +38,15 @@ describe('place form: located in', () => {
     expect(within(parents()).queryByRole('button', { name: 'Harbor' })).not.toBeInTheDocument();
     expect(within(parents()).queryByRole('button', { name: 'Docks' })).not.toBeInTheDocument();
     expect(parentOption('Island')).toBeInTheDocument();
+  });
+
+  it('reads the place trees only once the picker is used', async () => {
+    await editHarbor();
+
+    expect(commands.placeTree).not.toHaveBeenCalledWith('docks');
+    fireEvent.focus(screen.getByRole('searchbox', { name: 'Located in' }));
+
+    await waitFor(() => expect(commands.placeTree).toHaveBeenCalledWith('harbor'));
   });
 
   it('filters the places by the search', async () => {

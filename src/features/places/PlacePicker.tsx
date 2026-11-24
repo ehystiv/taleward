@@ -9,6 +9,8 @@ interface PickerProps {
   label: string;
   /** Places that cannot be chosen, e.g. the place being edited. */
   hidden?: string[];
+  /** Called when the picker is first used, so costly data can load lazily. */
+  onOpen?: () => void;
 }
 
 interface OptionsProps extends PickerProps {
@@ -19,7 +21,15 @@ interface OptionsProps extends PickerProps {
 }
 
 /** A search box over a list of places; picking a place calls `onPick`. */
-function PlaceOptions({ id, label: text, hidden = [], selected, noneLabel, onPick }: OptionsProps) {
+function PlaceOptions({
+  id,
+  label: text,
+  hidden = [],
+  selected,
+  noneLabel,
+  onPick,
+  onOpen,
+}: OptionsProps) {
   const { t } = useLingui();
   const places = useEntities('place').data ?? [];
   const [search, setSearch] = useState('');
@@ -41,7 +51,7 @@ function PlaceOptions({ id, label: text, hidden = [], selected, noneLabel, onPic
     </li>
   );
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1" onFocus={onOpen} onPointerEnter={onOpen}>
       <label htmlFor={id} className={label}>
         {text}
       </label>

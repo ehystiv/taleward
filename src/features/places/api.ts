@@ -1,23 +1,26 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { commands, type EntityInput } from '../../bindings';
 import { entityKeys, useCoreMutation } from '../entities/api';
 
 // Under the `entities` key so every entity write also refreshes the trees.
-export const usePlaceTree = (id: string | null) =>
-  useQuery(
-    queryOptions({
-      queryKey: ['entities', 'place-tree', id],
-      queryFn: () => commands.placeTree(id ?? ''),
-      enabled: id !== null,
-    }),
-  );
+const placeTreeQuery = (id: string | null) =>
+  queryOptions({
+    queryKey: ['entities', 'place-tree', id],
+    queryFn: () => commands.placeTree(id ?? ''),
+    enabled: id !== null,
+  });
 
-/** Ids of every place below `id`, walking the tree one level per call. */
-async function descendantsOf(id: string) {
+export const usePlaceTree = (id: string | null) => useQuery(placeTreeQuery(id));
+
+/** Ids of every place below `id`; the trees are cached, so each is fetched once. */
+async function descendantsOf(queryClient: QueryClient, id: string) {
   const found: string[] = [];
   const pending = [id];
   for (let next = pending.pop(); next; next = pending.pop()) {
-    const { children } = await commands.placeTree(next);
+    const { children } = await queryClient.fetchQuery({
+      ...placeTreeQuery(next),
+      staleTime: 60_000,
+    });
     for (const child of children) {
       found.push(child.id);
       pending.push(child.id);
@@ -26,12 +29,15 @@ async function descendantsOf(id: string) {
   return found;
 }
 
-export const usePlaceDescendants = (id: string | null) =>
-  useQuery({
+/** Loads only once `enabled`, i.e. when the picker is first used. */
+export function usePlaceDescendants(id: string | null, enabled: boolean) {
+  const queryClient = useQueryClient();
+  return useQuery({
     queryKey: ['entities', 'place-descendants', id],
-    queryFn: () => descendantsOf(id ?? ''),
-    enabled: id !== null,
+    queryFn: () => descendantsOf(queryClient, id ?? ''),
+    enabled: enabled && id !== null,
   });
+}
 
 export const useSetPlaceParent = () =>
   useCoreMutation(

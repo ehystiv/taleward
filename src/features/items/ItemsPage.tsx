@@ -39,10 +39,7 @@ export function ItemsPage() {
             {formatValue(value, currency)} · {amount(weight)}
           </span>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {isInChest(item) ? <ChestMark /> : <span />}
-          <AssignMenu item={item} />
-        </div>
+        {isInChest(item) && <ChestMark />}
       </div>
     );
   }
@@ -83,6 +80,7 @@ export function ItemsPage() {
       Icon={section.icon}
       emptyText={i18n._(section.empty)}
       renderCardMeta={cardMeta}
+      renderCardAction={(item) => <AssignMenu item={item} />}
       columns={columns}
       renderSheet={(item) => <ItemSheet item={item} color={section.color} />}
       newData={{ type: 'item', ...emptyItemData }}

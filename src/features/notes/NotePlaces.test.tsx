@@ -86,6 +86,25 @@ describe('note form: linked to', () => {
   });
 });
 
+describe('note form: a failed second step', () => {
+  it('does not create the note again on retry', async () => {
+    installFakeCore({ entities: [harbor] });
+    await renderWithProviders('/campaign/notes');
+    fireEvent.click(await screen.findByRole('button', { name: 'New note' }));
+    fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: 'Tides' } });
+    pick('Harbor');
+    vi.mocked(commands.setNotePlaces).mockRejectedValueOnce({ kind: 'Invalid' });
+
+    save();
+    await waitFor(() => expect(commands.setNotePlaces).toHaveBeenCalledTimes(1));
+    save();
+
+    await waitFor(() => expect(commands.setNotePlaces).toHaveBeenCalledTimes(2));
+    expect(commands.createEntity).toHaveBeenCalledOnce();
+    expect(commands.updateEntity).toHaveBeenCalledOnce();
+  });
+});
+
 describe('note sheet: linked to', () => {
   it('lists the places and opens one', async () => {
     installFakeCore({ entities: [harbor, note], notePlaces: { rumours: ['harbor'] } });

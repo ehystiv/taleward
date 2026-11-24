@@ -104,6 +104,18 @@ describe('campaign currency', () => {
 });
 
 describe('assign menu', () => {
+  it('sits in the card action row and opens no sheet', async () => {
+    await renderItems([item('Lantern')]);
+
+    const row = (await screen.findByRole('button', { name: 'Edit Lantern' })).parentElement;
+    expect(row).toContainElement(screen.getByRole('button', { name: 'Assign Lantern' }));
+
+    const menu = await openMenu('Lantern');
+
+    expect(menu).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it.each([
     ['in the table', () => fireEvent.click(screen.getByRole('button', { name: 'Table view' }))],
     ['in the sheet', () => fireEvent.click(screen.getByRole('button', { name: 'Lantern' }))],

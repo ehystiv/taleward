@@ -71,6 +71,7 @@ export const entityKeys = [
   ['backlinks'],
   ['search'],
   ['journal-timeline'],
+  ['dashboard'],
   guidedPathKey,
 ];
 

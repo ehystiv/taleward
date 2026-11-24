@@ -243,7 +243,7 @@ function MapView({ detail }: { detail: MapDetail }) {
               onBackgroundClick={onBackgroundClick}
               onDoubleClick={(target) => {
                 const pin = target.kind === 'pin' && detail.pins.find((p) => p.id === target.id);
-                if (pin) void openPin(pin).catch(() => {});
+                if (pin) void openPin(pin);
               }}
               onAreaDrawn={onAreaDrawn}
               onAreaResize={(id, rect) => {

@@ -15,6 +15,7 @@ import { applyMapChange } from './canvas/mapDetail';
 import { areaBuilder, mapDetailBuilder, pinBuilder, tokenBuilder } from './canvas/mapBuilders';
 import type { MapCanvasProps } from './canvas/MapCanvas';
 import type { MapDetail } from './canvas/types';
+import { useToastStore } from '../../components/toast-store';
 import { useMapUiStore } from './mapUiStore';
 
 vi.mock('../../bindings');
@@ -184,6 +185,22 @@ describe('double click on a pin linked to an entity', () => {
     act(() => props().onDoubleClick({ kind: 'pin', id: 'e1' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(path));
+  });
+
+  it.each([
+    ['is gone', { entities: [] }],
+    [
+      'is in the Trash',
+      { entities: [placeBuilder({ id: 'lantern', deletedAt: '2026-01-01T00:00:00Z' })] },
+    ],
+  ])('shows an error when the target %s', async (_case, seed) => {
+    useToastStore.setState({ toasts: [] });
+    const { router } = await renderMap({ ...seed, detail: { pins: [pin] } });
+
+    act(() => props().onDoubleClick({ kind: 'pin', id: 'e1' }));
+
+    await waitFor(() => expect(useToastStore.getState().toasts[0]?.tone).toBe('error'));
+    expect(router.state.location.pathname).toBe('/campaign/map/m1');
   });
 
   it('opens the map of a plain pin linked to a map', async () => {
