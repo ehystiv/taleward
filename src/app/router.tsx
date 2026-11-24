@@ -9,8 +9,8 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router';
 import { AppShell } from '../components/AppShell';
-import { EmptySection } from '../components/EmptySection';
 import { campaignQuery } from '../features/campaign/api';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { PlayerScreen } from '../features/player/PlayerScreen';
 import { StartPage } from '../features/start/StartPage';
 import { NotesPage } from '../features/notes/NotesPage';
@@ -33,11 +33,12 @@ import { QuestsPage } from '../features/quests/QuestsPage';
 import { SpellsPage } from '../features/spells/SpellsPage';
 import { TrashPage } from '../features/trash/TrashPage';
 import { Toaster } from '../components/Toaster';
-import { sectionAt } from './sections';
 
-/** Every entity section accepts `?open=<id>` to show that entity's sheet. */
-const validateOpen = (search: Record<string, unknown>): { open?: string } =>
-  typeof search.open === 'string' ? { open: search.open } : {};
+/** Every entity section accepts `?open=<id>` for an entity's sheet and `?new` for the create form. */
+const validateOpen = (search: Record<string, unknown>): { open?: string; new?: true } => ({
+  ...(typeof search.open === 'string' && { open: search.open }),
+  ...((search.new === true || search.new === 'true') && { new: true as const }),
+});
 
 const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: () => (
@@ -78,7 +79,7 @@ const campaignRoute = createRoute({
 const dashboardRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: '/',
-  component: () => <EmptySection section={sectionAt('')} />,
+  component: DashboardPage,
 });
 
 const notesRoute = createRoute({

@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronRight, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ErrorAlert } from '../../components/ErrorAlert';
 import { iconButton } from '../../components/styles';
 import { toast } from '../../components/toast-store';
 import {
@@ -39,8 +40,10 @@ import { PinPopover } from './PinPopover';
 import { TokenPopover } from './TokenPopover';
 import { useCampaignSystem } from '../npcs/api';
 import { boxToken } from '../npcs/boxColors';
+import { isNotFound } from '../campaign/errors';
 import { useFolders } from '../entities/folders';
 import { useGridEditor } from './useGridEditor';
+import { useOpenPin } from './useOpenPin';
 import { usePublishVisibleRect } from '../player/gm/visibleRect';
 
 const ZOOM_STEP = 1.25;
@@ -51,20 +54,22 @@ type ConditionsAt = { tokenId: string; at: { x: number; y: number } };
 export function MapScreen({ mapId }: { mapId: string }) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const { data: detail, isError } = useMap(mapId);
+  const { data: detail, error } = useMap(mapId);
+  const gone = isNotFound(error);
   useMapChanges();
   // The map can vanish under the screen, e.g. by undoing its creation.
   useEffect(() => {
-    if (!isError) return;
+    if (!gone) return;
     toast.info(t`This map no longer exists.`);
     void navigate({ to: '/campaign/map', replace: true });
-  }, [isError, navigate, t]);
+  }, [gone, navigate, t]);
+  if (error && !gone) return <ErrorAlert error={error} />;
   return detail && <MapView key={mapId} detail={detail} />;
 }
 
 function MapView({ detail }: { detail: MapDetail }) {
   const { t } = useLingui();
-  const navigate = useNavigate();
+  const openPin = useOpenPin(detail.map.kind === 'world');
   const mapId = detail.map.id;
   const folders = useFolders('map').data ?? [];
   const canvas = useRef<MapCanvasHandle>(null);
@@ -250,12 +255,8 @@ function MapView({ detail }: { detail: MapDetail }) {
               onContextMenu={(target, at) => setMenu({ target, at })}
               onBackgroundClick={onBackgroundClick}
               onDoubleClick={(target) => {
-                const link = target.kind === 'pin' && detail.pins.find((p) => p.id === target.id);
-                if (link && link.kind === 'link' && link.targetMapId)
-                  void navigate({
-                    to: '/campaign/map/$mapId',
-                    params: { mapId: link.targetMapId },
-                  });
+                const pin = target.kind === 'pin' && detail.pins.find((p) => p.id === target.id);
+                if (pin) void openPin(pin);
               }}
               onAreaDrawn={onAreaDrawn}
               onAreaResize={(id, rect) => {

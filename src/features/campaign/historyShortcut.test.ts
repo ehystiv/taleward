@@ -45,6 +45,18 @@ describe('historyShortcut', () => {
     expect(press({ key: 'z', ctrlKey: true }, inside(tag, attributes))).toBeNull();
   });
 
+  it.each(['range', 'checkbox', 'radio'])('works with the focus on a %s input', (type) => {
+    expect(press({ key: 'z', ctrlKey: true }, inside('input', { type }))).toBe('undo');
+  });
+
+  it('works while only a map tool panel is open', () => {
+    const wrapper = inside('div', { 'data-radix-popper-content-wrapper': '' });
+    const panel = inside('div', { role: 'dialog', 'data-tool-panel': '' });
+    wrapper.append(panel);
+
+    expect(press({ key: 'z', ctrlKey: true })).toBe('undo');
+  });
+
   it('works from a read-only editable region', () => {
     const target = inside('div', { contenteditable: 'false' });
 

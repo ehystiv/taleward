@@ -42,6 +42,8 @@ export interface TypeForm {
   valid: boolean;
   dirty: boolean;
   value: { data: EntityData; links: EntityLink[] };
+  /** Replaces the default create/update, e.g. to save a relation that lives outside the entity. */
+  save?: (input: EntityInput) => Promise<unknown>;
 }
 
 /** Called once per form render, with the entity being edited (null when creating). */
@@ -127,6 +129,7 @@ function FormBody({
     };
     try {
       const save =
+        typeForm?.save ??
         onSave ??
         (entity
           ? (i: EntityInput) => update.mutateAsync({ id: entity.id, input: i })

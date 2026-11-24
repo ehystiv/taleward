@@ -58,6 +58,8 @@ export interface SectionPageProps {
   emptyText: string;
   /** `folderPath` is the folder as "A › B", or null at the root. */
   renderCardMeta: (entity: EntitySummary, folderPath: string | null) => ReactNode;
+  /** An extra action in the card's action row, styled like Edit and Move. */
+  renderCardAction?: (entity: EntitySummary) => ReactNode;
   /** Columns between Name and Favorite in the table view. */
   columns: TableColumn[];
   renderSheet: RenderSheet;
@@ -119,24 +121,33 @@ export function SectionPage(props: SectionPageProps) {
   const [search, setSearch] = useState('');
   const [folderId, setFolderId] = useState<string | null>(null);
   const [sheetId, setSheetId] = useState<string | null>(null);
-  const open = useSearch({ strict: false }).open;
+  const { open, new: create } = useSearch({ strict: false });
   const [seenOpen, setSeenOpen] = useState<string | undefined>();
-  const navigate = useNavigate();
-  // `?open=<id>` is a one-shot request from another screen: take it, then clear it.
-  if (open !== seenOpen) {
-    setSeenOpen(open);
-    if (open) setSheetId(open);
-  }
-  useEffect(() => {
-    if (open) {
-      void navigate({ to: '.', search: (prev) => ({ ...prev, open: undefined }), replace: true });
-    }
-  }, [open, navigate]);
-  const [tab, setTab] = useState(props.tabs?.items[0]?.id ?? '');
+  const [seenCreate, setSeenCreate] = useState<boolean | undefined>();
   const [form, setForm] = useState<{
     entityId: string | null;
     onSave?: (input: EntityInput) => Promise<unknown>;
   } | null>(null);
+  const navigate = useNavigate();
+  // `?open=<id>` and `?new` are one-shot requests from another screen: take them, then clear them.
+  if (open !== seenOpen) {
+    setSeenOpen(open);
+    if (open) setSheetId(open);
+  }
+  if (create !== seenCreate) {
+    setSeenCreate(create);
+    if (create) setForm({ entityId: null });
+  }
+  useEffect(() => {
+    if (open || create) {
+      void navigate({
+        to: '.',
+        search: (prev) => ({ ...prev, open: undefined, new: undefined }),
+        replace: true,
+      });
+    }
+  }, [open, create, navigate]);
+  const [tab, setTab] = useState(props.tabs?.items[0]?.id ?? '');
   const [moving, setMoving] = useState<EntitySummary | null>(null);
 
   const duplicate = useDuplicateEntity();
@@ -326,6 +337,7 @@ export function SectionPage(props: SectionPageProps) {
                     entities={list}
                     color={color}
                     renderMeta={(e) => props.renderCardMeta(e, folderPath(e))}
+                    renderAction={props.renderCardAction}
                     actions={actions}
                     reorderable={reorderable}
                   />

@@ -1,7 +1,10 @@
 import type { HistoryDirection } from './history';
 
-// Text fields keep their own undo; open overlays must not change the data under them.
-const TEXT_FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+// Text fields keep their own undo; sliders, checkboxes and radios have none.
+const TEXT_FIELD =
+  'input:not([type=range], [type=checkbox], [type=radio]), textarea, select, [contenteditable]:not([contenteditable="false"])';
+// Open overlays must not have the data changed under them, except panels of a map tool
+// (`data-tool-panel`), which stay open while the tool is used.
 const OVERLAY =
   '[role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]';
 
@@ -19,5 +22,8 @@ export function historyShortcut(event: KeyboardEvent): HistoryDirection | null {
         : null;
   if (!direction) return null;
   if (event.target instanceof Element && event.target.closest(TEXT_FIELD)) return null;
-  return document.querySelector(OVERLAY) ? null : direction;
+  const blocked = [...document.querySelectorAll(OVERLAY)].some(
+    (el) => !el.matches('[data-tool-panel]') && !el.querySelector('[data-tool-panel]'),
+  );
+  return blocked ? null : direction;
 }

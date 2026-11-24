@@ -42,6 +42,28 @@ describe('screens when an undo takes their data away', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('keeps the sheet open when a read fails for another reason', async () => {
+    installFakeCore({ entities: [noteBuilder({ name: 'Smuggler tunnels' })] });
+    const view = await renderWithProviders('/campaign/notes');
+    fireEvent.click(await screen.findByRole('button', { name: 'Smuggler tunnels' }));
+    await screen.findByRole('dialog', { name: 'Smuggler tunnels' });
+
+    vi.mocked(commands.getEntity).mockRejectedValue({ kind: 'Database', detail: 'busy' });
+    await afterUndo(view);
+
+    expect(screen.getByRole('dialog', { name: 'Smuggler tunnels' })).toBeInTheDocument();
+  });
+
+  it('stays on the map and shows the error when it cannot be read', async () => {
+    installFakeCore();
+    vi.mocked(commands.getMap).mockRejectedValue({ kind: 'Database', detail: 'busy' });
+
+    const view = await renderWithProviders('/campaign/map/m1');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('busy');
+    expect(view.router.state.location.pathname).toBe('/campaign/map/m1');
+  });
+
   it('sends an open map back to Map Mode with a message', async () => {
     installFakeCore();
     const detail = mapDetailBuilder({ map: mapSummaryBuilder({ id: 'm1' }) as never });

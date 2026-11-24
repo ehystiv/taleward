@@ -104,6 +104,31 @@ describe('campaign currency', () => {
 });
 
 describe('assign menu', () => {
+  it('sits in the card action row and opens no sheet', async () => {
+    await renderItems([item('Lantern')]);
+
+    const row = (await screen.findByRole('button', { name: 'Edit Lantern' })).parentElement;
+    expect(row).toContainElement(screen.getByRole('button', { name: 'Assign Lantern' }));
+
+    const menu = await openMenu('Lantern');
+
+    expect(menu).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['in the table', () => fireEvent.click(screen.getByRole('button', { name: 'Table view' }))],
+    ['in the sheet', () => fireEvent.click(screen.getByRole('button', { name: 'Lantern' }))],
+  ])('is offered %s', async (_where, show) => {
+    await renderItems([item('Lantern')]);
+    await screen.findByText('Lantern');
+
+    show();
+
+    const menu = await openMenu('Lantern');
+    expect(within(menu).getByRole('menuitem', { name: 'Put in the party chest' })).toBeVisible();
+  });
+
   it.each([
     [false, 'Put in the party chest', true],
     [true, 'Take out of the party chest', false],

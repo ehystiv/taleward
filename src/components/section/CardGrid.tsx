@@ -9,11 +9,19 @@ interface CardGridProps {
   entities: EntitySummary[];
   color: string;
   renderMeta: (entity: EntitySummary) => ReactNode;
+  renderAction?: (entity: EntitySummary) => ReactNode;
   actions: EntityActions;
   reorderable: boolean;
 }
 
-export function CardGrid({ entities, color, renderMeta, actions, reorderable }: CardGridProps) {
+export function CardGrid({
+  entities,
+  color,
+  renderMeta,
+  renderAction,
+  actions,
+  reorderable,
+}: CardGridProps) {
   return (
     <SortableContext items={entities.map((e) => e.id)} strategy={rectSortingStrategy}>
       <GridList
@@ -24,6 +32,7 @@ export function CardGrid({ entities, color, renderMeta, actions, reorderable }: 
             entity={entity}
             color={color}
             meta={renderMeta(entity)}
+            extraAction={renderAction?.(entity)}
             actions={actions}
             reorderable={reorderable}
           />
