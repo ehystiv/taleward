@@ -17,6 +17,18 @@ function useKindLabel() {
         return t`gear`;
       case 'has_spell':
         return t`spell`;
+      case 'located_in':
+        return t`located here`;
+      case 'note_of':
+        return t`note`;
+      case 'member_of':
+        return t`member`;
+      case 'follows':
+        return t`chain`;
+      case 'sub_quest_of':
+        return t`sub-quest`;
+      case 'faction_relation':
+        return t`relation`;
       default:
         return t`link`;
     }

@@ -1,7 +1,13 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { QueryClient } from '@tanstack/react-query';
 import { commands, type MapChange, type MapPanel_Serialize } from '../../bindings';
-import { folderBuilder, itemBuilder, npcBuilder, summaryOf } from '../../test/builders';
+import {
+  folderBuilder,
+  itemBuilder,
+  npcBuilder,
+  placeBuilder,
+  summaryOf,
+} from '../../test/builders';
 import { installFakeCore, type FakeCore } from '../../test/fakeCore';
 import { mapBuilder, mapSummaryBuilder } from '../../test/mapBuilders';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -150,6 +156,55 @@ describe('map tools', () => {
     act(() => props().onDoubleClick({ kind: 'pin', id: 'l1' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaign/map/m2'));
+  });
+});
+
+describe('double click on a pin linked to an entity', () => {
+  const lantern = placeBuilder({ id: 'lantern', name: 'Lantern Rock' });
+  const pin = pinBuilder({ id: 'e1', targetEntityId: 'lantern' });
+  const world = mapBuilder({ id: 'm1', kind: 'world' });
+  const openPin = (seed: Seed) =>
+    renderMap({ entities: [lantern], ...seed, detail: { pins: [pin], ...seed.detail } });
+
+  it.each([
+    ['a place with a map, on the world map', { kind: 'world' as const }, 'm9', '/campaign/map/m9'],
+    [
+      'a place without a map, on the world map',
+      { kind: 'world' as const },
+      undefined,
+      '/campaign/places',
+    ],
+    ['a place on another map', { kind: 'interactive' as const }, 'm9', '/campaign/places'],
+  ])('opens %s', async (_case, { kind }, placeMap, path) => {
+    const { router } = await openPin({
+      placeMaps: placeMap ? { lantern: placeMap } : {},
+      detail: { map: { ...world, kind } },
+    });
+
+    act(() => props().onDoubleClick({ kind: 'pin', id: 'e1' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(path));
+  });
+
+  it('opens the map of a plain pin linked to a map', async () => {
+    const { router } = await renderMap({
+      detail: { pins: [pinBuilder({ id: 'e2', targetMapId: 'm2' })] },
+    });
+
+    act(() => props().onDoubleClick({ kind: 'pin', id: 'e2' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign/map/m2'));
+  });
+
+  it('opens the sheet of a linked entity that is not a place', async () => {
+    const { router } = await renderMap({
+      entities: [npcBuilder({ id: 'maren', name: 'Maren' })],
+      detail: { pins: [pinBuilder({ id: 'e3', targetEntityId: 'maren' })] },
+    });
+
+    act(() => props().onDoubleClick({ kind: 'pin', id: 'e3' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign/npcs'));
   });
 });
 

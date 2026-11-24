@@ -59,6 +59,10 @@ export interface FakeCore {
   guidedCreated: Record<number, string[]>;
   /** Place trees by place id. */
   placeTrees: Record<string, PlaceTree_Serialize>;
+  /** Ids of the places a note is linked to, by note id. */
+  notePlaces: Record<string, string[]>;
+  /** Id of the map of a place, by place id. */
+  placeMaps: Record<string, string>;
   /** The open campaign. */
   campaign: Campaign_Serialize;
   /** NPC ids carrying each item, by item id. */
@@ -88,6 +92,8 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     guided: emptyGuidedSteps(),
     guidedCreated: {},
     placeTrees: {},
+    notePlaces: {},
+    placeMaps: {},
     campaign: campaignFixture,
     holders: {},
     ...seed,
@@ -465,9 +471,39 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     core.scratchpad = body as Doc_Serialize | null;
     return Promise.resolve(null);
   });
-  vi.mocked(commands.placeTree).mockImplementation((id) =>
-    Promise.resolve(core.placeTrees[id] ?? { ancestors: [], children: [] }),
+  vi.mocked(commands.placeTree).mockImplementation((id) => Promise.resolve(treeOf(id)));
+  const treeOf = (id: string) => core.placeTrees[id] ?? { ancestors: [], children: [] };
+  const setParent = (id: string, parentId: string | null) => {
+    core.placeTrees[id] = {
+      ...treeOf(id),
+      ancestors: parentId ? [summaryOf(find(parentId)!)] : [],
+    };
+    if (parentId) {
+      const parent = treeOf(parentId);
+      core.placeTrees[parentId] = {
+        ...parent,
+        children: [...parent.children, summaryOf(find(id)!)],
+      };
+    }
+    return Promise.resolve(null);
+  };
+  vi.mocked(commands.setPlaceParent).mockImplementation(setParent);
+  vi.mocked(commands.createPlaceInside).mockImplementation(async (parentId, input) => {
+    const place = fromInput(input, {});
+    core.entities.push(place);
+    await setParent(place.id, parentId);
+    return place;
+  });
+  vi.mocked(commands.mapOfPlace).mockImplementation((id) =>
+    Promise.resolve(core.placeMaps[id] ?? null),
   );
+  vi.mocked(commands.notePlaces).mockImplementation((id) =>
+    Promise.resolve((core.notePlaces[id] ?? []).map((placeId) => summaryOf(find(placeId)!))),
+  );
+  vi.mocked(commands.setNotePlaces).mockImplementation((id, placeIds) => {
+    core.notePlaces[id] = placeIds;
+    return Promise.resolve(null);
+  });
   vi.mocked(commands.getGuidedPath).mockImplementation(() =>
     Promise.resolve({
       steps: core.guided.map((data, i) => {

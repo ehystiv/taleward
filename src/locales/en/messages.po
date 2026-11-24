@@ -377,7 +377,7 @@ msgstr "All"
 msgid "All {title}"
 msgstr "All {title}"
 
-#: src/features/items/ItemsPage.tsx:92
+#: src/features/items/ItemsPage.tsx:93
 msgid "All items"
 msgstr "All items"
 
@@ -455,18 +455,19 @@ msgstr "Area"
 msgid "Artifact"
 msgstr "Artifact"
 
-#: src/features/items/AssignMenu.tsx:30
+#: src/features/items/AssignMenu.tsx:41
+#: src/features/items/ItemsPage.tsx:73
 msgid "Assign"
 msgstr "Assign"
 
 #. placeholder {0}: item.name
-#: src/features/items/AssignMenu.tsx:26
-#: src/features/items/AssignMenu.tsx:36
+#: src/features/items/AssignMenu.tsx:39
+#: src/features/items/AssignMenu.tsx:47
 #: src/features/items/NpcPicker.tsx:50
 msgid "Assign {0}"
 msgstr "Assign {0}"
 
-#: src/features/items/AssignMenu.tsx:53
+#: src/features/items/AssignMenu.tsx:64
 msgid "Assign to an NPC…"
 msgstr "Assign to an NPC…"
 
@@ -574,7 +575,7 @@ msgstr "Box text"
 msgid "Box title"
 msgstr "Box title"
 
-#: src/features/maps/MapScreen.tsx:201
+#: src/features/maps/MapScreen.tsx:202
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
@@ -633,7 +634,7 @@ msgstr "Campfire"
 
 #: src/components/ConfirmDialog.tsx:45
 #: src/components/section/CollectionDialog.tsx:90
-#: src/components/section/EntityForm.tsx:154
+#: src/components/section/EntityForm.tsx:157
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:60
 #: src/features/campaign/TimeDialog.tsx:63
@@ -676,6 +677,10 @@ msgstr "Cave"
 #: src/features/maps/GridSettings.tsx:108
 msgid "Cell size (px)"
 msgstr "Cell size (px)"
+
+#: src/components/section/ReferencedBy.tsx:27
+msgid "chain"
+msgstr "chain"
 
 #: src/features/quests/ChainPanel.tsx:43
 msgid "Chain"
@@ -734,6 +739,10 @@ msgstr "Choose folder…"
 #: src/features/maps/MapDialog.tsx:166
 msgid "Choose the map image."
 msgstr "Choose the map image."
+
+#: src/features/places/PlacePicker.tsx:106
+msgid "Chosen places"
+msgstr "Chosen places"
 
 #: src/features/campaign/weather.ts:26
 msgid "Clear"
@@ -861,7 +870,8 @@ msgstr "Conditions of {name}"
 msgid "Conditions…"
 msgstr "Conditions…"
 
-#: src/features/places/PlaceSheet.tsx:47
+#: src/features/places/PlaceSheet.tsx:52
+#: src/features/places/PlaceSheet.tsx:53
 msgid "Contains"
 msgstr "Contains"
 
@@ -1090,7 +1100,7 @@ msgstr "Deleted entries will appear here so you can restore them."
 msgid "Describe two paths that each cost something, so neither one is plainly the right answer."
 msgstr "Describe two paths that each cost something, so neither one is plainly the right answer."
 
-#: src/components/section/EntityForm.tsx:225
+#: src/components/section/EntityForm.tsx:228
 #: src/features/factions/FactionSheet.tsx:36
 #: src/features/factions/FactionSheet.tsx:37
 #: src/features/idea/stepContent.ts:39
@@ -1106,17 +1116,17 @@ msgstr "Description"
 msgid "Destination folder"
 msgstr "Destination folder"
 
-#: src/components/section/EntityForm.tsx:241
-#: src/components/section/EntityForm.tsx:250
+#: src/components/section/EntityForm.tsx:244
+#: src/components/section/EntityForm.tsx:253
 #: src/features/settings/SystemEditor.tsx:243
 msgid "Discard"
 msgstr "Discard"
 
-#: src/components/section/EntityForm.tsx:239
+#: src/components/section/EntityForm.tsx:242
 msgid "Discard changes?"
 msgstr "Discard changes?"
 
-#: src/components/section/EntityForm.tsx:248
+#: src/components/section/EntityForm.tsx:251
 #: src/features/settings/SystemEditor.tsx:241
 msgid "Discard unsaved changes?"
 msgstr "Discard unsaved changes?"
@@ -1257,7 +1267,7 @@ msgstr "Edit"
 msgid "Edit {0}"
 msgstr "Edit {0}"
 
-#: src/components/section/EntityForm.tsx:144
+#: src/components/section/EntityForm.tsx:147
 msgid "Edit {singular}"
 msgstr "Edit {singular}"
 
@@ -1383,7 +1393,7 @@ msgstr "Failed"
 msgid "Fair trade"
 msgstr "Fair trade"
 
-#: src/components/section/EntityForm.tsx:211
+#: src/components/section/EntityForm.tsx:214
 #: src/components/section/EntityTable.tsx:38
 msgid "Favorite"
 msgstr "Favorite"
@@ -1425,7 +1435,7 @@ msgstr "First outcome details"
 msgid "First outcome name"
 msgstr "First outcome name"
 
-#: src/features/maps/MapScreen.tsx:292
+#: src/features/maps/MapScreen.tsx:289
 msgid "Fit map to screen"
 msgstr "Fit map to screen"
 
@@ -1459,13 +1469,13 @@ msgstr "Fog mode"
 msgid "Fog rectangle"
 msgstr "Fog rectangle"
 
-#: src/components/section/EntityForm.tsx:187
+#: src/components/section/EntityForm.tsx:190
 #: src/features/factions/FactionsPage.tsx:20
-#: src/features/items/ItemsPage.tsx:73
+#: src/features/items/ItemsPage.tsx:74
 #: src/features/maps/MapDialog.tsx:264
-#: src/features/notes/NotesPage.tsx:15
+#: src/features/notes/NotesPage.tsx:16
 #: src/features/npcs/NpcsPage.tsx:56
-#: src/features/places/PlacesPage.tsx:15
+#: src/features/places/PlacesPage.tsx:24
 #: src/features/quests/QuestsPage.tsx:91
 #: src/features/rules/RulesPage.tsx:14
 #: src/features/spells/SpellsPage.tsx:51
@@ -1665,7 +1675,7 @@ msgstr "Id"
 msgid "Idea"
 msgstr "Idea"
 
-#: src/components/section/EntityForm.tsx:216
+#: src/components/section/EntityForm.tsx:219
 msgid "Image"
 msgstr "Image"
 
@@ -1746,7 +1756,7 @@ msgstr "Is protecting someone who does not know it"
 msgid "Italic"
 msgstr "Italic"
 
-#: src/features/items/ItemsPage.tsx:80
+#: src/features/items/ItemsPage.tsx:81
 msgid "item"
 msgstr "item"
 
@@ -1758,7 +1768,7 @@ msgid "Item"
 msgstr "Item"
 
 #: src/app/sections.ts:92
-#: src/features/items/ItemsPage.tsx:90
+#: src/features/items/ItemsPage.tsx:91
 #: src/features/maps/AddUnitDialog.tsx:71
 msgid "Items"
 msgstr "Items"
@@ -1787,7 +1797,7 @@ msgstr "July"
 msgid "June"
 msgstr "June"
 
-#: src/components/section/EntityForm.tsx:251
+#: src/components/section/EntityForm.tsx:254
 msgid "Keep editing"
 msgstr "Keep editing"
 
@@ -1854,7 +1864,7 @@ msgstr "License"
 msgid "License identifier"
 msgstr "License identifier"
 
-#: src/components/section/ReferencedBy.tsx:21
+#: src/components/section/ReferencedBy.tsx:33
 msgid "link"
 msgstr "link"
 
@@ -1875,6 +1885,12 @@ msgstr "Link an entity"
 msgid "Link an item"
 msgstr "Link an item"
 
+#: src/features/notes/NoteSheet.tsx:23
+#: src/features/notes/NoteSheet.tsx:24
+#: src/features/notes/useNoteForm.tsx:38
+msgid "Linked to"
+msgstr "Linked to"
+
 #: src/features/maps/PinPopover.tsx:152
 #: src/features/maps/PinPopover.tsx:154
 msgid "Links to"
@@ -1884,7 +1900,11 @@ msgstr "Links to"
 msgid "List view"
 msgstr "List view"
 
-#: src/features/places/PlaceSheet.tsx:46
+#: src/components/section/ReferencedBy.tsx:21
+msgid "located here"
+msgstr "located here"
+
+#: src/features/places/usePlaceForm.tsx:48
 msgid "Located in"
 msgstr "Located in"
 
@@ -1929,7 +1949,7 @@ msgid "Map link"
 msgstr "Map link"
 
 #: src/app/sections.ts:127
-#: src/features/maps/MapScreen.tsx:204
+#: src/features/maps/MapScreen.tsx:205
 #: src/features/maps/MapsHome.tsx:123
 msgid "Map Mode"
 msgstr "Map Mode"
@@ -1953,6 +1973,10 @@ msgstr "Matches open the folders that hold them."
 #: src/features/settings/CalendarPage.tsx:55
 msgid "May"
 msgstr "May"
+
+#: src/components/section/ReferencedBy.tsx:25
+msgid "member"
+msgstr "member"
 
 #: src/features/factions/MembersPanel.tsx:81
 msgid "Members"
@@ -2066,7 +2090,7 @@ msgstr "Moving {0}"
 msgid "Moving {0} was cancelled."
 msgstr "Moving {0} was cancelled."
 
-#: src/components/section/EntityForm.tsx:171
+#: src/components/section/EntityForm.tsx:174
 #: src/components/section/EntityTable.tsx:32
 #: src/features/idea/stepContent.ts:38
 #: src/features/items/trade/Catalog.tsx:109
@@ -2081,7 +2105,7 @@ msgstr "Name"
 msgid "Neutral"
 msgstr "Neutral"
 
-#: src/components/section/EntityForm.tsx:144
+#: src/components/section/EntityForm.tsx:147
 #: src/components/section/SectionPage.tsx:347
 msgid "New {singular}"
 msgstr "New {singular}"
@@ -2114,6 +2138,10 @@ msgstr "New NPC in faction"
 #: src/features/maps/MapDialog.tsx:232
 msgid "New place"
 msgstr "New place"
+
+#: src/features/places/PlaceSheet.tsx:76
+msgid "New place inside"
+msgstr "New place inside"
 
 #: src/features/quests/ChainPanel.tsx:55
 msgid "New sub-quest"
@@ -2159,7 +2187,7 @@ msgstr "No description yet."
 msgid "No factions yet."
 msgstr "No factions yet."
 
-#: src/components/section/EntityForm.tsx:194
+#: src/components/section/EntityForm.tsx:197
 #: src/features/maps/MapDialog.tsx:271
 msgid "No folder"
 msgstr "No folder"
@@ -2223,6 +2251,10 @@ msgstr "No NPCs yet."
 msgid "No other factions to relate to."
 msgstr "No other factions to relate to."
 
+#: src/features/places/PlacePicker.tsx:67
+msgid "No places match your search."
+msgstr "No places match your search."
+
 #: src/features/maps/MapDialog.tsx:252
 msgid "No places without a map"
 msgstr "No places without a map"
@@ -2260,11 +2292,17 @@ msgstr "No world map yet. Add the big picture of your setting."
 msgid "None"
 msgstr "None"
 
+#: src/features/places/PlacePicker.tsx:85
+msgctxt "no parent place"
+msgid "None"
+msgstr "None"
+
 #: src/features/idea/SaveStatus.tsx:11
 msgid "Not saved"
 msgstr "Not saved"
 
-#: src/features/notes/NotesPage.tsx:22
+#: src/components/section/ReferencedBy.tsx:23
+#: src/features/notes/NotesPage.tsx:23
 msgid "note"
 msgstr "note"
 
@@ -2292,7 +2330,7 @@ msgstr "Nothing is deleted: values for fields the new system doesn't have stay o
 msgid "Nothing linked yet."
 msgstr "Nothing linked yet."
 
-#: src/components/section/ReferencedBy.tsx:56
+#: src/components/section/ReferencedBy.tsx:68
 msgid "Nothing links here yet. Type @ in any description to link it."
 msgstr "Nothing links here yet. Type @ in any description to link it."
 
@@ -2452,7 +2490,7 @@ msgid "Parent quest"
 msgstr "Parent quest"
 
 #: src/features/items/ChestMark.tsx:10
-#: src/features/items/ItemsPage.tsx:93
+#: src/features/items/ItemsPage.tsx:94
 msgid "Party chest"
 msgstr "Party chest"
 
@@ -2482,7 +2520,7 @@ msgstr "Picked up {0}."
 msgid "Pin"
 msgstr "Pin"
 
-#: src/features/places/PlacesPage.tsx:22
+#: src/features/places/PlacesPage.tsx:31
 msgid "place"
 msgstr "place"
 
@@ -2492,7 +2530,12 @@ msgstr "place"
 msgid "Place"
 msgstr "Place"
 
+#: src/features/places/PlaceSheet.tsx:37
+msgid "Place path"
+msgstr "Place path"
+
 #: src/app/sections.ts:83
+#: src/features/places/PlacePicker.tsx:61
 msgid "Places"
 msgstr "Places"
 
@@ -2541,7 +2584,7 @@ msgstr "Price"
 msgid "Price of {0}"
 msgstr "Price of {0}"
 
-#: src/features/items/AssignMenu.tsx:48
+#: src/features/items/AssignMenu.tsx:59
 msgid "Put in the party chest"
 msgstr "Put in the party chest"
 
@@ -2616,9 +2659,13 @@ msgstr "Received offer"
 msgid "Red"
 msgstr "Red"
 
-#: src/components/section/ReferencedBy.tsx:52
+#: src/components/section/ReferencedBy.tsx:64
 msgid "Referenced by"
 msgstr "Referenced by"
+
+#: src/components/section/ReferencedBy.tsx:31
+msgid "relation"
+msgstr "relation"
 
 #: src/features/factions/RelationsPanel.tsx:78
 msgid "Relation"
@@ -2645,9 +2692,11 @@ msgid "Remove"
 msgstr "Remove"
 
 #. placeholder {0}: npc.name
+#. placeholder {0}: p.name
 #. placeholder {0}: row.label
 #: src/features/factions/MembersPanel.tsx:46
 #: src/features/items/trade/OfferColumn.tsx:60
+#: src/features/places/PlacePicker.tsx:116
 msgid "Remove {0}"
 msgstr "Remove {0}"
 
@@ -2682,7 +2731,7 @@ msgid "Remove field {name}"
 msgstr "Remove field {name}"
 
 #. placeholder {0}: npc.name
-#: src/features/items/AssignMenu.tsx:62
+#: src/features/items/AssignMenu.tsx:73
 msgid "Remove from {0}"
 msgstr "Remove from {0}"
 
@@ -2868,7 +2917,7 @@ msgstr "Sage"
 msgid "Saturday"
 msgstr "Saturday"
 
-#: src/components/section/EntityForm.tsx:158
+#: src/components/section/EntityForm.tsx:161
 #: src/features/campaign/TimeDialog.tsx:60
 #: src/features/journal/EventDialog.tsx:88
 #: src/features/maps/MapDialog.tsx:135
@@ -2947,6 +2996,10 @@ msgstr "Search names and descriptions across the campaign"
 #: src/features/items/NpcPicker.tsx:57
 msgid "Search NPCs"
 msgstr "Search NPCs"
+
+#: src/features/places/PlacePicker.tsx:54
+msgid "Search places"
+msgstr "Search places"
 
 #: src/features/items/trade/Catalog.tsx:96
 msgid "Search the catalog"
@@ -3136,6 +3189,10 @@ msgstr "Steps"
 msgid "Storm"
 msgstr "Storm"
 
+#: src/components/section/ReferencedBy.tsx:29
+msgid "sub-quest"
+msgstr "sub-quest"
+
 #: src/features/quests/ChainPanel.tsx:51
 msgid "Sub-quests"
 msgstr "Sub-quests"
@@ -3189,7 +3246,7 @@ msgstr "System fields"
 msgid "Table view"
 msgstr "Table view"
 
-#: src/features/items/AssignMenu.tsx:48
+#: src/features/items/AssignMenu.tsx:59
 msgid "Take out of the party chest"
 msgstr "Take out of the party chest"
 
@@ -3339,7 +3396,7 @@ msgid "To pick up a field, press space or enter. Use the arrow keys to move it, 
 msgstr "To pick up a field, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 
 #: src/features/maps/combat/CombatantRow.tsx:35
-#: src/features/maps/MapScreen.tsx:336
+#: src/features/maps/MapScreen.tsx:333
 #: src/features/maps/TokenPopover.tsx:63
 msgid "Token"
 msgstr "Token"
@@ -3357,7 +3414,7 @@ msgstr "Total"
 msgid "Tower"
 msgstr "Tower"
 
-#: src/features/items/ItemsPage.tsx:99
+#: src/features/items/ItemsPage.tsx:100
 #: src/features/items/trade/TradeView.tsx:15
 #: src/features/items/trade/TradeView.tsx:17
 msgid "Trade"
@@ -3436,7 +3493,7 @@ msgstr "Unknown entity"
 msgid "Unlink {0}"
 msgstr "Unlink {0}"
 
-#: src/components/section/EntityForm.tsx:148
+#: src/components/section/EntityForm.tsx:151
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
@@ -3449,10 +3506,10 @@ msgid "Unused"
 msgstr "Unused"
 
 #: src/features/factions/FactionsPage.tsx:23
-#: src/features/items/ItemsPage.tsx:74
-#: src/features/notes/NotesPage.tsx:16
+#: src/features/items/ItemsPage.tsx:75
+#: src/features/notes/NotesPage.tsx:17
 #: src/features/npcs/NpcsPage.tsx:57
-#: src/features/places/PlacesPage.tsx:16
+#: src/features/places/PlacesPage.tsx:25
 #: src/features/quests/QuestsPage.tsx:92
 #: src/features/rules/RulesPage.tsx:17
 #: src/features/spells/SpellsPage.tsx:52
@@ -3461,8 +3518,8 @@ msgstr "Updated"
 
 #. placeholder {0}: updated(note.updatedAt)
 #. placeholder {0}: updated(place.updatedAt)
-#: src/features/notes/NotesPage.tsx:26
-#: src/features/places/PlacesPage.tsx:26
+#: src/features/notes/NotesPage.tsx:27
+#: src/features/places/PlacesPage.tsx:35
 msgid "Updated {0}"
 msgstr "Updated {0}"
 
@@ -3661,8 +3718,8 @@ msgstr "You can undo this with Ctrl+Z."
 msgid "Your campaign, kept in one place."
 msgstr "Your campaign, kept in one place."
 
-#: src/components/section/EntityForm.tsx:240
-#: src/components/section/EntityForm.tsx:249
+#: src/components/section/EntityForm.tsx:243
+#: src/components/section/EntityForm.tsx:252
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Your changes to this {singular} have not been saved."
 
@@ -3674,14 +3731,14 @@ msgstr "Your edits to this system have not been saved."
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 
-#: src/features/maps/MapScreen.tsx:270
+#: src/features/maps/MapScreen.tsx:267
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/features/maps/MapScreen.tsx:276
+#: src/features/maps/MapScreen.tsx:273
 msgid "Zoom in"
 msgstr "Zoom in"
 
-#: src/features/maps/MapScreen.tsx:284
+#: src/features/maps/MapScreen.tsx:281
 msgid "Zoom out"
 msgstr "Zoom out"

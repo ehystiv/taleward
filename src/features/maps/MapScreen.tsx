@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { ChevronRight, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { iconButton } from '../../components/styles';
@@ -40,6 +40,7 @@ import { useCampaignSystem } from '../npcs/api';
 import { boxToken } from '../npcs/boxColors';
 import { useFolders } from '../entities/folders';
 import { useGridEditor } from './useGridEditor';
+import { useOpenPin } from './useOpenPin';
 import { usePublishVisibleRect } from '../player/gm/visibleRect';
 
 const ZOOM_STEP = 1.25;
@@ -55,7 +56,7 @@ export function MapScreen({ mapId }: { mapId: string }) {
 
 function MapView({ detail }: { detail: MapDetail }) {
   const { t } = useLingui();
-  const navigate = useNavigate();
+  const openPin = useOpenPin(detail.map.kind === 'world');
   const mapId = detail.map.id;
   const folders = useFolders('map').data ?? [];
   const canvas = useRef<MapCanvasHandle>(null);
@@ -241,12 +242,8 @@ function MapView({ detail }: { detail: MapDetail }) {
               onContextMenu={(target, at) => setMenu({ target, at })}
               onBackgroundClick={onBackgroundClick}
               onDoubleClick={(target) => {
-                const link = target.kind === 'pin' && detail.pins.find((p) => p.id === target.id);
-                if (link && link.kind === 'link' && link.targetMapId)
-                  void navigate({
-                    to: '/campaign/map/$mapId',
-                    params: { mapId: link.targetMapId },
-                  });
+                const pin = target.kind === 'pin' && detail.pins.find((p) => p.id === target.id);
+                if (pin) void openPin(pin).catch(() => {});
               }}
               onAreaDrawn={onAreaDrawn}
               onAreaResize={(id, rect) => {

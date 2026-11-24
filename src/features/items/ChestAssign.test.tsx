@@ -105,6 +105,19 @@ describe('campaign currency', () => {
 
 describe('assign menu', () => {
   it.each([
+    ['in the table', () => fireEvent.click(screen.getByRole('button', { name: 'Table view' }))],
+    ['in the sheet', () => fireEvent.click(screen.getByRole('button', { name: 'Lantern' }))],
+  ])('is offered %s', async (_where, show) => {
+    await renderItems([item('Lantern')]);
+    await screen.findByText('Lantern');
+
+    show();
+
+    const menu = await openMenu('Lantern');
+    expect(within(menu).getByRole('menuitem', { name: 'Put in the party chest' })).toBeVisible();
+  });
+
+  it.each([
     [false, 'Put in the party chest', true],
     [true, 'Take out of the party chest', false],
   ])('with in_party_chest %s offers "%s"', async (inChest, entry, expected) => {

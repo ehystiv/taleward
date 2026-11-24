@@ -70,6 +70,7 @@ export function ItemsPage() {
       align: 'right',
       render: (item) => <span className="font-num">{amount(itemDataOf(item.data).weight)}</span>,
     },
+    { id: 'assign', header: t`Assign`, render: (item) => <AssignMenu item={item} /> },
     { id: 'folder', header: t`Folder`, render: (_item, { folderPath }) => folderPath ?? '—' },
     { id: 'updated', header: t`Updated`, render: (item) => updated(item.updatedAt) },
   ];

@@ -1,37 +1,29 @@
 import { useLingui } from '@lingui/react/macro';
-import { SheetTitle } from '../../components/section/SheetParts';
+import { Plus } from 'lucide-react';
+import { Fragment } from 'react';
 import { EntityImage } from '../../components/section/EntityImage';
+import { useSectionApi } from '../../components/section/SectionApi';
+import { SheetTitle } from '../../components/section/SheetParts';
+import { ghostButton } from '../../components/styles';
 import { RichText } from '../../editor/RichText';
-import type { Entity, EntitySummary } from '../entities/types';
+import type { Entity } from '../entities/types';
 import { useOpenEntity } from '../entities/useOpenEntity';
 import { usePlaceTree } from './api';
 
-function PlaceList({ title, places }: { title: string; places: EntitySummary[] }) {
-  const open = useOpenEntity();
-  if (places.length === 0) return null;
-  return (
-    <section aria-label={title} className="grid gap-2">
-      <SheetTitle>{title}</SheetTitle>
-      <ul className="grid gap-0.5">
-        {places.map((place) => (
-          <li key={place.id}>
-            <button
-              type="button"
-              className="rounded-sm px-2 py-1 text-left hover:bg-active-bg hover:text-gold-light"
-              onClick={() => open(place)}
-            >
-              {place.name}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+interface PlaceSheetProps {
+  place: Entity;
+  color: string;
+  /** Called with the parent just before the create form opens. */
+  onNewInside: (parentId: string) => void;
 }
 
-export function PlaceSheet({ place, color }: { place: Entity; color: string }) {
+const hover = 'rounded-sm hover:bg-active-bg hover:text-gold-light';
+
+export function PlaceSheet({ place, color, onNewInside }: PlaceSheetProps) {
   const { t } = useLingui();
   const tree = usePlaceTree(place.id).data;
+  const open = useOpenEntity();
+  const api = useSectionApi();
   return (
     <div className="grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)]">
       <EntityImage
@@ -40,13 +32,50 @@ export function PlaceSheet({ place, color }: { place: Entity; color: string }) {
         className="aspect-[3/4] w-full border border-gold/30 shadow-[0_0_24px_color-mix(in_srgb,var(--gold)_20%,transparent)]"
       />
       <div className="flex min-w-0 flex-col gap-4">
-        <RichText doc={place.body} />
-        {tree && (
-          <>
-            <PlaceList title={t`Located in`} places={tree.ancestors.slice(-1)} />
-            <PlaceList title={t`Contains`} places={tree.children} />
-          </>
+        {tree && tree.ancestors.length > 0 && (
+          <nav
+            aria-label={t`Place path`}
+            className="flex flex-wrap items-center text-text-secondary"
+          >
+            {tree.ancestors.map((ancestor) => (
+              <Fragment key={ancestor.id}>
+                <button type="button" className={`${hover} px-1`} onClick={() => open(ancestor)}>
+                  {ancestor.name}
+                </button>
+                <span aria-hidden="true">›</span>
+              </Fragment>
+            ))}
+            <span className="px-1 text-text">{place.name}</span>
+          </nav>
         )}
+        <RichText doc={place.body} />
+        <section aria-label={t`Contains`} className="grid gap-2">
+          <SheetTitle>{t`Contains`}</SheetTitle>
+          <ul className="grid gap-0.5">
+            {tree?.children.map((child) => (
+              <li key={child.id}>
+                <button
+                  type="button"
+                  className={`${hover} px-2 py-1 text-left`}
+                  onClick={() => open(child)}
+                >
+                  {child.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className={`${ghostButton} self-start`}
+            onClick={() => {
+              onNewInside(place.id);
+              api.create();
+            }}
+          >
+            <Plus aria-hidden="true" size={16} />
+            {t`New place inside`}
+          </button>
+        </section>
       </div>
     </div>
   );
