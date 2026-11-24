@@ -167,7 +167,8 @@ describe('campaign changes behind a battle notes save', () => {
     await waitFor(() => expect(commands.setBattleNotes).toHaveBeenCalledTimes(1));
 
     fireEvent.click(screen.getByRole('button', { name: button }));
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    // Both the save and the campaign change are pending: the second waits in the scope.
+    await waitFor(() => expect(queryClient.isMutating()).toBe(2));
     expect(commands[command]).not.toHaveBeenCalled();
     finishSave();
 

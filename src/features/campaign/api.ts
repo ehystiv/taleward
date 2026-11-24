@@ -28,7 +28,7 @@ export const useSystems = () => useQuery(systemsQuery);
 export const useCampaign = () => useQuery(campaignQuery);
 
 // Queries about the app and not the open campaign; they survive a campaign change.
-const appWideKeys = ['systems', 'system', 'player'];
+const appWideKeys = ['systems', 'system'];
 
 /**
  * Mutation that stores the returned campaign (or null) as the open campaign. It joins the
