@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taleward Data and Polish</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  .page { max-width: 1120px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page > header h1 { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page > header p { color: var(--text-secondary); max-width: 80ch; }
+  section.panel { display: flex; flex-direction: column; gap: var(--space-3); }
+  section.panel > h2 { font-size: var(--fs-lg); }
+  p.why { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 84ch; }
+  .stage { background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--radius); padding: var(--space-5); }
+  .stage.page-bg { background: var(--bg-top); border-color: var(--border-subtle); }
+  .btn svg.lucide { width: 15px; height: 15px; }
+  .btn-sm { padding: var(--space-1) var(--space-3); }
+  .btn-danger { border: 1px solid var(--danger); color: var(--danger); }
+  kbd { font-family: var(--font-num); font-size: var(--fs-xs); padding: 1px 6px; border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--text); background: var(--surface-inset); }
+  .settings { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: var(--space-5); }
+  .stack { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .row .sp, .list li .sp { margin-left: auto; }
+  .two { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .box { background: var(--surface); border: 1px solid var(--border-faint); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+  .box h3 { font-size: var(--fs-md); display: flex; gap: var(--space-2); align-items: center; }
+  .box p, .small { font-size: var(--fs-sm); color: var(--text-secondary); }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .list li { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); }
+  .list .num { font-size: var(--fs-sm); }
+  .tag { font-size: var(--fs-xs); color: var(--text-muted); }
+  .warn, .box p.warn { color: var(--danger); font-size: var(--fs-sm); }
+  .input { background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text); font: inherit; padding: var(--space-1) var(--space-2); width: 100%; min-width: 0; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .pick label { display: flex; gap: var(--space-2); align-items: center; padding: 2px 0; }
+  .pick ul { list-style: none; margin: 0; padding-left: var(--space-5); }
+  .pick .c { width: 3px; height: 1em; border-radius: 2px; background: var(--cat); }
+  input[type=checkbox] { accent-color: var(--gold-solid); }
+  .keys { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  .keys td { padding: var(--space-1) var(--space-2); border-top: 1px solid var(--border-faint); }
+  .keys td:last-child { text-align: right; white-space: nowrap; }
+  .help { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-5); }
+  .help article { display: flex; flex-direction: column; gap: var(--space-3); max-width: 62ch; }
+  .help article h3 { font-size: var(--fs-lg); color: var(--gold-light); }
+  @media (max-width: 760px) { .two, .settings, .help { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="mock-note">Mockup · Milestone 11 · sample data</div>
+<div class="page">
+  <header>
+    <h1>Milestone 11: Data and polish</h1>
+    <p>Backups, export and import, content packs, keyboard shortcuts and built-in help. All in the existing Settings, Start screen and dialogs; no new section in the sidebar.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="p1">
+    <h2 id="p1">1 · Settings: Backups</h2>
+    <p class="why">A backup is a small zip in the campaign's <span class="num">backups</span> folder with the database and the fog of every map. Images are not copied: the app never deletes or changes them. One is made when a campaign that changed since the last backup is opened, and on "Back up now". The last 10 automatic and manual ones are kept; a safety copy made before a restore counts as one of them.</p>
+    <div class="stage page-bg"><div class="settings">
+      <nav class="list" aria-label="Settings pages"><a class="nav-item" href="#p1">Campaign</a><a class="nav-item" href="#p1">Game systems</a><a class="nav-item" href="#p1">Calendar</a><a class="nav-item" href="#p1">Currency</a><a class="nav-item" href="#p1" aria-current="page"><i data-lucide="history"></i>Backups</a><a class="nav-item" href="#p3"><i data-lucide="arrow-left-right"></i>Import and export</a></nav>
+      <div class="stack">
+        <div class="row"><h3>Backups</h3><button class="btn btn-gold btn-sm sp"><i data-lucide="save"></i>Back up now</button></div>
+        <ul class="list">
+          <li><span class="num">24 Nov 2026, 14:22</span><span class="tag">manual</span><span class="tag num">412 KB</span><button class="btn btn-ghost btn-sm sp"><i data-lucide="rotate-ccw"></i>Restore</button></li>
+          <li><span class="num">23 Nov 2026, 20:58</span><span class="tag">automatic</span><span class="tag num">408 KB</span><button class="btn btn-ghost btn-sm sp"><i data-lucide="rotate-ccw"></i>Restore</button></li>
+          <li><span class="num">19 Nov 2026, 21:03</span><span class="tag">before a restore</span><span class="tag num">397 KB</span><button class="btn btn-ghost btn-sm sp"><i data-lucide="rotate-ccw"></i>Restore</button></li>
+        </ul>
+        <p class="small">3 of 10. The oldest is removed when a new one does not fit.</p>
+      </div>
+    </div></div>
+    <p class="why">Restore asks first, saves the current state as a backup, checks the chosen backup, then swaps it in. The Dashboard opens, the Player Window closes and the undo list is cleared.</p>
+    <div class="stage" role="group" aria-label="Restore confirmation"><div class="stack">
+      <h3>Restore the backup of 23 Nov 2026, 20:58?</h3>
+      <p>Everything changed since then is replaced. The campaign as it is now is saved as a backup first.</p>
+      <div class="row"><button class="btn btn-ghost btn-sm sp">Cancel</button><button class="btn btn-danger btn-sm">Restore</button></div>
+    </div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="p2">
+    <h2 id="p2">2 · Start screen: import, and a campaign that does not open</h2>
+    <p class="why">"Import a zip" sits beside "Choose folder…": pick the zip, then the folder that will hold the campaign. If a campaign's database is damaged, the error offers its backups, so a restore does not need the campaign to be open. The damaged file is kept beside the restored one.</p>
+    <div class="stage page-bg"><div class="two">
+      <div class="box"><h3><i data-lucide="folder-open"></i>Open a campaign</h3><p>Pick a campaign folder, or import a campaign exported as a zip.</p><div class="row"><button class="btn btn-ghost btn-sm"><i data-lucide="folder-open"></i>Choose folder…</button><button class="btn btn-ghost btn-sm"><i data-lucide="file-archive"></i>Import a zip…</button></div></div>
+      <div class="box"><h3><i data-lucide="folder-open"></i>Open a campaign</h3><p class="warn" role="alert">The Drowned Lantern cannot be read: its database is damaged.</p><ul class="list"><li><span class="num">23 Nov 2026, 20:58</span><button class="btn btn-ghost btn-sm sp"><i data-lucide="rotate-ccw"></i>Restore</button></li><li><span class="num">19 Nov 2026, 21:03</span><button class="btn btn-ghost btn-sm sp"><i data-lucide="rotate-ccw"></i>Restore</button></li></ul></div>
+    </div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="p3">
+    <h2 id="p3">3 · Settings: Import and export</h2>
+    <p class="why">Four actions. The campaign zip holds the database and the whole assets folder. Markdown goes to a new folder: one file per entry in a folder per section, <span class="num">[[Name]]</span> links, relations as lists, images in <span class="num">attachments</span>; Trash is left out. A toast with the path confirms each export.</p>
+    <div class="stage page-bg"><div class="two">
+      <div class="box"><h3><i data-lucide="file-archive"></i>Campaign zip</h3><p>Everything in one file, to move to another computer or keep elsewhere.</p><div><button class="btn btn-gold btn-sm">Export zip…</button></div></div>
+      <div class="box"><h3><i data-lucide="file-text"></i>Markdown</h3><p>Readable notes for Obsidian or any text editor. It cannot be imported back.</p><div><button class="btn btn-gold btn-sm">Export markdown…</button></div></div>
+      <div class="box"><h3><i data-lucide="package"></i>Export a content pack</h3><p>Share part of the campaign: an adventure, a town, a set of items.</p><div><button class="btn btn-ghost btn-sm">Choose what to export…</button></div></div>
+      <div class="box"><h3><i data-lucide="package-open"></i>Import a content pack</h3><p>Adds the entries and maps of a pack to this campaign.</p><div><button class="btn btn-ghost btn-sm">Choose a pack…</button></div></div>
+    </div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="p4">
+    <h2 id="p4">4 · Content packs</h2>
+    <p class="why">Export: tick sections, folders or single entries and maps. Images and links among what is ticked go along; a mention of something left out becomes plain text. Battle state (initiative, current HP, fog) and the battle notes never go into a pack. Import: a preview first, then one undo step. Each section gets a folder with the pack's name; importing twice makes a second copy. A world map becomes an ordinary map when the campaign already has one.</p>
+    <div class="two">
+      <div class="stage" role="group" aria-label="Export a content pack"><div class="stack">
+        <h3>Export a content pack</h3>
+        <div class="two"><div class="field"><span class="label">Name</span><input class="input" value="The Gullet" aria-label="Name"></div><div class="field"><span class="label">Version</span><input class="input num" value="1.0.0" aria-label="Version"></div><div class="field"><span class="label">Author</span><input class="input" value="" aria-label="Author"></div><div class="field"><span class="label">License</span><input class="input" value="" placeholder="e.g. CC-BY-4.0" aria-label="License"></div></div>
+        <div class="pick">
+          <label style="--cat:var(--cat-quest)"><input type="checkbox" checked><span class="c"></span>Quests <span class="tag num">2 of 7</span></label>
+          <ul><li><label><input type="checkbox" checked>The Tide Below</label></li><li><label><input type="checkbox" checked>Oil for the Lamps</label></li><li><label><input type="checkbox">A Debt in Salt</label></li></ul>
+          <label style="--cat:var(--cat-npc)"><input type="checkbox" checked><span class="c"></span>NPCs <span class="tag num">5 of 31</span></label>
+          <label style="--cat:var(--cat-place)"><input type="checkbox"><span class="c"></span>Places <span class="tag num">0 of 18</span></label>
+          <label style="--cat:var(--gold)"><input type="checkbox" checked><span class="c"></span>Maps <span class="tag num">1 of 4</span></label>
+        </div>
+        <p class="small">Also added: the place of 1 ticked map. 3 mentions of entries left out become plain text.</p>
+        <div class="row"><span class="small num">8 entries · 1 map · 9 images</span><button class="btn btn-ghost btn-sm sp">Cancel</button><button class="btn btn-gold btn-sm">Export…</button></div>
+      </div></div>
+      <div class="stage" role="group" aria-label="Import a content pack"><div class="stack">
+        <h3>Import The Gullet?</h3>
+        <p class="small">Version <span class="num">1.0.0</span> · by Mara Quill · CC-BY-4.0</p>
+        <ul class="list"><li>Quests<span class="num sp">2</span></li><li>NPCs<span class="num sp">5</span></li><li>Places<span class="num sp">1</span></li><li>Maps<span class="num sp">1</span></li><li>Images<span class="num sp">9</span></li></ul>
+        <p class="small">Made for D&amp;D 5e; this campaign uses Generic. Stats that Generic does not have are kept as "other fields".</p>
+        <div class="row"><button class="btn btn-ghost btn-sm sp">Cancel</button><button class="btn btn-gold btn-sm">Import</button></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="p5">
+    <h2 id="p5">5 · Help and keyboard shortcuts</h2>
+    <p class="why">One dialog, opened by a new <i data-lucide="circle-help"></i> button in the header and on the Start screen, or with <kbd>F1</kbd>. Ten short topics written by us, the last one listing the shortcuts. It opens on the topic of the current screen. Shortcuts are fixed (not editable) and, except <kbd>F1</kbd> and search, do nothing while typing or while a dialog is open.</p>
+    <div class="stage"><div class="help">
+      <nav class="list" aria-label="Help topics"><a class="nav-item" href="#p5">First steps</a><a class="nav-item" href="#p5">Sections and folders</a><a class="nav-item" href="#p5">Links in text</a><a class="nav-item" href="#p5">Quests and factions</a><a class="nav-item" href="#p5">Time and journal</a><a class="nav-item" href="#p5" aria-current="page">Maps</a><a class="nav-item" href="#p5">Combat</a><a class="nav-item" href="#p5">Player Window</a><a class="nav-item" href="#p5">Backups and sharing</a><a class="nav-item" href="#p5">Shortcuts</a></nav>
+      <article><h3>Maps</h3><p>Every map belongs to a place. Give a place an image and it becomes a map you can pan, zoom and mark.</p><p>Pins carry a note and can point to any entry. Map links are doors: a double click takes you to the other map.</p><p>Fog, hidden pins and text areas stay on your side. Players see only the map you show them.</p></article>
+    </div></div>
+    <div class="stage"><div class="two">
+      <table class="keys"><caption class="label" style="text-align:left">Everywhere</caption><tbody>
+        <tr><td>Help</td><td><kbd>F1</kbd></td></tr><tr><td>Search everything</td><td><kbd>Ctrl</kbd> <kbd>K</kbd></td></tr><tr><td>Undo, redo</td><td><kbd>Ctrl</kbd> <kbd>Z</kbd> · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd></td></tr><tr><td>Dashboard to Rules, in sidebar order</td><td><kbd>Ctrl</kbd> <kbd>1</kbd> … <kbd>0</kbd></td></tr><tr><td>New entry in this section</td><td><kbd>N</kbd></td></tr><tr><td>Search this section</td><td><kbd>/</kbd></td></tr><tr><td>Previous, next sheet</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr><tr><td>Close the top dialog</td><td><kbd>Esc</kbd></td></tr></tbody></table>
+      <table class="keys"><caption class="label" style="text-align:left">On a map</caption><tbody>
+        <tr><td>Pan, select</td><td><kbd>H</kbd> <kbd>V</kbd></td></tr><tr><td>Add unit</td><td><kbd>U</kbd></td></tr><tr><td>Pin, map link, text area</td><td><kbd>P</kbd> <kbd>L</kbd> <kbd>T</kbd></td></tr><tr><td>Fog brush, fog rectangle</td><td><kbd>B</kbd> <kbd>R</kbd></td></tr><tr><td>Next turn (combat)</td><td><kbd>Space</kbd></td></tr><tr><td>Back to select</td><td><kbd>Esc</kbd></td></tr></tbody></table>
+    </div></div>
+  </section>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
