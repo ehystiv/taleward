@@ -9,6 +9,8 @@ interface NumberFieldProps {
   min?: number;
   max?: number;
   step?: number;
+  /** Names fields that have no visible label, e.g. inside a table row. */
+  'aria-label'?: string;
   className: string;
 }
 

@@ -4,13 +4,21 @@ import { RichText } from '../../editor/RichText';
 import { EntityImage } from '../../components/section/EntityImage';
 import { Chip, SheetTitle, StatBoxes } from '../../components/section/SheetParts';
 import type { Entity } from '../entities/types';
-import { itemDataOf } from './itemData';
+import { useOpenEntity } from '../entities/useOpenEntity';
+import { useItemHolders } from './api';
+import { AssignMenu } from './AssignMenu';
+import { ChestMark } from './ChestMark';
+import { bonusText, itemDataOf } from './itemData';
+import { formatValue } from './itemValue';
 import { RarityChip } from './RarityChip';
-import { bonusText } from './itemData';
+import { useCurrency } from './useCurrency';
 
 export function ItemSheet({ item, color }: { item: Entity; color: string }) {
   const { t } = useLingui();
   const data = itemDataOf(item.data);
+  const currency = useCurrency();
+  const open = useOpenEntity();
+  const holders = useItemHolders(item.id, true).data ?? [];
   return (
     <div className="grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)]">
       <EntityImage
@@ -25,16 +33,39 @@ export function ItemSheet({ item, color }: { item: Entity; color: string }) {
             <Gem aria-hidden="true" size={13} style={{ color }} />
             {t`Item`}
           </Chip>
+          {data.in_party_chest && <ChestMark />}
+          <AssignMenu item={item} />
         </div>
         <StatBoxes
           boxes={[
-            { label: t`Value`, value: data.value === null ? null : String(data.value) },
+            {
+              label: t`Value`,
+              value: data.value === null ? null : formatValue(data.value, currency),
+            },
             { label: t`Weight`, value: data.weight === null ? null : String(data.weight) },
             { label: t`Attack`, value: data.attack },
             { label: t`Range`, value: data.range },
             { label: t`Attack bonus`, value: bonusText(data.attack_bonus) },
           ]}
         />
+        {holders.length > 0 && (
+          <section aria-label={t`Carried by`} className="flex flex-col gap-2">
+            <SheetTitle>{t`Carried by`}</SheetTitle>
+            <ul className="flex flex-wrap gap-2">
+              {holders.map((npc) => (
+                <li key={npc.id}>
+                  <button
+                    type="button"
+                    className="font-display text-text hover:text-gold-light"
+                    onClick={() => open(npc)}
+                  >
+                    {npc.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <SheetTitle>{t`Description`}</SheetTitle>
         <RichText doc={item.body} />
       </div>

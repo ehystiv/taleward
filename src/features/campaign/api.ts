@@ -7,6 +7,7 @@ import {
   type Weather_Deserialize,
 } from '../../bindings';
 import { useCoreMutation } from '../entities/api';
+import { useTradeStore } from '../items/trade/tradeStore';
 
 export const campaignQuery = queryOptions({
   queryKey: ['campaign'],
@@ -30,7 +31,11 @@ function useCampaignMutation<V>(run: (variables: V) => Promise<Campaign_Serializ
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: run,
-    onSuccess: (campaign) => queryClient.setQueryData(campaignQuery.queryKey, campaign ?? null),
+    onSuccess: (campaign) => {
+      // Open, create and close all end the current campaign's in-memory trade.
+      useTradeStore.getState().clear();
+      queryClient.setQueryData(campaignQuery.queryKey, campaign ?? null);
+    },
   });
 }
 
@@ -63,6 +68,13 @@ export const useSetCalendar = () =>
   useCoreMutation(
     (calendar: Calendar) => commands.setCalendar(calendar),
     [...campaignKeys, ['journal-timeline'], ['entities'], ['entity']],
+  );
+
+// Values everywhere are shown with the currency, so entity lists and sheets refresh too.
+export const useSetCurrency = () =>
+  useCoreMutation(
+    (currency: string) => commands.setCurrency(currency),
+    [...campaignKeys, ['entities'], ['entity']],
   );
 
 interface CreateInput {

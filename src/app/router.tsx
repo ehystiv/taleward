@@ -15,6 +15,7 @@ import { PlayerScreen } from '../features/player/PlayerScreen';
 import { StartPage } from '../features/start/StartPage';
 import { NotesPage } from '../features/notes/NotesPage';
 import { CalendarPage } from '../features/settings/CalendarPage';
+import { CurrencyPage } from '../features/settings/CurrencyPage';
 import { SettingsLayout } from '../features/settings/SettingsLayout';
 import { SystemEditorPage } from '../features/settings/SystemEditor';
 import { SystemsPage } from '../features/settings/SystemsPage';
@@ -175,6 +176,12 @@ const calendarRoute = createRoute({
   component: CalendarPage,
 });
 
+const currencyRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'currency',
+  component: CurrencyPage,
+});
+
 const systemEditorRoute = createRoute({
   getParentRoute: () => settingsRoute,
   path: 'systems/$systemId',
@@ -227,7 +234,13 @@ const routeTree = rootRoute.addChildren([
     factionsRoute,
     questsRoute,
     trashRoute,
-    settingsRoute.addChildren([settingsIndexRoute, systemsRoute, systemEditorRoute, calendarRoute]),
+    settingsRoute.addChildren([
+      settingsIndexRoute,
+      systemsRoute,
+      systemEditorRoute,
+      calendarRoute,
+      currencyRoute,
+    ]),
     journalRoute,
     mapRoute,
     mapScreenRoute,
