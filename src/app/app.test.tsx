@@ -27,15 +27,16 @@ describe('campaign shell', () => {
     expect(within(nav).getByRole('link', { name: 'Quests' })).not.toHaveAttribute('aria-current');
   });
 
-  // Idea has no empty state: it always shows its scratchpad.
-  it.each(sections.filter((s) => s.path !== 'idea').map((s) => [s.to, i18n._(s.empty)] as const))(
-    'renders the empty state of %s',
-    async (path, emptyText) => {
-      await renderWithProviders(path);
+  // The dashboard has its own empty prompts and Idea always shows its scratchpad.
+  it.each(
+    sections
+      .filter((s) => s.path !== 'idea' && s.path !== '')
+      .map((s) => [s.to, i18n._(s.empty)] as const),
+  )('renders the empty state of %s', async (path, emptyText) => {
+    await renderWithProviders(path);
 
-      expect(screen.getByText(emptyText)).toBeInTheDocument();
-    },
-  );
+    expect(screen.getByText(emptyText)).toBeInTheDocument();
+  });
 
   it('translates visible labels when switching to Italian', async () => {
     await renderWithProviders('/campaign/quests');

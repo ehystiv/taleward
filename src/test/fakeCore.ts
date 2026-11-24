@@ -159,6 +159,27 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
   vi.mocked(commands.listEntities).mockImplementation((type) =>
     Promise.resolve(live(type).map(summaryOf)),
   );
+  vi.mocked(commands.dashboard).mockImplementation(() => {
+    const types = [
+      'quest',
+      'journal',
+      'npc',
+      'faction',
+      'place',
+      'item',
+      'spell',
+      'note',
+      'rule',
+    ] as const;
+    const quests = live('quest').filter(
+      (q) => q.data.type === 'quest' && q.data.status === 'active',
+    );
+    return Promise.resolve({
+      counts: types.map((type) => ({ type, count: live(type).length })),
+      activeQuests: quests.slice(0, 5).map(summaryOf),
+      latestJournal: live('journal').at(-1) ?? null,
+    });
+  });
   vi.mocked(commands.listTrash).mockImplementation(() =>
     Promise.resolve(core.entities.filter((e) => e.deletedAt).map(summaryOf)),
   );

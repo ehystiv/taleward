@@ -6,7 +6,7 @@ import { useCoreMutation } from '../entities/api';
 const chainKey = (id: string) => ['entities', 'quest-chain', id];
 const chainsKey = ['entities', 'quest-chains'];
 
-const questKeys = [['entities'], ['entity'], ['backlinks'], ['search']];
+const questKeys = [['entities'], ['entity'], ['backlinks'], ['search'], ['dashboard']];
 
 export const useQuestChain = (id: string) =>
   useQuery(queryOptions({ queryKey: chainKey(id), queryFn: () => commands.questChain(id) }));

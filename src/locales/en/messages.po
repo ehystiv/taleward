@@ -14,7 +14,7 @@ msgstr "\"{0}\" and its Place will be moved to the Trash."
 
 #. placeholder {0}: e.name
 #. placeholder {0}: map.name
-#: src/components/section/SectionPage.tsx:187
+#: src/components/section/SectionPage.tsx:196
 #: src/features/maps/MapsHome.tsx:112
 msgid "\"{0}\" moved to the Trash."
 msgstr "\"{0}\" moved to the Trash."
@@ -78,7 +78,7 @@ msgstr "{0} fields"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:259
+#: src/components/section/SectionPage.tsx:268
 msgid "{0} is over {1}."
 msgstr "{0} is over {1}."
 
@@ -100,12 +100,12 @@ msgstr "{0} to fix before saving"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:268
+#: src/components/section/SectionPage.tsx:277
 msgid "{0} was dropped on {1}."
 msgstr "{0} was dropped on {1}."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:269
+#: src/components/section/SectionPage.tsx:278
 msgid "{0} was dropped."
 msgstr "{0} was dropped."
 
@@ -114,7 +114,11 @@ msgstr "{0} was dropped."
 msgid "{0} XP"
 msgstr "{0} XP"
 
-#: src/components/section/SectionPage.tsx:337
+#: src/features/dashboard/ActiveQuests.tsx:30
+msgid "{done}/{total} objectives"
+msgstr "{done}/{total} objectives"
+
+#: src/components/section/SectionPage.tsx:346
 msgid "{title} table"
 msgstr "{title} table"
 
@@ -133,6 +137,14 @@ msgstr "{yearDays, plural, one {# day a year} other {# days a year}}"
 #: src/editor/MentionPopup.tsx:139
 msgid "↑↓ move · Enter insert · Tab type · Esc close"
 msgstr "↑↓ move · Enter insert · Tab type · Esc close"
+
+#: src/features/dashboard/TimeStrip.tsx:65
+msgid "1 day"
+msgstr "1 day"
+
+#: src/features/dashboard/TimeStrip.tsx:61
+msgid "1 hour"
+msgstr "1 hour"
 
 #: src/features/settings/CurrencyPage.tsx:47
 msgid "1 to 12 characters."
@@ -263,6 +275,10 @@ msgstr "Actions"
 msgid "Active"
 msgstr "Active"
 
+#: src/features/dashboard/ActiveQuests.tsx:64
+msgid "Active quests"
+msgstr "Active quests"
+
 #: src/features/factions/RelationsPanel.tsx:87
 #: src/features/maps/combat/ConditionsPicker.tsx:138
 msgid "Add"
@@ -318,6 +334,18 @@ msgstr "Add objective"
 msgid "Add relation"
 msgstr "Add relation"
 
+#: src/features/dashboard/useTileCopy.ts:45
+msgid "Add the first item"
+msgstr "Add the first item"
+
+#: src/features/dashboard/useTileCopy.ts:40
+msgid "Add the first place"
+msgstr "Add the first place"
+
+#: src/features/dashboard/useTileCopy.ts:50
+msgid "Add the first weapon or spell"
+msgstr "Add the first weapon or spell"
+
 #: src/features/maps/ObjectMenu.tsx:36
 msgid "Add to initiative"
 msgstr "Add to initiative"
@@ -344,6 +372,10 @@ msgstr "Added {lastAdded}"
 msgid "Added, empty until filled"
 msgstr "Added, empty until filled"
 
+#: src/features/dashboard/TimeStrip.tsx:58
+msgid "Advance"
+msgstr "Advance"
+
 #: src/features/campaign/TimeControls.tsx:55
 msgid "Advance 1 day"
 msgstr "Advance 1 day"
@@ -353,11 +385,12 @@ msgid "Advance 1 hour"
 msgstr "Advance 1 hour"
 
 #: src/features/campaign/TimeControls.tsx:43
+#: src/features/dashboard/TimeStrip.tsx:57
 msgid "Advance time"
 msgstr "Advance time"
 
 #. placeholder {0}: folderName(key.slice('folder-after:'.length))
-#: src/components/section/SectionPage.tsx:246
+#: src/components/section/SectionPage.tsx:255
 msgid "after {0}"
 msgstr "after {0}"
 
@@ -373,7 +406,7 @@ msgstr "Alignment"
 msgid "All"
 msgstr "All"
 
-#: src/components/section/SectionPage.tsx:171
+#: src/components/section/SectionPage.tsx:180
 msgid "All {title}"
 msgstr "All {title}"
 
@@ -384,6 +417,10 @@ msgstr "All items"
 #: src/features/maps/MapsHome.tsx:117
 msgid "All maps"
 msgstr "All maps"
+
+#: src/features/dashboard/ActiveQuests.tsx:70
+msgid "All quests"
+msgstr "All quests"
 
 #: src/features/factions/RelationsPanel.tsx:20
 msgid "Allied"
@@ -530,7 +567,7 @@ msgid "Battle notes section"
 msgstr "Battle notes section"
 
 #. placeholder {0}: folderName(key.slice('folder-before:'.length))
-#: src/components/section/SectionPage.tsx:244
+#: src/components/section/SectionPage.tsx:253
 msgid "before {0}"
 msgstr "before {0}"
 
@@ -615,6 +652,10 @@ msgstr "Calibrate with two clicks"
 msgid "Camp"
 msgstr "Camp"
 
+#: src/features/dashboard/DashboardPage.tsx:22
+msgid "Campaign at a glance"
+msgstr "Campaign at a glance"
+
 #: src/features/start/NewCampaignPanel.tsx:52
 msgid "Campaign name"
 msgstr "Campaign name"
@@ -686,6 +727,7 @@ msgid "Chains view"
 msgstr "Chains view"
 
 #: src/features/campaign/TimeControls.tsx:28
+#: src/features/dashboard/TimeStrip.tsx:35
 msgid "Change date, time and weather"
 msgstr "Change date, time and weather"
 
@@ -973,6 +1015,7 @@ msgid "Damage or healing for {name}"
 msgstr "Damage or healing for {name}"
 
 #: src/app/sections.ts:38
+#: src/features/dashboard/DashboardPage.tsx:13
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -1494,6 +1537,10 @@ msgstr "Format version 1 · <0>.taleward-system.json</0>"
 msgid "Formatting"
 msgstr "Formatting"
 
+#: src/features/dashboard/useTileCopy.ts:35
+msgid "Found the first faction"
+msgstr "Found the first faction"
+
 #: src/features/items/trade/OfferColumn.tsx:105
 #: src/features/items/trade/OfferColumn.tsx:108
 msgid "Free row"
@@ -1711,6 +1758,14 @@ msgstr "In use"
 msgid "In-game"
 msgstr "In-game"
 
+#: src/features/dashboard/TimeStrip.tsx:32
+msgid "In-game date"
+msgstr "In-game date"
+
+#: src/features/dashboard/TimeStrip.tsx:28
+msgid "In-game time"
+msgstr "In-game time"
+
 #: src/features/idea/stepContent.ts:94
 msgid "Inciting incident"
 msgstr "Inciting incident"
@@ -1733,6 +1788,10 @@ msgstr "Initiative of {name}"
 #: src/features/maps/GridSettings.tsx:16
 msgid "Ink"
 msgstr "Ink"
+
+#: src/features/dashboard/useTileCopy.ts:30
+msgid "Introduce the first NPC"
+msgstr "Introduce the first NPC"
 
 #: src/features/idea/stepContent.ts:135
 msgid "Is afraid of a future only they can see"
@@ -1767,7 +1826,12 @@ msgstr "Items"
 msgid "January"
 msgstr "January"
 
+#: src/features/dashboard/useTileCopy.ts:55
+msgid "Jot down the first note"
+msgstr "Jot down the first note"
+
 #: src/app/sections.ts:56
+#: src/features/dashboard/LatestJournal.tsx:29
 msgid "Journal"
 msgstr "Journal"
 
@@ -1837,6 +1901,10 @@ msgstr "Ladder"
 #: src/components/LanguageSwitch.tsx:14
 msgid "Language"
 msgstr "Language"
+
+#: src/features/dashboard/LatestJournal.tsx:23
+msgid "Latest journal entry"
+msgstr "Latest journal entry"
 
 #: src/features/maps/LinkPopover.tsx:66
 msgid "Leads to"
@@ -2062,7 +2130,7 @@ msgid "Moving {0}"
 msgstr "Moving {0}"
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:271
+#: src/components/section/SectionPage.tsx:280
 msgid "Moving {0} was cancelled."
 msgstr "Moving {0} was cancelled."
 
@@ -2082,7 +2150,7 @@ msgid "Neutral"
 msgstr "Neutral"
 
 #: src/components/section/EntityForm.tsx:144
-#: src/components/section/SectionPage.tsx:347
+#: src/components/section/SectionPage.tsx:356
 msgid "New {singular}"
 msgstr "New {singular}"
 
@@ -2095,6 +2163,10 @@ msgstr "New campaign"
 msgid "New event"
 msgstr "New event"
 
+#: src/features/dashboard/useTileCopy.ts:33
+msgid "New faction"
+msgstr "New faction"
+
 #: src/components/section/FolderTree.tsx:156
 #: src/components/section/FolderTree.tsx:160
 #: src/components/section/MoveDialog.tsx:93
@@ -2102,22 +2174,51 @@ msgstr "New event"
 msgid "New folder"
 msgstr "New folder"
 
+#: src/features/dashboard/useTileCopy.ts:43
+msgid "New item"
+msgstr "New item"
+
+#: src/features/dashboard/useTileCopy.ts:23
+msgid "New journal entry"
+msgstr "New journal entry"
+
 #: src/features/maps/MapDialog.tsx:122
 #: src/features/maps/MapsHome.tsx:142
 msgid "New map"
 msgstr "New map"
 
+#: src/features/dashboard/useTileCopy.ts:53
+msgid "New note"
+msgstr "New note"
+
+#: src/features/dashboard/useTileCopy.ts:28
+msgid "New NPC"
+msgstr "New NPC"
+
 #: src/features/factions/MembersPanel.tsx:95
 msgid "New NPC in faction"
 msgstr "New NPC in faction"
 
+#: src/features/dashboard/useTileCopy.ts:38
 #: src/features/maps/MapDialog.tsx:232
 msgid "New place"
 msgstr "New place"
 
+#: src/features/dashboard/useTileCopy.ts:18
+msgid "New quest"
+msgstr "New quest"
+
+#: src/features/dashboard/useTileCopy.ts:58
+msgid "New rule"
+msgstr "New rule"
+
 #: src/features/quests/ChainPanel.tsx:55
 msgid "New sub-quest"
 msgstr "New sub-quest"
+
+#: src/features/dashboard/useTileCopy.ts:48
+msgid "New weapon or spell"
+msgstr "New weapon or spell"
 
 #: src/features/quests/ChainPanel.tsx:45
 msgid "Next"
@@ -2135,9 +2236,13 @@ msgstr "Next turn"
 msgid "No"
 msgstr "No"
 
-#: src/components/section/SectionPage.tsx:320
+#: src/components/section/SectionPage.tsx:329
 msgid "No {title} match your search."
 msgstr "No {title} match your search."
+
+#: src/features/dashboard/ActiveQuests.tsx:75
+msgid "No active quests."
+msgstr "No active quests."
 
 #: src/features/campaign/errors.ts:19
 msgid "No campaign found in this folder. Choose the folder that holds campaign.sqlite."
@@ -2155,6 +2260,10 @@ msgstr "No chains yet. Continue a quest or add a sub-quest to start one."
 msgid "No description yet."
 msgstr "No description yet."
 
+#: src/features/dashboard/useTileCopy.ts:34
+msgid "No factions yet"
+msgstr "No factions yet"
+
 #: src/app/sections.ts:75
 msgid "No factions yet."
 msgstr "No factions yet."
@@ -2163,6 +2272,10 @@ msgstr "No factions yet."
 #: src/features/maps/MapDialog.tsx:271
 msgid "No folder"
 msgstr "No folder"
+
+#: src/features/dashboard/useTileCopy.ts:59
+msgid "No house rules yet"
+msgstr "No house rules yet"
 
 #: src/app/sections.ts:120
 msgid "No house rules yet."
@@ -2189,6 +2302,7 @@ msgid "No items yet."
 msgstr "No items yet."
 
 #: src/app/sections.ts:57
+#: src/features/dashboard/LatestJournal.tsx:48
 msgid "No journal entries yet."
 msgstr "No journal entries yet."
 
@@ -2206,6 +2320,10 @@ msgstr "No maps yet."
 msgid "No matches"
 msgstr "No matches"
 
+#: src/features/dashboard/useTileCopy.ts:54
+msgid "No notes yet"
+msgstr "No notes yet"
+
 #: src/app/sections.ts:111
 msgid "No notes yet."
 msgstr "No notes yet."
@@ -2219,6 +2337,10 @@ msgstr "No NPCs match your search."
 msgid "No NPCs yet."
 msgstr "No NPCs yet."
 
+#: src/features/dashboard/useTileCopy.ts:29
+msgid "No one has been met yet"
+msgstr "No one has been met yet"
+
 #: src/features/factions/RelationsPanel.tsx:62
 msgid "No other factions to relate to."
 msgstr "No other factions to relate to."
@@ -2230,6 +2352,10 @@ msgstr "No places without a map"
 #: src/app/sections.ts:84
 msgid "No places yet."
 msgstr "No places yet."
+
+#: src/features/dashboard/useTileCopy.ts:19
+msgid "No quests yet"
+msgstr "No quests yet"
 
 #: src/app/sections.ts:48
 msgid "No quests yet."
@@ -2246,6 +2372,10 @@ msgstr "No relations yet."
 #: src/features/maps/AddUnitDialog.tsx:97
 msgid "No units found."
 msgstr "No units found."
+
+#: src/features/dashboard/useTileCopy.ts:49
+msgid "No weapons or spells yet"
+msgstr "No weapons or spells yet"
 
 #: src/app/sections.ts:102
 msgid "No weapons or spells yet."
@@ -2473,7 +2603,7 @@ msgid "Pick one buried event from before the story began, and decide who still r
 msgstr "Pick one buried event from before the story began, and decide who still remembers it."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:252
+#: src/components/section/SectionPage.tsx:261
 msgid "Picked up {0}."
 msgstr "Picked up {0}."
 
@@ -2599,6 +2729,10 @@ msgstr "Rare"
 #: src/features/items/useItemForm.tsx:110
 msgid "Rarity"
 msgstr "Rarity"
+
+#: src/features/dashboard/LatestJournal.tsx:44
+msgid "Read full entry"
+msgstr "Read full entry"
 
 #: src/features/journal/useJournalForm.tsx:38
 msgid "Real"
@@ -2782,6 +2916,11 @@ msgstr "Reveal the whole map?"
 #: src/features/quests/useQuestForm.tsx:74
 msgid "Reward"
 msgstr "Reward"
+
+#. placeholder {0}: data.reward
+#: src/features/dashboard/ActiveQuests.tsx:45
+msgid "Reward: {0}"
+msgstr "Reward: {0}"
 
 #: src/features/factions/MembersPanel.tsx:62
 #: src/features/settings/FieldsTable.tsx:88
@@ -3103,6 +3242,10 @@ msgstr "Stairs"
 msgid "Stairs up"
 msgstr "Stairs up"
 
+#: src/features/dashboard/useTileCopy.ts:20
+msgid "Start the first quest"
+msgstr "Start the first quest"
+
 #: src/features/quests/CompleteDialog.tsx:65
 msgid "Start the next quest in this chain."
 msgstr "Start the next quest in this chain."
@@ -3232,9 +3375,17 @@ msgstr "The big picture of your setting."
 msgid "The folder \"{0}\" will be deleted. Folders that still hold entries cannot be deleted."
 msgstr "The folder \"{0}\" will be deleted. Folders that still hold entries cannot be deleted."
 
+#: src/features/dashboard/useTileCopy.ts:24
+msgid "The journal is blank"
+msgstr "The journal is blank"
+
 #: src/features/settings/CurrencyPage.tsx:17
 msgid "The label shown next to item values, such as gp or crowns."
 msgstr "The label shown next to item values, such as gp or crowns."
+
+#: src/features/dashboard/useTileCopy.ts:39
+msgid "The map has no places yet"
+msgstr "The map has no places yet"
 
 #: src/features/idea/stepContent.ts:101
 msgid "The night watch reports a light where none should be"
@@ -3275,6 +3426,10 @@ msgstr "The town's only well turns bitter overnight"
 #: src/features/trash/TrashPage.tsx:73
 msgid "The Trash is empty."
 msgstr "The Trash is empty."
+
+#: src/features/dashboard/useTileCopy.ts:44
+msgid "The vault is empty"
+msgstr "The vault is empty"
 
 #: src/features/idea/stepContent.ts:176
 msgid "The villain escapes and the prisoners go free"
@@ -3330,7 +3485,7 @@ msgstr "Timeline view"
 msgid "Title"
 msgstr "Title"
 
-#: src/components/section/SectionPage.tsx:301
+#: src/components/section/SectionPage.tsx:310
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 
@@ -3633,6 +3788,14 @@ msgstr "Write an attack as free text"
 #: src/features/idea/stepContent.ts:154
 msgid "Write one line per character tying them to the opening events, something each player would care about personally."
 msgstr "Write one line per character tying them to the opening events, something each player would care about personally."
+
+#: src/features/dashboard/useTileCopy.ts:25
+msgid "Write the first entry"
+msgstr "Write the first entry"
+
+#: src/features/dashboard/useTileCopy.ts:60
+msgid "Write the first rule"
+msgstr "Write the first rule"
 
 #: src/features/quests/QuestsPage.tsx:87
 #: src/features/quests/useQuestForm.tsx:84
