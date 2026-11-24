@@ -1,6 +1,7 @@
 import { commands } from '../bindings';
 import type {
   Asset_Serialize,
+  Campaign_Serialize,
   BrokenSystem,
   GameSystem_Serialize,
   Entity_Serialize,
@@ -42,6 +43,10 @@ export interface FakeCore {
   /** Encounters and battle notes by map id. */
   encounters: Record<string, Encounter_Serialize>;
   battleNotes: Record<string, string>;
+  /** The open campaign. */
+  campaign: Campaign_Serialize;
+  /** NPC ids carrying each item, by item id. */
+  holders: Record<string, string[]>;
 }
 
 const error = (kind: string) => Promise.reject({ kind });
@@ -63,6 +68,8 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     broken: [],
     encounters: {},
     battleNotes: {},
+    campaign: campaignFixture,
+    holders: {},
     ...seed,
     system: seed.system ?? seed.builtIn?.[0] ?? genericSystem,
   };
@@ -96,7 +103,11 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     return Promise.resolve(next);
   };
 
-  vi.mocked(commands.getCampaign).mockResolvedValue(campaignFixture);
+  vi.mocked(commands.getCampaign).mockImplementation(() => Promise.resolve(core.campaign));
+  vi.mocked(commands.setCurrency).mockImplementation((currency) => {
+    core.campaign = { ...core.campaign, currency };
+    return Promise.resolve(core.campaign);
+  });
   vi.mocked(commands.listSystems).mockImplementation(() => Promise.resolve(listing()));
   vi.mocked(commands.getCampaignSystem).mockImplementation(() => Promise.resolve(core.system));
   vi.mocked(commands.getSystem).mockImplementation((id) => {
@@ -156,6 +167,23 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     core.entities.splice(core.entities.indexOf(original) + 1, 0, copy);
     return Promise.resolve(copy);
   });
+  vi.mocked(commands.setInPartyChest).mockImplementation((id, inChest) =>
+    replace(id, {
+      data: { ...find(id)!.data, in_party_chest: inChest } as Entity_Serialize['data'],
+    }),
+  );
+  const holdersOf = (itemId: string) => (core.holders[itemId] ??= []);
+  vi.mocked(commands.assignItem).mockImplementation((itemId, npcId) => {
+    holdersOf(itemId).push(npcId);
+    return Promise.resolve(null);
+  });
+  vi.mocked(commands.unassignItem).mockImplementation((itemId, npcId) => {
+    core.holders[itemId] = holdersOf(itemId).filter((id) => id !== npcId);
+    return Promise.resolve(null);
+  });
+  vi.mocked(commands.itemHolders).mockImplementation((itemId) =>
+    Promise.resolve(holdersOf(itemId).map((id) => summaryOf(find(id)!))),
+  );
   vi.mocked(commands.setFavorite).mockImplementation((id, favorite) => replace(id, { favorite }));
   vi.mocked(commands.moveEntity).mockImplementation((id, folderId, afterId, beforeId) => {
     const moved = find(id)!;

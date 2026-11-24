@@ -43,7 +43,7 @@ import { MoveDialog } from './MoveDialog';
 import { isReorderable, placementAfterDrop } from './reorder';
 import { SectionApiContext } from './SectionApi';
 import { SectionToolbar, type ExtraView, type SectionView } from './SectionToolbar';
-import { SectionTabs, type TabsConfig } from './SectionTabs';
+import { inTab, SectionTabs, type TabsConfig } from './SectionTabs';
 import type { EntityActions, RenderSheet, SectionApi, TableColumn } from './types';
 
 export interface SectionPageProps {
@@ -75,6 +75,8 @@ export interface SectionPageProps {
   ) => ReactNode;
   /** Tabs that split the list, e.g. by status. */
   tabs?: TabsConfig;
+  /** Shown under the tab strip for the open tab, e.g. a summary. */
+  renderTabHeader?: (tab: string) => ReactNode;
   /** A third view that replaces the folders and the list. */
   extraView?: ExtraView & { render: () => ReactNode };
   /** Dialogs of the section; rendered inside the page so they can use `useSectionApi`. */
@@ -152,10 +154,10 @@ export function SectionPage(props: SectionPageProps) {
       ? entities.filter((e) => e.folderId && inFolder.has(e.folderId))
       : entities;
   const { tabs } = props;
-  const list = tabs ? inScope.filter((e) => tabs.of(e) === tab) : inScope;
+  const list = tabs ? inScope.filter((e) => inTab(tabs, e, tab)) : inScope;
   // The tab follows the open sheet, so a status change or a chain link never hides it.
   const sheetEntity = entities.find((e) => e.id === sheetId);
-  if (tabs && sheetEntity && tabs.of(sheetEntity) !== tab) setTab(tabs.of(sheetEntity));
+  if (tabs && sheetEntity && !inTab(tabs, sheetEntity, tab)) setTab(tabs.of(sheetEntity));
   const revealed = searching
     ? ancestorIds(
         folders,
@@ -312,6 +314,7 @@ export function SectionPage(props: SectionPageProps) {
               />
               <div aria-label={title} className="min-w-0">
                 {tabs && <SectionTabs tabs={tabs} counts={inScope} value={tab} onChange={setTab} />}
+                {tabs && props.renderTabHeader?.(tab)}
                 {list.length === 0 ? (
                   <p className="italic text-text-secondary">
                     {searching ? t`No ${title} match your search.` : emptyText}

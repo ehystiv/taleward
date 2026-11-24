@@ -6,6 +6,8 @@ import { ghostButton } from '../components/styles';
 import type { EntitySummary } from '../features/entities/types';
 import { useOpenEntity } from '../features/entities/useOpenEntity';
 import { itemDataOf, bonusText } from '../features/items/itemData';
+import { formatValue } from '../features/items/itemValue';
+import { useCurrency } from '../features/items/useCurrency';
 import { RarityChip } from '../features/items/RarityChip';
 import { spellDataOf } from '../features/spells/spellData';
 import { MentionThumb } from './MentionThumb';
@@ -14,9 +16,11 @@ import { useTypeLabels } from './typeLabels';
 /** Label and value pairs shown under the title; only the ones that have a value. */
 function useFacts(entity: EntitySummary): [string, string | null][] {
   const { t } = useLingui();
+  const currency = useCurrency();
   if (entity.type === 'item') {
     const item = itemDataOf(entity.data);
     return [
+      [t`Value`, item.value === null ? null : formatValue(item.value, currency)],
       [t`Attack`, item.attack],
       [t`Bonus`, item.attack_bonus === null ? null : bonusText(item.attack_bonus)],
       [t`Range`, item.range],
