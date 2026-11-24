@@ -136,7 +136,7 @@ describe('idea', () => {
     await byLabel(`Open ${dungeon.name}`).click();
     await expect(sheetTitle(dungeon.name)).toBeDisplayed();
     await expect(
-      $(`//section[@aria-label="Located in"]//button[normalize-space()="${setting.name}"]`),
+      $(`//nav[@aria-label="Place path"]//button[normalize-space()="${setting.name}"]`),
     ).toBeDisplayed();
     const contained = '//section[@aria-label="Contains"]//li/button';
     await browser.waitUntil(async () => (await textsOf(contained)).join() === rooms.join());

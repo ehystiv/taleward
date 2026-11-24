@@ -8,13 +8,15 @@ const parent = path.join(os.tmpdir(), `taleward-e2e-time-${process.pid}`);
 
 // `aria/` matches substrings, so match labels exactly.
 const byLabel = (label: string) => $(`//*[@aria-label="${label}"]`);
+// The Dashboard's time strip repeats the header's labels, so header controls are scoped to it.
+const headerButton = (label: string) => `//header//button[@aria-label="${label}"]`;
 const dialogButton = (text: string) =>
   $(`//*[@role="dialog"]//button[normalize-space()="${text}"]`);
 const dialog = () => $('//*[@role="dialog"]');
-const clock = () => byLabel('Change date, time and weather');
+const clock = () => $(headerButton('Change date, time and weather'));
 // WebKitGTK reads this button's text as empty, so match the date span by its own text.
 const clockShows = (text: string) =>
-  $(`//button[@aria-label="Change date, time and weather"]/span[normalize-space()="${text}"]`);
+  $(`${headerButton('Change date, time and weather')}/span[normalize-space()="${text}"]`);
 
 interface Moment {
   day: number;
@@ -73,10 +75,10 @@ describe('time and timeline', () => {
     await expect(dialog()).not.toBeExisting();
     await expect(clockShows('Wednesday, 31 January 1, 23:00')).toBeDisplayed();
 
-    await byLabel('Advance 1 hour').click();
+    await $(headerButton('Advance 1 hour')).click();
     await expect(clockShows('Thursday, 1 February 1, 00:00')).toBeDisplayed();
 
-    await byLabel('Advance 1 day').click();
+    await $(headerButton('Advance 1 day')).click();
     await expect(clockShows('Friday, 2 February 1, 00:00')).toBeDisplayed();
   });
 
