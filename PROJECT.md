@@ -564,7 +564,7 @@ A "night grimoire" look: near-black plum background, antique gold for headings a
   --gold-light: #e7ce92;
   --gold-solid: #d6aa56;
   --text: #e8dcc4;
-  --text-muted: #7e6d5d;
+  --text-muted: #94826f;
   --active-bg: #261616;
   --danger: #e34640;
   --link-item: #d77d7f;      /* items, weapons, spells */
@@ -648,7 +648,8 @@ One milestone at a time. A milestone is done only when it is usable at the table
 | 7 | Combat | Initiative panel, sorting, turn and round, damage and healing, alignment, conditions, battle notes | A full encounter playable without leaving Map Mode |
 | 8 | Fog and Player Window | Brush and rectangle, reveal/cover, synced second window, show image to players | Latency < 100 ms; nothing hidden is visible to players |
 | 9 | Advanced items and Idea | Party chest, Trade, Scratchpad, Guided path with "Transfer" | "Transfer" creates correctly linked entities |
-| 10 | Data and polish | Undo/redo, rotating backups, zip and markdown export, zip and content pack import, shortcuts, built-in help, full Italian translation, updater | Backup restore verified in an e2e test |
+| 10 | Dashboard and gaps | Dashboard, undo/redo buttons and shortcuts, recent campaigns, rename, saved language, background, nested places, notes linked to places, world map place links, AA contrast | Every requirement of §3.2, §3.4, §3.7 and the covered part of §3.15 works |
+| 11 | Data and polish | Rotating backups, zip and markdown export, zip and content pack import and export, shortcuts, built-in help, full Italian translation | Backup restore verified in an e2e test |
 
 ---
 
@@ -659,12 +660,11 @@ One milestone at a time. A milestone is done only when it is usable at the table
 - Fonts: OFL-licensed only. Icons: Lucide (ISC).
 - Map icons: game-icons.net (CC BY 3.0), attribution in `CREDITS.md`.
 - Sample images: only our own or compatibly licensed, never taken from products for sale.
-- Project license: MIT or AGPL-3.0, to be decided (see §12).
+- Project license: AGPL-3.0-or-later (see `LICENSE`).
 
 ---
 
 ## 12. Open decisions
 
-- License: MIT or AGPL-3.0.
 - Stat templates to ship beyond D&D 5e and Generic.
-- Content pack format (draft: zip with `manifest.json`, `entities.json`, `maps/`, `images/`).
+- Content pack format: defined in milestone 11 (draft: zip with `manifest.json`, `entities.json`, `maps/`, `images/`).
