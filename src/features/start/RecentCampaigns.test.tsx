@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { documentDir } from '@tauri-apps/api/path';
 import { commands, type RecentCampaign } from '../../bindings';
+import { useToastStore } from '../../components/toast-store';
 import { campaignFixture } from '../../test/fixtures';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
@@ -35,6 +36,8 @@ async function renderStart(recent: RecentCampaign[]) {
 }
 
 describe('start page: recent campaigns', () => {
+  beforeEach(() => useToastStore.setState({ toasts: [] }));
+
   it('is hidden when there are none', async () => {
     await renderStart([]);
 
@@ -69,6 +72,19 @@ describe('start page: recent campaigns', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaign'));
     expect(commands.openCampaign).toHaveBeenCalledWith('/games/Lantern');
     await waitFor(() => expect(commands.recentCampaigns).toHaveBeenCalledTimes(2));
+  });
+
+  it('reports a failed automatic backup without blocking the opening', async () => {
+    vi.mocked(commands.openCampaign).mockResolvedValue(campaignFixture);
+    vi.mocked(commands.backupWarning).mockResolvedValue('disk full');
+    const { router } = await renderStart([lantern]);
+
+    fireEvent.click(await screen.findByRole('button', { name: /^The Drowned Lantern/ }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign'));
+    expect(useToastStore.getState().toasts.map((t) => t.text)).toEqual([
+      'The automatic backup could not be made: disk full',
+    ]);
   });
 
   it('shows the error when the campaign cannot be opened', async () => {

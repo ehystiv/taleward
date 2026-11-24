@@ -13,6 +13,8 @@ import {
   type GameTime,
   type Weather_Deserialize,
 } from '../../bindings';
+import { t } from '@lingui/core/macro';
+import { toast } from '../../components/toast-store';
 import { useCoreMutation } from '../entities/api';
 import { autosaveScope } from '../entities/autosave';
 import { useTradeStore } from '../items/trade/tradeStore';
@@ -74,7 +76,19 @@ export const useCreateCampaign = () =>
   );
 
 export const useOpenCampaign = () =>
-  useCampaignMutation((dir: string) => commands.openCampaign(dir));
+  useCampaignMutation(async (dir: string) => {
+    const campaign = await commands.openCampaign(dir);
+    // The core opens the campaign even when its automatic backup failed; say so.
+    const warning = await commands.backupWarning();
+    if (warning) toast.error(t`The automatic backup could not be made: ${warning}`);
+    return campaign;
+  });
+
+/** Restores a backup of the open campaign (`dir` null) or of a folder, and opens the result. */
+export const useRestoreBackup = () =>
+  useCampaignMutation(({ dir, file }: { dir: string | null; file: string }) =>
+    commands.restoreBackup(dir, file),
+  );
 
 export const useCloseCampaign = () => useCampaignMutation(() => commands.closeCampaign());
 

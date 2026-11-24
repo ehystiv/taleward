@@ -2,7 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
 import { FolderOpen } from 'lucide-react';
 import { useOpenCampaign } from '../campaign/api';
-import { ErrorAlert } from '../../components/ErrorAlert';
+import { OpenError } from './OpenError';
 import { ImportZipButton } from './ImportZipButton';
 import { pickFolder } from './pickFolder';
 import { ghostButton, panel, panelTitle } from '../../components/styles';
@@ -30,7 +30,7 @@ export function OpenCampaignPanel() {
           can copy.
         </Trans>
       </p>
-      <ErrorAlert error={openCampaign.error} />
+      <OpenError error={openCampaign.error} dir={openCampaign.variables} />
       <div className="mt-auto flex flex-wrap gap-2">
         <button type="button" className={ghostButton} onClick={choose}>
           <FolderOpen aria-hidden="true" size={16} />
