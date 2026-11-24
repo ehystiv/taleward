@@ -55,13 +55,17 @@ export function useCoreMutation<V, R>(run: (v: V) => Promise<R>, invalidate: Que
   });
 }
 
-const entityKeys = [
+/** The guided path lists live summaries of the entities it created. */
+export const guidedPathKey = ['guided-path'];
+
+export const entityKeys = [
   ['entities'],
   ['entity'],
   ['trash'],
   ['backlinks'],
   ['search'],
   ['journal-timeline'],
+  guidedPathKey,
 ];
 
 export const useCreateEntity = () =>

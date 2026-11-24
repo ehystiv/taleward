@@ -11,8 +11,17 @@ import type {
   Event_Serialize,
   TimelineItem_Serialize,
   RelationKind,
+  Doc_Serialize,
+  GuidedStep_Serialize,
+  PlaceTree_Serialize,
 } from '../bindings';
-import { assetBuilder, noteBuilder, summaryOf, summaryOfSystem } from './builders';
+import {
+  assetBuilder,
+  emptyGuidedSteps,
+  noteBuilder,
+  summaryOf,
+  summaryOfSystem,
+} from './builders';
 import { campaignFixture, genericSystem } from './fixtures';
 import { compareGameTime } from '../features/journal/journalDate';
 
@@ -42,6 +51,13 @@ export interface FakeCore {
   /** Encounters and battle notes by map id. */
   encounters: Record<string, Encounter_Serialize>;
   battleNotes: Record<string, string>;
+  scratchpad: Doc_Serialize | null;
+  /** The seven guided-path steps, in order. */
+  guided: GuidedStep_Serialize[];
+  /** Entity ids a transfer created, by step number (1 to 7). */
+  guidedCreated: Record<number, string[]>;
+  /** Place trees by place id. */
+  placeTrees: Record<string, PlaceTree_Serialize>;
 }
 
 const error = (kind: string) => Promise.reject({ kind });
@@ -63,6 +79,10 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     broken: [],
     encounters: {},
     battleNotes: {},
+    scratchpad: null,
+    guided: emptyGuidedSteps(),
+    guidedCreated: {},
+    placeTrees: {},
     ...seed,
     system: seed.system ?? seed.builtIn?.[0] ?? genericSystem,
   };
@@ -410,6 +430,39 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
   vi.mocked(commands.setBattleNotes).mockImplementation((mapId, text) => {
     core.battleNotes[mapId] = text;
     return Promise.resolve(null);
+  });
+
+  vi.mocked(commands.getScratchpad).mockImplementation(() => Promise.resolve(core.scratchpad));
+  vi.mocked(commands.setScratchpad).mockImplementation((body) => {
+    core.scratchpad = body as Doc_Serialize | null;
+    return Promise.resolve(null);
+  });
+  vi.mocked(commands.placeTree).mockImplementation((id) =>
+    Promise.resolve(core.placeTrees[id] ?? { parent: null, children: [] }),
+  );
+  vi.mocked(commands.getGuidedPath).mockImplementation(() =>
+    Promise.resolve({
+      steps: core.guided.map((data, i) => {
+        const created = (core.guidedCreated[i + 1] ?? [])
+          .map(find)
+          .filter((e) => e && !e.deletedAt)
+          .map((e) => summaryOf(e!));
+        return { data, created, canTransfer: created.length === 0 };
+      }),
+    }),
+  );
+  vi.mocked(commands.saveGuidedStep).mockImplementation((step) => {
+    const index = core.guided.findIndex((s) => s.step === step.step);
+    core.guided[index] = JSON.parse(JSON.stringify(step));
+    return Promise.resolve(null);
+  });
+  // Creates one place named after the step, which is enough to follow the entity around.
+  vi.mocked(commands.transferGuidedStep).mockImplementation((stepNumber) => {
+    const data = core.guided[stepNumber - 1]!;
+    const entity = noteBuilder({ type: 'place', name: 'name' in data ? data.name : 'Created' });
+    core.entities.push(entity);
+    core.guidedCreated[stepNumber] = [entity.id];
+    return commands.getGuidedPath();
   });
   return core;
 }

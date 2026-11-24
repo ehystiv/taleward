@@ -13,6 +13,7 @@ import type {
   Folder_Serialize,
   Event_Serialize,
   JournalDate,
+  GuidedStep_Serialize,
 } from '../bindings';
 import { docToText } from '../features/entities/doc';
 
@@ -234,3 +235,17 @@ export const eventBuilder = (overrides: Partial<Event_Serialize> = {}): Event_Se
   kind: 'history',
   ...overrides,
 });
+
+/** The seven guided-path steps with every field empty, in order. */
+export const emptyGuidedSteps = (): GuidedStep_Serialize[] => {
+  const blank = () => ({ name: '', text: '' });
+  return [
+    { step: 'setting', ...blank() },
+    { step: 'incident', ...blank() },
+    { step: 'backstory', ...blank() },
+    { step: 'antagonist', name: '', look: '', motivation: '' },
+    { step: 'hooks', ...blank() },
+    { step: 'fork', outcomes: [blank(), blank()] },
+    { step: 'dungeon', name: '', rooms: [blank(), blank(), blank(), blank(), blank()] },
+  ];
+};
