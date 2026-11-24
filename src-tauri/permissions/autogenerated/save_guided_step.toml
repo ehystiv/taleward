@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-guided-step"
+description = "Enables the save_guided_step command without any pre-configured scope."
+commands.allow = ["save_guided_step"]
+
+[[permission]]
+identifier = "deny-save-guided-step"
+description = "Denies the save_guided_step command without any pre-configured scope."
+commands.deny = ["save_guided_step"]

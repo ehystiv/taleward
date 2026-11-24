@@ -5,9 +5,11 @@ pub mod entities;
 pub mod events;
 pub mod fog;
 pub mod folders;
+pub mod guided_path;
 pub mod links;
 pub mod map_items;
 pub mod maps;
+pub mod scratchpad;
 pub mod search;
 pub mod stat_templates;
 
@@ -27,6 +29,7 @@ pub static MIGRATIONS: LazyLock<Migrations<'static>> = LazyLock::new(|| {
             "../../migrations/0004_asset_original_name.sql"
         )),
         M::up(include_str!("../../migrations/0005_combat.sql")),
+        M::up(include_str!("../../migrations/0006_currency.sql")),
     ])
 });
 
@@ -134,6 +137,15 @@ mod tests {
             .query_row("SELECT conditions FROM stat_templates", [], |r| r.get(0))
             .unwrap();
         assert_eq!(conditions, "[]");
+    }
+
+    #[rstest]
+    fn campaigns_start_with_the_gp_currency(conn: Connection) {
+        exec(&conn, "INSERT INTO campaign (id, name, calendar, game_time, created_at, updated_at) VALUES ('c','Saga','{}','{}','n','n')").unwrap();
+        let currency: String = conn
+            .query_row("SELECT currency FROM campaign", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(currency, "gp");
     }
 
     #[rstest]

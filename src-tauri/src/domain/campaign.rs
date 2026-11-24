@@ -37,6 +37,8 @@ pub struct Campaign {
     pub weekday: u32,
     pub weather: Option<Weather>,
     pub stat_template_id: Option<String>,
+    /// Label of the money unit shown next to item values, e.g. "gp".
+    pub currency: String,
     pub created_at: String,
     pub updated_at: String,
 }

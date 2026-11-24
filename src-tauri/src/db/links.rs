@@ -6,9 +6,10 @@ use rusqlite::{params, Connection, OptionalExtension, Row};
 /// Kinds written by the entity commands; other kinds are owned by later milestones.
 const OWNED_KINDS: &str = "('has_spell', 'has_item', 'mention')";
 
-/// Kinds the quest and faction commands write; entity form saves never touch them.
+/// Kinds the quest, faction and transfer commands write; entity form saves never touch them.
 /// The owner is `from_id` (for relations, the smaller faction id: one row per pair).
-const STRUCTURE_KINDS: &str = "('member_of', 'follows', 'sub_quest_of', 'faction_relation')";
+const STRUCTURE_KINDS: &str =
+    "('member_of', 'follows', 'sub_quest_of', 'faction_relation', 'located_in')";
 
 /// A full `links` row.
 #[derive(Debug, Clone, PartialEq)]
@@ -57,7 +58,7 @@ pub fn replace(conn: &Connection, from_id: &str, rows: &[LinkRow]) -> Result<(),
     })
 }
 
-/// Outgoing member_of / follows / sub_quest_of / faction_relation links of an entity.
+/// Outgoing member_of / follows / sub_quest_of / faction_relation / located_in links of an entity.
 pub fn structure_of(conn: &Connection, from_id: &str) -> Result<Vec<LinkRow>, AppError> {
     let mut stmt = conn.prepare(&format!(
         "SELECT from_id, to_id, kind, role, sort FROM links
@@ -67,7 +68,7 @@ pub fn structure_of(conn: &Connection, from_id: &str) -> Result<Vec<LinkRow>, Ap
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-/// Replaces the member_of / follows / sub_quest_of / faction_relation links of `from_id`.
+/// Replaces the structure links of `from_id` (see `STRUCTURE_KINDS`).
 pub fn replace_structure(
     conn: &Connection,
     from_id: &str,

@@ -244,6 +244,18 @@ pub fn linking_to(
     summaries(rows.collect::<Result<_, _>>()?)
 }
 
+/// Live NPCs that carry the item (a `has_item` link), by name.
+pub fn holders(conn: &Connection, item_id: &str) -> Result<Vec<EntitySummary>, AppError> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT {SUMMARY_COLUMNS} FROM entities
+         WHERE type = 'npc' AND deleted_at IS NULL
+           AND id IN (SELECT from_id FROM links WHERE to_id = ?1 AND kind = 'has_item')
+         ORDER BY name, id"
+    ))?;
+    let rows = stmt.query_map([item_id], map_row)?;
+    summaries(rows.collect::<Result<_, _>>()?)
+}
+
 /// Non-deleted siblings as `(id, sort)` ordered by sort, excluding `exclude_id`.
 pub fn siblings(
     conn: &Connection,

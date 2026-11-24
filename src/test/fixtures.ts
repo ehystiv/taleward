@@ -16,6 +16,7 @@ export const campaignFixture: Campaign_Serialize = {
   weekday: 0,
   weather: null,
   statTemplateId: 't1',
+  currency: 'gp',
   createdAt: 'now',
   updatedAt: 'now',
 };

@@ -70,3 +70,11 @@ pub struct Relation {
     pub other: EntitySummary,
     pub kind: RelationKind,
 }
+
+/// The place a place sits in and the places it contains, for its sheet.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaceTree {
+    pub parent: Option<EntitySummary>,
+    pub children: Vec<EntitySummary>,
+}

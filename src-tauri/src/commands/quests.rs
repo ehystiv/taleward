@@ -116,7 +116,7 @@ fn sub_quest_in(
     fetch(conn, &child.id)
 }
 
-fn summaries(
+pub(crate) fn summaries(
     conn: &Connection,
     id: &str,
     kind: &str,

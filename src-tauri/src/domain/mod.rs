@@ -6,6 +6,7 @@ pub mod entity;
 pub mod event;
 pub mod fog;
 pub mod folder;
+pub mod guided;
 pub mod map;
 pub mod ordering;
 pub mod player;

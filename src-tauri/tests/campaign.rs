@@ -1,8 +1,12 @@
+mod common;
+
+use common::{snapshot, world, World};
 use rstest::{fixture, rstest};
-use taleward_lib::commands::campaign::{close, create, current, open, AppState};
+use taleward_lib::commands::campaign::{close, create, current, open, set_currency_to, AppState};
 use taleward_lib::db;
 use taleward_lib::domain::system::built_in_systems;
 use taleward_lib::error::AppError;
+use taleward_lib::undo::{redo, undo};
 use tempfile::TempDir;
 
 #[fixture]
@@ -183,4 +187,47 @@ fn poisoned_state_reports_an_error() {
     .join();
 
     assert!(matches!(current(&state), Err(AppError::Io(_))));
+}
+
+#[rstest]
+fn a_new_campaign_counts_in_gold_pieces(world: World) {
+    assert_eq!(current(&world.state).unwrap().unwrap().currency, "gp");
+}
+
+#[rstest]
+#[case::plain("eur", "eur")]
+#[case::trimmed("  silver  ", "silver")]
+#[case::longest("123456789012", "123456789012")]
+#[case::multibyte("€€€", "€€€")]
+fn the_currency_is_trimmed_and_saved(world: World, #[case] given: &str, #[case] saved: &str) {
+    let campaign = set_currency_to(&world.state, given).unwrap();
+
+    assert_eq!(campaign.currency, saved);
+    assert_eq!(current(&world.state).unwrap().unwrap().currency, saved);
+}
+
+#[rstest]
+#[case::empty("")]
+#[case::blank("   ")]
+#[case::too_long("1234567890123")]
+fn an_invalid_currency_is_refused_and_changes_nothing(world: World, #[case] given: &str) {
+    let before = snapshot(&world.state);
+
+    let result = set_currency_to(&world.state, given);
+
+    assert!(matches!(result, Err(AppError::InvalidInput(_))));
+    assert_eq!(snapshot(&world.state), before);
+    assert!(!undo(&world.state).unwrap());
+}
+
+#[rstest]
+fn changing_the_currency_is_one_undo_step(world: World) {
+    set_currency_to(&world.state, "sp").unwrap();
+    let changed = snapshot(&world.state);
+
+    undo(&world.state).unwrap();
+    assert_eq!(current(&world.state).unwrap().unwrap().currency, "gp");
+    redo(&world.state).unwrap();
+
+    assert_eq!(snapshot(&world.state), changed);
 }

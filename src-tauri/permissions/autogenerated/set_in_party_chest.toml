@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-in-party-chest"
+description = "Enables the set_in_party_chest command without any pre-configured scope."
+commands.allow = ["set_in_party_chest"]
+
+[[permission]]
+identifier = "deny-set-in-party-chest"
+description = "Denies the set_in_party_chest command without any pre-configured scope."
+commands.deny = ["set_in_party_chest"]

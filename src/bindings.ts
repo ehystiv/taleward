@@ -13,6 +13,8 @@ export const commands = {
 	closeCampaign: (options?: InvokeOptions) => __TAURI_INVOKE<null>("close_campaign", undefined, options),
 	/**  Returns the open campaign, or `None` when none is open. */
 	getCampaign: (options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize | null>("get_campaign", undefined, options),
+	/**  Sets the currency label shown next to item values. */
+	setCurrency: (currency: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("set_currency", { currency }, options),
 	/**  Lists the game systems available when creating a campaign, and broken library files. */
 	listSystems: (options?: InvokeOptions) => __TAURI_INVOKE<SystemList>("list_systems", undefined, options),
 	/**  Returns a built-in or library system. */
@@ -63,6 +65,26 @@ export const commands = {
 	questChain: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<QuestChain_Serialize>("quest_chain", { id }, options),
 	/**  Returns every quest chain with its sub-quests. */
 	questChains: (options?: InvokeOptions) => __TAURI_INVOKE<ChainTree_Serialize[]>("quest_chains", undefined, options),
+	/**  Puts an item in the party chest or takes it out. */
+	setInPartyChest: (id: string, inChest: boolean, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("set_in_party_chest", { id, inChest }, options),
+	/**  Gives an item to an NPC. */
+	assignItem: (itemId: string, npcId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("assign_item", { itemId, npcId }, options),
+	/**  Takes an item away from an NPC. */
+	unassignItem: (itemId: string, npcId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("unassign_item", { itemId, npcId }, options),
+	/**  Lists the NPCs that carry an item. */
+	itemHolders: (itemId: string, options?: InvokeOptions) => __TAURI_INVOKE<EntitySummary_Serialize[]>("item_holders", { itemId }, options),
+	/**  Returns where a place is located and what it contains. */
+	placeTree: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<PlaceTree_Serialize>("place_tree", { id }, options),
+	/**  Returns the scratchpad text. */
+	getScratchpad: (options?: InvokeOptions) => __TAURI_INVOKE<Doc_Serialize | null>("get_scratchpad", undefined, options),
+	/**  Saves the scratchpad text; `None` clears it. */
+	setScratchpad: (body: Doc_Deserialize | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_scratchpad", { body }, options),
+	/**  Returns the guided path. */
+	getGuidedPath: (options?: InvokeOptions) => __TAURI_INVOKE<GuidedPath_Serialize>("get_guided_path", undefined, options),
+	/**  Saves the fields of one guided-path step. */
+	saveGuidedStep: (step: GuidedStep_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_guided_step", { step }, options),
+	/**  Turns a guided-path step into entities (step number 1 to 7). */
+	transferGuidedStep: (step: number, labels: TransferLabels, options?: InvokeOptions) => __TAURI_INVOKE<GuidedPath_Serialize>("transfer_guided_step", { step, labels }, options),
 	/**  Lists the members of a faction with their roles. */
 	factionMembers: (factionId: string, options?: InvokeOptions) => __TAURI_INVOKE<Member_Serialize[]>("faction_members", { factionId }, options),
 	/**  Adds NPCs to a faction, skipping the ones already in it. */
@@ -234,6 +256,23 @@ export const commands = {
 /**  Who a token fights for. */
 export type Alignment = "ally" | "enemy" | "neutral";
 
+/**  Antagonist fields. */
+export type Antagonist = Antagonist_Serialize | Antagonist_Deserialize;
+
+/**  Antagonist fields. */
+export type Antagonist_Deserialize = {
+	name?: string,
+	look?: string,
+	motivation?: string,
+};
+
+/**  Antagonist fields. */
+export type Antagonist_Serialize = {
+	name: string,
+	look: string,
+	motivation: string,
+};
+
 /**  Error returned by every command; the frontend maps `kind` to a translated message. */
 export type AppError = { kind: "InvalidName" } | { kind: "FolderNotEmpty" } | { kind: "NotACampaign" } | { kind: "UnknownSystem" } | { kind: "InvalidSystem"; detail: string } | { kind: "ReadOnlySystem" } | { kind: "NoCampaignOpen" } | { kind: "NotFound"; detail: string } | { kind: "FolderInUse" } | { kind: "NotInTrash" } | { kind: "InvalidInput"; detail: string } | { kind: "Io"; detail: string } | { kind: "Database"; detail: string };
 
@@ -395,6 +434,8 @@ export type Campaign_Deserialize = {
 	weekday: number,
 	weather?: Weather_Deserialize | null,
 	statTemplateId?: string | null,
+	/**  Label of the money unit shown next to item values, e.g. "gp". */
+	currency: string,
 	createdAt: string,
 	updatedAt: string,
 };
@@ -410,6 +451,8 @@ export type Campaign_Serialize = {
 	weekday: number,
 	weather: Weather_Serialize | null,
 	statTemplateId: string | null,
+	/**  Label of the money unit shown next to item values, e.g. "gp". */
+	currency: string,
 	createdAt: string,
 	updatedAt: string,
 };
@@ -494,6 +537,21 @@ export type Doc_Serialize = {
 	text?: string,
 	attrs?: Attrs_Serialize,
 	marks?: Mark[],
+};
+
+/**  The dungeon and its rooms, in order. */
+export type Dungeon = Dungeon_Serialize | Dungeon_Deserialize;
+
+/**  The dungeon and its rooms, in order. */
+export type Dungeon_Deserialize = {
+	name?: string,
+	rooms?: [StepText_Deserialize, StepText_Deserialize, StepText_Deserialize, StepText_Deserialize, StepText_Deserialize],
+};
+
+/**  The dungeon and its rooms, in order. */
+export type Dungeon_Serialize = {
+	name: string,
+	rooms: [StepText_Serialize, StepText_Serialize, StepText_Serialize, StepText_Serialize, StepText_Serialize],
 };
 
 /**  `data` of types that have no type-specific fields. */
@@ -844,6 +902,19 @@ export type Folder_Serialize = {
 	sort: number,
 };
 
+/**  The two outcomes of the narrative fork. */
+export type Fork = Fork_Serialize | Fork_Deserialize;
+
+/**  The two outcomes of the narrative fork. */
+export type Fork_Deserialize = {
+	outcomes?: [StepText_Deserialize, StepText_Deserialize],
+};
+
+/**  The two outcomes of the narrative fork. */
+export type Fork_Serialize = {
+	outcomes: [StepText_Serialize, StepText_Serialize],
+};
+
 /**  A game system file (`*.taleward-system.json`), format version 2. */
 export type GameSystem = GameSystem_Serialize | GameSystem_Deserialize;
 
@@ -901,6 +972,77 @@ export type Grid = {
 
 /**  Shape of the grid cells. */
 export type GridShape = "square" | "hex";
+
+/**  The seven steps, in order. */
+export type GuidedPath = GuidedPath_Serialize | GuidedPath_Deserialize;
+
+/**  The seven steps, in order. */
+export type GuidedPath_Deserialize = {
+	steps: GuidedStepView_Deserialize[],
+};
+
+/**  The seven steps, in order. */
+export type GuidedPath_Serialize = {
+	steps: GuidedStepView_Serialize[],
+};
+
+/**  The fields of one step, tagged by step; the step number is its position in this list. */
+export type GuidedStep = GuidedStep_Serialize | GuidedStep_Deserialize;
+
+/**  One step as the UI shows it. */
+export type GuidedStepView = GuidedStepView_Serialize | GuidedStepView_Deserialize;
+
+/**  One step as the UI shows it. */
+export type GuidedStepView_Deserialize = {
+	data: GuidedStep_Deserialize,
+	/**  What the last transfer created and is not in the Trash. */
+	created: EntitySummary_Deserialize[],
+	/**  False while something the last transfer created is still alive. */
+	canTransfer: boolean,
+};
+
+/**  One step as the UI shows it. */
+export type GuidedStepView_Serialize = {
+	data: GuidedStep_Serialize,
+	/**  What the last transfer created and is not in the Trash. */
+	created: EntitySummary_Serialize[],
+	/**  False while something the last transfer created is still alive. */
+	canTransfer: boolean,
+};
+
+/**  The fields of one step, tagged by step; the step number is its position in this list. */
+export type GuidedStep_Deserialize = {
+	step: "setting",
+} & StepText_Deserialize | {
+	step: "incident",
+} & StepText_Deserialize | {
+	step: "backstory",
+} & StepText_Deserialize | {
+	step: "antagonist",
+} & Antagonist_Deserialize | {
+	step: "hooks",
+} & StepText_Deserialize | {
+	step: "fork",
+} & Fork_Deserialize | {
+	step: "dungeon",
+} & Dungeon_Deserialize;
+
+/**  The fields of one step, tagged by step; the step number is its position in this list. */
+export type GuidedStep_Serialize = {
+	step: "setting",
+} & StepText_Serialize | {
+	step: "incident",
+} & StepText_Serialize | {
+	step: "backstory",
+} & StepText_Serialize | {
+	step: "antagonist",
+} & Antagonist_Serialize | {
+	step: "hooks",
+} & StepText_Serialize | {
+	step: "fork",
+} & Fork_Serialize | {
+	step: "dungeon",
+} & Dungeon_Serialize;
 
 /**  An image shown fullscreen to the players. */
 export type ImageOverlay = {
@@ -1332,6 +1474,21 @@ export type PlaceData_Serialize = {
 /**  Whether a place is a plain location or has maps. */
 export type PlaceKind = "standard" | "map";
 
+/**  The place a place sits in and the places it contains, for its sheet. */
+export type PlaceTree = PlaceTree_Serialize | PlaceTree_Deserialize;
+
+/**  The place a place sits in and the places it contains, for its sheet. */
+export type PlaceTree_Deserialize = {
+	parent?: EntitySummary_Deserialize | null,
+	children: EntitySummary_Deserialize[],
+};
+
+/**  The place a place sits in and the places it contains, for its sheet. */
+export type PlaceTree_Serialize = {
+	parent: EntitySummary_Serialize | null,
+	children: EntitySummary_Serialize[],
+};
+
 /**  Payload of the `player://changed` event, sent to the Player Window only. */
 export type PlayerChange = PlayerChange_Serialize | PlayerChange_Deserialize;
 
@@ -1631,6 +1788,21 @@ export type StatField_Serialize = {
 /**  Value of one NPC stat; the stat template says which kind each key holds. */
 export type StatValue = boolean | number | string;
 
+/**  A name with a free text, the shape of most steps. */
+export type StepText = StepText_Serialize | StepText_Deserialize;
+
+/**  A name with a free text, the shape of most steps. */
+export type StepText_Deserialize = {
+	name?: string,
+	text?: string,
+};
+
+/**  A name with a free text, the shape of most steps. */
+export type StepText_Serialize = {
+	name: string,
+	text: string,
+};
+
 /**  What switching a campaign to another system does to its fields, compared by key. */
 export type SwitchPreview = {
 	/**  In both systems: the NPC values keep showing. */
@@ -1771,6 +1943,12 @@ export type Token_Serialize = {
 	initiative: number | null,
 	inInitiative: boolean,
 	conditions: TokenCondition_Serialize[],
+};
+
+/**  Texts the core cannot produce itself because it has no UI language. */
+export type TransferLabels = {
+	/**  Names for dungeon rooms left unnamed, in room order. */
+	roomNames: [string, string, string, string, string],
 };
 
 /**  Where the camera was last left on a map. */

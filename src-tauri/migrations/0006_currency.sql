@@ -1,0 +1,1 @@
+ALTER TABLE campaign ADD COLUMN currency TEXT NOT NULL DEFAULT 'gp';

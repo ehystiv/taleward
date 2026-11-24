@@ -1,26 +1,8 @@
-use crate::commands::campaign::{with_open, AppState};
-use crate::db;
+use crate::commands::campaign::{edit, AppState};
 use crate::domain::calendar::{Calendar, GameTime};
 use crate::domain::campaign::{Campaign, Weather};
 use crate::error::AppError;
 use tauri::State;
-
-/// Edits the clock fields of the campaign in one undo step and returns the updated campaign.
-fn edit(
-    state: &AppState,
-    change: impl FnOnce(&mut Campaign) -> Result<(), AppError>,
-) -> Result<Campaign, AppError> {
-    with_open(state, |open| {
-        open.write(|tx, rec| {
-            rec.track_campaign(tx)?;
-            let mut campaign = db::campaign::get(tx)?.ok_or(AppError::NotACampaign)?;
-            change(&mut campaign)?;
-            campaign.updated_at = db::now(tx)?;
-            db::campaign::save(tx, &campaign)?;
-            db::campaign::get(tx)?.ok_or(AppError::NotACampaign)
-        })
-    })
-}
 
 /// Sets the current in-game date and time.
 pub fn set_time(state: &AppState, time: GameTime) -> Result<Campaign, AppError> {

@@ -12,6 +12,7 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Manager, Runtime, State};
 
 const DB_FILE: &str = "campaign.sqlite";
+const MAX_CURRENCY_CHARS: usize = 12;
 
 /// The campaign currently open: its folder and database connection.
 pub struct OpenCampaign {
@@ -71,12 +72,43 @@ fn validate_name(name: &str) -> Result<&str, AppError> {
     Ok(name)
 }
 
+/// Edits the campaign row in one undo step and returns the updated campaign.
+pub(crate) fn edit(
+    state: &AppState,
+    change: impl FnOnce(&mut Campaign) -> Result<(), AppError>,
+) -> Result<Campaign, AppError> {
+    with_open(state, |open| {
+        open.write(|tx, rec| {
+            rec.track_campaign(tx)?;
+            let mut campaign = db::campaign::get(tx)?.ok_or(AppError::NotACampaign)?;
+            change(&mut campaign)?;
+            campaign.updated_at = db::now(tx)?;
+            db::campaign::save(tx, &campaign)?;
+            db::campaign::get(tx)?.ok_or(AppError::NotACampaign)
+        })
+    })
+}
+
 /// Returns the open campaign, or `None` when none is open.
 pub fn current(state: &AppState) -> Result<Option<Campaign>, AppError> {
     match state.0.lock().map_err(poisoned)?.as_ref() {
         Some(open) => db::campaign::get(&open.conn),
         None => Ok(None),
     }
+}
+
+/// Sets the currency label, 1 to 12 characters once trimmed.
+pub fn set_currency_to(state: &AppState, currency: &str) -> Result<Campaign, AppError> {
+    let currency = currency.trim();
+    if !(1..=MAX_CURRENCY_CHARS).contains(&currency.chars().count()) {
+        return Err(AppError::InvalidInput(
+            "the currency must have 1 to 12 characters".into(),
+        ));
+    }
+    edit(state, |c| {
+        c.currency = currency.into();
+        Ok(())
+    })
 }
 
 fn poisoned<T>(_: T) -> AppError {
@@ -190,4 +222,11 @@ pub fn close_campaign<R: Runtime>(
 #[specta::specta]
 pub fn get_campaign(state: State<'_, AppState>) -> Result<Option<Campaign>, AppError> {
     current(&state)
+}
+
+/// Sets the currency label shown next to item values.
+#[tauri::command]
+#[specta::specta]
+pub fn set_currency(state: State<'_, AppState>, currency: String) -> Result<Campaign, AppError> {
+    set_currency_to(&state, &currency)
 }

@@ -7,7 +7,7 @@ use std::fs;
 use std::sync::{Arc, Mutex};
 use taleward_lib::commands::assets::{import_images, list_assets};
 use taleward_lib::commands::campaign::{
-    close_campaign, create_campaign, get_campaign, open_campaign, AppState,
+    close_campaign, create_campaign, get_campaign, open_campaign, set_currency, AppState,
 };
 use taleward_lib::commands::encounters::{
     add_all_to_initiative, add_to_initiative, apply_hp_change, duplicate_combatant, end_encounter,
@@ -24,7 +24,9 @@ use taleward_lib::commands::events::{
 use taleward_lib::commands::folders::{
     create_folder, delete_folder, list_folders, move_folder, rename_folder,
 };
+use taleward_lib::commands::guided::{get_guided_path, save_guided_step, transfer_guided_step};
 use taleward_lib::commands::history::{redo_change, undo_change};
+use taleward_lib::commands::items::{assign_item, item_holders, set_in_party_chest, unassign_item};
 use taleward_lib::commands::map_items::{
     add_area, add_pin, add_token, move_pin, move_token, remove_area, remove_pin, remove_token,
     update_area, update_pin, update_token,
@@ -33,6 +35,8 @@ use taleward_lib::commands::maps::{
     create_map, get_map, list_maps, map_panel, move_map, set_map_grid, set_map_viewport, trash_map,
     update_map, MAP_CHANGED,
 };
+use taleward_lib::commands::places::place_tree;
+use taleward_lib::commands::scratchpad::{get_scratchpad, set_scratchpad};
 use taleward_lib::commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
     preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
@@ -47,6 +51,7 @@ use taleward_lib::domain::campaign::{Campaign, Weather, WeatherKind};
 use taleward_lib::domain::combat::{InitiativeValue, TokenCondition};
 use taleward_lib::domain::entity::{Entity, EntityType};
 use taleward_lib::domain::folder::Folder;
+use taleward_lib::domain::guided::{GuidedStep, StepText, TransferLabels};
 use taleward_lib::domain::map::{
     AreaInput, Grid, MapChange, MapInput, MapKind, MapUpdate, PinKind, Rect, Viewport,
 };
@@ -542,6 +547,35 @@ fn map_read_wrappers_list_get_and_build_the_panel(mock: Mock) {
     assert_eq!(map_panel(mock.st(), map.id).unwrap().place.name, "Crypt");
 }
 
+#[rstest]
+fn item_and_idea_wrappers_write_and_read_through_the_core(mock: Mock) {
+    mock.open();
+    let item = create_entity(mock.st(), input(EntityType::Item, "Rope")).unwrap();
+    let npc = mock.npc("Aria");
+
+    set_in_party_chest(mock.st(), item.id.clone(), true).unwrap();
+    assign_item(mock.st(), item.id.clone(), npc.id.clone()).unwrap();
+    assert_eq!(item_holders(mock.st(), item.id.clone()).unwrap().len(), 1);
+    unassign_item(mock.st(), item.id.clone(), npc.id).unwrap();
+    assert!(item_holders(mock.st(), item.id).unwrap().is_empty());
+    assert_eq!(set_currency(mock.st(), "sp".into()).unwrap().currency, "sp");
+
+    set_scratchpad(mock.st(), None).unwrap();
+    assert_eq!(get_scratchpad(mock.st()).unwrap(), None);
+    let setting = GuidedStep::Setting(StepText {
+        name: "Saltmarsh".into(),
+        text: String::new(),
+    });
+    save_guided_step(mock.st(), setting).unwrap();
+    let labels = TransferLabels {
+        room_names: Default::default(),
+    };
+    let path = transfer_guided_step(mock.st(), 1, labels).unwrap();
+    assert_eq!(get_guided_path(mock.st()).unwrap(), path);
+    let place = path.steps[0].created[0].id.clone();
+    assert_eq!(place_tree(mock.st(), place).unwrap().parent, None);
+}
+
 // Without an open campaign
 
 #[rstest]
@@ -583,6 +617,17 @@ fn map_read_wrappers_list_get_and_build_the_panel(mock: Mock) {
 #[case::get_encounter(|m: &Mock| get_encounter(m.st(), "x".into()).map(drop))]
 #[case::get_battle_notes(|m: &Mock| get_battle_notes(m.st(), "x".into()).map(drop))]
 #[case::set_battle_notes(|m: &Mock| set_battle_notes(m.st(), "x".into(), String::new()))]
+#[case::set_currency(|m: &Mock| set_currency(m.st(), "sp".into()).map(drop))]
+#[case::set_in_party_chest(|m: &Mock| set_in_party_chest(m.st(), "x".into(), true).map(drop))]
+#[case::assign_item(|m: &Mock| assign_item(m.st(), "x".into(), "y".into()))]
+#[case::unassign_item(|m: &Mock| unassign_item(m.st(), "x".into(), "y".into()))]
+#[case::item_holders(|m: &Mock| item_holders(m.st(), "x".into()).map(drop))]
+#[case::place_tree(|m: &Mock| place_tree(m.st(), "x".into()).map(drop))]
+#[case::get_scratchpad(|m: &Mock| get_scratchpad(m.st()).map(drop))]
+#[case::set_scratchpad(|m: &Mock| set_scratchpad(m.st(), None))]
+#[case::get_guided_path(|m: &Mock| get_guided_path(m.st()).map(drop))]
+#[case::save_guided_step(|m: &Mock| save_guided_step(m.st(), GuidedStep::Setting(StepText::default())))]
+#[case::transfer_guided_step(|m: &Mock| transfer_guided_step(m.st(), 1, TransferLabels { room_names: Default::default() }).map(drop))]
 #[case::undo_change(|m: &Mock| undo_change(m.app.handle().clone(), m.st()).map(drop))]
 fn wrappers_fail_when_no_campaign_is_open(
     mock: Mock,

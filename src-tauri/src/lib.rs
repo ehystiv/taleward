@@ -6,7 +6,9 @@ pub mod library;
 pub mod undo;
 
 use commands::assets::{import_images, list_assets};
-use commands::campaign::{close_campaign, create_campaign, get_campaign, open_campaign, AppState};
+use commands::campaign::{
+    close_campaign, create_campaign, get_campaign, open_campaign, set_currency, AppState,
+};
 use commands::encounters::{
     add_all_to_initiative, add_to_initiative, apply_hp_change, duplicate_combatant, end_encounter,
     get_battle_notes, get_encounter, next_turn, remove_from_initiative, set_battle_notes, set_hp,
@@ -26,7 +28,9 @@ use commands::fog::{
     fog_stroke_begin, fog_stroke_end,
 };
 use commands::folders::{create_folder, delete_folder, list_folders, move_folder, rename_folder};
+use commands::guided::{get_guided_path, save_guided_step, transfer_guided_step};
 use commands::history::{redo_change, undo_change};
+use commands::items::{assign_item, item_holders, set_in_party_chest, unassign_item};
 use commands::map_items::{
     add_area, add_pin, add_token, move_pin, move_token, remove_area, remove_pin, remove_token,
     update_area, update_pin, update_token,
@@ -35,6 +39,7 @@ use commands::maps::{
     create_map, get_map, list_maps, map_panel, move_map, set_map_grid, set_map_viewport, trash_map,
     update_map, world_map_in_trash,
 };
+use commands::places::place_tree;
 use commands::player::{
     player_blank, player_fit, player_hide_image, player_send_view, player_show_image,
     player_show_map, player_status, player_view, player_window_close, player_window_open,
@@ -42,6 +47,7 @@ use commands::player::{
 use commands::quests::{
     complete_quest, create_sub_quest, quest_chain, quest_chains, set_quest_status, toggle_objective,
 };
+use commands::scratchpad::{get_scratchpad, set_scratchpad};
 use commands::search::search_entities;
 use commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
@@ -70,6 +76,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             open_campaign::<tauri::Wry>,
             close_campaign::<tauri::Wry>,
             get_campaign,
+            set_currency,
             list_systems,
             get_system,
             import_system,
@@ -95,6 +102,16 @@ fn specta_builder() -> Builder<tauri::Wry> {
             create_sub_quest,
             quest_chain,
             quest_chains,
+            set_in_party_chest,
+            assign_item,
+            unassign_item,
+            item_holders,
+            place_tree,
+            get_scratchpad,
+            set_scratchpad,
+            get_guided_path,
+            save_guided_step,
+            transfer_guided_step,
             faction_members,
             add_faction_members,
             remove_faction_member,

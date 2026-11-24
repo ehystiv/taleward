@@ -37,7 +37,7 @@ pub fn set_stat_template(conn: &Connection, stat_template_id: &str) -> Result<()
 pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
     let row = conn
         .query_row(
-            "SELECT id, name, locale, calendar, game_time, weather, stat_template_id, created_at, updated_at
+            "SELECT id, name, locale, calendar, game_time, weather, stat_template_id, currency, created_at, updated_at
              FROM campaign LIMIT 1",
             [],
             |r| {
@@ -51,6 +51,7 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
                     r.get(6)?,
                     r.get(7)?,
                     r.get(8)?,
+                    r.get(9)?,
                 ))
             },
         )
@@ -64,6 +65,7 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
             game_time,
             weather,
             stat_template_id,
+            currency,
             created_at,
             updated_at,
         )| {
@@ -78,6 +80,7 @@ pub fn get(conn: &Connection) -> Result<Option<Campaign>, AppError> {
                 game_time,
                 weather: weather.map(|w| serde_json::from_str(&w)).transpose()?,
                 stat_template_id,
+                currency,
                 created_at,
                 updated_at,
             })
@@ -91,15 +94,16 @@ pub fn calendar(conn: &Connection) -> Result<Calendar, AppError> {
     Ok(get(conn)?.ok_or(AppError::NotACampaign)?.calendar)
 }
 
-/// Writes the calendar, game time, weather and `updated_at` of a campaign; also used by undo.
+/// Writes the editable fields (calendar, time, weather, currency) and `updated_at`; also used by undo.
 pub fn save(conn: &Connection, c: &Campaign) -> Result<(), AppError> {
     let weather = c.weather.as_ref().map(serde_json::to_string).transpose()?;
     conn.execute(
-        "UPDATE campaign SET calendar = ?1, game_time = ?2, weather = ?3, updated_at = ?4",
+        "UPDATE campaign SET calendar = ?1, game_time = ?2, weather = ?3, currency = ?4, updated_at = ?5",
         params![
             serde_json::to_string(&c.calendar)?,
             serde_json::to_string(&c.game_time)?,
             weather,
+            c.currency,
             c.updated_at
         ],
     )?;

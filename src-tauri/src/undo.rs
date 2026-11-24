@@ -5,7 +5,7 @@ use crate::commands::campaign::{with_open, AppState};
 use crate::commands::fog::FogStore;
 use crate::db::entities::{self, EntityRow};
 use crate::db::links::{self, LinkRow};
-use crate::db::{campaign, encounters, events, folders, map_items, maps};
+use crate::db::{campaign, encounters, events, folders, guided_path, map_items, maps};
 use crate::domain::campaign::Campaign;
 use crate::domain::combat::EncounterState;
 use crate::domain::event::Event;
@@ -30,12 +30,14 @@ pub enum RowImage {
     Area(String, Option<Area>),
     /// The round counter and active token of a map, keyed by map id.
     Encounter(String, Option<EncounterState>),
-    /// The calendar, game time and weather of the campaign row.
+    /// The calendar, game time, weather and currency of the campaign row.
     Campaign(Campaign),
     /// The has_spell / has_item links owned by an entity.
     Links(String, Vec<LinkRow>),
-    /// The member_of / follows / sub_quest_of / faction_relation links leaving an entity.
+    /// The member_of / follows / sub_quest_of / faction_relation / located_in links leaving an entity.
     Structure(String, Vec<LinkRow>),
+    /// The entity ids a guided-path step created, keyed by step; its fields are never rolled back.
+    GuidedCreated(u8, Vec<String>),
     /// The PNG-encoded fog mask of a map; compressed because a 2048 px mask is 4 MiB raw.
     Fog(String, Vec<u8>),
 }
@@ -56,6 +58,9 @@ impl RowImage {
             }
             Self::Links(id, _) => Self::Links(id.clone(), links::of(conn, id)?),
             Self::Structure(id, _) => Self::Structure(id.clone(), links::structure_of(conn, id)?),
+            Self::GuidedCreated(step, _) => {
+                Self::GuidedCreated(*step, guided_path::get(conn, *step)?.created)
+            }
             // Fog lives in memory; its change is built by `fog_change`, never recaptured.
             Self::Fog(..) => self.clone(),
         })
@@ -74,6 +79,7 @@ impl RowImage {
             | (Self::Links(a, _), Self::Links(b, _))
             | (Self::Structure(a, _), Self::Structure(b, _))
             | (Self::Fog(a, _), Self::Fog(b, _)) => a == b,
+            (Self::GuidedCreated(a, _), Self::GuidedCreated(b, _)) => a == b,
             (Self::Campaign(_), Self::Campaign(_)) => true,
             _ => false,
         }
@@ -151,7 +157,7 @@ impl Recorder {
         Ok(())
     }
 
-    /// Call before changing the calendar, game time or weather.
+    /// Call before changing the calendar, game time, weather or currency.
     pub fn track_campaign(&mut self, conn: &Connection) -> Result<(), AppError> {
         let current = campaign::get(conn)?.ok_or(AppError::NotACampaign)?;
         self.track(RowImage::Campaign(current));
@@ -164,11 +170,20 @@ impl Recorder {
         Ok(())
     }
 
-    /// Call before adding or removing chain, sub-quest, membership or relation links of an entity.
+    /// Call before adding or removing chain, sub-quest, membership, relation or location links of an entity.
     pub fn track_structure(&mut self, conn: &Connection, owner_id: &str) -> Result<(), AppError> {
         self.track(RowImage::Structure(
             owner_id.into(),
             links::structure_of(conn, owner_id)?,
+        ));
+        Ok(())
+    }
+
+    /// Call before changing which entities a guided-path step created.
+    pub fn track_guided_created(&mut self, conn: &Connection, step: u8) -> Result<(), AppError> {
+        self.track(RowImage::GuidedCreated(
+            step,
+            guided_path::get(conn, step)?.created,
         ));
         Ok(())
     }
@@ -252,6 +267,11 @@ fn apply(conn: &mut Connection, fog: &mut FogStore, images: &[RowImage]) -> Resu
         }
         if let RowImage::Structure(owner, rows) = image {
             links::replace_structure(&tx, owner, rows)?;
+        }
+    }
+    for image in images {
+        if let RowImage::GuidedCreated(step, created) = image {
+            guided_path::set_created(&tx, *step, created)?;
         }
     }
     let mut masks = vec![];

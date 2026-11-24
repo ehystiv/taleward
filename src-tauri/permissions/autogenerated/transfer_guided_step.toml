@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-transfer-guided-step"
+description = "Enables the transfer_guided_step command without any pre-configured scope."
+commands.allow = ["transfer_guided_step"]
+
+[[permission]]
+identifier = "deny-transfer-guided-step"
+description = "Denies the transfer_guided_step command without any pre-configured scope."
+commands.deny = ["transfer_guided_step"]

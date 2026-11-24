@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-item-holders"
+description = "Enables the item_holders command without any pre-configured scope."
+commands.allow = ["item_holders"]
+
+[[permission]]
+identifier = "deny-item-holders"
+description = "Denies the item_holders command without any pre-configured scope."
+commands.deny = ["item_holders"]

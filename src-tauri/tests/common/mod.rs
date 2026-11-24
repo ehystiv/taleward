@@ -125,8 +125,9 @@ pub fn snapshot(state: &AppState) -> String {
             dump("SELECT coalesce(json_group_array(json_array(id, type, name, image_asset_id, body, body_text, data, folder_id, favorite, sort, deleted_at, created_at, updated_at)), '') FROM (SELECT * FROM entities ORDER BY id)"),
             dump("SELECT coalesce(json_group_array(json_array(id, scope, name, parent_id, sort)), '') FROM (SELECT * FROM folders ORDER BY id)"),
             dump("SELECT coalesce(json_group_array(json_array(id, game_date, title, body, kind)), '') FROM (SELECT * FROM events ORDER BY id)"),
-            dump("SELECT json_array(calendar, game_time, weather, updated_at) FROM campaign"),
+            dump("SELECT json_array(calendar, game_time, weather, currency, updated_at) FROM campaign"),
             dump("SELECT coalesce(json_group_array(json_array(from_id, to_id, kind, role, sort)), '') FROM (SELECT * FROM links ORDER BY from_id, to_id, kind)"),
+            dump("SELECT coalesce(json_group_array(json_array(step, data)), '') FROM (SELECT * FROM guided_path ORDER BY step)"),
         ]
         .join("\n"))
     })
