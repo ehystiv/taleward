@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ChevronDown, Package, PackageMinus, UserMinus, UserPlus } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
+import { ghostButton } from '../../components/styles';
 import type { EntitySummary } from '../entities/types';
 import { useItemHolders, useSetInPartyChest, useUnassignItem } from './api';
 import { isInChest } from './chest';
@@ -10,8 +11,21 @@ import { NpcPicker } from './NpcPicker';
 const entry =
   'flex cursor-default items-center gap-2 rounded-sm px-3 py-1.5 text-sm outline-none data-[highlighted]:bg-active-bg';
 
+// Same look as the Edit / Move / Duplicate actions of a card, or a button in the sheet.
+const triggers = {
+  action:
+    'inline-flex items-center gap-1 font-display text-xs tracking-[0.06em] text-text-muted [font-variant:small-caps] hover:text-text focus-visible:text-text',
+  button: ghostButton,
+};
+
 /** Put the item in the party chest or give it to NPCs; the holders load when the menu opens. */
-export function AssignMenu({ item }: { item: Pick<EntitySummary, 'id' | 'name' | 'data'> }) {
+export function AssignMenu({
+  item,
+  variant = 'action',
+}: {
+  item: Pick<EntitySummary, 'id' | 'name' | 'data'>;
+  variant?: keyof typeof triggers;
+}) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -22,10 +36,7 @@ export function AssignMenu({ item }: { item: Pick<EntitySummary, 'id' | 'name' |
   return (
     <>
       <DropdownMenu.Root open={open} onOpenChange={setOpen}>
-        <DropdownMenu.Trigger
-          aria-label={t`Assign ${item.name}`}
-          className="inline-flex items-center gap-1 font-display text-xs tracking-[0.06em] text-text-muted [font-variant:small-caps] hover:text-text focus-visible:text-text"
-        >
+        <DropdownMenu.Trigger aria-label={t`Assign ${item.name}`} className={triggers[variant]}>
           <Package aria-hidden="true" size={13} />
           {t`Assign`}
           <ChevronDown aria-hidden="true" size={12} />

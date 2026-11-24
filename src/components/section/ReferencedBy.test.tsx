@@ -33,6 +33,12 @@ describe('Referenced by panel', () => {
     ['mention', 'mention'],
     ['has_item', 'gear'],
     ['has_spell', 'spell'],
+    ['located_in', 'located here'],
+    ['note_of', 'note'],
+    ['member_of', 'member'],
+    ['follows', 'chain'],
+    ['sub_quest_of', 'sub-quest'],
+    ['faction_relation', 'relation'],
     ['something_else', 'link'],
   ])('labels a %s link as "%s"', async (kind, label) => {
     const { panel } = await openPanel([link({ kind })]);

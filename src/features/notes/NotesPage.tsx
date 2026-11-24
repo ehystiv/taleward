@@ -4,6 +4,7 @@ import { SectionPage } from '../../components/section/SectionPage';
 import type { TableColumn } from '../../components/section/types';
 import { formatRelative } from '../entities/formatRelative';
 import { NoteSheet } from './NoteSheet';
+import { useNoteForm } from './useNoteForm';
 
 const section = sectionOfType('note');
 
@@ -27,6 +28,7 @@ export function NotesPage() {
       columns={columns}
       renderSheet={(note) => <NoteSheet note={note} color={section.color} />}
       newData={{ type: 'note' }}
+      useTypeForm={useNoteForm}
     />
   );
 }

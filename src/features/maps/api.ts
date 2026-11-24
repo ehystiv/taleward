@@ -44,6 +44,13 @@ export const fogMaskQuery = (mapId: string) =>
     gcTime: 0,
   });
 
+/** The map of a place, or null; under `map` so map changes refresh it. */
+export const mapOfPlaceQuery = (placeId: string) =>
+  queryOptions({
+    queryKey: ['map', 'of-place', placeId],
+    queryFn: () => commands.mapOfPlace(placeId),
+  });
+
 export const useMaps = () => useQuery(mapsQuery);
 export const useMap = (id: string) => useQuery(mapQuery(id));
 export const useWorldMapInTrash = () => useQuery(worldMapInTrashQuery);

@@ -13,11 +13,19 @@ interface EntityCardProps {
   entity: EntitySummary;
   color: string;
   meta: ReactNode;
+  extraAction?: ReactNode;
   actions: EntityActions;
   reorderable: boolean;
 }
 
-export function EntityCard({ entity, color, meta, actions, reorderable }: EntityCardProps) {
+export function EntityCard({
+  entity,
+  color,
+  meta,
+  extraAction,
+  actions,
+  reorderable,
+}: EntityCardProps) {
   const { t } = useLingui();
   const {
     setNodeRef,
@@ -77,7 +85,9 @@ export function EntityCard({ entity, color, meta, actions, reorderable }: Entity
         {entity.name}
       </button>
       <div className="min-h-5 text-sm text-text-secondary">{meta}</div>
-      <EntityActionsBar entity={entity} actions={actions} />
+      <EntityActionsBar entity={entity} actions={actions}>
+        {extraAction}
+      </EntityActionsBar>
     </article>
   );
 }

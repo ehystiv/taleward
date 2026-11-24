@@ -34,7 +34,7 @@ export function ItemSheet({ item, color }: { item: Entity; color: string }) {
             {t`Item`}
           </Chip>
           {data.in_party_chest && <ChestMark />}
-          <AssignMenu item={item} />
+          <AssignMenu item={item} variant="button" />
         </div>
         <StatBoxes
           boxes={[

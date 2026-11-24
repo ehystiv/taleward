@@ -58,6 +58,8 @@ export interface SectionPageProps {
   emptyText: string;
   /** `folderPath` is the folder as "A › B", or null at the root. */
   renderCardMeta: (entity: EntitySummary, folderPath: string | null) => ReactNode;
+  /** An extra action in the card's action row, styled like Edit and Move. */
+  renderCardAction?: (entity: EntitySummary) => ReactNode;
   /** Columns between Name and Favorite in the table view. */
   columns: TableColumn[];
   renderSheet: RenderSheet;
@@ -335,6 +337,7 @@ export function SectionPage(props: SectionPageProps) {
                     entities={list}
                     color={color}
                     renderMeta={(e) => props.renderCardMeta(e, folderPath(e))}
+                    renderAction={props.renderCardAction}
                     actions={actions}
                     reorderable={reorderable}
                   />

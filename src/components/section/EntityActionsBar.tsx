@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Copy, FolderInput, Pencil, Trash2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { EntitySummary } from '../../features/entities/types';
 import type { EntityActions } from './types';
 
@@ -7,9 +8,12 @@ import type { EntityActions } from './types';
 export function EntityActionsBar({
   entity,
   actions,
+  children,
 }: {
   entity: EntitySummary;
   actions: EntityActions;
+  /** Extra actions, shown before Delete. */
+  children?: ReactNode;
 }) {
   const { t } = useLingui();
   const base =
@@ -43,6 +47,7 @@ export function EntityActionsBar({
         <Copy aria-hidden="true" size={13} />
         {t`Duplicate`}
       </button>
+      {children}
       <button
         type="button"
         className={`${base} hover:text-danger`}
