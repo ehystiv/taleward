@@ -127,6 +127,51 @@ describe('map tools', () => {
     expect(props().tool).toBe('select');
   });
 
+  it.each([
+    ['h', 'pan'],
+    ['V', 'select'],
+    ['p', 'pin'],
+    ['l', 'link'],
+    ['t', 'area'],
+    ['b', 'fog-brush'],
+    ['r', 'fog-rect'],
+  ])('the %s key picks the %s tool', async (key, tool) => {
+    await renderMap();
+
+    fireEvent.keyDown(document.body, { key });
+
+    expect(props().tool).toBe(tool);
+  });
+
+  it('the U key opens Add unit', async () => {
+    await renderMap();
+
+    fireEvent.keyDown(document.body, { key: 'u' });
+
+    expect(await screen.findByRole('dialog', { name: 'Add unit' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['with Ctrl', { key: 'p', ctrlKey: true }],
+    ['repeated', { key: 'p', repeat: true }],
+  ])('a letter key %s keeps the tool', async (_name, init) => {
+    await renderMap();
+
+    fireEvent.keyDown(document.body, init);
+
+    expect(props().tool).toBe('select');
+  });
+
+  it('a letter typed in a field keeps the tool', async () => {
+    await renderMap();
+    const field = document.body.appendChild(document.createElement('input'));
+
+    fireEvent.keyDown(field, { key: 'p' });
+    field.remove();
+
+    expect(props().tool).toBe('select');
+  });
+
   it.each(['Battle notes'])('%s is disabled until a later milestone', async (label) => {
     await renderMap();
 

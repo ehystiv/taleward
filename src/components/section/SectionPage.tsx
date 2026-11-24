@@ -14,7 +14,7 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { useLingui } from '@lingui/react/macro';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { EntityData, EntityInput, EntityType } from '../../bindings';
 import type { EntitySummary } from '../../features/entities/types';
 import {
@@ -43,6 +43,7 @@ import { MoveDialog } from './MoveDialog';
 import { isReorderable, placementAfterDrop } from './reorder';
 import { SectionApiContext } from './SectionApi';
 import { SectionToolbar, type ExtraView, type SectionView } from './SectionToolbar';
+import { useSectionShortcuts } from './useSectionShortcuts';
 import { inTab, SectionTabs, type TabsConfig } from './SectionTabs';
 import type { EntityActions, RenderSheet, SectionApi, TableColumn } from './types';
 
@@ -129,6 +130,9 @@ export function SectionPage(props: SectionPageProps) {
     onSave?: (input: EntityInput) => Promise<unknown>;
   } | null>(null);
   const navigate = useNavigate();
+  const searchInput = useRef<HTMLInputElement>(null);
+  const startNew = () => setForm({ entityId: null });
+  useSectionShortcuts(startNew, searchInput);
   // `?open=<id>` and `?new` are one-shot requests from another screen: take them, then clear them.
   if (open !== seenOpen) {
     setSeenOpen(open);
@@ -292,6 +296,7 @@ export function SectionPage(props: SectionPageProps) {
           total={entities.length}
           search={search}
           onSearch={setSearch}
+          searchRef={searchInput}
           view={view}
           onView={setView}
           extraView={props.extraView}
@@ -357,7 +362,7 @@ export function SectionPage(props: SectionPageProps) {
         <button
           type="button"
           aria-label={t`New ${singular}`}
-          onClick={() => setForm({ entityId: null })}
+          onClick={startNew}
           className="fixed bottom-14 right-6 z-30 grid size-14 place-items-center rounded-full bg-gold-solid text-surface-deep shadow-xl hover:brightness-110"
         >
           <Plus aria-hidden="true" size={26} />
