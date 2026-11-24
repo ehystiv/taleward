@@ -5,6 +5,9 @@ function isAppError(error: unknown): error is AppError {
   return typeof error === 'object' && error !== null && 'kind' in error;
 }
 
+/** Whether a core read failed because the entry is gone. */
+export const isNotFound = (error: unknown) => isAppError(error) && error.kind === 'NotFound';
+
 /** Returns a function turning anything thrown by a core command into a translated message. */
 export function useErrorMessage() {
   const { t } = useLingui();

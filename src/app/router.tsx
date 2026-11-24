@@ -14,6 +14,7 @@ import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { PlayerScreen } from '../features/player/PlayerScreen';
 import { StartPage } from '../features/start/StartPage';
 import { NotesPage } from '../features/notes/NotesPage';
+import { CampaignPage } from '../features/settings/CampaignPage';
 import { CalendarPage } from '../features/settings/CalendarPage';
 import { CurrencyPage } from '../features/settings/CurrencyPage';
 import { SettingsLayout } from '../features/settings/SettingsLayout';
@@ -161,8 +162,14 @@ const settingsIndexRoute = createRoute({
   getParentRoute: () => settingsRoute,
   path: '/',
   beforeLoad: () => {
-    throw redirect({ to: '/campaign/settings/systems' });
+    throw redirect({ to: '/campaign/settings/campaign' });
   },
+});
+
+const campaignSettingsRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: 'campaign',
+  component: CampaignPage,
 });
 
 const systemsRoute = createRoute({
@@ -237,6 +244,7 @@ const routeTree = rootRoute.addChildren([
     trashRoute,
     settingsRoute.addChildren([
       settingsIndexRoute,
+      campaignSettingsRoute,
       systemsRoute,
       systemEditorRoute,
       calendarRoute,

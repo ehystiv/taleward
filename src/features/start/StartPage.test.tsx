@@ -27,6 +27,7 @@ beforeEach(() => {
     systems: [builtIn('generic', 'Generic'), builtIn('dnd5e', 'D&D 5e')],
     broken: [],
   });
+  vi.mocked(commands.recentCampaigns).mockResolvedValue([]);
   vi.mocked(documentDir).mockResolvedValue('/docs');
 });
 

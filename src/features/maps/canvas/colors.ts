@@ -50,7 +50,7 @@ export function readColors(style: StyleReader): CanvasColors {
     inset: read('--surface-inset', 0x160a12),
     selection: read('--gold-light', 0xe7ce92),
     gold: read('--gold', 0xd0ab6c),
-    muted: read('--text-muted', 0x7e6d5d),
+    muted: read('--text-muted', 0x94826f),
     hpOk: read('--sec-gear', 0x2fbc64),
     hpLow: read('--danger', 0xe34640),
     area: read('--act-move', 0xd7a42c),

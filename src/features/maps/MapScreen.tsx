@@ -1,8 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronRight, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ErrorAlert } from '../../components/ErrorAlert';
 import { iconButton } from '../../components/styles';
+import { toast } from '../../components/toast-store';
 import {
   useAddArea,
   useAddPin,
@@ -38,6 +40,7 @@ import { PinPopover } from './PinPopover';
 import { TokenPopover } from './TokenPopover';
 import { useCampaignSystem } from '../npcs/api';
 import { boxToken } from '../npcs/boxColors';
+import { isNotFound } from '../campaign/errors';
 import { useFolders } from '../entities/folders';
 import { useGridEditor } from './useGridEditor';
 import { useOpenPin } from './useOpenPin';
@@ -49,8 +52,18 @@ type Menu = { target: MapTarget; at: { x: number; y: number } };
 type ConditionsAt = { tokenId: string; at: { x: number; y: number } };
 
 export function MapScreen({ mapId }: { mapId: string }) {
-  const detail = useMap(mapId).data;
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const { data: detail, error } = useMap(mapId);
+  const gone = isNotFound(error);
   useMapChanges();
+  // The map can vanish under the screen, e.g. by undoing its creation.
+  useEffect(() => {
+    if (!gone) return;
+    toast.info(t`This map no longer exists.`);
+    void navigate({ to: '/campaign/map', replace: true });
+  }, [gone, navigate, t]);
+  if (error && !gone) return <ErrorAlert error={error} />;
   return detail && <MapView key={mapId} detail={detail} />;
 }
 

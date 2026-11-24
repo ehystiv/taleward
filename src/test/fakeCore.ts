@@ -14,6 +14,8 @@ import type {
   RelationKind,
   Doc_Serialize,
   GuidedStep_Serialize,
+  HistoryStatus,
+  RecentCampaign,
   PlaceTree_Serialize,
 } from '../bindings';
 import {
@@ -67,6 +69,10 @@ export interface FakeCore {
   campaign: Campaign_Serialize;
   /** NPC ids carrying each item, by item id. */
   holders: Record<string, string[]>;
+  /** What the undo and redo buttons may do. */
+  history: HistoryStatus;
+  /** The Start screen's recent campaigns. */
+  recent: RecentCampaign[];
 }
 
 const error = (kind: string) => Promise.reject({ kind });
@@ -96,6 +102,8 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     placeMaps: {},
     campaign: campaignFixture,
     holders: {},
+    history: { canUndo: false, canRedo: false },
+    recent: [],
     ...seed,
     system: seed.system ?? seed.builtIn?.[0] ?? genericSystem,
   };
@@ -549,5 +557,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     core.guidedCreated[stepNumber] = [entity.id];
     return commands.getGuidedPath();
   });
+  vi.mocked(commands.historyStatus).mockImplementation(() => Promise.resolve(core.history));
+  vi.mocked(commands.recentCampaigns).mockImplementation(() => Promise.resolve(core.recent));
   return core;
 }

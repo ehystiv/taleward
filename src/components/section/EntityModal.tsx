@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { ChevronLeft, ChevronRight, Copy, FolderInput, Pencil, Trash2 } from 'lucide-react';
-import type { KeyboardEvent } from 'react';
+import { useEffect, type KeyboardEvent } from 'react';
 import type { EntitySummary } from '../../features/entities/types';
+import { isNotFound } from '../../features/campaign/errors';
 import { useEntity } from '../../features/entities/api';
 import { ShowToPlayersButton } from '../../features/player/gm/ShowToPlayersButton';
 import { Modal } from '../Modal';
@@ -38,7 +39,12 @@ export function EntityModal({
   const { t } = useLingui();
   const index = entities.findIndex((e) => e.id === id);
   const summary = entities[index];
-  const entity = useEntity(id).data;
+  const { data: entity, error } = useEntity(id);
+  // The entry can vanish while the sheet is open, e.g. by undoing its creation.
+  const gone = isNotFound(error) || !!entity?.deletedAt;
+  useEffect(() => {
+    if (gone) onClose();
+  }, [gone, onClose]);
   if (!summary) return null;
 
   const prev = entities[index - 1];

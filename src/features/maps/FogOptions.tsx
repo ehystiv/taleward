@@ -35,6 +35,7 @@ export function FogOptions({ tool, brush, onBrush, onFill, children }: FogOption
         </Popover.Anchor>
         <Popover.Portal>
           <Popover.Content
+            data-tool-panel
             aria-label={label}
             side="right"
             align="start"

@@ -2,6 +2,7 @@ import { Trans } from '@lingui/react/macro';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { NewCampaignPanel } from './NewCampaignPanel';
 import { OpenCampaignPanel } from './OpenCampaignPanel';
+import { RecentCampaigns } from './RecentCampaigns';
 
 export function StartPage() {
   return (
@@ -26,6 +27,7 @@ export function StartPage() {
           <NewCampaignPanel />
           <OpenCampaignPanel />
         </div>
+        <RecentCampaigns />
       </main>
       <footer className="py-4 text-center text-sm text-text-muted">
         <Trans>Everything stays on this computer. No account needed.</Trans>
