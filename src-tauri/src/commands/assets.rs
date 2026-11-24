@@ -14,7 +14,7 @@ use tauri::State;
 const THUMB_SIZES: [u32; 2] = [256, 768];
 
 /// Allowed extensions and their MIME types.
-const FORMATS: [(&str, &str); 5] = [
+pub(crate) const FORMATS: [(&str, &str); 5] = [
     ("png", "image/png"),
     ("jpg", "image/jpeg"),
     ("jpeg", "image/jpeg"),
@@ -51,7 +51,7 @@ fn to_asset(root: &Path, row: AssetRow) -> Asset {
     }
 }
 
-fn sha256_hex(path: &Path) -> Result<String, AppError> {
+pub(crate) fn sha256_hex(path: &Path) -> Result<String, AppError> {
     let mut file = File::open(path)?;
     let mut hasher = Sha256::new();
     let mut buf = [0u8; 64 * 1024];
