@@ -207,8 +207,8 @@ msgid "A promise made to something that is still waiting"
 msgstr "Una promessa fatta a qualcosa che sta ancora aspettando"
 
 #: src/features/idea/stepContent.ts:57
-msgid "A puzzle or a conversation to get through"
-msgstr "Un enigma o una conversazione da superare"
+#~ msgid "A puzzle or a conversation to get through"
+#~ msgstr "Un enigma o una conversazione da superare"
 
 #: src/features/idea/stepContent.ts:161
 msgid "A recurring dream matches the opening events"
@@ -219,8 +219,8 @@ msgid "A region, town or dungeon."
 msgstr "Una regione, una città o un dungeon."
 
 #: src/features/idea/stepContent.ts:58
-msgid "A reversal: a trap, a betrayal or a collapse"
-msgstr "Un ribaltamento: una trappola, un tradimento o un crollo"
+#~ msgid "A reversal: a trap, a betrayal or a collapse"
+#~ msgstr "Un ribaltamento: una trappola, un tradimento o un crollo"
 
 #: src/features/idea/stepContent.ts:193
 msgid "A rope bridge over a drowned stair"
@@ -410,6 +410,10 @@ msgstr "Un regno di frutteti dove gli alberi sussurrano di notte"
 #: src/features/settings/FieldsTable.tsx:229
 msgid "Another field already has this role."
 msgstr "Un altro campo ha già questo ruolo."
+
+#: src/features/idea/stepContent.ts:191
+msgid "Answer one question per room and the dungeon tells its own story. Chips add a scene to the first room."
+msgstr "Rispondi a una domanda per stanza e il dungeon racconta la sua storia. I suggerimenti aggiungono una scena alla prima stanza."
 
 #: src/features/idea/stepContent.ts:128
 msgid "Antagonist"
@@ -3086,16 +3090,16 @@ msgid "The party gains a stronghold and a powerful enemy"
 msgstr "Il gruppo ottiene una roccaforte e un nemico potente"
 
 #: src/features/idea/stepContent.ts:60
-msgid "The prize, and the surprise that comes with it"
-msgstr "Il premio, e la sorpresa che lo accompagna"
+#~ msgid "The prize, and the surprise that comes with it"
+#~ msgstr "Il premio, e la sorpresa che lo accompagna"
 
 #: src/features/idea/stepContent.ts:175
 msgid "The relic is destroyed along with its curse"
 msgstr "La reliquia viene distrutta insieme alla sua maledizione"
 
 #: src/features/idea/stepContent.ts:59
-msgid "The showdown"
-msgstr "Lo scontro finale"
+#~ msgid "The showdown"
+#~ msgstr "Lo scontro finale"
 
 #: src/features/quests/CompleteDialog.tsx:53
 msgid "The story ends here."
@@ -3122,8 +3126,8 @@ msgid "The villain escapes and the prisoners go free"
 msgstr "Il cattivo fugge e i prigionieri vengono liberati"
 
 #: src/features/idea/stepContent.ts:56
-msgid "The way in, and what watches it"
-msgstr "L'ingresso, e ciò che lo sorveglia"
+#~ msgid "The way in, and what watches it"
+#~ msgstr "L'ingresso, e ciò che lo sorveglia"
 
 #: src/features/maps/MapDialog.tsx:204
 msgid "The world map is in the Trash. Restore it first."
@@ -3232,8 +3236,8 @@ msgid "Treasure map"
 msgstr "Mappa del tesoro"
 
 #: src/features/idea/stepContent.ts:191
-msgid "Treat five rooms as a short story: a way in, a test, a twist, a showdown and an aftermath. Chips add a scene to the first room."
-msgstr "Pensa a cinque stanze come a un racconto breve: un ingresso, una prova, un colpo di scena, uno scontro e un epilogo. I suggerimenti aggiungono una scena alla prima stanza."
+#~ msgid "Treat five rooms as a short story: a way in, a test, a twist, a showdown and an aftermath. Chips add a scene to the first room."
+#~ msgstr "Pensa a cinque stanze come a un racconto breve: un ingresso, una prova, un colpo di scena, uno scontro e un epilogo. I suggerimenti aggiungono una scena alla prima stanza."
 
 #: src/features/settings/CalendarPage.tsx:66
 msgid "Tuesday"
@@ -3413,6 +3417,26 @@ msgstr "Giorni della settimana"
 #: src/features/items/useItemForm.tsx:124
 msgid "Weight"
 msgstr "Peso"
+
+#: src/features/idea/stepContent.ts:59
+msgid "What did they come here to face?"
+msgstr "Cosa sono venuti ad affrontare?"
+
+#: src/features/idea/stepContent.ts:60
+msgid "What do they carry out, or leave behind?"
+msgstr "Cosa portano via, o lasciano indietro?"
+
+#: src/features/idea/stepContent.ts:57
+msgid "What here cannot be solved by force?"
+msgstr "Cosa, qui, non si risolve con la forza?"
+
+#: src/features/idea/stepContent.ts:56
+msgid "What tells the party they have arrived?"
+msgstr "Cosa fa capire al gruppo di essere arrivato?"
+
+#: src/features/idea/stepContent.ts:58
+msgid "Where does their plan stop working?"
+msgstr "Dove il loro piano smette di funzionare?"
 
 #: src/features/campaign/weather.ts:32
 msgid "Wind"

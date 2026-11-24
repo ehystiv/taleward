@@ -53,11 +53,11 @@ const outcome = (
 });
 
 const roomHints = [
-  msg`The way in, and what watches it`,
-  msg`A puzzle or a conversation to get through`,
-  msg`A reversal: a trap, a betrayal or a collapse`,
-  msg`The showdown`,
-  msg`The prize, and the surprise that comes with it`,
+  msg`What tells the party they have arrived?`,
+  msg`What here cannot be solved by force?`,
+  msg`Where does their plan stop working?`,
+  msg`What did they come here to face?`,
+  msg`What do they carry out, or leave behind?`,
 ];
 const roomGroup = (hint: MessageDescriptor, i: number): GroupDef => {
   const n = i + 1;
@@ -188,7 +188,7 @@ export const steps: StepDef[] = [
   {
     id: 'dungeon',
     title: msg`Five-room dungeon`,
-    tip: msg`Treat five rooms as a short story: a way in, a test, a twist, a showdown and an aftermath. Chips add a scene to the first room.`,
+    tip: msg`Answer one question per room and the dungeon tells its own story. Chips add a scene to the first room.`,
     chips: [
       msg`A rope bridge over a drowned stair`,
       msg`Statues that turn to face the intruder`,

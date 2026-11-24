@@ -207,8 +207,8 @@ msgid "A promise made to something that is still waiting"
 msgstr "A promise made to something that is still waiting"
 
 #: src/features/idea/stepContent.ts:57
-msgid "A puzzle or a conversation to get through"
-msgstr "A puzzle or a conversation to get through"
+#~ msgid "A puzzle or a conversation to get through"
+#~ msgstr "A puzzle or a conversation to get through"
 
 #: src/features/idea/stepContent.ts:161
 msgid "A recurring dream matches the opening events"
@@ -219,8 +219,8 @@ msgid "A region, town or dungeon."
 msgstr "A region, town or dungeon."
 
 #: src/features/idea/stepContent.ts:58
-msgid "A reversal: a trap, a betrayal or a collapse"
-msgstr "A reversal: a trap, a betrayal or a collapse"
+#~ msgid "A reversal: a trap, a betrayal or a collapse"
+#~ msgstr "A reversal: a trap, a betrayal or a collapse"
 
 #: src/features/idea/stepContent.ts:193
 msgid "A rope bridge over a drowned stair"
@@ -415,6 +415,10 @@ msgstr "An orchard kingdom where the trees whisper at night"
 #: src/features/settings/FieldsTable.tsx:229
 msgid "Another field already has this role."
 msgstr "Another field already has this role."
+
+#: src/features/idea/stepContent.ts:191
+msgid "Answer one question per room and the dungeon tells its own story. Chips add a scene to the first room."
+msgstr "Answer one question per room and the dungeon tells its own story. Chips add a scene to the first room."
 
 #: src/features/idea/stepContent.ts:128
 msgid "Antagonist"
@@ -3091,16 +3095,16 @@ msgid "The party gains a stronghold and a powerful enemy"
 msgstr "The party gains a stronghold and a powerful enemy"
 
 #: src/features/idea/stepContent.ts:60
-msgid "The prize, and the surprise that comes with it"
-msgstr "The prize, and the surprise that comes with it"
+#~ msgid "The prize, and the surprise that comes with it"
+#~ msgstr "The prize, and the surprise that comes with it"
 
 #: src/features/idea/stepContent.ts:175
 msgid "The relic is destroyed along with its curse"
 msgstr "The relic is destroyed along with its curse"
 
 #: src/features/idea/stepContent.ts:59
-msgid "The showdown"
-msgstr "The showdown"
+#~ msgid "The showdown"
+#~ msgstr "The showdown"
 
 #: src/features/quests/CompleteDialog.tsx:53
 msgid "The story ends here."
@@ -3127,8 +3131,8 @@ msgid "The villain escapes and the prisoners go free"
 msgstr "The villain escapes and the prisoners go free"
 
 #: src/features/idea/stepContent.ts:56
-msgid "The way in, and what watches it"
-msgstr "The way in, and what watches it"
+#~ msgid "The way in, and what watches it"
+#~ msgstr "The way in, and what watches it"
 
 #: src/features/maps/MapDialog.tsx:204
 msgid "The world map is in the Trash. Restore it first."
@@ -3237,8 +3241,8 @@ msgid "Treasure map"
 msgstr "Treasure map"
 
 #: src/features/idea/stepContent.ts:191
-msgid "Treat five rooms as a short story: a way in, a test, a twist, a showdown and an aftermath. Chips add a scene to the first room."
-msgstr "Treat five rooms as a short story: a way in, a test, a twist, a showdown and an aftermath. Chips add a scene to the first room."
+#~ msgid "Treat five rooms as a short story: a way in, a test, a twist, a showdown and an aftermath. Chips add a scene to the first room."
+#~ msgstr "Treat five rooms as a short story: a way in, a test, a twist, a showdown and an aftermath. Chips add a scene to the first room."
 
 #: src/features/settings/CalendarPage.tsx:66
 msgid "Tuesday"
@@ -3418,6 +3422,26 @@ msgstr "Weekdays"
 #: src/features/items/useItemForm.tsx:124
 msgid "Weight"
 msgstr "Weight"
+
+#: src/features/idea/stepContent.ts:59
+msgid "What did they come here to face?"
+msgstr "What did they come here to face?"
+
+#: src/features/idea/stepContent.ts:60
+msgid "What do they carry out, or leave behind?"
+msgstr "What do they carry out, or leave behind?"
+
+#: src/features/idea/stepContent.ts:57
+msgid "What here cannot be solved by force?"
+msgstr "What here cannot be solved by force?"
+
+#: src/features/idea/stepContent.ts:56
+msgid "What tells the party they have arrived?"
+msgstr "What tells the party they have arrived?"
+
+#: src/features/idea/stepContent.ts:58
+msgid "Where does their plan stop working?"
+msgstr "Where does their plan stop working?"
 
 #: src/features/campaign/weather.ts:32
 msgid "Wind"
