@@ -364,11 +364,6 @@ msgstr "Add unit"
 msgid "Add weekday"
 msgstr "Add weekday"
 
-#. placeholder {0}: entity.name
-#: src/features/maps/MapScreen.tsx:128
-#~ msgid "Added {0}"
-#~ msgstr "Added {0}"
-
 #: src/features/maps/AddUnitDialog.tsx:55
 msgid "Added {lastAdded}"
 msgstr "Added {lastAdded}"
@@ -683,6 +678,10 @@ msgstr "Calibrate with two clicks"
 msgid "Camp"
 msgstr "Camp"
 
+#: src/features/settings/TransferPage.tsx:75
+msgid "campaign"
+msgstr "campaign"
+
 #: src/features/settings/CampaignPage.tsx:20
 #: src/features/settings/SettingsLayout.tsx:41
 msgid "Campaign"
@@ -700,6 +699,12 @@ msgstr "Campaign name"
 #: src/features/settings/CampaignSystemPanel.tsx:18
 msgid "Campaign system"
 msgstr "Campaign system"
+
+#: src/features/settings/TransferPage.tsx:75
+#: src/features/settings/TransferPage.tsx:83
+#: src/features/start/ImportZipButton.tsx:17
+msgid "Campaign zip"
+msgstr "Campaign zip"
 
 #: src/features/settings/SystemsList.tsx:126
 msgid "Campaigns that use it keep their own copy."
@@ -796,6 +801,10 @@ msgstr "Character hooks"
 msgid "Choose a campaign folder"
 msgstr "Choose a campaign folder"
 
+#: src/features/start/ImportZipButton.tsx:17
+msgid "Choose a campaign zip"
+msgstr "Choose a campaign zip"
+
 #: src/features/start/NewCampaignPanel.tsx:31
 #: src/features/start/NewCampaignPanel.tsx:103
 msgid "Choose a folder"
@@ -814,13 +823,21 @@ msgstr "Choose a place"
 msgid "Choose an event nobody can ignore, one that asks for a response this week and not someday."
 msgstr "Choose an event nobody can ignore, one that asks for a response this week and not someday."
 
-#: src/features/start/OpenCampaignPanel.tsx:37
+#: src/features/start/OpenCampaignPanel.tsx:34
 msgid "Choose folder…"
 msgstr "Choose folder…"
 
 #: src/features/maps/MapDialog.tsx:166
 msgid "Choose the map image."
 msgstr "Choose the map image."
+
+#: src/features/start/ImportZipButton.tsx:19
+msgid "Choose where to put the campaign"
+msgstr "Choose where to put the campaign"
+
+#: src/features/settings/TransferPage.tsx:103
+msgid "Choose where to save the Markdown folder"
+msgstr "Choose where to save the Markdown folder"
 
 #: src/features/places/PlacePicker.tsx:116
 msgid "Chosen places"
@@ -1432,6 +1449,10 @@ msgstr "Everything changed since then is replaced. The campaign as it is now is 
 msgid "Everything changed since then is replaced. The files the campaign has now are saved as a backup first or, if they cannot be read, kept in a folder named campaign.damaged-… inside the campaign folder."
 msgstr "Everything changed since then is replaced. The files the campaign has now are saved as a backup first or, if they cannot be read, kept in a folder named campaign.damaged-… inside the campaign folder."
 
+#: src/features/settings/TransferPage.tsx:90
+msgid "Everything in one file, to move to another computer or keep elsewhere."
+msgstr "Everything in one file, to move to another computer or keep elsewhere."
+
 #: src/features/start/StartPage.tsx:35
 msgid "Everything stays on this computer. No account needed."
 msgstr "Everything stays on this computer. No account needed."
@@ -1450,10 +1471,31 @@ msgstr "Expand {name}"
 msgid "Export"
 msgstr "Export"
 
+#: src/features/settings/TransferPage.tsx:112
+msgid "Export markdown…"
+msgstr "Export markdown…"
+
+#: src/features/settings/TransferPage.tsx:84
+msgid "Export zip…"
+msgstr "Export zip…"
+
 #. placeholder {0}: system.name
 #: src/features/settings/useExportFlow.ts:16
 msgid "Exported {0}"
 msgstr "Exported {0}"
+
+#: src/features/settings/transfer.ts:25
+msgid "Exported to {dest}"
+msgstr "Exported to {dest}"
+
+#: src/features/settings/transfer.ts:36
+msgid "Exported to {path}"
+msgstr "Exported to {path}"
+
+#: src/features/settings/TransferPage.tsx:85
+#: src/features/settings/TransferPage.tsx:113
+msgid "Exporting…"
+msgstr "Exporting…"
 
 #: src/features/npcs/ExtraBoxesEditor.tsx:129
 msgid "Extra boxes"
@@ -1791,8 +1833,12 @@ msgstr "Import a system file"
 msgid "Import a system file…"
 msgstr "Import a system file…"
 
+#: src/features/start/ImportZipButton.tsx:28
+msgid "Import a zip…"
+msgstr "Import a zip…"
+
 #: src/features/settings/SettingsLayout.tsx:81
-#: src/features/settings/TransferPage.tsx:8
+#: src/features/settings/TransferPage.tsx:130
 msgid "Import and export"
 msgstr "Import and export"
 
@@ -1813,6 +1859,10 @@ msgstr "Imported {0} {1}"
 #: src/features/settings/SystemsList.tsx:39
 msgid "Imported systems live in Taleward's library on this computer. A campaign keeps its own copy of the system it uses, so removing or editing a system here never changes an existing campaign."
 msgstr "Imported systems live in Taleward's library on this computer. A campaign keeps its own copy of the system it uses, so removing or editing a system here never changes an existing campaign."
+
+#: src/features/start/ImportZipButton.tsx:28
+msgid "Importing…"
+msgstr "Importing…"
 
 #: src/features/settings/SystemChips.tsx:25
 msgid "In use"
@@ -2096,6 +2146,10 @@ msgstr "Maps"
 #: src/features/settings/CalendarPage.tsx:53
 msgid "March"
 msgstr "March"
+
+#: src/features/settings/TransferPage.tsx:111
+msgid "Markdown"
+msgstr "Markdown"
 
 #: src/components/section/SectionToolbar.tsx:137
 msgid "Matches open the folders that hold them."
@@ -2704,8 +2758,12 @@ msgid "Peace holds, but only for a season"
 msgstr "Peace holds, but only for a season"
 
 #: src/features/start/OpenCampaignPanel.tsx:28
-msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
-msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
+msgid "Pick a campaign folder, or import a campaign exported as a zip."
+msgstr "Pick a campaign folder, or import a campaign exported as a zip."
+
+#: src/features/start/OpenCampaignPanel.tsx:28
+#~ msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
+#~ msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 
 #: src/features/idea/stepContent.ts:112
 msgid "Pick one buried event from before the story began, and decide who still remembers it."
@@ -2851,6 +2909,10 @@ msgstr "Rarity"
 #: src/features/dashboard/LatestJournal.tsx:44
 msgid "Read full entry"
 msgstr "Read full entry"
+
+#: src/features/settings/TransferPage.tsx:118
+msgid "Readable notes for Obsidian or any text editor. It cannot be imported back, and the Trash is left out."
+msgstr "Readable notes for Obsidian or any text editor. It cannot be imported back, and the Trash is left out."
 
 #: src/features/journal/useJournalForm.tsx:38
 msgid "Real"
@@ -3359,6 +3421,10 @@ msgstr "Skull"
 msgid "Snow"
 msgstr "Snow"
 
+#: src/features/settings/TransferPage.tsx:61
+msgid "Some changes could not be saved yet, so nothing was exported."
+msgstr "Some changes could not be saved yet, so nothing was exported."
+
 #: src/features/settings/backupsApi.ts:48
 msgid "Some changes could not be saved, so nothing was restored. Try again."
 msgstr "Some changes could not be saved, so nothing was restored. Try again."
@@ -3536,7 +3602,7 @@ msgstr "Text"
 msgid "Text area"
 msgstr "Text area"
 
-#: src/features/campaign/api.ts:83
+#: src/features/campaign/api.ts:85
 msgid "The automatic backup could not be made: {warning}"
 msgstr "The automatic backup could not be made: {warning}"
 
@@ -3654,10 +3720,6 @@ msgstr "This folder still holds entries or subfolders. Move or delete them first
 #: src/features/campaign/errors.ts:24
 msgid "This game system is not available."
 msgstr "This game system is not available."
-
-#: src/features/campaign/errors.ts:35
-#~ msgid "This kind of entry is not available yet."
-#~ msgstr "This kind of entry is not available yet."
 
 #: src/features/maps/MapScreen.tsx:63
 msgid "This map no longer exists."
