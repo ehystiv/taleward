@@ -1,4 +1,4 @@
-import { MutationObserver } from '@tanstack/react-query';
+import { MutationObserver, onlineManager, QueryObserver } from '@tanstack/react-query';
 import { createQueryClient } from './queryClient';
 
 describe('createQueryClient', () => {
@@ -22,5 +22,27 @@ describe('createQueryClient', () => {
       .catch(() => {});
 
     expect(invalidate).not.toHaveBeenCalled();
+  });
+
+  describe('while the webview is offline', () => {
+    beforeEach(() => onlineManager.setOnline(false));
+    afterEach(() => onlineManager.setOnline(true));
+
+    it('still saves', async () => {
+      const mutationFn = vi.fn().mockResolvedValue('saved');
+
+      const result = await new MutationObserver(createQueryClient(), { mutationFn }).mutate(undefined);
+
+      expect(result).toBe('saved');
+    });
+
+    it('still reads', async () => {
+      const result = await new QueryObserver(createQueryClient(), {
+        queryKey: ['x'],
+        queryFn: () => 'read',
+      }).refetch();
+
+      expect(result.data).toBe('read');
+    });
   });
 });
