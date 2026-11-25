@@ -1,5 +1,6 @@
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension};
+use std::collections::HashMap;
 
 /// An `assets` row plus how many live entities (and the campaign background) use it.
 pub struct AssetRow {
@@ -85,4 +86,11 @@ pub fn insert(conn: &Connection, row: &AssetRow) -> Result<(), AppError> {
         ],
     )?;
     Ok(())
+}
+
+/// The stored file name (`assets/<sha>.<ext>`) of every asset, by id.
+pub fn file_names(conn: &Connection) -> Result<HashMap<String, String>, AppError> {
+    let mut stmt = conn.prepare("SELECT id, file_name FROM assets")?;
+    let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+    Ok(rows.collect::<Result<_, _>>()?)
 }

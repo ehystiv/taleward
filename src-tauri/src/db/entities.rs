@@ -337,3 +337,27 @@ pub fn names_of(conn: &Connection, ids: &[String]) -> Result<HashMap<String, Str
     }
     Ok(names)
 }
+
+/// Every live entity with its body, by section order and then sort order.
+pub fn all_live(conn: &Connection) -> Result<Vec<EntityRow>, AppError> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT {COLUMNS} FROM entities WHERE deleted_at IS NULL ORDER BY sort, created_at, id"
+    ))?;
+    let mut rows = stmt
+        .query_map([], map_row)?
+        .collect::<Result<Vec<_>, _>>()?;
+    let rank = |r: &EntityRow| {
+        EntityType::ALL
+            .iter()
+            .position(|t| t.as_str() == r.entity_type)
+    };
+    rows.sort_by_key(rank);
+    Ok(rows)
+}
+
+/// The name of every entity, trashed ones included, by id.
+pub fn all_names(conn: &Connection) -> Result<HashMap<String, String>, AppError> {
+    let mut stmt = conn.prepare("SELECT id, name FROM entities")?;
+    let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}

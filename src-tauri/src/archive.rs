@@ -93,7 +93,8 @@ pub struct Archive {
     names: Vec<String>,
     /// Position in the zip of each file name.
     index: HashMap<String, usize>,
-    max_bytes: u64,
+    /// Bytes still allowed to be read, shared by every read.
+    remaining: u64,
 }
 
 impl Archive {
@@ -137,7 +138,7 @@ impl Archive {
             zip,
             names,
             index,
-            max_bytes: limits.max_bytes,
+            remaining: limits.max_bytes,
         })
     }
 
@@ -151,10 +152,16 @@ impl Archive {
         let index = self.index_of(name)?;
         let file = self.zip.by_index(index).map_err(invalid)?;
         let mut bytes = Vec::new();
-        file.take(max + 1).read_to_end(&mut bytes)?;
-        if bytes.len() as u64 > max {
+        file.take(max.min(self.remaining) + 1)
+            .read_to_end(&mut bytes)?;
+        let read = bytes.len() as u64;
+        if read > max {
             return Err(invalid(format!("{name} is too large")));
         }
+        if read > self.remaining {
+            return Err(invalid("the archive is too large once read"));
+        }
+        self.remaining -= read;
         Ok(bytes)
     }
 
@@ -164,7 +171,6 @@ impl Archive {
         if fs::read_dir(dir)?.next().is_some() {
             return Err(AppError::FolderNotEmpty);
         }
-        let mut remaining = self.max_bytes;
         for name in self.names.clone() {
             let target = dir.join(&name);
             if let Some(parent) = target.parent() {
@@ -172,11 +178,14 @@ impl Archive {
             }
             let index = self.index_of(&name)?;
             let file = self.zip.by_index(index).map_err(invalid)?;
-            let copied = io::copy(&mut file.take(remaining + 1), &mut File::create(&target)?)?;
-            if copied > remaining {
+            let copied = io::copy(
+                &mut file.take(self.remaining + 1),
+                &mut File::create(&target)?,
+            )?;
+            if copied > self.remaining {
                 return Err(invalid("the archive is too large once extracted"));
             }
-            remaining -= copied;
+            self.remaining -= copied;
         }
         Ok(())
     }
@@ -338,6 +347,19 @@ mod tests {
         assert!(matches!(
             archive.read_entry("b", 10),
             Err(AppError::NotFound(_))
+        ));
+    }
+
+    #[rstest]
+    fn read_entry_shares_one_budget_between_reads(dir: TempDir) {
+        let zip_path = dir.path().join("a.zip");
+        raw_zip(&zip_path, &[("a", &[0; 60]), ("b", &[0; 60])]);
+        let mut archive = Archive::open(&zip_path, LIMITS).unwrap();
+
+        assert!(archive.read_entry("a", 100).is_ok());
+        assert!(matches!(
+            archive.read_entry("b", 100),
+            Err(AppError::InvalidArchive(_))
         ));
     }
 

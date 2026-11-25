@@ -63,7 +63,7 @@ fn place(
     Ok(placement.sort)
 }
 
-fn create_in(
+pub(crate) fn create_in(
     conn: &Connection,
     rec: &mut Recorder,
     scope: &str,

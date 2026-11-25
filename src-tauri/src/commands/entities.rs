@@ -178,7 +178,7 @@ pub(crate) fn create_in(
     fetch(conn, &id)
 }
 
-fn update_in(
+pub(crate) fn update_in(
     conn: &Connection,
     rec: &mut Recorder,
     id: &str,

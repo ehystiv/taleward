@@ -232,3 +232,13 @@ pub fn backlinks(conn: &Connection, to_id: &str) -> Result<Vec<Backlink>, AppErr
     })
     .collect()
 }
+
+/// Every link except mentions, which are rebuilt from the bodies; by owner, kind and order.
+pub fn portable(conn: &Connection) -> Result<Vec<LinkRow>, AppError> {
+    let mut stmt = conn.prepare(
+        "SELECT from_id, to_id, kind, role, sort FROM links WHERE kind != 'mention'
+         ORDER BY from_id, kind, sort, to_id",
+    )?;
+    let rows = stmt.query_map([], map_row)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}

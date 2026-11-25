@@ -15,8 +15,15 @@ fn invalid(message: &str) -> AppError {
     AppError::InvalidInput(message.into())
 }
 
-fn finite(values: &[f64]) -> bool {
-    values.iter().all(|v| v.is_finite())
+/// Largest coordinate, offset or length accepted, in image pixels or cells; maps are far smaller.
+pub const MAX_COORD: f64 = 1e6;
+const GRID_SIZE: std::ops::RangeInclusive<f64> = 1.0..=100_000.0;
+const PIN_SCALE: std::ops::RangeInclusive<f64> = 0.1..=10.0;
+const ZOOM: std::ops::RangeInclusive<f64> = 0.01..=100.0;
+
+/// Finite and small enough that loops over the map always end.
+pub fn bounded(values: &[f64]) -> bool {
+    values.iter().all(|v| v.is_finite() && v.abs() <= MAX_COORD)
 }
 
 /// Text stored in a column for a unit-variant enum.
@@ -79,8 +86,8 @@ impl Default for Grid {
 impl Grid {
     /// Checks the cell size, offsets, color and opacity.
     pub fn validate(&self) -> Result<(), AppError> {
-        if !finite(&[self.size, self.offset_x, self.offset_y]) || self.size <= 0.0 {
-            return Err(invalid("the grid size must be positive"));
+        if !bounded(&[self.offset_x, self.offset_y]) || !GRID_SIZE.contains(&self.size) {
+            return Err(invalid("the grid size or offset is out of range"));
         }
         if !(0.0..=1.0).contains(&self.opacity) {
             return Err(invalid("the grid opacity must be between 0 and 1"));
@@ -105,8 +112,8 @@ pub struct Viewport {
 impl Viewport {
     /// Checks the zoom and coordinates.
     pub fn validate(&self) -> Result<(), AppError> {
-        if !finite(&[self.x, self.y, self.zoom]) || self.zoom <= 0.0 {
-            return Err(invalid("the zoom must be positive"));
+        if !bounded(&[self.x, self.y]) || !ZOOM.contains(&self.zoom) {
+            return Err(invalid("the camera is out of range"));
         }
         Ok(())
     }
@@ -215,8 +222,8 @@ pub struct TokenInput {
 impl TokenInput {
     /// Checks the position and size.
     pub fn validate(&self) -> Result<(), AppError> {
-        if !finite(&[self.x, self.y]) {
-            return Err(invalid("the position is not a number"));
+        if !bounded(&[self.x, self.y]) {
+            return Err(invalid("the position is out of range"));
         }
         if !(1..=4).contains(&self.size) {
             return Err(invalid("the token size must be 1 to 4 cells"));
@@ -273,8 +280,8 @@ pub struct PinInput {
 impl PinInput {
     /// Checks the position, scale, icon slug and the target rules of each kind.
     pub fn validate(&self) -> Result<(), AppError> {
-        if !finite(&[self.x, self.y, self.scale]) || self.scale <= 0.0 {
-            return Err(invalid("the pin position or scale is invalid"));
+        if !bounded(&[self.x, self.y]) || !PIN_SCALE.contains(&self.scale) {
+            return Err(invalid("the pin position or scale is out of range"));
         }
         if let Some(icon) = &self.icon {
             let slug = (1..=MAX_ICON_LEN).contains(&icon.len())
@@ -308,7 +315,7 @@ pub struct Rect {
 impl Rect {
     /// Checks that the rectangle is finite and has a positive size.
     pub fn validate(&self) -> Result<(), AppError> {
-        if !finite(&[self.x, self.y, self.w, self.h]) || self.w <= 0.0 || self.h <= 0.0 {
+        if !bounded(&[self.x, self.y, self.w, self.h]) || self.w <= 0.0 || self.h <= 0.0 {
             return Err(invalid("the rectangle needs a positive size"));
         }
         Ok(())
@@ -425,6 +432,9 @@ mod tests {
     #[case::defaults(Grid::default(), true)]
     #[case::zero_size(grid(|g| g.size = 0.0), false)]
     #[case::nan_offset(grid(|g| g.offset_x = f64::NAN), false)]
+    #[case::huge_offset(grid(|g| g.offset_x = 3.2e299), false)]
+    #[case::tiny_cells(grid(|g| g.size = 1e-300), false)]
+    #[case::huge_cells(grid(|g| g.size = 1e7), false)]
     #[case::opacity_high(grid(|g| g.opacity = 1.1), false)]
     #[case::opacity_negative(grid(|g| g.opacity = -0.1), false)]
     #[case::short_color(grid(|g| g.color = "#fff".into()), false)]
@@ -437,6 +447,7 @@ mod tests {
     #[rstest]
     #[case(1.0, true)]
     #[case(0.0, false)]
+    #[case(1e9, false)]
     #[case(f64::INFINITY, false)]
     fn validates_the_viewport_zoom(#[case] zoom: f64, #[case] ok: bool) {
         let viewport = Viewport {
@@ -465,6 +476,7 @@ mod tests {
     #[case(0, 0.0, false)]
     #[case(5, 0.0, false)]
     #[case(1, f64::NAN, false)]
+    #[case(1, 1e300, false)]
     fn validates_tokens(#[case] size: u8, #[case] x: f64, #[case] ok: bool) {
         assert_eq!(token(size, x).validate().is_ok(), ok);
     }
@@ -504,6 +516,8 @@ mod tests {
     #[case::link_without_map(pin(|p| p.kind = PinKind::Link), false)]
     #[case::link_with_entity(link(|p| p.target_entity_id = Some("e".into())), false)]
     #[case::zero_scale(pin(|p| p.scale = 0.0), false)]
+    #[case::huge_scale(pin(|p| p.scale = 1e9), false)]
+    #[case::far_away(pin(|p| p.x = 1e300), false)]
     #[case::slug_icon(pin(|p| p.icon = Some("door-open-2".into())), true)]
     #[case::link_icon(link(|p| p.icon = Some("stairs".into())), true)]
     #[case::upper_icon(pin(|p| p.icon = Some("Door".into())), false)]
@@ -517,6 +531,7 @@ mod tests {
     #[case(10.0, 10.0, true)]
     #[case(0.0, 10.0, false)]
     #[case(10.0, -1.0, false)]
+    #[case(1e300, 1.0, false)]
     fn validates_areas(#[case] w: f64, #[case] h: f64, #[case] ok: bool) {
         let area = AreaInput {
             rect: Rect {
