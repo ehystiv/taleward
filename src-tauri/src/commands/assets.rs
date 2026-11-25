@@ -1,10 +1,9 @@
-use crate::commands::campaign::{with_open, AppState};
-use crate::db::{self, assets, assets::AssetRow};
+use crate::commands::campaign::{with_open, AppState, OpenCampaign};
+use crate::db::{self, assets, assets::AssetRow, campaign};
 use crate::domain::asset::{Asset, AssetFilter, ImportedAsset};
 use crate::domain::map::{MapTiles, TILE_SIZE};
 use crate::error::AppError;
 use image::{DynamicImage, ImageFormat, ImageReader};
-use rusqlite::Connection;
 use sha2::{Digest, Sha256};
 use std::fs::{self, File};
 use std::io::Read;
@@ -174,7 +173,40 @@ fn remove_files(root: &Path, sha256: &str, ext: &str) {
     }
 }
 
-fn import_one(root: &Path, conn: &mut Connection, path: &str) -> Result<ImportedAsset, AppError> {
+/// Runs `f` on the open campaign, which must still be the one the import started in.
+pub fn locked<T>(
+    state: &AppState,
+    (root, campaign_id): &(PathBuf, String),
+    f: impl FnOnce(&mut OpenCampaign) -> Result<T, AppError>,
+) -> Result<T, AppError> {
+    with_open(state, |open| {
+        if open.root != *root || campaign_id_of(open)? != *campaign_id {
+            return Err(AppError::InvalidInput(
+                "the campaign was closed or changed during the import".into(),
+            ));
+        }
+        f(open)
+    })
+}
+
+fn campaign_id_of(open: &OpenCampaign) -> Result<String, AppError> {
+    Ok(campaign::get(&open.conn)?
+        .ok_or(AppError::NotACampaign)?
+        .id)
+}
+
+/// The folder and id of the open campaign, to recognise it when the lock is taken again.
+pub fn identity(state: &AppState) -> Result<(PathBuf, String), AppError> {
+    with_open(state, |open| Ok((open.root.clone(), campaign_id_of(open)?)))
+}
+
+/// Imports one file. Hashing, decoding and thumbnails run without the campaign lock; it is
+/// taken only to look the hash up and to insert the row.
+fn import_one(
+    state: &AppState,
+    who: &(PathBuf, String),
+    path: &str,
+) -> Result<ImportedAsset, AppError> {
     let source = Path::new(path);
     let ext = source
         .extension()
@@ -187,26 +219,35 @@ fn import_one(root: &Path, conn: &mut Connection, path: &str) -> Result<Imported
         .map(|(_, m)| *m)
         .ok_or_else(|| AppError::InvalidInput(format!("unsupported image type: {path}")))?;
     let sha256 = sha256_hex(source)?;
-    if let Some(row) = assets::find_by_sha(conn, &sha256)? {
-        return Ok(ImportedAsset {
-            asset: to_asset(root, row),
-            reused: true,
-        });
+    let reuse = |row: AssetRow| ImportedAsset {
+        asset: to_asset(&who.0, row),
+        reused: true,
+    };
+    if let Some(row) = locked(state, who, |o| assets::find_by_sha(&o.conn, &sha256))? {
+        return Ok(reuse(row));
     }
-    let stored = store(root, source, &sha256, &ext, mime).and_then(|mut row| {
-        let tx = conn.transaction()?;
+    let stored = store(&who.0, source, &sha256, &ext, mime)
+        .inspect_err(|_| remove_files(&who.0, &sha256, &ext))?;
+    let inserted = locked(state, who, |open| {
+        // Another import may have added the same image meanwhile.
+        if let Some(row) = assets::find_by_sha(&open.conn, &sha256)? {
+            return Ok(Err(row));
+        }
+        let mut row = stored;
+        let tx = open.conn.transaction()?;
         row.created_at = db::now(&tx)?;
         assets::insert(&tx, &row)?;
         tx.commit()?;
-        Ok(row)
+        Ok(Ok(row))
     });
-    match stored {
-        Ok(row) => Ok(ImportedAsset {
-            asset: to_asset(root, row),
+    match inserted {
+        Ok(Ok(row)) => Ok(ImportedAsset {
+            asset: to_asset(&who.0, row),
             reused: false,
         }),
+        Ok(Err(row)) => Ok(reuse(row)),
         Err(e) => {
-            remove_files(root, &sha256, &ext);
+            remove_files(&who.0, &sha256, &ext);
             Err(e)
         }
     }
@@ -215,12 +256,8 @@ fn import_one(root: &Path, conn: &mut Connection, path: &str) -> Result<Imported
 /// Imports image files into the Collection, reusing assets with identical content.
 /// Not undoable: it writes files on disk, and unused assets are harmless.
 pub fn import(state: &AppState, paths: &[String]) -> Result<Vec<ImportedAsset>, AppError> {
-    with_open(state, |open| {
-        paths
-            .iter()
-            .map(|p| import_one(&open.root, &mut open.conn, p))
-            .collect()
-    })
+    let who = identity(state)?;
+    paths.iter().map(|p| import_one(state, &who, p)).collect()
 }
 
 /// Lists the Collection, newest first.

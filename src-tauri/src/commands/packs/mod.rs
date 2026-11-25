@@ -184,16 +184,19 @@ pub fn import(state: &AppState, path: &str) -> Result<PackImportResult, AppError
         .zip(imported)
         .map(|((name, _), asset)| (name, asset.asset.id))
         .collect();
-    with_open(state, |open| {
-        for map in &pack.maps {
-            // Tiles are cut before the write, as when a map is created.
-            let asset = db::assets::get(&open.conn, &images[&map.image])?
-                .ok_or_else(|| AppError::NotFound(map.image.clone()))?;
-            let (Some(width), Some(height)) = (asset.width, asset.height) else {
-                return Err(invalid("the image has no dimensions"));
-            };
-            assets::ensure_tiles(&open.root, &asset, width, height)?;
-        }
+    let who = assets::identity(state)?;
+    // Tiles are cut before the write, as when a map is created, and without the lock.
+    for map in &pack.maps {
+        let asset = assets::locked(state, &who, |open| {
+            db::assets::get(&open.conn, &images[&map.image])?
+                .ok_or_else(|| AppError::NotFound(map.image.clone()))
+        })?;
+        let (Some(width), Some(height)) = (asset.width, asset.height) else {
+            return Err(invalid("the image has no dimensions"));
+        };
+        assets::ensure_tiles(&who.0, &asset, width, height)?;
+    }
+    assets::locked(state, &who, |open| {
         open.write(|tx, rec| import::apply(tx, rec, &pack, &images))
     })
 }

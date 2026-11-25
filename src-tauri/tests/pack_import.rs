@@ -541,3 +541,15 @@ fn a_pack_without_a_map_or_image_imports_as_one_undo_step(parts: Parts) {
     assert!(undo(&w.state).unwrap());
     assert!(maps::list(&w.state).unwrap().is_empty());
 }
+
+#[rstest]
+fn a_step_of_an_import_refuses_to_run_in_another_campaign() {
+    let (a, b) = (world(), world());
+    let who = taleward_lib::commands::assets::identity(&a.state).unwrap();
+
+    let same = taleward_lib::commands::assets::locked(&a.state, &who, |_| Ok(()));
+    let other = taleward_lib::commands::assets::locked(&b.state, &who, |_| Ok(()));
+
+    assert!(same.is_ok());
+    assert!(matches!(other, Err(AppError::InvalidInput(_))));
+}
