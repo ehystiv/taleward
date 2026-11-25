@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import type { KeyboardEventHandler, ReactNode } from 'react';
+import { useState, type KeyboardEventHandler, type ReactNode } from 'react';
 import { iconButton } from './styles';
 
 const widths = { sm: 'max-w-md', md: 'max-w-3xl', xl: 'max-w-6xl' };
@@ -35,6 +35,8 @@ export function Modal({
   children,
 }: ModalProps) {
   const { t } = useLingui();
+  // Radix only restores focus to a Dialog.Trigger, and these dialogs have none.
+  const [opener] = useState(() => document.activeElement);
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
@@ -43,6 +45,10 @@ export function Modal({
           <Dialog.Content
             aria-describedby={undefined}
             onKeyDown={onKeyDown}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (opener instanceof HTMLElement) opener.focus();
+            }}
             className={`pointer-events-auto flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-md border border-gold/40 bg-surface-modal shadow-2xl ${widths[size]}`}
           >
             <header className="flex items-start gap-3 border-b border-border-faint px-5 py-4">

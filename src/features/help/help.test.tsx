@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../../bindings';
 import { noteBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
@@ -20,20 +20,33 @@ const currentTopic = () =>
   within(screen.getByRole('navigation', { name: 'Help topics' })).getByRole('button', {
     current: 'page',
   }).textContent;
-const pressF1 = () => {
+/** F1 once the page (and so the key listener) is there. */
+const pressF1 = async () => {
+  await screen.findByRole('button', { name: 'Help', hidden: true });
+  return pressKey();
+};
+const nameField = () =>
+  waitFor(() => {
+    const field = document.querySelector<HTMLInputElement>('#entity-name');
+    if (!field) throw new Error('form not open');
+    return field;
+  });
+const pressKey = () => {
   const event = new KeyboardEvent('keydown', { key: 'F1', bubbles: true, cancelable: true });
   document.body.dispatchEvent(event);
   return event;
 };
 
 describe('topics', () => {
-  it('has the ten topics, each with two to five paragraphs', () => {
+  it('has the ten topics, none longer than five paragraphs', () => {
     expect(topics).toHaveLength(10);
-    topics.forEach((topic) => expect(topic.body.length).toBeGreaterThanOrEqual(1));
+    topics.forEach((topic) => expect(topic.body.length).toBeLessThanOrEqual(5));
+  });
+
+  it('has at least two paragraphs in every topic that is only text', () => {
     topics
       .filter((topic) => topic.id !== 'shortcuts')
       .forEach((topic) => expect(topic.body.length).toBeGreaterThanOrEqual(2));
-    topics.forEach((topic) => expect(topic.body.length).toBeLessThanOrEqual(5));
   });
 
   it.each([
@@ -63,7 +76,7 @@ describe('help dialog', () => {
   it('opens with F1 on the topic of the screen and cancels the browser default', async () => {
     await renderWithProviders('/campaign/quests');
 
-    const event = pressF1();
+    const event = await pressF1();
 
     expect(event.defaultPrevented).toBe(true);
     expect(await screen.findByRole('dialog', { name: 'Help' })).toBeInTheDocument();
@@ -96,7 +109,7 @@ describe('help dialog', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Smuggler tunnels' }));
     await screen.findByRole('dialog');
 
-    pressF1();
+    await pressF1();
     await screen.findByRole('dialog', { name: 'Help' });
     expect(screen.getAllByRole('dialog', { hidden: true })).toHaveLength(2);
 
@@ -106,20 +119,34 @@ describe('help dialog', () => {
     expect(screen.getAllByRole('dialog', { hidden: true })).toHaveLength(1);
   });
 
-  it('a second F1 keeps the topic being read', async () => {
+  it('a second F1 leaves the open dialog and its topic alone', async () => {
     await renderWithProviders('/campaign');
-    pressF1();
+    await pressF1();
     await screen.findByRole('dialog', { name: 'Help' });
     fireEvent.click(topicButton('Combat'));
 
-    pressF1();
+    await pressF1();
 
+    expect(screen.getAllByRole('dialog', { name: 'Help' })).toHaveLength(1);
     expect(currentTopic()).toBe('Combat');
+  });
+
+  it('ignores F1 while a confirmation is open, but still cancels the browser default', async () => {
+    await renderWithProviders('/campaign/notes');
+    fireEvent.click(await screen.findByRole('button', { name: 'New note' }));
+    fireEvent.change(await nameField(), { target: { value: 'Draft' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await screen.findByRole('alertdialog');
+
+    const event = await pressF1();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(screen.queryByRole('dialog', { name: 'Help' })).not.toBeInTheDocument();
   });
 
   it('shows the text of the chosen topic and scrolls it back to the top', async () => {
     await renderWithProviders('/campaign');
-    pressF1();
+    await pressF1();
     await screen.findByRole('dialog', { name: 'Help' });
     const article = screen.getByRole('article');
     article.scrollTo = vi.fn();
@@ -135,7 +162,7 @@ describe('help dialog', () => {
     ['ArrowUp', 'Shortcuts'],
   ])('%s on the first topic moves to %s', async (key, expected) => {
     await renderWithProviders('/campaign');
-    pressF1();
+    await pressF1();
     await screen.findByRole('dialog', { name: 'Help' });
 
     fireEvent.keyDown(topicButton('First steps'), { key });
@@ -146,13 +173,61 @@ describe('help dialog', () => {
 
   it('lists the shortcut tables in the Shortcuts topic', async () => {
     await renderWithProviders('/campaign');
-    pressF1();
+    await pressF1();
     await screen.findByRole('dialog', { name: 'Help' });
 
     fireEvent.click(topicButton('Shortcuts'));
 
     expect(screen.getByRole('table', { name: 'Everywhere' })).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'On a map' })).toBeInTheDocument();
+  });
+});
+
+describe('focus after help closes', () => {
+  beforeEach(() => {
+    installFakeCore({ entities: [noteBuilder({ name: 'Smuggler tunnels' })] });
+  });
+  const closeHelp = () =>
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Help' }), { key: 'Escape' });
+
+  it('returns to the header button', async () => {
+    await renderWithProviders('/campaign');
+    const button = await screen.findByRole('button', { name: 'Help' });
+    button.focus();
+    fireEvent.click(button);
+    await screen.findByRole('dialog', { name: 'Help' });
+
+    closeHelp();
+
+    await waitFor(() => expect(button).toHaveFocus());
+  });
+
+  it('returns to the form field F1 was pressed in', async () => {
+    await renderWithProviders('/campaign/notes');
+    fireEvent.click(await screen.findByRole('button', { name: 'New note' }));
+    const field = await nameField();
+    field.focus();
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'F1', bubbles: true }));
+    await screen.findByRole('dialog', { name: 'Help' });
+
+    closeHelp();
+
+    await waitFor(() => expect(field).toHaveFocus());
+  });
+
+  it('returns into the sheet F1 was pressed over', async () => {
+    await renderWithProviders('/campaign/notes');
+    fireEvent.click(await screen.findByRole('button', { name: 'Smuggler tunnels' }));
+    await screen.findByRole('dialog');
+    const inside = await screen.findByRole('button', { name: /Favorite/ });
+    inside.focus();
+    await screen.findByRole('button', { name: 'Help', hidden: true });
+    pressKey();
+    await screen.findByRole('dialog', { name: 'Help' });
+
+    closeHelp();
+
+    await waitFor(() => expect(inside).toHaveFocus());
   });
 });
 

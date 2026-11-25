@@ -27,7 +27,7 @@ export const topics: Topic[] = [
     body: [
       msg`A campaign is one folder on your computer. Create one from the start screen, or open a recent one; everything stays on this machine.`,
       msg`The sidebar lists your sections. Start with the Dashboard for the state of play, then add quests, characters and places as you prepare.`,
-      msg`Every change can be undone with the arrows in the header, and deleted entries wait in the Trash until you empty it.`,
+      msg`Most changes can be undone with the arrows in the header. Deleted entries wait in the Trash until you empty it, and emptying it cannot be undone.`,
       msg`The Idea section holds a scratchpad and a guided path for when you are preparing a session and need a push.`,
     ],
   },
@@ -35,7 +35,7 @@ export const topics: Topic[] = [
     id: 'sections',
     title: msg`Sections and folders`,
     body: [
-      msg`Quests, Journal, NPCs, Factions, Places, Items, Weapons & Spells, Notes and Rules all work the same way: cards or a table, a search box and a round button to add an entry.`,
+      msg`Quests, NPCs, Factions, Places, Items, Weapons & Spells, Notes and Rules work the same way: cards or a table, a search box and a round button to add an entry. The Journal shows a list and a timeline instead.`,
       msg`Open an entry to read its sheet and use the arrows to move to the previous or next one. Edit, duplicate, favorite, move to a folder or send to the Trash from the entry's actions.`,
       msg`Folders keep a long list tidy. Drag cards between folders, or drag them within a folder to set your own order. Searching looks inside every folder.`,
     ],
@@ -44,8 +44,8 @@ export const topics: Topic[] = [
     id: 'links',
     title: msg`Links in text`,
     body: [
-      msg`In any text, type @ and the first letters of a name to link to another entry. The link follows the entry if you rename it.`,
-      msg`Click a link to open the entry. At the bottom of every sheet, Referenced by lists the entries that mention it.`,
+      msg`In an entry's description, type @ and the first letters of a name to link to another entry. The link follows the entry if you rename it.`,
+      msg`Click a link to see a quick view of the entry. At the bottom of every sheet, Referenced by lists the entries that mention it.`,
       msg`The @ button in the editor toolbar does the same if you prefer the mouse.`,
     ],
   },
@@ -71,7 +71,7 @@ export const topics: Topic[] = [
     id: 'maps',
     title: msg`Maps`,
     body: [
-      msg`Every map belongs to a place. Give a place an image and it becomes a map you can pan, zoom and mark.`,
+      msg`Every map belongs to a place. Create one in Map Mode, choose its image and attach it to a new place or an existing one. Then you can pan, zoom and mark it.`,
       msg`Pins carry a note and can point to any entry. Map links are doors: a double click takes you to the other map. Text areas label a stretch of the map.`,
       msg`Add units to place tokens, and set the grid so distances match the image. Fog hides parts of the map; paint it or reveal it with the brush or a rectangle.`,
       msg`Fog, hidden pins and text areas stay on your side. Players see only the map you show them.`,
@@ -83,14 +83,14 @@ export const topics: Topic[] = [
     body: [
       msg`Switch on Combat map when you create or edit a map to get the initiative list. Add tokens to it one at a time, or all at once, and roll initiative for those who have no value yet.`,
       msg`Next turn passes to the following combatant and counts the rounds. Edit hit points and conditions right in the list.`,
-      msg`Battle notes sit beside the list. When the fight is over, end the encounter and choose whether hit points and conditions are kept or reset.`,
+      msg`Battle notes sit under the map. When the fight is over, end the encounter and choose whether hit points and conditions are kept or reset.`,
     ],
   },
   {
     id: 'player-window',
     title: msg`Player Window`,
     body: [
-      msg`Open the Player Window from the header and drag it to the screen your players look at.`,
+      msg`Open the Player Window from the header. With a second monitor it opens fullscreen there; otherwise it is a normal window you can move.`,
       msg`It stays blank until you show something: the current map, or an image from an entry. Blank the screen at any moment, or hide what is shown.`,
       msg`Your notes, GM-only text, hidden pins, hidden tokens and the fog you have not revealed never reach that window.`,
     ],

@@ -27,8 +27,8 @@ interface InitiativePanelProps {
   canvas: RefObject<MapCanvasHandle | null>;
 }
 
-// Space keeps activating a focused button or link.
-const KEEPS_SPACE = 'button, a';
+// Space keeps working on a focused slider, button or link.
+const KEEPS_SPACE = 'input, button, a';
 
 /** The initiative list of a combat map: turn order, HP, conditions and the encounter controls. */
 export function InitiativePanel({ mapId, tokens, canvas }: InitiativePanelProps) {

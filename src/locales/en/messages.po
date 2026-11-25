@@ -62,7 +62,7 @@ msgstr "{0} (copy)"
 #. placeholder {0}: conditions.length
 #. placeholder {0}: current.conditions.length
 #: src/features/settings/CampaignSystemPanel.tsx:25
-#: src/features/settings/SystemEditor.tsx:217
+#: src/features/settings/SystemEditor.tsx:219
 msgid "{0} conditions"
 msgstr "{0} conditions"
 
@@ -72,7 +72,7 @@ msgid "{0} entries will be deleted for good. This can't be undone."
 msgstr "{0} entries will be deleted for good. This can't be undone."
 
 #. placeholder {0}: fields.length
-#: src/features/settings/SystemEditor.tsx:215
+#: src/features/settings/SystemEditor.tsx:217
 msgid "{0} fields"
 msgstr "{0} fields"
 
@@ -94,7 +94,7 @@ msgid "{0} systems"
 msgstr "{0} systems"
 
 #. placeholder {0}: validation.fields.size + conditionProblems.size
-#: src/features/settings/SystemEditor.tsx:221
+#: src/features/settings/SystemEditor.tsx:223
 msgid "{0} to fix before saving"
 msgstr "{0} to fix before saving"
 
@@ -266,7 +266,7 @@ msgstr "A rope bridge over a drowned stair"
 msgid "A stranger arrives carrying a dead noble's seal"
 msgstr "A stranger arrives carrying a dead noble's seal"
 
-#: src/features/settings/SystemEditor.tsx:200
+#: src/features/settings/SystemEditor.tsx:202
 msgid "A system needs at least one field."
 msgstr "A system needs at least one field."
 
@@ -338,7 +338,7 @@ msgstr "Add condition to {name}"
 msgid "Add existing NPCs"
 msgstr "Add existing NPCs"
 
-#: src/features/settings/SystemEditor.tsx:212
+#: src/features/settings/SystemEditor.tsx:214
 msgid "Add field"
 msgstr "Add field"
 
@@ -389,11 +389,6 @@ msgstr "Add units to place tokens, and set the grid so distances match the image
 msgid "Add weekday"
 msgstr "Add weekday"
 
-#. placeholder {0}: entity.name
-#: src/features/maps/MapScreen.tsx:128
-#~ msgid "Added {0}"
-#~ msgstr "Added {0}"
-
 #: src/features/maps/AddUnitDialog.tsx:55
 msgid "Added {lastAdded}"
 msgstr "Added {lastAdded}"
@@ -424,8 +419,8 @@ msgstr "Advance time"
 msgid "after {0}"
 msgstr "after {0}"
 
-#: src/features/maps/TokenPopover.tsx:89
-#: src/features/maps/TokenPopover.tsx:91
+#: src/features/maps/TokenPopover.tsx:94
+#: src/features/maps/TokenPopover.tsx:96
 msgid "Alignment"
 msgstr "Alignment"
 
@@ -456,7 +451,7 @@ msgstr "All quests"
 msgid "Allied"
 msgstr "Allied"
 
-#: src/features/maps/TokenPopover.tsx:54
+#: src/features/maps/TokenPopover.tsx:59
 msgid "Ally"
 msgstr "Ally"
 
@@ -564,7 +559,7 @@ msgstr "Attacks"
 msgid "August"
 msgstr "August"
 
-#: src/features/settings/SystemEditor.tsx:156
+#: src/features/settings/SystemEditor.tsx:158
 msgid "Author"
 msgstr "Author"
 
@@ -579,7 +574,7 @@ msgstr "Available systems"
 msgid "Average {0} fps, 1% low {1} fps"
 msgstr "Average {0} fps, 1% low {1} fps"
 
-#: src/features/settings/SystemEditor.tsx:131
+#: src/features/settings/SystemEditor.tsx:133
 msgid "Back to game systems"
 msgstr "Back to game systems"
 
@@ -615,8 +610,8 @@ msgid "Battle notes section"
 msgstr "Battle notes section"
 
 #: src/features/help/topics.ts:86
-msgid "Battle notes sit beside the list. When the fight is over, end the encounter and choose whether hit points and conditions are kept or reset."
-msgstr "Battle notes sit beside the list. When the fight is over, end the encounter and choose whether hit points and conditions are kept or reset."
+msgid "Battle notes sit under the map. When the fight is over, end the encounter and choose whether hit points and conditions are kept or reset."
+msgstr "Battle notes sit under the map. When the fight is over, end the encounter and choose whether hit points and conditions are kept or reset."
 
 #. placeholder {0}: folderName(key.slice('folder-before:'.length))
 #: src/components/section/SectionPage.tsx:259
@@ -732,7 +727,7 @@ msgstr "Campfire"
 
 #: src/components/ConfirmDialog.tsx:45
 #: src/components/section/CollectionDialog.tsx:90
-#: src/components/section/EntityForm.tsx:157
+#: src/components/section/EntityForm.tsx:159
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:60
 #: src/features/campaign/TimeDialog.tsx:63
@@ -822,8 +817,8 @@ msgstr "Choose a campaign folder"
 msgid "Choose a folder"
 msgstr "Choose a folder"
 
-#: src/features/maps/LinkPopover.tsx:73
-#: src/features/maps/PinPopover.tsx:176
+#: src/features/maps/LinkPopover.tsx:78
+#: src/features/maps/PinPopover.tsx:181
 msgid "Choose a map"
 msgstr "Choose a map"
 
@@ -860,8 +855,8 @@ msgid "Clear trade"
 msgstr "Clear trade"
 
 #: src/features/help/topics.ts:48
-msgid "Click a link to open the entry. At the bottom of every sheet, Referenced by lists the entries that mention it."
-msgstr "Click a link to open the entry. At the bottom of every sheet, Referenced by lists the entries that mention it."
+msgid "Click a link to see a quick view of the entry. At the bottom of every sheet, Referenced by lists the entries that mention it."
+msgstr "Click a link to see a quick view of the entry. At the bottom of every sheet, Referenced by lists the entries that mention it."
 
 #: src/features/maps/AddUnitDialog.tsx:55
 msgid "Click to place at the centre of the view"
@@ -871,16 +866,16 @@ msgstr "Click to place at the centre of the view"
 msgid "Click two opposite corners of one cell on the map."
 msgstr "Click two opposite corners of one cell on the map."
 
-#: src/components/Modal.tsx:54
+#: src/components/Modal.tsx:60
 #: src/features/maps/AddUnitDialog.tsx:58
 msgid "Close"
 msgstr "Close"
 
-#: src/app/CloseGuard.tsx:50
+#: src/app/CloseGuard.tsx:54
 msgid "Close anyway"
 msgstr "Close anyway"
 
-#: src/app/CloseGuard.tsx:48
+#: src/app/CloseGuard.tsx:52
 msgid "Close anyway?"
 msgstr "Close anyway?"
 
@@ -1229,13 +1224,13 @@ msgstr "Deleted entries will appear here so you can restore them."
 msgid "Describe two paths that each cost something, so neither one is plainly the right answer."
 msgstr "Describe two paths that each cost something, so neither one is plainly the right answer."
 
-#: src/components/section/EntityForm.tsx:228
+#: src/components/section/EntityForm.tsx:230
 #: src/features/factions/FactionSheet.tsx:36
 #: src/features/factions/FactionSheet.tsx:37
 #: src/features/idea/stepContent.ts:39
 #: src/features/items/ItemSheet.tsx:69
-#: src/features/maps/AreaPopover.tsx:42
-#: src/features/maps/PinPopover.tsx:143
+#: src/features/maps/AreaPopover.tsx:51
+#: src/features/maps/PinPopover.tsx:148
 #: src/features/npcs/NpcSheet.tsx:226
 #: src/features/quests/QuestSheet.tsx:115
 msgid "Description"
@@ -1245,18 +1240,18 @@ msgstr "Description"
 msgid "Destination folder"
 msgstr "Destination folder"
 
-#: src/components/section/EntityForm.tsx:244
-#: src/components/section/EntityForm.tsx:253
-#: src/features/settings/SystemEditor.tsx:243
+#: src/components/section/EntityForm.tsx:246
+#: src/components/section/EntityForm.tsx:255
+#: src/features/settings/SystemEditor.tsx:245
 msgid "Discard"
 msgstr "Discard"
 
-#: src/components/section/EntityForm.tsx:242
+#: src/components/section/EntityForm.tsx:244
 msgid "Discard changes?"
 msgstr "Discard changes?"
 
-#: src/components/section/EntityForm.tsx:251
-#: src/features/settings/SystemEditor.tsx:241
+#: src/components/section/EntityForm.tsx:253
+#: src/features/settings/SystemEditor.tsx:243
 msgid "Discard unsaved changes?"
 msgstr "Discard unsaved changes?"
 
@@ -1272,7 +1267,7 @@ msgstr "Done"
 msgid "Door"
 msgstr "Door"
 
-#: src/features/maps/LinkPopover.tsx:100
+#: src/features/maps/LinkPopover.tsx:105
 msgid "Double-click the link on the map to open the other map."
 msgstr "Double-click the link on the map to open the other map."
 
@@ -1374,7 +1369,7 @@ msgstr "e.g. Light, at will"
 msgid "e.g. Rope, 50 ft"
 msgstr "e.g. Rope, 50 ft"
 
-#: src/features/settings/SystemEditor.tsx:191
+#: src/features/settings/SystemEditor.tsx:193
 msgid "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
 msgstr "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
 
@@ -1396,7 +1391,7 @@ msgstr "Edit"
 msgid "Edit {0}"
 msgstr "Edit {0}"
 
-#: src/components/section/EntityForm.tsx:147
+#: src/components/section/EntityForm.tsx:149
 msgid "Edit {singular}"
 msgstr "Edit {singular}"
 
@@ -1430,7 +1425,7 @@ msgstr "Empty Trash"
 msgid "End encounter"
 msgstr "End encounter"
 
-#: src/features/maps/TokenPopover.tsx:56
+#: src/features/maps/TokenPopover.tsx:61
 msgid "Enemy"
 msgstr "Enemy"
 
@@ -1454,7 +1449,7 @@ msgstr "Enter a whole number, like +2 or -1."
 msgid "Enter a whole number."
 msgstr "Enter a whole number."
 
-#: src/features/maps/PinPopover.tsx:158
+#: src/features/maps/PinPopover.tsx:163
 msgid "Entity"
 msgstr "Entity"
 
@@ -1462,13 +1457,9 @@ msgstr "Entity"
 msgid "Epoch year"
 msgstr "Epoch year"
 
-#: src/features/help/topics.ts:30
-msgid "Every change can be undone with the arrows in the header, and deleted entries wait in the Trash until you empty it."
-msgstr "Every change can be undone with the arrows in the header, and deleted entries wait in the Trash until you empty it."
-
 #: src/features/help/topics.ts:74
-msgid "Every map belongs to a place. Give a place an image and it becomes a map you can pan, zoom and mark."
-msgstr "Every map belongs to a place. Give a place an image and it becomes a map you can pan, zoom and mark."
+msgid "Every map belongs to a place. Create one in Map Mode, choose its image and attach it to a new place or an existing one. Then you can pan, zoom and mark it."
+msgstr "Every map belongs to a place. Create one in Map Mode, choose its image and attach it to a new place or an existing one. Then you can pan, zoom and mark it."
 
 #: src/features/settings/CalendarPage.tsx:142
 msgid "Every month and weekday needs a name, and every month at least 1 day."
@@ -1495,7 +1486,7 @@ msgstr "Existing place"
 msgid "Expand {name}"
 msgstr "Expand {name}"
 
-#: src/features/settings/SystemEditor.tsx:236
+#: src/features/settings/SystemEditor.tsx:238
 #: src/features/settings/SystemsList.tsx:62
 msgid "Export"
 msgstr "Export"
@@ -1534,7 +1525,7 @@ msgstr "Failed"
 msgid "Fair trade"
 msgstr "Fair trade"
 
-#: src/components/section/EntityForm.tsx:214
+#: src/components/section/EntityForm.tsx:216
 #: src/components/section/EntityTable.tsx:38
 msgid "Favorite"
 msgstr "Favorite"
@@ -1622,7 +1613,7 @@ msgstr "Fog rectangle"
 msgid "Fog, hidden pins and text areas stay on your side. Players see only the map you show them."
 msgstr "Fog, hidden pins and text areas stay on your side. Players see only the map you show them."
 
-#: src/components/section/EntityForm.tsx:190
+#: src/components/section/EntityForm.tsx:192
 #: src/features/factions/FactionsPage.tsx:20
 #: src/features/items/ItemsPage.tsx:71
 #: src/features/maps/MapDialog.tsx:264
@@ -1775,7 +1766,7 @@ msgstr "Heading"
 msgid "Heal {name}"
 msgstr "Heal {name}"
 
-#: src/features/help/HelpButton.tsx:28
+#: src/features/help/HelpButton.tsx:30
 #: src/features/help/HelpDialog.tsx:38
 #: src/features/help/shortcuts.ts:13
 msgid "Help"
@@ -1793,9 +1784,9 @@ msgstr "Hex"
 msgid "Hidden"
 msgstr "Hidden"
 
-#: src/features/maps/LinkPopover.tsx:96
-#: src/features/maps/PinPopover.tsx:186
-#: src/features/maps/TokenPopover.tsx:98
+#: src/features/maps/LinkPopover.tsx:101
+#: src/features/maps/PinPopover.tsx:191
+#: src/features/maps/TokenPopover.tsx:103
 msgid "Hidden from players"
 msgstr "Hidden from players"
 
@@ -1832,9 +1823,9 @@ msgstr "HP"
 msgid "HP {hp}"
 msgstr "HP {hp}"
 
-#: src/features/maps/LinkPopover.tsx:81
+#: src/features/maps/LinkPopover.tsx:86
 #: src/features/maps/mapIcons.tsx:95
-#: src/features/maps/PinPopover.tsx:140
+#: src/features/maps/PinPopover.tsx:145
 msgid "Icon"
 msgstr "Icon"
 
@@ -1847,7 +1838,7 @@ msgstr "Id"
 msgid "Idea"
 msgstr "Idea"
 
-#: src/components/section/EntityForm.tsx:219
+#: src/components/section/EntityForm.tsx:221
 msgid "Image"
 msgstr "Image"
 
@@ -1891,8 +1882,8 @@ msgid "Imported systems live in Taleward's library on this computer. A campaign 
 msgstr "Imported systems live in Taleward's library on this computer. A campaign keeps its own copy of the system it uses, so removing or editing a system here never changes an existing campaign."
 
 #: src/features/help/topics.ts:47
-msgid "In any text, type @ and the first letters of a name to link to another entry. The link follows the entry if you rename it."
-msgstr "In any text, type @ and the first letters of a name to link to another entry. The link follows the entry if you rename it."
+msgid "In an entry's description, type @ and the first letters of a name to link to another entry. The link follows the entry if you rename it."
+msgstr "In an entry's description, type @ and the first letters of a name to link to another entry. The link follows the entry if you rename it."
 
 #: src/features/settings/SystemChips.tsx:25
 msgid "In use"
@@ -1999,11 +1990,11 @@ msgstr "July"
 msgid "June"
 msgstr "June"
 
-#: src/components/section/EntityForm.tsx:254
+#: src/components/section/EntityForm.tsx:256
 msgid "Keep editing"
 msgstr "Keep editing"
 
-#: src/app/CloseGuard.tsx:51
+#: src/app/CloseGuard.tsx:55
 msgid "Keep open"
 msgstr "Keep open"
 
@@ -2035,8 +2026,8 @@ msgstr "Key is required."
 msgid "Kind"
 msgstr "Kind"
 
-#: src/features/maps/PinPopover.tsx:131
-#: src/features/maps/TokenPopover.tsx:72
+#: src/features/maps/PinPopover.tsx:136
+#: src/features/maps/TokenPopover.tsx:77
 #: src/features/settings/FieldsTable.tsx:82
 #: src/features/settings/FieldsTable.tsx:165
 msgid "Label"
@@ -2063,7 +2054,7 @@ msgstr "Last change undone"
 msgid "Latest journal entry"
 msgstr "Latest journal entry"
 
-#: src/features/maps/LinkPopover.tsx:66
+#: src/features/maps/LinkPopover.tsx:71
 msgid "Leads to"
 msgstr "Leads to"
 
@@ -2071,11 +2062,11 @@ msgstr "Leads to"
 msgid "Legendary"
 msgstr "Legendary"
 
-#: src/features/settings/SystemEditor.tsx:164
+#: src/features/settings/SystemEditor.tsx:166
 msgid "License"
 msgstr "License"
 
-#: src/features/settings/SystemEditor.tsx:180
+#: src/features/settings/SystemEditor.tsx:182
 msgid "License identifier"
 msgstr "License identifier"
 
@@ -2110,8 +2101,8 @@ msgstr "Linked to"
 msgid "Links in text"
 msgstr "Links in text"
 
-#: src/features/maps/PinPopover.tsx:152
-#: src/features/maps/PinPopover.tsx:154
+#: src/features/maps/PinPopover.tsx:157
+#: src/features/maps/PinPopover.tsx:159
 msgid "Links to"
 msgstr "Links to"
 
@@ -2157,12 +2148,12 @@ msgstr "Manual order"
 
 #: src/features/maps/canvas/MapCanvas.tsx:238
 #: src/features/maps/MapDialog.tsx:191
-#: src/features/maps/PinPopover.tsx:159
-#: src/features/maps/PinPopover.tsx:171
+#: src/features/maps/PinPopover.tsx:164
+#: src/features/maps/PinPopover.tsx:176
 msgid "Map"
 msgstr "Map"
 
-#: src/features/maps/LinkPopover.tsx:58
+#: src/features/maps/LinkPopover.tsx:63
 #: src/features/maps/MapToolbar.tsx:77
 msgid "Map link"
 msgstr "Map link"
@@ -2247,6 +2238,10 @@ msgstr "Months"
 msgid "Months, weekdays and the epoch year of your world. Months keep the same length every year."
 msgstr "Months, weekdays and the epoch year of your world. Months keep the same length every year."
 
+#: src/features/help/topics.ts:30
+msgid "Most changes can be undone with the arrows in the header. Deleted entries wait in the Trash until you empty it, and emptying it cannot be undone."
+msgstr "Most changes can be undone with the arrows in the header. Deleted entries wait in the Trash until you empty it, and emptying it cannot be undone."
+
 #: src/features/idea/stepContent.ts:143
 msgid "Motivation"
 msgstr "Motivation"
@@ -2310,22 +2305,22 @@ msgstr "Moving {0}"
 msgid "Moving {0} was cancelled."
 msgstr "Moving {0} was cancelled."
 
-#: src/components/section/EntityForm.tsx:174
+#: src/components/section/EntityForm.tsx:176
 #: src/components/section/EntityTable.tsx:32
 #: src/features/idea/stepContent.ts:38
 #: src/features/items/trade/Catalog.tsx:109
 #: src/features/maps/MapDialog.tsx:171
 #: src/features/settings/DuplicateDialog.tsx:58
-#: src/features/settings/SystemEditor.tsx:140
+#: src/features/settings/SystemEditor.tsx:142
 msgid "Name"
 msgstr "Name"
 
 #: src/features/factions/RelationsPanel.tsx:20
-#: src/features/maps/TokenPopover.tsx:55
+#: src/features/maps/TokenPopover.tsx:60
 msgid "Neutral"
 msgstr "Neutral"
 
-#: src/components/section/EntityForm.tsx:147
+#: src/components/section/EntityForm.tsx:149
 #: src/components/section/SectionPage.tsx:364
 msgid "New {singular}"
 msgstr "New {singular}"
@@ -2460,7 +2455,7 @@ msgstr "No factions yet"
 msgid "No factions yet."
 msgstr "No factions yet."
 
-#: src/components/section/EntityForm.tsx:197
+#: src/components/section/EntityForm.tsx:199
 #: src/features/maps/MapDialog.tsx:271
 msgid "No folder"
 msgstr "No folder"
@@ -2615,7 +2610,7 @@ msgstr "Note"
 msgid "Notes"
 msgstr "Notes"
 
-#: src/features/maps/PinPopover.tsx:157
+#: src/features/maps/PinPopover.tsx:162
 msgid "Nothing"
 msgstr "Nothing"
 
@@ -2749,13 +2744,13 @@ msgstr "Open door"
 msgid "Open Player Window"
 msgstr "Open Player Window"
 
-#: src/features/maps/TokenPopover.tsx:112
+#: src/features/maps/TokenPopover.tsx:117
 msgid "Open sheet"
 msgstr "Open sheet"
 
 #: src/features/help/topics.ts:93
-msgid "Open the Player Window from the header and drag it to the screen your players look at."
-msgstr "Open the Player Window from the header and drag it to the screen your players look at."
+msgid "Open the Player Window from the header. With a second monitor it opens fullscreen there; otherwise it is a normal window you can move."
+msgstr "Open the Player Window from the header. With a second monitor it opens fullscreen there; otherwise it is a normal window you can move."
 
 #: src/features/settings/ImportPanel.tsx:83
 msgid "or press Enter to browse"
@@ -2779,7 +2774,7 @@ msgstr "Other fields ({0})"
 msgid "Other stats"
 msgstr "Other stats"
 
-#: src/features/settings/SystemEditor.tsx:176
+#: src/features/settings/SystemEditor.tsx:178
 msgid "Other…"
 msgstr "Other…"
 
@@ -2830,7 +2825,7 @@ msgid "Picked up {0}."
 msgstr "Picked up {0}."
 
 #: src/features/maps/MapToolbar.tsx:76
-#: src/features/maps/PinPopover.tsx:123
+#: src/features/maps/PinPopover.tsx:128
 msgid "Pin"
 msgstr "Pin"
 
@@ -2947,8 +2942,8 @@ msgid "Quests and factions"
 msgstr "Quests and factions"
 
 #: src/features/help/topics.ts:38
-msgid "Quests, Journal, NPCs, Factions, Places, Items, Weapons & Spells, Notes and Rules all work the same way: cards or a table, a search box and a round button to add an entry."
-msgstr "Quests, Journal, NPCs, Factions, Places, Items, Weapons & Spells, Notes and Rules all work the same way: cards or a table, a search box and a round button to add an entry."
+msgid "Quests, NPCs, Factions, Places, Items, Weapons & Spells, Notes and Rules work the same way: cards or a table, a search box and a round button to add an entry. The Journal shows a list and a timeline instead."
+msgstr "Quests, NPCs, Factions, Places, Items, Weapons & Spells, Notes and Rules work the same way: cards or a table, a search box and a round button to add an entry. The Journal shows a list and a timeline instead."
 
 #: src/editor/Toolbar.tsx:70
 msgid "Quote"
@@ -3030,7 +3025,7 @@ msgstr "Relations"
 
 #: src/components/section/ImageField.tsx:61
 #: src/features/items/trade/OfferColumn.tsx:91
-#: src/features/maps/TokenPopover.tsx:70
+#: src/features/maps/TokenPopover.tsx:75
 #: src/features/npcs/NpcStatFields.tsx:146
 #: src/features/settings/FieldsTable.tsx:95
 #: src/features/settings/SystemsList.tsx:91
@@ -3091,7 +3086,7 @@ msgstr "Remove from {0}"
 msgid "Remove from initiative"
 msgstr "Remove from initiative"
 
-#: src/features/maps/PinPopover.tsx:43
+#: src/features/maps/PinPopover.tsx:44
 msgid "Remove link"
 msgstr "Remove link"
 
@@ -3282,14 +3277,14 @@ msgstr "Sage"
 msgid "Saturday"
 msgstr "Saturday"
 
-#: src/components/section/EntityForm.tsx:161
+#: src/components/section/EntityForm.tsx:163
 #: src/features/campaign/TimeDialog.tsx:60
 #: src/features/journal/EventDialog.tsx:88
 #: src/features/maps/MapDialog.tsx:135
 #: src/features/settings/CalendarPage.tsx:147
 #: src/features/settings/CampaignPage.tsx:72
 #: src/features/settings/CurrencyPage.tsx:57
-#: src/features/settings/SystemEditor.tsx:232
+#: src/features/settings/SystemEditor.tsx:234
 msgid "Save"
 msgstr "Save"
 
@@ -3298,7 +3293,7 @@ msgid "Saved"
 msgstr "Saved"
 
 #. placeholder {0}: meta.name
-#: src/features/settings/SystemEditor.tsx:112
+#: src/features/settings/SystemEditor.tsx:114
 msgid "Saved {0}"
 msgstr "Saved {0}"
 
@@ -3317,7 +3312,7 @@ msgstr "Scroll"
 
 #: src/features/items/trade/Catalog.tsx:97
 #: src/features/maps/AddUnitDialog.tsx:85
-#: src/features/maps/PinPopover.tsx:57
+#: src/features/maps/PinPopover.tsx:58
 #: src/features/search/SearchButton.tsx:18
 msgid "Search"
 msgstr "Search"
@@ -3337,7 +3332,7 @@ msgstr "Search by file name"
 msgid "Search by name"
 msgstr "Search by name"
 
-#: src/features/maps/PinPopover.tsx:56
+#: src/features/maps/PinPopover.tsx:57
 msgid "Search entities"
 msgstr "Search entities"
 
@@ -3477,8 +3472,8 @@ msgstr "Showing: {name}"
 msgid "Side"
 msgstr "Side"
 
-#: src/features/maps/LinkPopover.tsx:84
-#: src/features/maps/TokenPopover.tsx:81
+#: src/features/maps/LinkPopover.tsx:89
+#: src/features/maps/TokenPopover.tsx:86
 msgid "Size"
 msgstr "Size"
 
@@ -3490,9 +3485,9 @@ msgstr "Skull"
 msgid "Snow"
 msgstr "Snow"
 
-#: src/app/CloseGuard.tsx:49
-msgid "Some text could not be saved."
-msgstr "Some text could not be saved."
+#: src/app/CloseGuard.tsx:53
+msgid "Some changes are not saved. If you close now they are lost."
+msgstr "Some changes are not saved. If you close now they are lost."
 
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:34
@@ -3625,7 +3620,7 @@ msgid "Switched to {0}"
 msgstr "Switched to {0}"
 
 #. placeholder {0}: system.name
-#: src/features/settings/SystemEditor.tsx:135
+#: src/features/settings/SystemEditor.tsx:137
 msgid "System editor · {0}"
 msgstr "System editor · {0}"
 
@@ -3670,7 +3665,7 @@ msgstr "Temple"
 msgid "Text"
 msgstr "Text"
 
-#: src/features/maps/AreaPopover.tsx:34
+#: src/features/maps/AreaPopover.tsx:43
 #: src/features/maps/MapToolbar.tsx:78
 msgid "Text area"
 msgstr "Text area"
@@ -3802,10 +3797,6 @@ msgstr "This folder still holds entries or subfolders. Move or delete them first
 msgid "This game system is not available."
 msgstr "This game system is not available."
 
-#: src/features/campaign/errors.ts:35
-#~ msgid "This kind of entry is not available yet."
-#~ msgstr "This kind of entry is not available yet."
-
 #: src/features/maps/MapScreen.tsx:64
 msgid "This map no longer exists."
 msgstr "This map no longer exists."
@@ -3846,11 +3837,11 @@ msgstr "To pick up a field, press space or enter. Use the arrow keys to move it,
 
 #: src/features/maps/combat/CombatantRow.tsx:35
 #: src/features/maps/MapScreen.tsx:348
-#: src/features/maps/TokenPopover.tsx:63
+#: src/features/maps/TokenPopover.tsx:68
 msgid "Token"
 msgstr "Token"
 
-#: src/features/maps/TokenPopover.tsx:83
+#: src/features/maps/TokenPopover.tsx:88
 msgid "Token size"
 msgstr "Token size"
 
@@ -3950,7 +3941,7 @@ msgstr "Unknown entity"
 msgid "Unlink {0}"
 msgstr "Unlink {0}"
 
-#: src/components/section/EntityForm.tsx:151
+#: src/components/section/EntityForm.tsx:153
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
@@ -4034,7 +4025,7 @@ msgstr "Value"
 msgid "Value ({currency})"
 msgstr "Value ({currency})"
 
-#: src/features/settings/SystemEditor.tsx:148
+#: src/features/settings/SystemEditor.tsx:150
 msgid "Version"
 msgstr "Version"
 
@@ -4187,12 +4178,12 @@ msgstr "You can undo this with Ctrl+Z."
 msgid "Your campaign, kept in one place."
 msgstr "Your campaign, kept in one place."
 
-#: src/components/section/EntityForm.tsx:243
-#: src/components/section/EntityForm.tsx:252
+#: src/components/section/EntityForm.tsx:245
+#: src/components/section/EntityForm.tsx:254
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Your changes to this {singular} have not been saved."
 
-#: src/features/settings/SystemEditor.tsx:242
+#: src/features/settings/SystemEditor.tsx:244
 msgid "Your edits to this system have not been saved."
 msgstr "Your edits to this system have not been saved."
 

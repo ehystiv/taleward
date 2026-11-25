@@ -36,28 +36,31 @@ describe('section navigation', () => {
     ['repeated', { code: 'Digit1', ctrlKey: true, repeat: true }],
   ])('does nothing %s', async (_name, init) => {
     const { router } = await renderNotes();
+    const navigate = vi.spyOn(router, 'navigate');
 
     keyDown(init);
 
-    expect(router.state.location.pathname).toBe('/campaign/notes');
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('does nothing while typing', async () => {
     const { router } = await renderNotes();
+    const navigate = vi.spyOn(router, 'navigate');
 
     keyDown({ code: 'Digit1', ctrlKey: true }, screen.getByRole('searchbox'));
 
-    expect(router.state.location.pathname).toBe('/campaign/notes');
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('does nothing while a dialog is open', async () => {
     const { router } = await renderNotes();
     fireEvent.click(screen.getByRole('button', { name: 'New note' }));
     await screen.findByRole('dialog');
+    const navigate = vi.spyOn(router, 'navigate');
 
     keyDown({ code: 'Digit1', ctrlKey: true });
 
-    expect(router.state.location.pathname).toBe('/campaign/notes');
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
 

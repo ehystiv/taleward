@@ -17,6 +17,8 @@ export function HelpButton() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'F1') return;
       event.preventDefault();
+      // Help would open behind a confirmation, which sits above ordinary dialogs.
+      if (document.querySelector('[role="alertdialog"]')) return;
       if (!event.repeat) setTopic((current) => current ?? topicForPath(pathname));
     };
     window.addEventListener('keydown', onKeyDown);
