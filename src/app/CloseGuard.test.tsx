@@ -5,13 +5,20 @@ import { CloseGuard, SAVE_WAIT_MS } from './CloseGuard';
 
 type CloseHandler = (event: { preventDefault: () => void }) => Promise<void>;
 
-const window_ = vi.hoisted(() => ({ handler: null as null | CloseHandler, unlisten: vi.fn() }));
+const window_ = vi.hoisted(() => ({
+  handler: null as null | CloseHandler,
+  unlisten: vi.fn(),
+  unminimize: vi.fn(() => Promise.resolve()),
+  setFocus: vi.fn(() => Promise.resolve()),
+}));
 vi.mock('@tauri-apps/api/window', () => ({
   getCurrentWindow: () => ({
     onCloseRequested: (handler: CloseHandler) => {
       window_.handler = handler;
       return Promise.resolve(window_.unlisten);
     },
+    unminimize: window_.unminimize,
+    setFocus: window_.setFocus,
   }),
 }));
 
@@ -24,28 +31,34 @@ const requestClose = () => {
 
 const answer = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
+const unregisters: (() => void)[] = [];
+const register = (flush: Parameters<typeof registerFlusher>[0]) =>
+  unregisters.push(registerFlusher(flush));
+
 beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
   renderWithQuery(<CloseGuard />);
 });
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  unregisters.splice(0).forEach((unregister) => unregister());
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
 
 describe('CloseGuard', () => {
   it('lets the window close once every pending save is done', async () => {
     const flush = vi.fn().mockResolvedValue(true);
-    const unregister = registerFlusher(flush);
+    register(flush);
 
     const { preventDefault, done } = requestClose();
     await done;
 
     expect(flush).toHaveBeenCalled();
     expect(preventDefault).not.toHaveBeenCalled();
-    unregister();
   });
 
   it('asks before closing when a save failed, and closes on "Close anyway"', async () => {
-    const unregister = registerFlusher(() => Promise.resolve(false));
+    register(() => Promise.resolve(false));
 
     const { preventDefault, done } = requestClose();
     await screen.findByRole('alertdialog', { name: 'Close anyway?' });
@@ -53,11 +66,10 @@ describe('CloseGuard', () => {
     await done;
 
     expect(preventDefault).not.toHaveBeenCalled();
-    unregister();
   });
 
   it('keeps the window open on "Keep open"', async () => {
-    const unregister = registerFlusher(() => Promise.resolve(false));
+    register(() => Promise.resolve(false));
 
     const { preventDefault, done } = requestClose();
     await screen.findByRole('alertdialog');
@@ -66,24 +78,50 @@ describe('CloseGuard', () => {
 
     expect(preventDefault).toHaveBeenCalled();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    unregister();
   });
 
-  it('asks after waiting too long for a save', async () => {
-    const unregister = registerFlusher(() => new Promise(() => {}));
+  it.each([
+    ['rejects', () => Promise.reject(new Error('disk full'))],
+    [
+      'throws',
+      () => {
+        throw new Error('boom');
+      },
+    ],
+  ])('asks when a pending write %s', async (_name, flush) => {
+    register(flush);
 
     const { done } = requestClose();
-    await act(() => vi.advanceTimersByTimeAsync(SAVE_WAIT_MS));
+    await screen.findByRole('alertdialog');
+    answer('Keep open');
+    await done;
+  });
+
+  it('shows the window before it asks', async () => {
+    register(() => false);
+
+    const { done } = requestClose();
     await screen.findByRole('alertdialog');
     answer('Keep open');
     await done;
 
-    unregister();
+    expect(window_.unminimize).toHaveBeenCalled();
+    expect(window_.setFocus).toHaveBeenCalled();
+  });
+
+  it('asks after waiting too long for a save', async () => {
+    vi.useFakeTimers();
+    register(() => new Promise(() => {}));
+
+    const { done } = requestClose();
+    await act(() => vi.advanceTimersByTimeAsync(SAVE_WAIT_MS));
+    answer('Keep open');
+    await done;
   });
 
   it('ignores a second request while the first is still saving', async () => {
     let finish!: (ok: boolean) => void;
-    const unregister = registerFlusher(() => new Promise<boolean>((resolve) => (finish = resolve)));
+    register(() => new Promise<boolean>((resolve) => (finish = resolve)));
     const first = requestClose();
 
     const second = requestClose();
@@ -93,7 +131,6 @@ describe('CloseGuard', () => {
 
     expect(second.preventDefault).toHaveBeenCalled();
     expect(first.preventDefault).not.toHaveBeenCalled();
-    unregister();
   });
 
   it('stops listening when it unmounts', async () => {

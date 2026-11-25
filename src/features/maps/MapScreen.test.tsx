@@ -11,6 +11,7 @@ import {
 import { installFakeCore, type FakeCore } from '../../test/fakeCore';
 import { mapBuilder, mapSummaryBuilder } from '../../test/mapBuilders';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import { saveAllPending } from '../entities/autosave';
 import { applyMapChange } from './canvas/mapDetail';
 import { areaBuilder, mapDetailBuilder, pinBuilder, tokenBuilder } from './canvas/mapBuilders';
 import type { MapCanvasProps } from './canvas/MapCanvas';
@@ -546,6 +547,20 @@ describe('text areas', () => {
         rect: { x: 0, y: 0, w: 200, h: 90 },
         body: 'Deep water',
       }),
+    );
+  });
+
+  it('saves an open, edited popover when the window is closing', async () => {
+    await renderMap({ detail: { areas: [areaBuilder({ id: 'a1' })] } });
+    act(() => props().onSelect({ kind: 'area', id: 'a1' }));
+    await screen.findByRole('dialog', { name: 'Text area' });
+    type('Description', 'Deep water');
+
+    await saveAllPending(queryClient);
+
+    expect(commands.updateArea).toHaveBeenCalledWith(
+      'a1',
+      expect.objectContaining({ body: 'Deep water' }),
     );
   });
 

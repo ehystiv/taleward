@@ -1,5 +1,6 @@
-import type { QueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { campaignQuery } from '../campaign/api';
 import { useCoreMutation } from './api';
 
 const SAVE_DELAY_MS = 600;
@@ -16,15 +17,15 @@ export const useAutosaveMutation = <V>(run: (value: V) => Promise<unknown>) =>
   useCoreMutation(run, [], { ...autosaveScope, mutationKey: [AUTOSAVE] });
 
 /**
- * Starts watching autosaves. The returned function resolves once none is pending,
- * to false if any of them failed since watching began.
+ * Starts watching autosaves, or with `all` every write. The returned function resolves once
+ * none is pending, to false if any of them failed since watching began.
  */
-export function watchAutosaves(queryClient: QueryClient) {
+export function watchAutosaves(queryClient: QueryClient, all = false) {
   const cache = queryClient.getMutationCache();
-  const pending = () => queryClient.isMutating({ mutationKey: [AUTOSAVE] });
+  const pending = () => queryClient.isMutating(all ? {} : { mutationKey: [AUTOSAVE] });
   let failed = false;
   const stop = cache.subscribe((event) => {
-    if (event.type === 'updated' && event.mutation.options.scope?.id === AUTOSAVE) {
+    if (event.type === 'updated' && (all || event.mutation.options.scope?.id === AUTOSAVE)) {
       failed ||= event.mutation.state.status === 'error';
     }
   });
@@ -41,23 +42,58 @@ export function watchAutosaves(queryClient: QueryClient) {
     });
 }
 
-const flushers = new Set<() => Promise<unknown> | void>();
+/** Submits something still waiting; false means it cannot be saved as it stands. */
+type Flusher = () => Promise<unknown> | unknown;
+const flushers = new Set<Flusher>();
 
-/** Registers a debounced write so closing the window can submit it early; returns its undo. */
-export function registerFlusher(flush: () => Promise<unknown> | void) {
+/** Registers a write that closing the window can submit early; returns its undo. */
+export function registerFlusher(flush: Flusher) {
   flushers.add(flush);
   return () => void flushers.delete(flush);
 }
 
+/** Registers `flush` for as long as the component is mounted, always calling its latest version. */
+export function useFlusher(flush: Flusher) {
+  const latest = useRef(flush);
+  useEffect(() => {
+    latest.current = flush;
+  });
+  useEffect(() => registerFlusher(() => latest.current()), []);
+}
+
+/** A throwing or rejecting flusher counts as a failure, never as a reason to stay open. */
+const run = (flush: Flusher) =>
+  Promise.resolve()
+    .then(flush)
+    .then(
+      (ok) => ok !== false,
+      () => false,
+    );
+
 /**
- * Submits every debounced write and waits for all saves to finish.
- * Resolves to false if one failed.
+ * Commits the focused field, submits every pending write and waits for all writes to finish.
+ * Resolves to false if one failed or something cannot be saved.
  */
 export async function saveAllPending(queryClient: QueryClient) {
-  const settled = watchAutosaves(queryClient);
-  const flushed = await Promise.all([...flushers].map((flush) => flush()));
+  const settled = watchAutosaves(queryClient, true);
+  // Fields that save on blur get their say first.
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  const flushed = await Promise.all([...flushers].map(run));
   const clean = await settled();
-  return clean && flushed.every((ok) => ok !== false);
+  return clean && flushed.every(Boolean);
+}
+
+/**
+ * A save that failed as its screen went away stays registered, so closing the window still
+ * knows about it; it is dropped if the campaign changed meanwhile.
+ */
+function keepRetrying<T>(queryClient: QueryClient, save: (value: T) => Promise<unknown>, value: T) {
+  const campaignId = () => queryClient.getQueryData(campaignQuery.queryKey)?.id;
+  const original = campaignId();
+  const unregister = registerFlusher(() => {
+    if (campaignId() !== original) return unregister();
+    return save(value).then(unregister);
+  });
 }
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
@@ -74,6 +110,7 @@ export function useAutosave<T>(save: (value: T) => Promise<unknown>) {
   const timer = useRef(0);
   const submitted = useRef(0);
   const last = useRef<Promise<boolean>>(Promise.resolve(true));
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     latestSave.current = save;
@@ -116,9 +153,12 @@ export function useAutosave<T>(save: (value: T) => Promise<unknown>) {
   // A layout effect, so the save is queued in the same commit that removes the screen.
   useLayoutEffect(
     () => () => {
-      void flush();
+      void flush().then((saved) => {
+        if (!saved && pending.current)
+          keepRetrying(queryClient, latestSave.current, pending.current.value);
+      });
     },
-    [flush],
+    [flush, queryClient],
   );
 
   return { status, schedule, flush };

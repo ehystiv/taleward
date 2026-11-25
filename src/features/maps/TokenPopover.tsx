@@ -9,6 +9,7 @@ import type { MapCanvasHandle } from './canvas/MapCanvas';
 import type { EntitySummary, Token } from './canvas/types';
 import { Field, Segmented, ToggleSwitch } from './controls';
 import { ObjectPopover } from './ObjectPopover';
+import { useFlusher } from '../entities/autosave';
 import { useDraft } from './useDraft';
 
 interface TokenPopoverProps {
@@ -34,21 +35,27 @@ export function TokenPopover({ token, entity, canvas, onClose }: TokenPopoverPro
     hidden: token.hidden,
   });
 
-  const close = () => {
+  const commit = () => {
     if (dirty) {
-      update.mutate({
-        id: token.id,
-        input: {
-          entityId: token.entityId,
-          x: token.x,
-          y: token.y,
-          ...draft,
-          label: draft.label.trim() || null,
-        },
-      });
+      void update
+        .mutateAsync({
+          id: token.id,
+          input: {
+            entityId: token.entityId,
+            x: token.x,
+            y: token.y,
+            ...draft,
+            label: draft.label.trim() || null,
+          },
+        })
+        .catch(() => {});
     }
+  };
+  const close = () => {
+    commit();
     onClose();
   };
+  useFlusher(commit);
 
   const alignments: { value: Alignment; label: string }[] = [
     { value: 'ally', label: t`Ally` },

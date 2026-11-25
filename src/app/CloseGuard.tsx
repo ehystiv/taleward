@@ -28,6 +28,10 @@ export function CloseGuard() {
         const saved = await Promise.race([saveAllPending(queryClient), timedOut]);
         // Returning without preventing the event lets Tauri close the window.
         if (saved) return;
+        // A minimized window could not show the question.
+        const win = getCurrentWindow();
+        await win.unminimize().catch(() => {});
+        await win.setFocus().catch(() => {});
         const closeAnyway = await new Promise<boolean>((resolve) => setAnswer(() => resolve));
         if (!closeAnyway) event.preventDefault();
       } finally {
@@ -46,7 +50,7 @@ export function CloseGuard() {
     answer && (
       <ConfirmDialog
         title={t`Close anyway?`}
-        description={t`Some text could not be saved.`}
+        description={t`Some changes are not saved. If you close now they are lost.`}
         confirmLabel={t`Close anyway`}
         cancelLabel={t`Keep open`}
         onConfirm={() => reply(true)}

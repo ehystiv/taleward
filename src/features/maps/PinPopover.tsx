@@ -11,6 +11,7 @@ import type { Pin } from './canvas/types';
 import { Field, Segmented, ToggleSwitch } from './controls';
 import { IconPicker } from './mapIcons';
 import { ObjectPopover } from './ObjectPopover';
+import { useFlusher } from '../entities/autosave';
 import { useDraft } from './useDraft';
 
 type LinkKind = 'none' | 'entity' | 'map';
@@ -94,27 +95,33 @@ export function PinPopover({ pin, canvas, onClose }: PinPopoverProps) {
     hidden: pin.hidden,
   });
 
-  const close = () => {
+  const commit = () => {
     if (dirty) {
-      update.mutate({
-        id: pin.id,
-        input: {
-          kind: pin.kind,
-          x: pin.x,
-          y: pin.y,
-          scale: pin.scale,
-          color: draft.color,
-          icon: draft.icon,
-          hidden: draft.hidden,
-          label: draft.label.trim() || null,
-          body: docFromText(draft.text),
-          targetEntityId: draft.linkKind === 'entity' ? draft.targetEntityId : null,
-          targetMapId: draft.linkKind === 'map' ? draft.targetMapId : null,
-        },
-      });
+      void update
+        .mutateAsync({
+          id: pin.id,
+          input: {
+            kind: pin.kind,
+            x: pin.x,
+            y: pin.y,
+            scale: pin.scale,
+            color: draft.color,
+            icon: draft.icon,
+            hidden: draft.hidden,
+            label: draft.label.trim() || null,
+            body: docFromText(draft.text),
+            targetEntityId: draft.linkKind === 'entity' ? draft.targetEntityId : null,
+            targetMapId: draft.linkKind === 'map' ? draft.targetMapId : null,
+          },
+        })
+        .catch(() => {});
     }
+  };
+  const close = () => {
+    commit();
     onClose();
   };
+  useFlusher(commit);
 
   return (
     <ObjectPopover

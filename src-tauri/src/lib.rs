@@ -232,34 +232,46 @@ fn specta_builder() -> Builder<tauri::Wry> {
         .typ::<PlayerChange>()
 }
 
-/// Starts the Tauri application.
-/// Cmd+Q on macOS ends the process without a close request, so pending text would be lost.
-/// The Quit item closes the main window instead, which runs the same save-then-close flow.
+/// Replaces the Quit item (Cmd+Q) of the macOS app menu: the native one ends the process without
+/// a close request, so pending text would be lost. The new one closes the main window, which
+/// runs the same save-then-close flow. Quit from the Dock or at logout is not covered.
 #[cfg(target_os = "macos")]
 fn quit_through_main_window(app: &tauri::App) -> tauri::Result<()> {
     use tauri::menu::{Menu, MenuItem, MenuItemKind};
     const QUIT: &str = "quit";
     let menu = Menu::default(app.handle())?;
     if let Some(MenuItemKind::Submenu(app_menu)) = menu.items()?.into_iter().next() {
-        // The default quit item is the last one of the application menu.
-        app_menu.remove_at(app_menu.items()?.len() - 1)?;
+        let items = app_menu.items()?;
+        let is_quit = |item: &MenuItemKind<_>| {
+            matches!(item, MenuItemKind::Predefined(p)
+                if p.text().is_ok_and(|t| t.to_lowercase().contains("quit")))
+        };
+        // The default menu ends with Quit, which is the fallback if its text is not recognised.
+        if let Some(old) = items.iter().find(|i| is_quit(i)).or(items.last()) {
+            app_menu.remove(old)?;
+        }
         let quit = MenuItem::with_id(app, QUIT, "Quit Taleward", true, Some("Cmd+Q"))?;
         app_menu.append(&quit)?;
     }
     app.set_menu(menu)?;
     app.on_menu_event(|app, event| {
-        if event.id() == QUIT {
-            match app.get_webview_window("main") {
-                Some(window) => {
-                    let _ = window.close();
-                }
-                None => app.exit(0),
+        if event.id() != QUIT {
+            return;
+        }
+        match app.get_webview_window("main") {
+            Some(window) => {
+                // A minimized window could not show the "Close anyway?" question.
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+                let _ = window.close();
             }
+            None => app.exit(0),
         }
     });
     Ok(())
 }
 
+/// Starts the Tauri application.
 pub fn run() {
     let builder = specta_builder();
 
@@ -291,6 +303,12 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(builder.invoke_handler())
+        // The Player Window must not keep the app alive once the GM window is gone.
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
+        })
         .build(tauri::generate_context!())
         .expect("error while building Taleward")
         .run(|app, event| {
