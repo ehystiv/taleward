@@ -83,27 +83,53 @@ export async function saveAllPending(queryClient: QueryClient) {
   return clean && flushed.every(Boolean);
 }
 
+interface Retained {
+  value: unknown;
+  save: (value: never) => Promise<unknown>;
+  campaignId: string | undefined;
+  unregister: () => void;
+}
+const retained = new Map<string, Retained>();
+
+function dropRetained(key: string) {
+  retained.get(key)?.unregister();
+  retained.delete(key);
+}
+
 /**
- * A save that failed as its screen went away stays registered, so closing the window still
- * knows about it; it is dropped if the campaign changed meanwhile.
+ * A save that failed as its screen went away stays here, one per `key`, so closing the window
+ * still knows about it. New text for the key, a success, or another open campaign drops it.
  */
-function keepRetrying<T>(queryClient: QueryClient, save: (value: T) => Promise<unknown>, value: T) {
+function retainFailed<T>(
+  queryClient: QueryClient,
+  key: string,
+  save: (value: T) => Promise<unknown>,
+  value: T,
+) {
   const campaignId = () => queryClient.getQueryData(campaignQuery.queryKey)?.id;
-  const original = campaignId();
-  const unregister = registerFlusher(() => {
-    if (campaignId() !== original) return unregister();
-    return save(value).then(unregister);
-  });
+  dropRetained(key);
+  const entry: Retained = {
+    value,
+    save,
+    campaignId: campaignId(),
+    unregister: registerFlusher(() => {
+      if (campaignId() !== entry.campaignId) return dropRetained(key);
+      return save(value).then(() => {
+        if (retained.get(key) === entry) dropRetained(key);
+      });
+    }),
+  };
+  retained.set(key, entry);
 }
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 /**
- * Debounced autosave. Each save is submitted as soon as it is due and the mutation scope runs
+ * Debounced autosave of what `key` names (the same on every mount). Each save is submitted as soon as it is due and the mutation scope runs
  * them in order; anything still waiting is submitted on unmount. `flush` resolves to false when
  * the latest save failed: that text stays waiting, and the next edit or flush retries it.
  */
-export function useAutosave<T>(save: (value: T) => Promise<unknown>) {
+export function useAutosave<T>(key: string, save: (value: T) => Promise<unknown>) {
   const [status, setStatus] = useState<SaveStatus>('idle');
   const latestSave = useRef(save);
   const pending = useRef<{ value: T } | null>(null);
@@ -140,12 +166,14 @@ export function useAutosave<T>(save: (value: T) => Promise<unknown>) {
 
   const schedule = useCallback(
     (value: T) => {
+      // Newer text supersedes a save that failed on an earlier mount.
+      dropRetained(key);
       pending.current = { value };
       setStatus('saving');
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => void flush(), SAVE_DELAY_MS);
     },
-    [flush],
+    [flush, key],
   );
 
   useEffect(() => registerFlusher(flush), [flush]);
@@ -155,10 +183,10 @@ export function useAutosave<T>(save: (value: T) => Promise<unknown>) {
     () => () => {
       void flush().then((saved) => {
         if (!saved && pending.current)
-          keepRetrying(queryClient, latestSave.current, pending.current.value);
+          retainFailed(queryClient, key, latestSave.current, pending.current.value);
       });
     },
-    [flush, queryClient],
+    [flush, queryClient, key],
   );
 
   return { status, schedule, flush };

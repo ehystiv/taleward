@@ -8,8 +8,8 @@ let queryClient: QueryClient;
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 );
-const mount = (save: (value: string) => Promise<unknown>) =>
-  renderHook(() => useAutosave(save), { wrapper });
+const mount = (save: (value: string) => Promise<unknown>, key = 'note') =>
+  renderHook(() => useAutosave(key, save), { wrapper });
 
 beforeEach(() => {
   queryClient = createQueryClient();
@@ -129,5 +129,97 @@ describe('a save that failed as its screen went away', () => {
 
     expect(await saveAllPending(queryClient)).toBe(true);
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('is superseded by newer text for the same key, from a later mount', async () => {
+    const saved: string[] = [];
+    const save = vi.fn(async (value: string) => {
+      if (value === 'old') throw new Error('disk full');
+      saved.push(value);
+    });
+    const first = mount(save);
+    act(() => first.result.current.schedule('old'));
+    first.unmount();
+    await act(async () => {});
+
+    const second = mount(save);
+    act(() => second.result.current.schedule('new'));
+    expect(await saveAllPending(queryClient)).toBe(true);
+    expect(await saveAllPending(queryClient)).toBe(true);
+
+    expect(saved).toEqual(['new']);
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not touch a failed save of another key', async () => {
+    const save = failOnce();
+    const first = mount(save, 'scratchpad');
+    act(() => first.result.current.schedule('draft'));
+    first.unmount();
+    await act(async () => {});
+    const other = mount(vi.fn().mockResolvedValue(undefined), 'guided-1');
+    act(() => other.result.current.schedule('text'));
+
+    expect(await saveAllPending(queryClient)).toBe(true);
+
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it('is replaced by a newer failure and then retried with the newer text', async () => {
+    const values: string[] = [];
+    const save = vi.fn(async (value: string) => {
+      values.push(value);
+      if (values.length < 3) throw new Error('disk full');
+    });
+    const first = mount(save);
+    act(() => first.result.current.schedule('one'));
+    first.unmount();
+    await act(async () => {});
+    const second = mount(save);
+    act(() => second.result.current.schedule('two'));
+    second.unmount();
+    await act(async () => {});
+
+    await saveAllPending(queryClient);
+
+    expect(values).toEqual(['one', 'two', 'two']);
+  });
+
+  it('cannot land after newer text: the shared autosave scope keeps the order', async () => {
+    const landed: string[] = [];
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let failedOnce = false;
+    const save = (value: string) =>
+      queryClient
+        .getMutationCache()
+        .build(queryClient, {
+          scope: { id: 'autosave' },
+          mutationKey: ['autosave'],
+          mutationFn: async () => {
+            if (value === 'old' && !failedOnce) {
+              failedOnce = true;
+              throw new Error('disk full');
+            }
+            if (value === 'old') await gate;
+            landed.push(value);
+          },
+        })
+        .execute(undefined);
+    const first = mount(save);
+    act(() => first.result.current.schedule('old'));
+    first.unmount();
+    await act(async () => {});
+
+    const closing = saveAllPending(queryClient);
+    await act(async () => {}); // the retry is now in flight
+    const second = mount(save);
+    act(() => second.result.current.schedule('new'));
+    void second.result.current.flush();
+    release();
+    await closing;
+    await saveAllPending(queryClient);
+
+    expect(landed).toEqual(['old', 'new']);
   });
 });

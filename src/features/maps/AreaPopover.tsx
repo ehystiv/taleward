@@ -21,11 +21,11 @@ export function AreaPopover({ area, canvas, onClose }: AreaPopoverProps) {
   const { t } = useLingui();
   const update = useUpdateArea();
   const remove = useRemoveArea();
-  const { draft, patch, dirty } = useDraft({ body: area.body ?? '' });
+  const { draft, patch, dirty, claim } = useDraft({ body: area.body ?? '' });
   const { x, y, w } = area.rect;
 
   const commit = () => {
-    if (dirty) {
+    if (dirty && claim()) {
       void update
         .mutateAsync({ id: area.id, input: { rect: area.rect, body: draft.body || null } })
         .catch(() => {});

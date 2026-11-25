@@ -564,6 +564,18 @@ describe('text areas', () => {
     );
   });
 
+  it('does not save the same popover edit twice when it stays open past a close', async () => {
+    await renderMap({ detail: { areas: [areaBuilder({ id: 'a1' })] } });
+    act(() => props().onSelect({ kind: 'area', id: 'a1' }));
+    await screen.findByRole('dialog', { name: 'Text area' });
+    type('Description', 'Deep water');
+    await saveAllPending(queryClient);
+
+    closePopover('Text area');
+
+    expect(commands.updateArea).toHaveBeenCalledTimes(1);
+  });
+
   it('deletes an area from its editor', async () => {
     await renderMap({ detail: { areas: [areaBuilder({ id: 'a1' })] } });
     act(() => props().onSelect({ kind: 'area', id: 'a1' }));

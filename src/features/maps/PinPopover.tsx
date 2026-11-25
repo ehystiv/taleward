@@ -84,7 +84,7 @@ export function PinPopover({ pin, canvas, onClose }: PinPopoverProps) {
   const update = useUpdatePin();
   const remove = useRemovePin();
   const otherMaps = (useMaps().data ?? []).filter((m) => m.id !== pin.mapId);
-  const { draft, patch, dirty } = useDraft({
+  const { draft, patch, dirty, claim } = useDraft({
     label: pin.label ?? '',
     color: pin.color,
     icon: pin.icon,
@@ -96,7 +96,7 @@ export function PinPopover({ pin, canvas, onClose }: PinPopoverProps) {
   });
 
   const commit = () => {
-    if (dirty) {
+    if (dirty && claim()) {
       void update
         .mutateAsync({
           id: pin.id,

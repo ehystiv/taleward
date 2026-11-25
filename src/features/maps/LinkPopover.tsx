@@ -26,7 +26,7 @@ export function LinkPopover({ link, canvas, onClose }: LinkPopoverProps) {
   const update = useUpdatePin();
   const remove = useRemovePin();
   const otherMaps = (useMaps().data ?? []).filter((m) => m.id !== link.mapId);
-  const { draft, patch, dirty } = useDraft({
+  const { draft, patch, dirty, claim } = useDraft({
     targetMapId: link.targetMapId,
     icon: link.icon ?? DEFAULT_ICON,
     scale: link.scale ?? 1,
@@ -35,7 +35,7 @@ export function LinkPopover({ link, canvas, onClose }: LinkPopoverProps) {
 
   const commit = () => {
     if (!draft.targetMapId) remove.mutate(link.id);
-    else if (dirty) {
+    else if (dirty && claim()) {
       void update
         .mutateAsync({
           id: link.id,

@@ -10,7 +10,7 @@ const labelId = 'scratchpad-label';
 
 function PadEditor({ initial }: { initial: Doc | null }) {
   const { t } = useLingui();
-  const { status, schedule } = useAutosave(useSaveScratchpad());
+  const { status, schedule } = useAutosave('scratchpad', useSaveScratchpad());
   return (
     <div className="flex flex-col gap-2">
       <span id={labelId} className="sr-only">
