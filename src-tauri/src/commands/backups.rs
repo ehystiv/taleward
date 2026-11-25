@@ -93,10 +93,13 @@ pub fn restore(state: &AppState, dir: Option<&str>, file: &str) -> Result<Campai
         return Err(AppError::NotACampaign);
     }
     backups::recover(&root)?;
-    // A damaged database cannot take its fog to disk, which is what the restore is for.
-    if let Some(Err(e)) = guard.as_mut().map(OpenCampaign::flush_fog) {
-        if e != AppError::DamagedCampaign {
-            return Err(e);
+    // The campaign being restored may be damaged and unable to save its fog; any other open one must save.
+    if let Some(open) = guard.as_mut() {
+        let ours = same_dir(&open.root, &root);
+        if let Err(e) = open.flush_fog() {
+            if !(ours && e == AppError::DamagedCampaign) {
+                return Err(e);
+            }
         }
     }
     let staged = backups::stage(&root, file)?;

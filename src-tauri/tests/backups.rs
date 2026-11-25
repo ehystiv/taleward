@@ -709,3 +709,102 @@ fn opening_finishes_a_restore_that_was_killed_after_the_old_database_moved_out(w
     assert_eq!(campaign.name, "Saga");
     assert!(!old.exists());
 }
+
+/// A copy of the campaign folder as a forced quit leaves it: a transaction spilled to the
+/// database file, its rollback journal beside it, nothing committed.
+fn with_hot_journal(world: &World) -> PathBuf {
+    let copy = world.dir.path().join("Copy");
+    fs::create_dir_all(&copy).unwrap();
+    let conn = Connection::open(db_path(world)).unwrap();
+    conn.execute_batch(
+        "CREATE TABLE junk (x BLOB); PRAGMA cache_size = 10; PRAGMA cache_spill = 1; BEGIN;",
+    )
+    .unwrap();
+    for _ in 0..200 {
+        conn.execute("INSERT INTO junk VALUES (zeroblob(8000))", [])
+            .unwrap();
+    }
+    let journal = root(world).join("campaign.sqlite-journal");
+    assert!(journal.is_file(), "the transaction did not spill");
+    fs::copy(db_path(world), copy.join("campaign.sqlite")).unwrap();
+    fs::copy(journal, copy.join("campaign.sqlite-journal")).unwrap();
+    conn.execute_batch("ROLLBACK").unwrap();
+    copy
+}
+
+#[rstest]
+fn a_campaign_left_with_a_hot_journal_opens_with_its_data_from_before_the_write(world: World) {
+    close(&world.state).unwrap();
+    let copy = with_hot_journal(&world);
+
+    let campaign = open(&AppState::default(), copy.to_str().unwrap()).unwrap();
+
+    assert_eq!(campaign.name, "Saga");
+    let junk: i64 = Connection::open(copy.join("campaign.sqlite"))
+        .unwrap()
+        .query_row("SELECT count(*) FROM junk", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(junk, 0);
+}
+
+#[rstest]
+fn the_automatic_backup_of_a_hot_journal_campaign_is_a_good_one(world: World) {
+    close(&world.state).unwrap();
+    let copy = with_hot_journal(&world);
+    let state = AppState::default();
+    open(&state, copy.to_str().unwrap()).unwrap();
+
+    let backup = list(&state, None).unwrap().remove(0);
+    let out = world.dir.path().join("hot-extracted");
+    Archive::open(&copy.join("backups").join(backup.file), CAMPAIGN_LIMITS)
+        .unwrap()
+        .extract_all(&out)
+        .unwrap();
+    let check: String = Connection::open(out.join("campaign.sqlite"))
+        .unwrap()
+        .query_row("PRAGMA integrity_check", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(check, "ok");
+}
+
+#[rstest]
+#[case::garbage(Some(vec![7u8; 8192]), AppError::DamagedCampaign)]
+#[case::empty_file(Some(vec![]), AppError::DamagedCampaign)]
+#[case::sound_but_no_campaign(None, AppError::NotACampaign)]
+fn a_database_that_is_not_a_good_campaign_is_told_apart(
+    world: World,
+    #[case] bytes: Option<Vec<u8>>,
+    #[case] expected: AppError,
+) {
+    close(&world.state).unwrap();
+    match bytes {
+        Some(bytes) => fs::write(db_path(&world), bytes).unwrap(),
+        None => {
+            Connection::open(db_path(&world))
+                .unwrap()
+                .execute_batch("DELETE FROM campaign")
+                .unwrap();
+        }
+    }
+
+    let result = open(&world.state, &world.campaign_dir());
+
+    assert_eq!(result.unwrap_err(), expected);
+}
+
+#[rstest]
+fn a_locked_database_is_not_called_damaged_and_is_not_set_aside(world: World) {
+    let backup = create(&world.state).unwrap();
+    let dir = world.campaign_dir();
+    close(&world.state).unwrap();
+    let holder = Connection::open(db_path(&world)).unwrap();
+    holder.execute_batch("BEGIN EXCLUSIVE").unwrap();
+
+    let opened = open(&world.state, &dir).unwrap_err();
+    let restored = restore(&AppState::default(), Some(&dir), &backup.file).unwrap_err();
+
+    assert!(matches!(opened, AppError::Database(_)), "{opened:?}");
+    assert!(matches!(restored, AppError::Database(_)), "{restored:?}");
+    assert!(kept_folders(&world).is_empty());
+    assert!(db_path(&world).is_file());
+}

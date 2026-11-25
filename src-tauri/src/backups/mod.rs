@@ -16,11 +16,13 @@ use rusqlite_migration::SchemaVersion;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
-use std::time::UNIX_EPOCH;
+use std::time::{Duration, UNIX_EPOCH};
 
 pub const BACKUPS_DIR: &str = "backups";
 /// Backups kept, all kinds together.
 pub const KEEP: usize = 10;
+/// How long a database that another connection holds is waited for.
+const BUSY_WAIT: Duration = Duration::from_millis(500);
 const FOG_DIR: &str = "assets/fog";
 const STAGING_DIR: &str = ".restore-staging";
 const KINDS: [(BackupKind, &str); 3] = [
@@ -178,17 +180,34 @@ pub fn is_campaign_folder(root: &Path) -> bool {
         || root.join(swap::OLD_DIR).is_dir()
 }
 
+/// Opens an existing database to read or copy it. Not read-only: a read-only connection cannot
+/// roll back the hot journal a forced quit left, and would call a good campaign damaged.
+fn open_raw(db_path: &Path) -> Result<Connection, AppError> {
+    let conn = Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+    conn.busy_timeout(BUSY_WAIT)?;
+    Ok(conn)
+}
+
+/// The number of campaign rows. A file with no `campaign` table (empty, truncated) is damaged;
+/// corruption maps to the same, while a locked or unreadable file keeps its own error.
+fn campaign_rows(conn: &Connection) -> Result<i64, AppError> {
+    let tables: i64 = conn.query_row(
+        "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'campaign'",
+        [],
+        |r| r.get(0),
+    )?;
+    if tables == 0 {
+        return Err(AppError::DamagedCampaign);
+    }
+    Ok(conn.query_row("SELECT count(*) FROM campaign", [], |r| r.get(0))?)
+}
+
 /// Checks the database file opens and holds a campaign row: damaged when it cannot be read,
-/// not a campaign when it is sound but empty.
+/// not a campaign when it is sound but empty, any other error as it is (locked, permission).
 pub fn check_campaign(db_path: &Path) -> Result<(), AppError> {
-    let count =
-        Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_ONLY).and_then(|conn| {
-            conn.query_row("SELECT count(*) FROM campaign", [], |r| r.get::<_, i64>(0))
-        });
-    match count {
-        Ok(0) => Err(AppError::NotACampaign),
-        Ok(_) => Ok(()),
-        Err(_) => Err(AppError::DamagedCampaign),
+    match campaign_rows(&open_raw(db_path)?)? {
+        0 => Err(AppError::NotACampaign),
+        _ => Ok(()),
     }
 }
 
@@ -227,10 +246,7 @@ pub fn create(
     kind: BackupKind,
     protect: Option<&str>,
 ) -> Result<Backup, AppError> {
-    if conn
-        .query_row("SELECT count(*) FROM campaign", [], |r| r.get::<_, i64>(0))
-        .map_or(true, |n| n == 0)
-    {
+    if campaign_rows(conn)? == 0 {
         return Err(AppError::DamagedCampaign);
     }
     let dir = dir_of(root);
@@ -310,7 +326,7 @@ pub fn auto(root: &Path) -> Result<Option<Backup>, AppError> {
     if !changed {
         return Ok(None);
     }
-    let conn = Connection::open(&db_path)?;
+    let conn = open_raw(&db_path)?;
     create(root, &conn, BackupKind::Automatic, None).map(Some)
 }
 
@@ -406,8 +422,7 @@ pub fn save_current(root: &Path, protect: &str) -> Result<Current, AppError> {
     if !db_path.is_file() {
         return Ok(Current::Unreadable);
     }
-    let saved = Connection::open(&db_path)
-        .map_err(AppError::from)
+    let saved = open_raw(&db_path)
         .and_then(|conn| create(root, &conn, BackupKind::BeforeRestore, Some(protect)));
     match saved {
         Ok(_) => Ok(Current::Saved),

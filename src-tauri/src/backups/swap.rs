@@ -141,7 +141,9 @@ pub fn recover(root: &Path) -> Result<(), AppError> {
         return Ok(());
     }
     let Some(state) = read_state(&old) else {
-        // Killed before the state was written, so nothing was moved.
+        // Killed before the state was written, so nothing was moved. A folder holding more than
+        // the temporary state file is left alone.
+        let _ = fs::remove_file(old.join(format!("{STATE_FILE}.tmp")));
         let _ = fs::remove_dir(&old);
         return Ok(());
     };

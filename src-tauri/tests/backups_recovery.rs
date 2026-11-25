@@ -77,6 +77,7 @@ const BACK_ALL: Files = &[
 /// Killed before the new database is in: the old campaign must be back, whole.
 #[rstest]
 #[case::before_the_state_was_written(&[], BACK_ALL, None, BACK_ALL)]
+#[case::before_the_state_file_was_renamed(&[("state.tmp", "out\n")], BACK_ALL, None, BACK_ALL)]
 #[case::nothing_moved_yet(&[], BACK_ALL, Some("out\n"), BACK_ALL)]
 #[case::fog_moved_out(
     &[("fog/a.png", "old fog")],
