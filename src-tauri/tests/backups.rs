@@ -541,3 +541,171 @@ fn the_commands_list_create_warn_and_restore(world: World) {
     assert_eq!(warned, None);
     assert_eq!(restored.name, "Saga");
 }
+
+#[rstest]
+#[case::empty(0)]
+#[case::truncated(100)]
+fn an_empty_or_truncated_database_is_damaged_not_migrated_nor_backed_up(
+    world: World,
+    #[case] bytes: usize,
+) {
+    let backup = create(&world.state).unwrap();
+    let dir = world.campaign_dir();
+    close(&world.state).unwrap();
+    fs::write(db_path(&world), vec![0u8; bytes]).unwrap();
+
+    let result = open(&world.state, &dir);
+
+    assert_eq!(result.unwrap_err(), AppError::DamagedCampaign);
+    assert_eq!(fs::metadata(db_path(&world)).unwrap().len(), bytes as u64);
+    assert_eq!(list(&world.state, Some(&dir)).unwrap(), vec![backup]);
+}
+
+#[rstest]
+fn a_missing_database_is_recovered_keeping_the_fog_that_had_no_copy(world: World) {
+    let backup = create(&world.state).unwrap();
+    write_fog(&world, b"live fog");
+    let dir = world.campaign_dir();
+    close(&world.state).unwrap();
+    fs::remove_file(db_path(&world)).unwrap();
+
+    restore(&AppState::default(), Some(&dir), &backup.file).unwrap();
+
+    let kept = kept_folders(&world);
+    assert_eq!(kept.len(), 1);
+    assert_eq!(fs::read(kept[0].join("fog/m1.png")).unwrap(), b"live fog");
+}
+
+#[rstest]
+fn a_damaged_database_keeps_its_fog_and_leaves_no_side_file(world: World) {
+    let backup = create(&world.state).unwrap();
+    write_fog(&world, b"live fog");
+    let dir = world.campaign_dir();
+    close(&world.state).unwrap();
+    fs::write(db_path(&world), vec![5u8; 100]).unwrap();
+    fs::write(root(&world).join("campaign.sqlite-journal"), b"j").unwrap();
+
+    restore(&AppState::default(), Some(&dir), &backup.file).unwrap();
+
+    let kept = kept_folders(&world);
+    assert!(!root(&world).join("campaign.sqlite-journal").exists());
+    assert_eq!(fs::read(kept[0].join("fog/m1.png")).unwrap(), b"live fog");
+}
+
+#[rstest]
+fn a_folder_with_only_backups_still_counts_as_a_campaign(world: World) {
+    create(&world.state).unwrap();
+    close(&world.state).unwrap();
+    fs::remove_file(db_path(&world)).unwrap();
+
+    assert!(taleward_lib::backups::is_campaign_folder(&root(&world)));
+    assert_eq!(
+        open(&world.state, &world.campaign_dir()).unwrap_err(),
+        AppError::NotACampaign
+    );
+}
+
+#[rstest]
+fn a_backup_stamped_in_the_future_does_not_stop_automatic_backups(world: World) {
+    let dir = world.campaign_dir();
+    plant_db(&world, &db_path(&world));
+    fs::rename(
+        root(&world).join("backups").join(PLANTED),
+        root(&world).join("backups/29990101T000000Z-manual.zip"),
+    )
+    .unwrap();
+    close(&world.state).unwrap();
+
+    open(&world.state, &dir).unwrap();
+
+    assert_eq!(kinds(&world), [BackupKind::Manual, BackupKind::Automatic]);
+}
+
+#[rstest]
+fn the_new_backup_is_never_the_one_rotated_out(world: World) {
+    // Ten backups stamped in the future would otherwise rank above the new one.
+    for n in 1..=KEEP {
+        plant_db(&world, &db_path(&world));
+        fs::rename(
+            root(&world).join("backups").join(PLANTED),
+            root(&world).join(format!("299901{n:02}T000000Z-manual.zip")),
+        )
+        .unwrap();
+    }
+
+    let backup = create(&world.state).unwrap();
+
+    assert!(list(&world.state, None)
+        .unwrap()
+        .iter()
+        .any(|b| b.file == backup.file));
+}
+
+#[rstest]
+fn a_fog_folder_that_cannot_be_read_fails_the_backup(world: World) {
+    fs::create_dir_all(root(&world).join("assets")).unwrap();
+    fs::write(root(&world).join("assets/fog"), b"not a folder").unwrap();
+
+    assert!(create(&world.state).is_err());
+    assert!(list(&world.state, None).unwrap().is_empty());
+}
+
+#[rstest]
+fn names_with_impossible_dates_are_not_backups(world: World) {
+    let dir = root(&world).join("backups");
+    fs::create_dir_all(&dir).unwrap();
+    for name in [
+        "20261340T000000Z-manual.zip",
+        "20260230T000000Z-manual.zip",
+        "20261124T250000Z-manual.zip",
+    ] {
+        fs::write(dir.join(name), b"x").unwrap();
+    }
+
+    assert!(list(&world.state, None).unwrap().is_empty());
+}
+
+#[rstest]
+fn a_new_backup_in_a_busy_second_never_reuses_a_name(world: World) {
+    let first = create(&world.state).unwrap();
+    let stamp = first.file.split('-').next().unwrap().to_owned();
+    fs::write(
+        root(&world)
+            .join("backups")
+            .join(format!("{stamp}-manual-5.zip")),
+        b"x",
+    )
+    .unwrap();
+
+    let next = create(&world.state).unwrap();
+
+    assert!(next.file == format!("{stamp}-manual-6.zip") || !next.file.starts_with(&stamp));
+}
+
+#[rstest]
+fn opening_removes_the_temporary_files_of_an_interrupted_backup(world: World) {
+    let dir = world.campaign_dir();
+    create(&world.state).unwrap();
+    close(&world.state).unwrap();
+    let leftover = root(&world).join("backups/20200101T000000Z.snapshot.tmp");
+    fs::write(&leftover, b"x").unwrap();
+
+    open(&world.state, &dir).unwrap();
+
+    assert!(!leftover.exists());
+}
+
+#[rstest]
+fn opening_finishes_a_restore_that_was_killed_after_the_old_database_moved_out(world: World) {
+    let dir = world.campaign_dir();
+    close(&world.state).unwrap();
+    let old = root(&world).join(".restore-old");
+    fs::create_dir(&old).unwrap();
+    fs::write(old.join("state"), "out\n").unwrap();
+    fs::rename(db_path(&world), old.join("campaign.sqlite")).unwrap();
+
+    let campaign = open(&world.state, &dir).unwrap();
+
+    assert_eq!(campaign.name, "Saga");
+    assert!(!old.exists());
+}
