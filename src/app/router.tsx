@@ -35,6 +35,7 @@ import { QuestsPage } from '../features/quests/QuestsPage';
 import { SpellsPage } from '../features/spells/SpellsPage';
 import { TrashPage } from '../features/trash/TrashPage';
 import { Toaster } from '../components/Toaster';
+import { RestoreGate } from '../features/settings/RestoringDialog';
 
 /** Every entity section accepts `?open=<id>` for an entity's sheet and `?new` for the create form. */
 const validateOpen = (search: Record<string, unknown>): { open?: string; new?: true } => ({
@@ -47,6 +48,7 @@ const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
     <>
       <Outlet />
       <Toaster />
+      <RestoreGate />
     </>
   ),
 });

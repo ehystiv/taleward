@@ -1,5 +1,6 @@
 import {
   queryOptions,
+  useIsMutating,
   useMutation,
   useQuery,
   useQueryClient,
@@ -46,6 +47,11 @@ export const isCampaignScoped = ({ queryKey }: Pick<Query, 'queryKey'>) =>
 export const invalidateCampaignData = (queryClient: QueryClient) =>
   queryClient.invalidateQueries({ predicate: isCampaignScoped });
 
+const CAMPAIGN_CHANGE = ['campaign-change'];
+
+/** Whether a campaign is being opened, created, imported, restored or closed. */
+export const useCampaignChanging = () => useIsMutating({ mutationKey: CAMPAIGN_CHANGE }) > 0;
+
 /**
  * Mutation that stores the returned campaign (or null) as the open campaign. It joins the
  * autosave scope, so no save of the previous campaign can run after it.
@@ -56,6 +62,7 @@ export function useCampaignMutation<V>(
   const queryClient = useQueryClient();
   return useMutation({
     ...autosaveScope,
+    mutationKey: CAMPAIGN_CHANGE,
     mutationFn: run,
     onSuccess: (campaign) => {
       // Open, create and close all end the current campaign's in-memory trade and cached data.

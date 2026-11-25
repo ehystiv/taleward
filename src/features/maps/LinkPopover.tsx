@@ -33,9 +33,8 @@ export function LinkPopover({ link, canvas, onClose }: LinkPopoverProps) {
     hidden: link.hidden,
   });
 
-  const commit = () => {
-    if (!draft.targetMapId) remove.mutate(link.id);
-    else if (dirty) {
+  const save = () => {
+    if (draft.targetMapId && dirty) {
       void update
         .mutateAsync({
           id: link.id,
@@ -53,10 +52,12 @@ export function LinkPopover({ link, canvas, onClose }: LinkPopoverProps) {
     }
   };
   const close = () => {
-    commit();
+    if (draft.targetMapId) save();
+    else remove.mutate(link.id);
     onClose();
   };
-  useFlusher(commit);
+  // Closing the window only saves; a link without a target is removed when its popover closes.
+  useFlusher(save);
 
   return (
     <ObjectPopover

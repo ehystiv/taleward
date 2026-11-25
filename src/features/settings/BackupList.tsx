@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Backup } from '../../bindings';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ghostButton } from '../../components/styles';
-import { RestoringDialog } from './RestoringDialog';
+import { useCampaignChanging } from '../campaign/api';
 import { useBackups, useRestore } from './backupsApi';
 
 const tag = 'rounded-sm border border-border-faint px-2 py-0.5 text-xs text-text-secondary';
@@ -13,7 +13,8 @@ const tag = 'rounded-sm border border-border-faint px-2 py-0.5 text-xs text-text
 export function BackupList({ dir, emptyText }: { dir: string | null; emptyText?: string }) {
   const { t, i18n } = useLingui();
   const { data: backups } = useBackups(dir);
-  const { restore, busy } = useRestore(dir);
+  const { restore, unsaved, restoreAnyway, keepEditing } = useRestore(dir);
+  const changing = useCampaignChanging();
   const [chosen, setChosen] = useState<Backup | null>(null);
   if (!backups) return null;
   const kinds = {
@@ -50,6 +51,7 @@ export function BackupList({ dir, emptyText }: { dir: string | null; emptyText?:
             <button
               type="button"
               className={`${ghostButton} ml-auto`}
+              disabled={changing}
               aria-label={t`Restore the backup of ${date(backup)}`}
               onClick={() => setChosen(backup)}
             >
@@ -59,7 +61,15 @@ export function BackupList({ dir, emptyText }: { dir: string | null; emptyText?:
           </li>
         ))}
       </ul>
-      {busy && <RestoringDialog />}
+      {unsaved && (
+        <ConfirmDialog
+          title={t`Restore anyway?`}
+          description={t`Some changes could not be saved and will be lost. Restore anyway?`}
+          confirmLabel={t`Restore anyway`}
+          onCancel={keepEditing}
+          onConfirm={() => void restoreAnyway()}
+        />
+      )}
       {chosen && (
         <ConfirmDialog
           title={t`Restore the backup of ${date(chosen)}?`}

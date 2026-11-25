@@ -56,7 +56,7 @@ export function MapToolbar({
       onClick={() => onTool(value)}
     />
   );
-  const later = t`Coming in a later milestone`;
+  const needsCombat = t`Battle notes need a combat map`;
   return (
     <nav
       aria-label={t`Map tools`}
@@ -84,7 +84,7 @@ export function MapToolbar({
       <ToolButton
         label={t`Battle notes`}
         icon={icon(NotebookPen)}
-        unavailable={onBattleNotes ? undefined : later}
+        unavailable={onBattleNotes ? undefined : needsCombat}
         onClick={onBattleNotes}
       />
     </nav>

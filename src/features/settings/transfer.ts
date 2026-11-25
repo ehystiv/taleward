@@ -6,7 +6,8 @@ import { useCampaignMutation } from '../campaign/api';
 import { useErrorMessage } from '../campaign/errors';
 import { saveAllPending } from '../entities/autosave';
 
-const EXPORT = 'export';
+/** Mutation key of every export, so one runs at a time. */
+export const EXPORT = 'export';
 
 /** Whether any export is running; only one at a time. Survives leaving the page. */
 export const useExporting = () => useIsMutating({ mutationKey: [EXPORT] }) > 0;

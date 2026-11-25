@@ -58,7 +58,7 @@ function useSavedFirst() {
   const savePending = useSavePending();
   return async () => {
     const ok = await savePending();
-    if (!ok) toast.error(t`Some changes could not be saved yet, so nothing was exported.`);
+    if (!ok) toast.error(t`Some changes could not be saved, so nothing was exported. Try again.`);
     return ok;
   };
 }

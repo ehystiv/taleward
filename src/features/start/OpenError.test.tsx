@@ -35,7 +35,10 @@ async function renderStart(kind = 'DamagedCampaign') {
 describe('start page: a campaign that does not open', () => {
   it('offers the backups of a damaged campaign and restores the chosen one', async () => {
     vi.mocked(commands.listBackups).mockResolvedValue([backup]);
-    vi.mocked(commands.restoreBackup).mockResolvedValue(campaignFixture);
+    vi.mocked(commands.restoreBackup).mockImplementation(async () => {
+      vi.mocked(commands.getCampaign).mockResolvedValue(campaignFixture);
+      return campaignFixture;
+    });
     const { router } = await renderStart();
 
     fireEvent.click(await screen.findByRole('button', { name: /^Restore the backup of/ }));

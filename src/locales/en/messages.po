@@ -600,7 +600,7 @@ msgstr "August"
 msgid "Author"
 msgstr "Author"
 
-#: src/features/settings/BackupList.tsx:20
+#: src/features/settings/BackupList.tsx:21
 msgid "automatic"
 msgstr "automatic"
 
@@ -635,7 +635,7 @@ msgstr "Background"
 msgid "Backstory"
 msgstr "Backstory"
 
-#: src/features/settings/backupsApi.ts:63
+#: src/features/settings/backupsApi.ts:66
 msgid "Backup restored."
 msgstr "Backup restored."
 
@@ -654,6 +654,10 @@ msgstr "Backups and sharing"
 msgid "Battle notes"
 msgstr "Battle notes"
 
+#: src/features/maps/MapToolbar.tsx:59
+msgid "Battle notes need a combat map"
+msgstr "Battle notes need a combat map"
+
 #: src/features/maps/combat/BattleNotes.tsx:39
 msgid "Battle notes section"
 msgstr "Battle notes section"
@@ -667,7 +671,7 @@ msgstr "Battle notes sit under the map. When the fight is over, end the encounte
 msgid "before {0}"
 msgstr "before {0}"
 
-#: src/features/settings/BackupList.tsx:22
+#: src/features/settings/BackupList.tsx:23
 msgid "before a restore"
 msgstr "before a restore"
 
@@ -766,7 +770,7 @@ msgid "Campaign at a glance"
 msgstr "Campaign at a glance"
 
 #: src/features/settings/CampaignPage.tsx:56
-#: src/features/start/NewCampaignPanel.tsx:52
+#: src/features/start/NewCampaignPanel.tsx:53
 msgid "Campaign name"
 msgstr "Campaign name"
 
@@ -776,7 +780,7 @@ msgstr "Campaign system"
 
 #: src/features/settings/TransferPage.tsx:77
 #: src/features/settings/TransferPage.tsx:85
-#: src/features/start/ImportZipButton.tsx:17
+#: src/features/start/ImportZipButton.tsx:19
 msgid "Campaign zip"
 msgstr "Campaign zip"
 
@@ -873,11 +877,11 @@ msgstr "Changes preview live and save when you close this."
 msgid "Character hooks"
 msgstr "Character hooks"
 
-#: src/features/start/OpenCampaignPanel.tsx:16
+#: src/features/start/OpenCampaignPanel.tsx:17
 msgid "Choose a campaign folder"
 msgstr "Choose a campaign folder"
 
-#: src/features/start/ImportZipButton.tsx:17
+#: src/features/start/ImportZipButton.tsx:19
 msgid "Choose a campaign zip"
 msgstr "Choose a campaign zip"
 
@@ -885,12 +889,12 @@ msgstr "Choose a campaign zip"
 msgid "Choose a content pack"
 msgstr "Choose a content pack"
 
-#: src/features/start/NewCampaignPanel.tsx:31
-#: src/features/start/NewCampaignPanel.tsx:103
+#: src/features/start/NewCampaignPanel.tsx:32
+#: src/features/start/NewCampaignPanel.tsx:104
 msgid "Choose a folder"
 msgstr "Choose a folder"
 
-#: src/features/maps/LinkPopover.tsx:80
+#: src/features/maps/LinkPopover.tsx:81
 #: src/features/maps/PinPopover.tsx:183
 msgid "Choose a map"
 msgstr "Choose a map"
@@ -907,7 +911,7 @@ msgstr "Choose a place"
 msgid "Choose an event nobody can ignore, one that asks for a response this week and not someday."
 msgstr "Choose an event nobody can ignore, one that asks for a response this week and not someday."
 
-#: src/features/start/OpenCampaignPanel.tsx:34
+#: src/features/start/OpenCampaignPanel.tsx:35
 msgid "Choose folder…"
 msgstr "Choose folder…"
 
@@ -919,7 +923,7 @@ msgstr "Choose the map image."
 msgid "Choose what to export…"
 msgstr "Choose what to export…"
 
-#: src/features/start/ImportZipButton.tsx:19
+#: src/features/start/ImportZipButton.tsx:21
 msgid "Choose where to put the campaign"
 msgstr "Choose where to put the campaign"
 
@@ -960,11 +964,11 @@ msgstr "Click two opposite corners of one cell on the map."
 msgid "Close"
 msgstr "Close"
 
-#: src/app/CloseGuard.tsx:54
+#: src/app/CloseGuard.tsx:61
 msgid "Close anyway"
 msgstr "Close anyway"
 
-#: src/app/CloseGuard.tsx:52
+#: src/app/CloseGuard.tsx:55
 msgid "Close anyway?"
 msgstr "Close anyway?"
 
@@ -1009,10 +1013,6 @@ msgstr "Combat"
 #: src/features/maps/MapDialog.tsx:220
 msgid "Combat map"
 msgstr "Combat map"
-
-#: src/features/maps/MapToolbar.tsx:59
-msgid "Coming in a later milestone"
-msgstr "Coming in a later milestone"
 
 #: src/features/items/useRarityLabels.ts:7
 msgid "Common"
@@ -1110,7 +1110,7 @@ msgstr "Cover the whole map?"
 msgid "Create"
 msgstr "Create"
 
-#: src/features/start/NewCampaignPanel.tsx:125
+#: src/features/start/NewCampaignPanel.tsx:126
 msgid "Create campaign"
 msgstr "Create campaign"
 
@@ -1131,7 +1131,7 @@ msgstr "Create world map"
 msgid "Created {0}"
 msgstr "Created {0}"
 
-#: src/features/start/NewCampaignPanel.tsx:111
+#: src/features/start/NewCampaignPanel.tsx:112
 msgid "Creates a folder with the campaign name here, holding the campaign file and an assets folder."
 msgstr "Creates a folder with the campaign name here, holding the campaign file and an assets folder."
 
@@ -1361,7 +1361,7 @@ msgstr "Done"
 msgid "Door"
 msgstr "Door"
 
-#: src/features/maps/LinkPopover.tsx:107
+#: src/features/maps/LinkPopover.tsx:108
 msgid "Double-click the link on the map to open the other map."
 msgstr "Double-click the link on the map to open the other map."
 
@@ -1567,11 +1567,11 @@ msgstr "Every month and weekday needs a name, and every month at least 1 day."
 msgid "Every ship in the harbor is found empty"
 msgstr "Every ship in the harbor is found empty"
 
-#: src/features/settings/BackupList.tsx:68
+#: src/features/settings/BackupList.tsx:78
 msgid "Everything changed since then is replaced. The campaign as it is now is saved as a backup first."
 msgstr "Everything changed since then is replaced. The campaign as it is now is saved as a backup first."
 
-#: src/features/settings/BackupList.tsx:69
+#: src/features/settings/BackupList.tsx:79
 msgid "Everything changed since then is replaced. The files the campaign has now are saved as a backup first or, if they cannot be read, kept in a folder named campaign.damaged-… inside the campaign folder."
 msgstr "Everything changed since then is replaced. The files the campaign has now are saved as a backup first or, if they cannot be read, kept in a folder named campaign.damaged-… inside the campaign folder."
 
@@ -1624,15 +1624,15 @@ msgid "Exported {0}"
 msgstr "Exported {0}"
 
 #. placeholder {0}: meta.name.trim()
-#: src/features/settings/packs/api.ts:45
+#: src/features/settings/packs/api.ts:47
 msgid "Exported {0} to {dest}"
 msgstr "Exported {0} to {dest}"
 
-#: src/features/settings/transfer.ts:25
+#: src/features/settings/transfer.ts:26
 msgid "Exported to {dest}"
 msgstr "Exported to {dest}"
 
-#: src/features/settings/transfer.ts:36
+#: src/features/settings/transfer.ts:37
 msgid "Exported to {path}"
 msgstr "Exported to {path}"
 
@@ -1821,7 +1821,7 @@ msgstr "From Collection"
 
 #: src/features/settings/ImportPanel.tsx:46
 #: src/features/settings/useExportFlow.ts:12
-#: src/features/start/NewCampaignPanel.tsx:65
+#: src/features/start/NewCampaignPanel.tsx:66
 msgid "Game system"
 msgstr "Game system"
 
@@ -1929,7 +1929,7 @@ msgstr "Hex"
 msgid "Hidden"
 msgstr "Hidden"
 
-#: src/features/maps/LinkPopover.tsx:103
+#: src/features/maps/LinkPopover.tsx:104
 #: src/features/maps/PinPopover.tsx:193
 #: src/features/maps/TokenPopover.tsx:105
 msgid "Hidden from players"
@@ -1972,7 +1972,7 @@ msgstr "HP"
 msgid "HP {hp}"
 msgstr "HP {hp}"
 
-#: src/features/maps/LinkPopover.tsx:88
+#: src/features/maps/LinkPopover.tsx:89
 #: src/features/maps/mapIcons.tsx:95
 #: src/features/maps/PinPopover.tsx:147
 msgid "Icon"
@@ -2019,7 +2019,7 @@ msgstr "Import a system file"
 msgid "Import a system file…"
 msgstr "Import a system file…"
 
-#: src/features/start/ImportZipButton.tsx:28
+#: src/features/start/ImportZipButton.tsx:30
 msgid "Import a zip…"
 msgstr "Import a zip…"
 
@@ -2042,7 +2042,7 @@ msgstr "Imported"
 msgid "Imported {0} {1}"
 msgstr "Imported {0} {1}"
 
-#: src/features/settings/packs/api.ts:70
+#: src/features/settings/packs/api.ts:75
 msgid "Imported {entities, plural, one {# entry} other {# entries}} and {maps, plural, one {# map} other {# maps}}"
 msgstr "Imported {entities, plural, one {# entry} other {# entries}} and {maps, plural, one {# map} other {# maps}}"
 
@@ -2050,7 +2050,7 @@ msgstr "Imported {entities, plural, one {# entry} other {# entries}} and {maps, 
 msgid "Imported systems live in Taleward's library on this computer. A campaign keeps its own copy of the system it uses, so removing or editing a system here never changes an existing campaign."
 msgstr "Imported systems live in Taleward's library on this computer. A campaign keeps its own copy of the system it uses, so removing or editing a system here never changes an existing campaign."
 
-#: src/features/start/ImportZipButton.tsx:28
+#: src/features/start/ImportZipButton.tsx:30
 msgid "Importing…"
 msgstr "Importing…"
 
@@ -2167,7 +2167,7 @@ msgstr "June"
 msgid "Keep editing"
 msgstr "Keep editing"
 
-#: src/app/CloseGuard.tsx:55
+#: src/app/CloseGuard.tsx:62
 msgid "Keep open"
 msgstr "Keep open"
 
@@ -2227,7 +2227,7 @@ msgstr "Last change undone"
 msgid "Latest journal entry"
 msgstr "Latest journal entry"
 
-#: src/features/maps/LinkPopover.tsx:73
+#: src/features/maps/LinkPopover.tsx:74
 msgid "Leads to"
 msgstr "Leads to"
 
@@ -2292,7 +2292,7 @@ msgstr "located here"
 msgid "Located in"
 msgstr "Located in"
 
-#: src/features/start/NewCampaignPanel.tsx:92
+#: src/features/start/NewCampaignPanel.tsx:93
 msgid "Location"
 msgstr "Location"
 
@@ -2322,7 +2322,7 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
-#: src/features/settings/BackupList.tsx:21
+#: src/features/settings/BackupList.tsx:22
 msgid "manual"
 msgstr "manual"
 
@@ -2337,7 +2337,7 @@ msgstr "Manual order"
 msgid "Map"
 msgstr "Map"
 
-#: src/features/maps/LinkPopover.tsx:65
+#: src/features/maps/LinkPopover.tsx:66
 #: src/features/maps/MapToolbar.tsx:77
 msgid "Map link"
 msgstr "Map link"
@@ -2516,7 +2516,7 @@ msgstr "Neutral"
 msgid "New {singular}"
 msgstr "New {singular}"
 
-#: src/features/start/NewCampaignPanel.tsx:48
+#: src/features/start/NewCampaignPanel.tsx:49
 msgid "New campaign"
 msgstr "New campaign"
 
@@ -2781,7 +2781,7 @@ msgctxt "no parent place"
 msgid "None"
 msgstr "None"
 
-#: src/features/start/RecentCampaigns.tsx:52
+#: src/features/start/RecentCampaigns.tsx:53
 msgid "Not found"
 msgstr "Not found"
 
@@ -2915,7 +2915,7 @@ msgstr "Open"
 msgid "Open {0}"
 msgstr "Open {0}"
 
-#: src/features/start/OpenCampaignPanel.tsx:25
+#: src/features/start/OpenCampaignPanel.tsx:26
 msgid "Open a campaign"
 msgstr "Open a campaign"
 
@@ -2927,7 +2927,7 @@ msgstr "Open a single folder to reorder by hand."
 msgid "Open an entry to read its sheet and use the arrows to move to the previous or next one. Edit, duplicate, favorite, move to a folder or send to the Trash from the entry's actions."
 msgstr "Open an entry to read its sheet and use the arrows to move to the previous or next one. Edit, duplicate, favorite, move to a folder or send to the Trash from the entry's actions."
 
-#: src/components/Header.tsx:62
+#: src/components/Header.tsx:66
 msgid "Open campaign"
 msgstr "Open campaign"
 
@@ -3006,13 +3006,9 @@ msgstr "PASS"
 msgid "Peace holds, but only for a season"
 msgstr "Peace holds, but only for a season"
 
-#: src/features/start/OpenCampaignPanel.tsx:28
+#: src/features/start/OpenCampaignPanel.tsx:29
 msgid "Pick a campaign folder, or import a campaign exported as a zip."
 msgstr "Pick a campaign folder, or import a campaign exported as a zip."
-
-#: src/features/start/OpenCampaignPanel.tsx:28
-#~ msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
-#~ msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 
 #: src/features/idea/stepContent.ts:112
 msgid "Pick one buried event from before the story began, and decide who still remembers it."
@@ -3068,7 +3064,7 @@ msgstr "Player Window"
 msgid "Player Window: {label}"
 msgstr "Player Window: {label}"
 
-#: src/features/settings/RestoringDialog.tsx:22
+#: src/features/settings/RestoringDialog.tsx:34
 msgid "Please wait. The campaign is being replaced."
 msgstr "Please wait. The campaign is being replaced."
 
@@ -3196,7 +3192,7 @@ msgstr "Real date"
 msgid "Received offer"
 msgstr "Received offer"
 
-#: src/features/start/RecentCampaigns.tsx:22
+#: src/features/start/RecentCampaigns.tsx:23
 msgid "Recent campaigns"
 msgstr "Recent campaigns"
 
@@ -3250,7 +3246,7 @@ msgid "Remove {0}"
 msgstr "Remove {0}"
 
 #. placeholder {0}: campaign.name
-#: src/features/start/RecentCampaigns.tsx:57
+#: src/features/start/RecentCampaigns.tsx:58
 msgid "Remove {0} from the list"
 msgstr "Remove {0} from the list"
 
@@ -3359,8 +3355,8 @@ msgid "Reset them"
 msgstr "Reset them"
 
 #: src/features/maps/WorldMapBanner.tsx:76
-#: src/features/settings/BackupList.tsx:57
-#: src/features/settings/BackupList.tsx:71
+#: src/features/settings/BackupList.tsx:59
+#: src/features/settings/BackupList.tsx:81
 #: src/features/trash/TrashPage.tsx:139
 msgid "Restore"
 msgstr "Restore"
@@ -3370,13 +3366,21 @@ msgstr "Restore"
 msgid "Restore {0}"
 msgstr "Restore {0}"
 
+#: src/features/settings/BackupList.tsx:68
+msgid "Restore anyway"
+msgstr "Restore anyway"
+
+#: src/features/settings/BackupList.tsx:66
+msgid "Restore anyway?"
+msgstr "Restore anyway?"
+
 #. placeholder {0}: date(backup)
-#: src/features/settings/BackupList.tsx:53
+#: src/features/settings/BackupList.tsx:55
 msgid "Restore the backup of {0}"
 msgstr "Restore the backup of {0}"
 
 #. placeholder {0}: date(chosen)
-#: src/features/settings/BackupList.tsx:65
+#: src/features/settings/BackupList.tsx:75
 msgid "Restore the backup of {0}?"
 msgstr "Restore the backup of {0}?"
 
@@ -3384,7 +3388,7 @@ msgstr "Restore the backup of {0}?"
 msgid "Restoring saves the current state as a backup first, so you can go back. Find backups and restore in the campaign settings."
 msgstr "Restoring saves the current state as a backup first, so you can go back. Find backups and restore in the campaign settings."
 
-#: src/features/settings/RestoringDialog.tsx:19
+#: src/features/settings/RestoringDialog.tsx:31
 msgid "Restoring the backup…"
 msgstr "Restoring the backup…"
 
@@ -3647,7 +3651,7 @@ msgstr "September"
 msgid "Session"
 msgstr "Session"
 
-#: src/features/start/NewCampaignPanel.tsx:87
+#: src/features/start/NewCampaignPanel.tsx:88
 msgid "Sets the NPC stat fields."
 msgstr "Sets the NPC stat fields."
 
@@ -3655,7 +3659,7 @@ msgstr "Sets the NPC stat fields."
 msgid "Setting"
 msgstr "Setting"
 
-#: src/components/Header.tsx:70
+#: src/components/Header.tsx:74
 #: src/features/settings/SettingsLayout.tsx:26
 msgid "Settings"
 msgstr "Settings"
@@ -3708,7 +3712,7 @@ msgstr "Showing: {name}"
 msgid "Side"
 msgstr "Side"
 
-#: src/features/maps/LinkPopover.tsx:91
+#: src/features/maps/LinkPopover.tsx:92
 #: src/features/maps/TokenPopover.tsx:88
 msgid "Size"
 msgstr "Size"
@@ -3721,21 +3725,18 @@ msgstr "Skull"
 msgid "Snow"
 msgstr "Snow"
 
-#: src/app/CloseGuard.tsx:53
+#: src/app/CloseGuard.tsx:59
 msgid "Some changes are not saved. If you close now they are lost."
 msgstr "Some changes are not saved. If you close now they are lost."
 
-#: src/features/settings/TransferPage.tsx:61
-msgid "Some changes could not be saved yet, so nothing was exported."
-msgstr "Some changes could not be saved yet, so nothing was exported."
+#: src/features/settings/BackupList.tsx:67
+msgid "Some changes could not be saved and will be lost. Restore anyway?"
+msgstr "Some changes could not be saved and will be lost. Restore anyway?"
 
 #: src/features/settings/packs/ExportPackDialog.tsx:73
+#: src/features/settings/TransferPage.tsx:61
 msgid "Some changes could not be saved, so nothing was exported. Try again."
 msgstr "Some changes could not be saved, so nothing was exported. Try again."
-
-#: src/features/settings/backupsApi.ts:47
-msgid "Some changes could not be saved, so nothing was restored. Try again."
-msgstr "Some changes could not be saved, so nothing was restored. Try again."
 
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:34
@@ -3888,6 +3889,10 @@ msgstr "Take out of the party chest"
 msgid "Taleward"
 msgstr "Taleward"
 
+#: src/app/CloseGuard.tsx:58
+msgid "Taleward is still working. If you close now, it stops halfway."
+msgstr "Taleward is still working. If you close now, it stops halfway."
+
 #: src/features/help/topics.ts:102
 msgid "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them."
 msgstr "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them."
@@ -3922,7 +3927,7 @@ msgstr "Text area"
 msgid "The @ button in the editor toolbar does the same if you prefer the mouse."
 msgstr "The @ button in the editor toolbar does the same if you prefer the mouse."
 
-#: src/features/campaign/api.ts:85
+#: src/features/campaign/api.ts:92
 msgid "The automatic backup could not be made: {warning}"
 msgstr "The automatic backup could not be made: {warning}"
 
@@ -4020,8 +4025,8 @@ msgid "The world map is in the Trash. Restore it to bring it back."
 msgstr "The world map is in the Trash. Restore it to bring it back."
 
 #: src/features/help/topics.ts:112
-msgid "These keys are fixed. Apart from F1 and search, they do nothing while you type or while a dialog is open."
-msgstr "These keys are fixed. Apart from F1 and search, they do nothing while you type or while a dialog is open."
+msgid "These keys are fixed. Apart from F1, search, Esc and the sheet arrows, they do nothing while you type or while a dialog is open."
+msgstr "These keys are fixed. Apart from F1, search, Esc and the sheet arrows, they do nothing while you type or while a dialog is open."
 
 #: src/features/settings/SystemsList.tsx:108
 msgid "These library files could not be loaded"

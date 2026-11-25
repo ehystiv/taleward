@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { commands, type PackMeta, type PackSelection } from '../../../bindings';
 import { toast } from '../../../components/toast-store';
 import { isCampaignScoped } from '../../campaign/api';
+import { EXPORT } from '../transfer';
 
 const PREVIEW_DELAY_MS = 250;
 const IMPORT_PREVIEW_KEY = 'pack-import-preview';
@@ -36,10 +37,11 @@ export function usePackExportPreview(selection: PackSelection, enabled: boolean)
   });
 }
 
-/** Exports a pack and tells the outcome even if the dialog is gone by then. */
+/** Exports a pack. The dialog stays open until it ends, so it shows the error itself. */
 export function useExportPack() {
   const { t } = useLingui();
   return useMutation({
+    mutationKey: [EXPORT, 'pack'],
     mutationFn: (v: { meta: PackMeta; selection: PackSelection; dest: string }) =>
       commands.exportPack(v.meta, v.selection, v.dest),
     onSuccess: (_, { meta, dest }) => toast.info(t`Exported ${meta.name.trim()} to ${dest}`),
@@ -59,7 +61,10 @@ export const usePackImportPreview = (path: string) =>
 const isStale = (query: Pick<Query, 'queryKey'>) =>
   isCampaignScoped(query) && query.queryKey[0] !== IMPORT_PREVIEW_KEY;
 
-/** An import adds to every section and to the maps, so everything the campaign shows reloads. */
+/**
+ * An import adds to every section and to the maps, so everything the campaign shows reloads.
+ * Its dialog stays open until it ends and shows the error.
+ */
 export function useImportPack() {
   const { t } = useLingui();
   const queryClient = useQueryClient();

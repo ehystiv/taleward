@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { documentDir, join } from '@tauri-apps/api/path';
 import { BookPlus, ChevronDown, FolderSearch, Sparkles } from 'lucide-react';
 import { useEffect, useState, type SubmitEvent } from 'react';
-import { useCreateCampaign, useSystems } from '../campaign/api';
+import { useCampaignChanging, useCreateCampaign, useSystems } from '../campaign/api';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { pickFolder } from './pickFolder';
 import { field, goldButton, hint, label, panel, panelTitle } from '../../components/styles';
@@ -13,6 +13,7 @@ export function NewCampaignPanel() {
   const navigate = useNavigate();
   const systems = useSystems();
   const create = useCreateCampaign();
+  const changing = useCampaignChanging();
   const [name, setName] = useState('');
   const [systemChoice, setSystemChoice] = useState('');
   const [location, setLocation] = useState('');
@@ -119,7 +120,7 @@ export function NewCampaignPanel() {
           <button
             type="submit"
             className={goldButton}
-            disabled={!trimmedName || !systemId || !location || create.isPending}
+            disabled={!trimmedName || !systemId || !location || changing}
           >
             <Sparkles aria-hidden="true" size={16} />
             <Trans>Create campaign</Trans>

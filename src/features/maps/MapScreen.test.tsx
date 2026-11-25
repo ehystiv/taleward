@@ -173,14 +173,14 @@ describe('map tools', () => {
     expect(props().tool).toBe('select');
   });
 
-  it.each(['Battle notes'])('%s is disabled until a later milestone', async (label) => {
+  it.each(['Battle notes'])('%s is disabled on a map without combat', async (label) => {
     await renderMap();
 
     const button = screen.getByRole('button', { name: label });
     fireEvent.click(button);
 
     expect(button).toHaveAttribute('aria-disabled', 'true');
-    expect(button).toHaveAttribute('title', expect.stringContaining('later milestone'));
+    expect(button).toHaveAttribute('title', expect.stringContaining('need a combat map'));
     expect(props().tool).toBe('select');
   });
 
@@ -487,6 +487,14 @@ describe('map links', () => {
 
     await waitFor(() => expect(commands.removePin).toHaveBeenCalledWith('new-pin'));
     expect(commands.updatePin).not.toHaveBeenCalled();
+  });
+
+  it('keeps a new link without a target when only the window closes', async () => {
+    await addLink();
+
+    await saveAllPending(queryClient);
+
+    expect(commands.removePin).not.toHaveBeenCalled();
   });
 
   it('saves the target, icon, size and visibility', async () => {

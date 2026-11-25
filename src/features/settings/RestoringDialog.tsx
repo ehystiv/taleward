@@ -1,14 +1,26 @@
 import { Trans } from '@lingui/react/macro';
+import { useBlocker } from '@tanstack/react-router';
 import { Dialog } from 'radix-ui';
+import { useRestoreStore } from './restoreStore';
 
-/** Blocks the whole window while a restore runs; nothing closes it but the restore ending. */
-export function RestoringDialog() {
+/**
+ * Rendered once at the root of the GM window, so leaving the page cannot remove it: blocks
+ * the window and every route change while a restore runs.
+ */
+export function RestoreGate() {
+  const restoring = useRestoreStore((s) => s.restoring);
+  useBlocker({ shouldBlockFn: () => useRestoreStore.getState().restoring, disabled: !restoring });
+  return restoring && <RestoringDialog />;
+}
+
+function RestoringDialog() {
   return (
     <Dialog.Root open>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4">
           <Dialog.Content
+            role="alertdialog"
             aria-busy="true"
             onEscapeKeyDown={(e) => e.preventDefault()}
             onPointerDownOutside={(e) => e.preventDefault()}

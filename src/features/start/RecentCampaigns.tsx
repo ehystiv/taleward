@@ -2,7 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
 import { X } from 'lucide-react';
 import { iconButton } from '../../components/styles';
-import { useOpenCampaign } from '../campaign/api';
+import { useCampaignChanging, useOpenCampaign } from '../campaign/api';
 import { useRecentCampaigns, useRemoveRecentCampaign } from '../campaign/recent';
 import { OpenError } from './OpenError';
 
@@ -13,6 +13,7 @@ export function RecentCampaigns() {
   const recent = useRecentCampaigns().data ?? [];
   const openCampaign = useOpenCampaign();
   const remove = useRemoveRecentCampaign();
+  const changing = useCampaignChanging();
   if (recent.length === 0) return null;
 
   const when = new Intl.DateTimeFormat(i18n.locale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -29,7 +30,7 @@ export function RecentCampaigns() {
           >
             <button
               type="button"
-              disabled={!campaign.exists}
+              disabled={!campaign.exists || changing}
               onClick={() =>
                 openCampaign.mutate(campaign.path, {
                   onSuccess: () => navigate({ to: '/campaign' }),

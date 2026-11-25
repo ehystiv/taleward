@@ -7,7 +7,8 @@ import { useState } from 'react';
 import { campaignQuery, isCampaignScoped, useRestoreBackup } from '../campaign/api';
 import { useErrorMessage } from '../campaign/errors';
 import { useCoreMutation } from '../entities/api';
-import { saveAllPending } from '../entities/autosave';
+import { dropRetainedSaves, saveAllPending } from '../entities/autosave';
+import { setRestoring } from './restoreStore';
 
 /** Backups kept by the core; shown as "n of 10". */
 export const MAX_BACKUPS = 10;
@@ -30,9 +31,10 @@ export const useBackupWarning = () =>
 export const useCreateBackup = () => useCoreMutation(() => commands.createBackup(), [backupsKey]);
 
 /**
- * Restores a backup. `busy` stays true until it settles, so the screen can block meanwhile.
- * Pending autosaves are finished first, so nothing from the old state is written into the
- * restored one; afterwards every cached campaign query is reset, the active ones included.
+ * Restores a backup behind the root RestoringDialog. Pending autosaves are finished first, so
+ * nothing from the old state is written into the restored one; if some cannot be saved,
+ * `unsaved` holds the backup until the GM chooses. Afterwards every cached campaign query is
+ * reset, the active ones included.
  */
 export function useRestore(dir: string | null) {
   const { t } = useLingui();
@@ -40,11 +42,12 @@ export function useRestore(dir: string | null) {
   const queryClient = useQueryClient();
   const message = useErrorMessage();
   const restore = useRestoreBackup();
-  const [busy, setBusy] = useState(false);
+  const [unsaved, setUnsaved] = useState<string | null>(null);
 
-  async function run(file: string) {
-    if (!(await saveAllPending(queryClient))) {
-      toast.error(t`Some changes could not be saved, so nothing was restored. Try again.`);
+  /** Where to go next, or undefined to stay; navigation waits until the window is unblocked. */
+  async function run(file: string, force: boolean) {
+    if (!force && !(await saveAllPending(queryClient))) {
+      setUnsaved(file);
       return;
     }
     try {
@@ -53,24 +56,38 @@ export function useRestore(dir: string | null) {
       toast.error(message(error));
       // A restore that failed badly closes the campaign; go to the Start screen if so.
       const open = await queryClient.fetchQuery({ ...campaignQuery, staleTime: 0 });
-      if (!open) {
-        queryClient.removeQueries({ predicate: isCampaignScoped });
-        await navigate({ to: '/' });
-      }
-      return;
+      if (open) return;
+      queryClient.removeQueries({ predicate: isCampaignScoped });
+      return '/' as const;
     }
+    // Failed saves belong to the replaced state.
+    dropRetainedSaves();
     await queryClient.resetQueries({ predicate: isCampaignScoped });
     toast.info(t`Backup restored.`);
-    await navigate({ to: '/campaign' });
+    return '/campaign' as const;
   }
 
-  const restoreBackup = async (file: string) => {
-    setBusy(true);
+  async function start(file: string, force: boolean) {
+    setRestoring(true);
+    let next;
     try {
-      await run(file);
+      next = await run(file, force);
     } finally {
-      setBusy(false);
+      setRestoring(false);
     }
+    if (next) await navigate({ to: next });
+  }
+
+  return {
+    restore: (file: string) => start(file, false),
+    unsaved,
+    restoreAnyway: async () => {
+      const file = unsaved!;
+      setUnsaved(null);
+      // The failed texts are given up here: the restore replaces what they belong to.
+      dropRetainedSaves();
+      await start(file, true);
+    },
+    keepEditing: () => setUnsaved(null),
   };
-  return { restore: restoreBackup, busy };
 }

@@ -5,7 +5,7 @@ interface ToolButtonProps extends Omit<ComponentPropsWithRef<'button'>, 'childre
   icon: ReactNode;
   /** Toggled on, for the active tool. */
   pressed?: boolean;
-  /** Shown but inert: for tools that arrive in a later milestone. */
+  /** Shown but inert: for tools that cannot be used right now. */
   unavailable?: string;
 }
 

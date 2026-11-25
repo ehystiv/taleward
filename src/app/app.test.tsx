@@ -1,6 +1,7 @@
 import { i18n } from '@lingui/core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../bindings';
+import { registerFlusher } from '../features/entities/autosave';
 import { campaignFixture } from '../test/fixtures';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { sections } from './sections';
@@ -75,7 +76,19 @@ describe('campaign shell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open campaign' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
-    expect(commands.closeCampaign).toHaveBeenCalled();
+    await waitFor(() => expect(commands.closeCampaign).toHaveBeenCalled());
+  });
+
+  it('stays open when a save, such as one kept after its screen left, cannot be done', async () => {
+    const forget = registerFlusher(() => false);
+    const { router } = await renderWithProviders('/campaign');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open campaign' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign'));
+    expect(commands.closeCampaign).not.toHaveBeenCalled();
+    forget();
   });
 
   it('shows the wordmark on the start page', async () => {

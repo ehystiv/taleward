@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { blockingOpen } from '../help/shortcutGuard';
 import { useSearchStore } from './search-store';
 
 export const isMac = () => /mac/i.test(navigator.platform);
@@ -10,7 +11,7 @@ export function useSearchShortcut() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((isMac() ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        toggle();
+        if (!blockingOpen()) toggle();
       }
     };
     window.addEventListener('keydown', onKeyDown);

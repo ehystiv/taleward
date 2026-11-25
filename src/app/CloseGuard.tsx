@@ -13,6 +13,7 @@ export function CloseGuard() {
   const { t } = useLingui();
   const queryClient = useQueryClient();
   const [answer, setAnswer] = useState<((close: boolean) => void) | null>(null);
+  const [stillWorking, setStillWorking] = useState(false);
   const busy = useRef(false);
 
   useEffect(() => {
@@ -21,13 +22,15 @@ export function CloseGuard() {
       if (busy.current) return event.preventDefault();
       busy.current = true;
       let timer = 0;
-      const timedOut = new Promise<false>((resolve) => {
-        timer = window.setTimeout(() => resolve(false), SAVE_WAIT_MS);
+      const timedOut = new Promise<'timeout'>((resolve) => {
+        timer = window.setTimeout(() => resolve('timeout'), SAVE_WAIT_MS);
       });
       try {
         const saved = await Promise.race([saveAllPending(queryClient), timedOut]);
         // Returning without preventing the event lets Tauri close the window.
-        if (saved) return;
+        if (saved === true) return;
+        // Nothing failed: an export, import or restore is just still running.
+        setStillWorking(saved === 'timeout');
         // A minimized window could not show the question.
         const win = getCurrentWindow();
         await win.unminimize().catch(() => {});
@@ -50,7 +53,11 @@ export function CloseGuard() {
     answer && (
       <ConfirmDialog
         title={t`Close anyway?`}
-        description={t`Some changes are not saved. If you close now they are lost.`}
+        description={
+          stillWorking
+            ? t`Taleward is still working. If you close now, it stops halfway.`
+            : t`Some changes are not saved. If you close now they are lost.`
+        }
         confirmLabel={t`Close anyway`}
         cancelLabel={t`Keep open`}
         onConfirm={() => reply(true)}

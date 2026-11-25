@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
 import { FolderOpen } from 'lucide-react';
-import { useOpenCampaign } from '../campaign/api';
+import { useCampaignChanging, useOpenCampaign } from '../campaign/api';
 import { OpenError } from './OpenError';
 import { ImportZipButton } from './ImportZipButton';
 import { pickFolder } from './pickFolder';
@@ -11,6 +11,7 @@ export function OpenCampaignPanel() {
   const { t } = useLingui();
   const navigate = useNavigate();
   const openCampaign = useOpenCampaign();
+  const changing = useCampaignChanging();
 
   async function choose() {
     const dir = await pickFolder(t`Choose a campaign folder`);
@@ -29,7 +30,7 @@ export function OpenCampaignPanel() {
       </p>
       <OpenError error={openCampaign.error} dir={openCampaign.variables} />
       <div className="mt-auto flex flex-wrap gap-2">
-        <button type="button" className={ghostButton} onClick={choose}>
+        <button type="button" className={ghostButton} disabled={changing} onClick={choose}>
           <FolderOpen aria-hidden="true" size={16} />
           <Trans>Choose folder…</Trans>
         </button>

@@ -109,12 +109,22 @@ describe('CloseGuard', () => {
     expect(window_.setFocus).toHaveBeenCalled();
   });
 
-  it('asks after waiting too long for a save', async () => {
+  it('says it is still working, not that changes are lost, after waiting too long', async () => {
     vi.useFakeTimers();
     register(() => new Promise(() => {}));
 
     const { done } = requestClose();
     await act(() => vi.advanceTimersByTimeAsync(SAVE_WAIT_MS));
+    expect(screen.getByText(/Taleward is still working/)).toBeInTheDocument();
+    answer('Keep open');
+    await done;
+  });
+
+  it('says changes are not saved when a save failed', async () => {
+    register(() => false);
+
+    const { done } = requestClose();
+    expect(await screen.findByText(/Some changes are not saved/)).toBeInTheDocument();
     answer('Keep open');
     await done;
   });

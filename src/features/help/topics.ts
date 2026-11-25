@@ -109,7 +109,7 @@ export const topics: Topic[] = [
     id: 'shortcuts',
     title: msg`Shortcuts`,
     body: [
-      msg`These keys are fixed. Apart from F1 and search, they do nothing while you type or while a dialog is open.`,
+      msg`These keys are fixed. Apart from F1, search, Esc and the sheet arrows, they do nothing while you type or while a dialog is open.`,
     ],
   },
 ];

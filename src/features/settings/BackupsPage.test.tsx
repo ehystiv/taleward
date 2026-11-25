@@ -1,9 +1,11 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands, type Backup } from '../../bindings';
 import { useToastStore } from '../../components/toast-store';
 import { campaignFixture } from '../../test/fixtures';
 import { installFakeCore } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import { registerFlusher } from '../entities/autosave';
+import { setRestoring } from './restoreStore';
 
 vi.mock('../../bindings');
 vi.mock('@tauri-apps/plugin-dialog');
@@ -41,6 +43,7 @@ const toasts = () => useToastStore.getState().toasts;
 
 describe('BackupsPage', () => {
   beforeEach(() => useToastStore.setState({ toasts: [] }));
+  afterEach(() => setRestoring(false));
 
   it('lists the backups with their kind and size, and how many are kept', async () => {
     await renderPage([manual, safety]);
@@ -136,10 +139,65 @@ describe('BackupsPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Restore the backup of/ }));
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByText('Restore'));
 
-    expect(await screen.findByRole('dialog', { name: 'Restoring the backup…' })).toBeVisible();
+    expect(await screen.findByRole('alertdialog', { name: 'Restoring the backup…' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Idea' })).not.toBeInTheDocument();
     finish(campaignFixture);
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  it('ignores Ctrl+K and F1 while restoring, and keeps the dialog when the page is left', async () => {
+    let finish: (campaign: typeof campaignFixture) => void = () => {};
+    vi.mocked(commands.restoreBackup).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const { router } = await renderPage([manual]);
+    fireEvent.click(await screen.findByRole('button', { name: /^Restore the backup of/ }));
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByText('Restore'));
+    await screen.findByRole('alertdialog', { name: 'Restoring the backup…' });
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+    fireEvent.keyDown(window, { key: 'F1' });
+    await act(async () => void router.navigate({ to: '/campaign/idea' }));
+
+    expect(screen.queryByRole('combobox', { name: 'Search everything' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Help' })).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/campaign/settings/backups');
+    expect(screen.getByRole('alertdialog', { name: 'Restoring the backup…' })).toBeVisible();
+    finish(campaignFixture);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign'));
+  });
+
+  describe('when some changes could not be saved', () => {
+    let forget: () => void;
+    beforeEach(() => {
+      forget = registerFlusher(() => false);
+    });
+    afterEach(() => forget());
+
+    async function askRestore() {
+      vi.mocked(commands.restoreBackup).mockResolvedValue(campaignFixture);
+      await renderPage([manual]);
+      fireEvent.click(await screen.findByRole('button', { name: /^Restore the backup of/ }));
+      fireEvent.click(within(await screen.findByRole('alertdialog')).getByText('Restore'));
+      return screen.findByRole('alertdialog', { name: 'Restore anyway?' });
+    }
+
+    it('restores anyway once the GM confirms', async () => {
+      const dialog = await askRestore();
+      expect(dialog).toHaveTextContent('Some changes could not be saved and will be lost.');
+
+      fireEvent.click(within(dialog).getByText('Restore anyway'));
+
+      await waitFor(() => expect(commands.restoreBackup).toHaveBeenCalledWith(null, manual.file));
+    });
+
+    it('does nothing when the GM keeps editing', async () => {
+      const dialog = await askRestore();
+
+      fireEvent.click(within(dialog).getByText('Cancel'));
+
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      expect(commands.restoreBackup).not.toHaveBeenCalled();
+    });
   });
 
   it('shows the restored scratchpad, not the cached text of the old state', async () => {

@@ -2,7 +2,7 @@ import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { createQueryClient } from '../../app/queryClient';
-import { registerFlusher, saveAllPending, useAutosave } from './autosave';
+import { dropRetainedSaves, registerFlusher, saveAllPending, useAutosave } from './autosave';
 
 let queryClient: QueryClient;
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -129,6 +129,25 @@ describe('a save that failed as its screen went away', () => {
 
     expect(await saveAllPending(queryClient)).toBe(true);
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('is dropped when an imported copy with the same id is open in another folder', async () => {
+    queryClient.setQueryData(['campaign'], { id: 'one', folder: '/games/a' });
+    const save = failOnce();
+    await goAway(save);
+    queryClient.setQueryData(['campaign'], { id: 'one', folder: '/games/b' });
+
+    expect(await saveAllPending(queryClient)).toBe(true);
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('is given up on request, so a restore is not held back by it', async () => {
+    const save = vi.fn().mockRejectedValue(new Error('disk full'));
+    await goAway(save);
+
+    dropRetainedSaves();
+
+    expect(await saveAllPending(queryClient)).toBe(true);
   });
 
   it('is superseded by newer text for the same key, from a later mount', async () => {

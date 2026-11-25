@@ -4,7 +4,7 @@ import { useNavigate, useRouter } from '@tanstack/react-router';
 import { FolderOpen, Settings } from 'lucide-react';
 import { useLayoutEffect, useRef } from 'react';
 import { useCampaign, useCloseCampaign } from '../features/campaign/api';
-import { watchAutosaves } from '../features/entities/autosave';
+import { saveAllPending, watchAutosaves } from '../features/entities/autosave';
 import { TimeControls } from '../features/campaign/TimeControls';
 import { HelpButton } from '../features/help/HelpButton';
 import { PlayerWindowButton } from '../features/player/gm/PlayerWindowButton';
@@ -33,8 +33,12 @@ export function Header() {
     const unmounted = new Promise<void>((resolve) => (left.current = resolve));
     await navigate({ to: '/' });
     await unmounted;
+    const quiet = await settled();
+    // A screen whose save failed as it left retains that text a moment later, hence the tick.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     const closed =
-      (await settled()) &&
+      quiet &&
+      (await saveAllPending(queryClient)) &&
       (await close.mutateAsync().then(
         () => true,
         () => false,

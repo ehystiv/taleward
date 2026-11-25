@@ -86,7 +86,7 @@ export async function saveAllPending(queryClient: QueryClient) {
 interface Retained {
   value: unknown;
   save: (value: never) => Promise<unknown>;
-  campaignId: string | undefined;
+  campaign: string | undefined;
   unregister: () => void;
 }
 const retained = new Map<string, Retained>();
@@ -95,6 +95,9 @@ function dropRetained(key: string) {
   retained.get(key)?.unregister();
   retained.delete(key);
 }
+
+/** Gives up every retained failed save, e.g. when a restore replaces what they belong to. */
+export const dropRetainedSaves = () => [...retained.keys()].forEach(dropRetained);
 
 /**
  * A save that failed as its screen went away stays here, one per `key`, so closing the window
@@ -106,14 +109,18 @@ function retainFailed<T>(
   save: (value: T) => Promise<unknown>,
   value: T,
 ) {
-  const campaignId = () => queryClient.getQueryData(campaignQuery.queryKey)?.id;
+  // The folder too: an imported copy keeps the id of the campaign it was exported from.
+  const campaign = () => {
+    const open = queryClient.getQueryData(campaignQuery.queryKey);
+    return open ? `${open.id}@${open.folder}` : undefined;
+  };
   dropRetained(key);
   const entry: Retained = {
     value,
     save,
-    campaignId: campaignId(),
+    campaign: campaign(),
     unregister: registerFlusher(() => {
-      if (campaignId() !== entry.campaignId) return dropRetained(key);
+      if (campaign() !== entry.campaign) return dropRetained(key);
       return save(value).then(() => {
         if (retained.get(key) === entry) dropRetained(key);
       });
@@ -125,9 +132,10 @@ function retainFailed<T>(
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 /**
- * Debounced autosave of what `key` names (the same on every mount). Each save is submitted as soon as it is due and the mutation scope runs
- * them in order; anything still waiting is submitted on unmount. `flush` resolves to false when
- * the latest save failed: that text stays waiting, and the next edit or flush retries it.
+ * Debounced autosave of what `key` names (the same on every mount). Each save is submitted as
+ * soon as it is due and the mutation scope runs them in order; anything still waiting is
+ * submitted on unmount. `flush` resolves to false when the latest save failed: that text stays
+ * waiting, and the next edit or flush retries it.
  */
 export function useAutosave<T>(key: string, save: (value: T) => Promise<unknown>) {
   const [status, setStatus] = useState<SaveStatus>('idle');

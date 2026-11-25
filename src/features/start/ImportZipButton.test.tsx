@@ -59,6 +59,21 @@ describe('ImportZipButton', () => {
     expect(await screen.findByRole('button', { name: 'Importing…' })).toBeDisabled();
   });
 
+  it('disables every other way to open or create a campaign while importing', async () => {
+    vi.mocked(commands.recentCampaigns).mockResolvedValue([
+      { name: 'Saga', path: '/games/Saga', openedAt: '2026-11-01T10:00:00Z', exists: true },
+    ]);
+    vi.mocked(commands.importCampaignZip).mockReturnValue(new Promise(() => {}));
+    await renderWithProviders('/');
+    const recent = await screen.findByRole('button', { name: /^Saga/ });
+
+    fireEvent.click(await importButton());
+
+    await waitFor(() => expect(recent).toBeDisabled());
+    expect(screen.getByRole('button', { name: 'Choose folder…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create campaign' })).toBeDisabled();
+  });
+
   it.each<[AppError, string]>([
     [
       { kind: 'InvalidArchive', detail: 'unexpected file notes.txt' },

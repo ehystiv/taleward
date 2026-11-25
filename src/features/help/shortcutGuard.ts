@@ -9,6 +9,10 @@ const OVERLAY =
 export const inTextField = (target: EventTarget | null) =>
   target instanceof Element && !!target.closest(TEXT_FIELD);
 
+/** The restore dialog: every shortcut, even those that work inside dialogs, must wait. */
+export const blockingOpen = () =>
+  !!document.querySelector('[role="alertdialog"][aria-busy="true"]');
+
 export const overlayOpen = () =>
   [...document.querySelectorAll(OVERLAY)].some(
     (el) => !el.matches('[data-tool-panel]') && !el.querySelector('[data-tool-panel]'),
