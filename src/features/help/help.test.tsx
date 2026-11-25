@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../../bindings';
 import { noteBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
@@ -92,7 +92,7 @@ describe('help dialog', () => {
     expect(currentTopic()).toBe('Maps');
   });
 
-  it('opens on First steps from the start screen', async () => {
+  it('opens on First steps from the closeSheett screen', async () => {
     vi.mocked(commands.getCampaign).mockResolvedValue(null);
     vi.mocked(commands.listSystems).mockResolvedValue({ systems: [], broken: [] });
     vi.mocked(commands.recentCampaigns).mockResolvedValue([]);
@@ -219,15 +219,20 @@ describe('focus after help closes', () => {
     await renderWithProviders('/campaign/notes');
     fireEvent.click(await screen.findByRole('button', { name: 'Smuggler tunnels' }));
     await screen.findByRole('dialog');
-    const inside = await screen.findByRole('button', { name: /Favorite/ });
-    inside.focus();
+    const closeSheet = () => screen.getByRole('button', { name: 'Close', hidden: true });
+    await screen.findByRole('button', { name: 'Close' });
     await screen.findByRole('button', { name: 'Help', hidden: true });
+    // Let Radix finish moving focus into the sheet before choosing where it sits.
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body));
+    await act(async () => {});
+    closeSheet().focus();
+    expect(closeSheet()).toHaveFocus();
     pressKey();
     await screen.findByRole('dialog', { name: 'Help' });
 
     closeHelp();
 
-    await waitFor(() => expect(inside).toHaveFocus());
+    await waitFor(() => expect(closeSheet()).toHaveFocus());
   });
 });
 
