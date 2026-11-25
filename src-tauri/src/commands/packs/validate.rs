@@ -7,7 +7,15 @@ use crate::domain::pack::{PackLink, PackLinkKind, PackMap};
 use crate::error::AppError;
 use std::collections::{HashMap, HashSet};
 
-const MAX_NAME_CHARS: usize = 120;
+/// Longest name, version, author, license or system name in a manifest.
+const MAX_FIELD_CHARS: usize = 120;
+/// Longest id a pack gives to an entity, map or map item.
+const MAX_ID_CHARS: usize = 64;
+// Generous limits on what a pack may hold, so a file cannot make the import run for hours.
+const MAX_ENTITIES: usize = 50_000;
+const MAX_LINKS: usize = 200_000;
+const MAX_MAPS: usize = 1_000;
+const MAX_ITEMS_PER_MAP: usize = 10_000;
 
 pub(super) fn bad(message: impl Into<String>) -> AppError {
     AppError::InvalidPack(message.into())
@@ -22,8 +30,8 @@ fn invalid(e: AppError) -> AppError {
 fn unique<'a>(ids: impl Iterator<Item = &'a str>, what: &str) -> Result<(), AppError> {
     let mut seen = HashSet::new();
     for id in ids {
-        if id.is_empty() || !seen.insert(id) {
-            return Err(bad(format!("duplicate or empty {what} id")));
+        if id.is_empty() || id.chars().count() > MAX_ID_CHARS || !seen.insert(id) {
+            return Err(bad(format!("duplicate, empty or too long {what} id")));
         }
     }
     Ok(())
@@ -41,11 +49,16 @@ fn exists(types: &Types, id: &str) -> Result<(), AppError> {
 
 /// Checks the whole pack, so a failure can never leave half of it imported.
 pub(super) fn validate(pack: &Pack) -> Result<(), AppError> {
-    let name = pack.manifest.name.trim();
-    if !(1..=MAX_NAME_CHARS).contains(&name.chars().count()) {
-        return Err(bad("the pack needs a name of 1 to 120 characters"));
-    }
+    check_manifest(pack)?;
     let entities = &pack.entities.entities;
+    if entities.len() > MAX_ENTITIES
+        || pack.entities.links.len() > MAX_LINKS
+        || pack.maps.len() > MAX_MAPS
+    {
+        return Err(bad(
+            "the pack holds more than this version of Taleward can import",
+        ));
+    }
     unique(entities.iter().map(|e| e.id.as_str()), "entity")?;
     let types: Types = entities
         .iter()
@@ -60,8 +73,11 @@ pub(super) fn validate(pack: &Pack) -> Result<(), AppError> {
         if entity.image.as_deref().is_some_and(|i| !images.contains(i)) {
             return Err(bad(format!("the image of {} is missing", entity.name)));
         }
-        for id in entity.body.iter().flat_map(|b| b.mention_ids()) {
-            exists(&types, &id)?;
+        if let Some(body) = &entity.body {
+            body.validate_rich()?;
+            body.mention_ids()
+                .iter()
+                .try_for_each(|id| exists(&types, id))?;
         }
     }
     check_links(&pack.entities.links, &types)?;
@@ -78,12 +94,50 @@ pub(super) fn validate(pack: &Pack) -> Result<(), AppError> {
         }
         check_map(map, &types, &map_ids)?;
     }
+    check_images_are_used(pack)
+}
+
+fn check_manifest(pack: &Pack) -> Result<(), AppError> {
+    let m = &pack.manifest;
+    let fields = [&m.name, &m.version, &m.author, &m.license];
+    let long = |t: &str| t.chars().count() > MAX_FIELD_CHARS;
+    if m.name.trim().is_empty()
+        || fields.iter().any(|f| long(f))
+        || m.system_name.as_deref().is_some_and(long)
+    {
+        return Err(bad(
+            "the pack needs a name, and its fields are at most 120 characters",
+        ));
+    }
     Ok(())
+}
+
+/// An image nothing refers to would only fill the Collection.
+fn check_images_are_used(pack: &Pack) -> Result<(), AppError> {
+    let used: HashSet<&str> = pack
+        .entities
+        .entities
+        .iter()
+        .filter_map(|e| e.image.as_deref())
+        .chain(pack.maps.iter().map(|m| m.image.as_str()))
+        .collect();
+    match pack.images.iter().find(|i| !used.contains(i.as_str())) {
+        Some(image) => Err(bad(format!("the image {image} is not used"))),
+        None => Ok(()),
+    }
 }
 
 fn check_map(map: &PackMap, types: &Types, map_ids: &HashSet<&str>) -> Result<(), AppError> {
     if map.kind == MapKind::World && map.is_combat {
         return Err(bad("the world map cannot be a combat map"));
+    }
+    if [map.tokens.len(), map.pins.len(), map.areas.len()]
+        .iter()
+        .any(|n| *n > MAX_ITEMS_PER_MAP)
+    {
+        return Err(bad(
+            "a map holds more units, pins or areas than can be imported",
+        ));
     }
     map.grid.validate().map_err(invalid)?;
     unique(map.tokens.iter().map(|t| t.id.as_str()), "token")?;
@@ -118,8 +172,11 @@ fn check_map(map: &PackMap, types: &Types, map_ids: &HashSet<&str>) -> Result<()
         };
         input.validate().map_err(invalid)?;
         p.entity.iter().try_for_each(|e| exists(types, e))?;
-        for id in p.body.iter().flat_map(|b| b.mention_ids()) {
-            exists(types, &id)?;
+        if let Some(body) = &p.body {
+            body.validate_rich()?;
+            body.mention_ids()
+                .iter()
+                .try_for_each(|id| exists(types, id))?;
         }
         if let Some(target) = &p.map {
             let own_door = p.kind == PinKind::Link && *target == map.id;
@@ -172,24 +229,28 @@ fn check_links(links: &[PackLink], types: &Types) -> Result<(), AppError> {
 
 /// A place sits in one place, a quest has one parent and one next quest, and none loop.
 fn check_chain(links: &[PackLink], kind: PackLinkKind) -> Result<(), AppError> {
-    let of_kind = || links.iter().filter(move |l| l.kind == kind);
     let mut up = HashMap::new();
     let mut targets = HashSet::new();
-    for l in of_kind() {
+    for l in links.iter().filter(|l| l.kind == kind) {
         let single_target = kind != PackLinkKind::Follows || targets.insert(&l.to);
         if up.insert(&l.from, &l.to).is_some() || !single_target {
             return Err(bad("a link chain branches where it cannot"));
         }
     }
+    // Each entity is walked once: a walk stops at ground already known to be loop-free.
+    let mut clear = HashSet::new();
     for start in up.keys() {
-        let mut seen = HashSet::new();
+        let mut path = vec![*start];
+        let mut on_path = HashSet::from([*start]);
         let mut current = *start;
-        while let Some(next) = up.get(current) {
-            if !seen.insert(next) {
+        while let Some(next) = up.get(current).filter(|n| !clear.contains(**n)) {
+            if !on_path.insert(*next) {
                 return Err(bad("a link chain loops"));
             }
+            path.push(*next);
             current = next;
         }
+        clear.extend(path);
     }
     Ok(())
 }

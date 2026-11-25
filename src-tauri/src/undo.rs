@@ -14,6 +14,7 @@ use crate::domain::folder::Folder;
 use crate::domain::map::{Area, Map, Pin, Token};
 use crate::error::AppError;
 use rusqlite::{Connection, Transaction};
+use std::collections::HashSet;
 
 /// Maximum number of undoable steps kept in memory.
 const CAP: usize = 100;
@@ -66,22 +67,22 @@ impl RowImage {
         })
     }
 
-    fn same_target(&self, other: &Self) -> bool {
-        match (self, other) {
-            (Self::Entity(a, _), Self::Entity(b, _))
-            | (Self::Folder(a, _), Self::Folder(b, _))
-            | (Self::Event(a, _), Self::Event(b, _))
-            | (Self::Map(a, _), Self::Map(b, _))
-            | (Self::Token(a, _), Self::Token(b, _))
-            | (Self::Pin(a, _), Self::Pin(b, _))
-            | (Self::Area(a, _), Self::Area(b, _))
-            | (Self::Encounter(a, _), Self::Encounter(b, _))
-            | (Self::Links(a, _), Self::Links(b, _))
-            | (Self::Structure(a, _), Self::Structure(b, _))
-            | (Self::Fog(a, _), Self::Fog(b, _)) => a == b,
-            (Self::GuidedCreated(a, _), Self::GuidedCreated(b, _)) => a == b,
-            (Self::Campaign(_), Self::Campaign(_)) => true,
-            _ => false,
+    /// What this image is about: two images of the same target replace one another.
+    fn target(&self) -> (u8, String) {
+        match self {
+            Self::Entity(id, _) => (0, id.clone()),
+            Self::Folder(id, _) => (1, id.clone()),
+            Self::Event(id, _) => (2, id.clone()),
+            Self::Map(id, _) => (3, id.clone()),
+            Self::Token(id, _) => (4, id.clone()),
+            Self::Pin(id, _) => (5, id.clone()),
+            Self::Area(id, _) => (6, id.clone()),
+            Self::Encounter(id, _) => (7, id.clone()),
+            Self::Campaign(_) => (8, String::new()),
+            Self::Links(id, _) => (9, id.clone()),
+            Self::Structure(id, _) => (10, id.clone()),
+            Self::GuidedCreated(step, _) => (11, step.to_string()),
+            Self::Fog(id, _) => (12, id.clone()),
         }
     }
 }
@@ -97,11 +98,13 @@ pub struct Change {
 #[derive(Default)]
 pub struct Recorder {
     before: Vec<RowImage>,
+    /// Targets already in `before`, so tracking stays fast in large writes.
+    tracked: HashSet<(u8, String)>,
 }
 
 impl Recorder {
     fn track(&mut self, image: RowImage) {
-        if !self.before.iter().any(|i| i.same_target(&image)) {
+        if self.tracked.insert(image.target()) {
             self.before.push(image);
         }
     }

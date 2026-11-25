@@ -12,12 +12,12 @@ use crate::domain::entity::{
 };
 use crate::domain::map::{to_text, Area, Map, MapKind, Pin, Token};
 use crate::domain::pack::{
-    rewrite_mentions, Mention, PackEntity, PackImportResult, PackLinkKind, PackMap,
+    rewrite_mentions, Mention, PackImportResult, PackLink, PackLinkKind, PackMap,
 };
 use crate::error::AppError;
 use crate::undo::Recorder;
 use rusqlite::Connection;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Pack-local id to the id it got in the campaign.
 type Ids = HashMap<String, String>;
@@ -91,7 +91,13 @@ fn add_entities(
     roots: &mut Folders,
 ) -> Result<Ids, AppError> {
     let campaign = campaign::get(conn)?.ok_or(AppError::NotACampaign)?;
-    let with_map = |e: &PackEntity| pack.maps.iter().any(|m| m.place == e.id);
+    let map_places: HashSet<&str> = pack.maps.iter().map(|m| m.place.as_str()).collect();
+    let mut owned: HashMap<&str, Vec<&PackLink>> = HashMap::new();
+    for link in &pack.entities.links {
+        if matches!(link.kind, PackLinkKind::HasSpell | PackLinkKind::HasItem) {
+            owned.entry(link.from.as_str()).or_default().push(link);
+        }
+    }
     let (mut ids, mut inputs) = (Ids::new(), vec![]);
     for e in &pack.entities.entities {
         let entity_type = e.data.entity_type();
@@ -103,7 +109,7 @@ fn add_entities(
             folder_id: Some(roots.of(conn, rec, entity_type.as_str())?),
             favorite: false,
             body: None,
-            data: adapted(&e.data, &campaign, with_map(e)),
+            data: adapted(&e.data, &campaign, map_places.contains(e.id.as_str())),
             links: vec![],
         };
         let created = create_in(conn, rec, input.clone())?;
@@ -112,19 +118,16 @@ fn add_entities(
     }
     for (e, (id, mut input)) in pack.entities.entities.iter().zip(inputs) {
         input.body = rewritten(&e.body, &ids)?;
-        for link in &pack.entities.links {
+        for link in owned.get(e.id.as_str()).into_iter().flatten() {
             let kind = match link.kind {
                 PackLinkKind::HasSpell => LinkKind::HasSpell,
-                PackLinkKind::HasItem => LinkKind::HasItem,
-                _ => continue,
+                _ => LinkKind::HasItem,
             };
-            if link.from == e.id {
-                input.links.push(EntityLink {
-                    to_id: lookup(&ids, &link.to)?.clone(),
-                    kind,
-                    sort: link.sort,
-                });
-            }
+            input.links.push(EntityLink {
+                to_id: lookup(&ids, &link.to)?.clone(),
+                kind,
+                sort: link.sort,
+            });
         }
         if input.body.is_some() || !input.links.is_empty() {
             update_in(conn, rec, &id, input)?;

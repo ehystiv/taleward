@@ -217,6 +217,11 @@ fn raw(parts: &mut Parts, name: &str, bytes: &[u8]) {
     let quest = QuestData { objectives: vec![objective("a"), objective("b")], ..QuestData::default() };
     p.entities.entities.push(entity("q", "Quest", EntityData::Quest(quest)));
 })]
+#[case::unknown_text_element(|p: &mut Parts| p.entities.entities[0].body = Some(serde_json::from_value(serde_json::json!({"type":"doc","content":[{"type":"table"}]})).unwrap()))]
+#[case::text_with_a_wrong_root(|p: &mut Parts| p.entities.entities[0].body = Some(serde_json::from_value(serde_json::json!({"type":"paragraph"})).unwrap()))]
+#[case::long_license(|p: &mut Parts| p.manifest.license = "l".repeat(121))]
+#[case::long_entity_id(|p: &mut Parts| p.entities.entities[0].id = "i".repeat(65))]
+#[case::unused_image(|p: &mut Parts| { let (n, b) = png(99); p.images.push((n, b)); })]
 #[case::empty_pack_name(|p: &mut Parts| p.manifest.name = "  ".into())]
 #[case::link_to_nothing(|p: &mut Parts| p.entities.links.push(link("n1", "zzz", PackLinkKind::HasItem)))]
 #[case::link_between_wrong_types(|p: &mut Parts| p.entities.links.push(link("n1", "pl", PackLinkKind::HasItem)))]
@@ -552,4 +557,71 @@ fn a_step_of_an_import_refuses_to_run_in_another_campaign() {
 
     assert!(same.is_ok());
     assert!(matches!(other, Err(AppError::InvalidInput(_))));
+}
+
+fn named_image(bytes: Vec<u8>, ext: &str) -> (String, Vec<u8>) {
+    (image_name(&bytes, ext), bytes)
+}
+
+#[rstest]
+#[case::png_named_jpg(named_image(png(7).1, "jpg"))]
+#[case::too_wide(named_image(blank(20_001, 1), "png"))]
+#[case::too_many_pixels(named_image(blank(15_000, 15_000), "png"))]
+fn an_image_that_is_not_what_it_claims_is_refused(parts: Parts, #[case] image: (String, Vec<u8>)) {
+    let w = world();
+    let mut parts = parts;
+    parts.maps[0].image = image.0.clone();
+    parts.images = vec![image];
+
+    assert!(invalid(import_parts(&w, &parts)));
+}
+
+fn blank(width: u32, height: u32) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    image::GrayImage::new(width, height)
+        .write_to(&mut Cursor::new(&mut bytes), ImageFormat::Png)
+        .unwrap();
+    bytes
+}
+
+#[rstest]
+fn a_very_long_chain_of_places_is_checked_without_trouble(parts: Parts) {
+    let w = world();
+    let mut parts = parts;
+    let count = 20_000;
+    for n in 0..count {
+        parts.entities.entities.push(place(&format!("c{n}")));
+    }
+    for n in 1..count {
+        let (from, to) = (format!("c{n}"), format!("c{}", n - 1));
+        parts
+            .entities
+            .links
+            .push(link(&from, &to, PackLinkKind::LocatedIn));
+    }
+    let path = write(&w, &parts);
+
+    let preview = import_preview(&w.state, &path).unwrap();
+
+    let places = preview
+        .counts
+        .iter()
+        .find(|c| c.entity_type == EntityType::Place);
+    assert_eq!(places.map(|c| c.count), Some(count + 1));
+}
+
+#[rstest]
+fn a_chain_that_closes_on_itself_is_refused_however_long(parts: Parts) {
+    let w = world();
+    let mut parts = parts;
+    for n in 0..1000 {
+        parts.entities.entities.push(place(&format!("c{n}")));
+        let (from, to) = (format!("c{n}"), format!("c{}", (n + 1) % 1000));
+        parts
+            .entities
+            .links
+            .push(link(&from, &to, PackLinkKind::LocatedIn));
+    }
+
+    assert!(invalid(import_parts(&w, &parts)));
 }

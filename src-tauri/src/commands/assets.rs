@@ -190,9 +190,7 @@ pub fn locked<T>(
 }
 
 fn campaign_id_of(open: &OpenCampaign) -> Result<String, AppError> {
-    Ok(campaign::get(&open.conn)?
-        .ok_or(AppError::NotACampaign)?
-        .id)
+    Ok(campaign::get(&open.conn)?.ok_or(AppError::NotACampaign)?.id)
 }
 
 /// The folder and id of the open campaign, to recognise it when the lock is taken again.

@@ -14,7 +14,7 @@ use crate::domain::entity::EntityType;
 use crate::domain::map::MapKind;
 use crate::domain::pack::{
     Manifest, PackExportPreview, PackImportResult, PackMeta, PackPreview, PackSelection,
-    PackTypeCount, PACK_FORMAT, PACK_FORMAT_VERSION,
+    PackTypeCount,
 };
 use crate::error::AppError;
 use std::collections::HashMap;
@@ -60,9 +60,9 @@ pub fn export_preview(
         export::plan(&open.conn, &open.root, selection)
     })?;
     Ok(PackExportPreview {
-        entities: count(&plan.entities.entities),
-        maps: count(&plan.maps),
-        images: u32::try_from(plan.images.len()).unwrap_or(u32::MAX),
+        entities: count(&plan.pack.entities.entities),
+        maps: count(&plan.pack.maps),
+        images: count(&plan.pack.images),
         added_places: plan.added_places,
         plain_mentions: plan.plain_mentions,
     })
@@ -81,23 +81,21 @@ pub fn export(
         export::plan(&open.conn, &open.root, selection)
     })?;
     let manifest = Manifest {
-        format: PACK_FORMAT.into(),
-        format_version: PACK_FORMAT_VERSION,
         name: meta.name,
         version: meta.version,
         author: meta.author,
         license: meta.license,
-        system_name: plan.system_name,
+        ..plan.pack.manifest
     };
     let mut entries = vec![
         Entry::Bytes("manifest.json".into(), to_json(&manifest)?),
-        Entry::Bytes("entities.json".into(), to_json(&plan.entities)?),
+        Entry::Bytes("entities.json".into(), to_json(&plan.pack.entities)?),
     ];
-    for map in &plan.maps {
+    for map in &plan.pack.maps {
         let name = format!("maps/{}.json", map.id);
         entries.push(Entry::Bytes(name, to_json(map)?));
     }
-    for (name, path) in plan.images {
+    for (name, path) in plan.image_files {
         entries.push(Entry::File(format!("images/{name}"), path));
     }
     archive::write(Path::new(dest), &entries)
@@ -167,9 +165,10 @@ impl Drop for Staging {
     }
 }
 
-/// Adds the content of a pack to the open campaign in one undo step. The pack and its images
-/// are fully checked first, and the images go in through the Collection import (reusing equal
-/// ones, not undoable), so a failure leaves the campaign as it was.
+/// Adds the content of a pack to the open campaign in one undo step. The pack and every image
+/// are fully checked before anything is written. The images then go into the Collection
+/// (reusing equal ones, not undoable), and the rest in one write; a failure in between can
+/// leave harmless unused images behind but nothing else.
 pub fn import(state: &AppState, path: &str) -> Result<PackImportResult, AppError> {
     let (mut archive, pack) = read::load(Path::new(path))?;
     let staging = Staging::new()?;

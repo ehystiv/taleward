@@ -527,3 +527,69 @@ fn the_party_chest_and_the_system_are_exported_as_they_should() {
         false
     );
 }
+
+#[rstest]
+fn what_is_exported_can_always_be_imported_even_after_a_trash_and_restore() {
+    let (a, b) = (world(), world());
+    let first = make(&a, EntityType::Quest, "First");
+    let next = quests::complete(&a.state, &first.id, Some("Second".into()))
+        .unwrap()
+        .unwrap();
+    taleward_lib::commands::trash::trash(&a.state, &next.id).unwrap();
+    let other = quests::complete(&a.state, &first.id, Some("Other".into()))
+        .unwrap()
+        .unwrap();
+    taleward_lib::commands::trash::restore(&a.state, &next.id).unwrap();
+    assert_ne!(other.id, next.id);
+
+    let path = export_all(&a, "p.zip");
+
+    let result = import(&b.state, &path).unwrap();
+    assert_eq!(result.entities, 3);
+    let links = json(&contents(&path), "entities.json")["links"]
+        .as_array()
+        .unwrap()
+        .len();
+    assert_eq!(links, 1);
+}
+
+#[rstest]
+fn a_mention_of_a_trashed_entry_becomes_its_name_and_nothing_else_of_it_is_exported() {
+    let w = world();
+    let (aria, gone) = (
+        make(&w, EntityType::Npc, "Aria"),
+        make(&w, EntityType::Npc, "Borin"),
+    );
+    with_body(&w, &aria.id, &gone.id);
+    taleward_lib::commands::trash::trash(&w.state, &gone.id).unwrap();
+
+    let path = export_all(&w, "p.zip");
+
+    let files = contents(&path);
+    let entities = json(&files, "entities.json");
+    assert_eq!(entities["entities"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        entities["entities"][0]["body"]["content"][0]["content"][1]["text"],
+        "Borin"
+    );
+}
+
+#[rstest]
+fn an_image_file_that_is_gone_is_named_in_the_error() {
+    let w = world();
+    let mut item = input(EntityType::Item, "Lantern");
+    item.image_asset_id = Some(image_asset(&w, 20, 20, 5));
+    entities::create(&w.state, item).unwrap();
+    for file in std::fs::read_dir(w.dir.path().join("Saga/assets"))
+        .unwrap()
+        .flatten()
+    {
+        if file.path().is_file() {
+            std::fs::remove_file(file.path()).unwrap();
+        }
+    }
+
+    let result = export(&w.state, &meta(), &everything(&w), &pack_path(&w, "p.zip"));
+
+    assert!(matches!(result, Err(AppError::NotFound(m)) if m.contains("assets/")));
+}
