@@ -14,7 +14,7 @@ interface BattleNotesProps {
 function NotesEditor({ mapId, initial, textareaRef }: BattleNotesProps & { initial: string }) {
   const { t } = useLingui();
   const [text, setText] = useState(initial);
-  const { schedule } = useAutosave(useSaveBattleNotes(mapId));
+  const { schedule } = useAutosave(`battle-notes-${mapId}`, useSaveBattleNotes(mapId));
 
   return (
     <textarea

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { campaignQuery, isCampaignScoped, useRestoreBackup } from '../campaign/api';
 import { useErrorMessage } from '../campaign/errors';
 import { useCoreMutation } from '../entities/api';
-import { watchAutosaves } from '../entities/autosave';
+import { saveAllPending } from '../entities/autosave';
 
 /** Backups kept by the core; shown as "n of 10". */
 export const MAX_BACKUPS = 10;
@@ -43,8 +43,7 @@ export function useRestore(dir: string | null) {
   const [busy, setBusy] = useState(false);
 
   async function run(file: string) {
-    const settled = watchAutosaves(queryClient);
-    if (!(await settled())) {
+    if (!(await saveAllPending(queryClient))) {
       toast.error(t`Some changes could not be saved, so nothing was restored. Try again.`);
       return;
     }

@@ -18,6 +18,8 @@ use std::time::Duration;
 pub(super) const OLD_DIR: &str = ".restore-old";
 const TRASH_DIR: &str = ".restore-trash";
 const STATE_FILE: &str = "state";
+/// Start of the names of the folders that keep what no backup could save.
+pub(super) const KEEP_PREFIX: &str = "campaign.damaged-";
 /// SQLite side files; a leftover one would be applied to the restored database.
 const SIDE_FILES: [&str; 3] = ["-journal", "-wal", "-shm"];
 const ROLLBACK_TRIES: u32 = 3;
@@ -46,6 +48,11 @@ struct State {
     keep: Option<String>,
 }
 
+fn is_keep_name(name: &str) -> bool {
+    name.strip_prefix(KEEP_PREFIX)
+        .is_some_and(|rest| rest.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
+}
+
 fn read_state(old: &Path) -> Option<State> {
     let text = fs::read_to_string(old.join(STATE_FILE)).ok()?;
     let (word, keep) = text.split_once('\n')?;
@@ -54,7 +61,8 @@ fn read_state(old: &Path) -> Option<State> {
         .find(|p| p.word() == word)?;
     Some(State {
         phase,
-        keep: (!keep.is_empty()).then(|| keep.to_owned()),
+        // A campaign folder may come from someone else: only a name this module makes is used.
+        keep: is_keep_name(keep).then(|| keep.to_owned()),
     })
 }
 

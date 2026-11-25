@@ -8,6 +8,7 @@ import type { Pin } from './canvas/types';
 import { Field, ToggleSwitch } from './controls';
 import { IconPicker } from './mapIcons';
 import { ObjectPopover } from './ObjectPopover';
+import { useFlusher } from '../entities/autosave';
 import { useDraft } from './useDraft';
 
 const DEFAULT_ICON = 'door';
@@ -32,24 +33,30 @@ export function LinkPopover({ link, canvas, onClose }: LinkPopoverProps) {
     hidden: link.hidden,
   });
 
-  const close = () => {
+  const commit = () => {
     if (!draft.targetMapId) remove.mutate(link.id);
     else if (dirty) {
-      update.mutate({
-        id: link.id,
-        input: {
-          kind: 'link',
-          x: link.x,
-          y: link.y,
-          color: link.color,
-          label: link.label,
-          body: link.body,
-          ...draft,
-        },
-      });
+      void update
+        .mutateAsync({
+          id: link.id,
+          input: {
+            kind: 'link',
+            x: link.x,
+            y: link.y,
+            color: link.color,
+            label: link.label,
+            body: link.body,
+            ...draft,
+          },
+        })
+        .catch(() => {});
     }
+  };
+  const close = () => {
+    commit();
     onClose();
   };
+  useFlusher(commit);
 
   return (
     <ObjectPopover

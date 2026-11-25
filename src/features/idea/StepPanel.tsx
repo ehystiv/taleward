@@ -20,7 +20,7 @@ export function StepPanel({ index, view }: StepPanelProps) {
   const { t, i18n } = useLingui();
   const def = steps[index]!;
   const [values, setValues] = useState<Values>(() => toValues(view.data));
-  const { status, schedule, flush } = useAutosave(useSaveGuidedStep(index));
+  const { status, schedule, flush } = useAutosave(`guided-${index}`, useSaveGuidedStep(index));
   const transfer = useTransferStep();
   const transferring = useRef(false);
   const mainField = useRef<HTMLElement | null>(null);

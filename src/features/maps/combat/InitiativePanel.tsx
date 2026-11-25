@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Dices, Flag, MousePointerClick, SkipForward, Users } from 'lucide-react';
 import { useEffect, useState, type RefObject } from 'react';
 import { ghostButton, goldButton, hint, label } from '../../../components/styles';
+import { isPlainKey } from '../../help/shortcutGuard';
 import type { MapCanvasHandle } from '../canvas/MapCanvas';
 import type { Token } from '../canvas/types';
 import {
@@ -26,9 +27,8 @@ interface InitiativePanelProps {
   canvas: RefObject<MapCanvasHandle | null>;
 }
 
-// Space must stay free for typing, buttons and open dialogs.
-const KEEPS_SPACE =
-  'input, textarea, select, button, a, [contenteditable="true"], [role="dialog"], [role="menu"]';
+// Space keeps working on a focused slider, button or link.
+const KEEPS_SPACE = 'input, button, a';
 
 /** The initiative list of a combat map: turn order, HP, conditions and the encounter controls. */
 export function InitiativePanel({ mapId, tokens, canvas }: InitiativePanelProps) {
@@ -46,7 +46,7 @@ export function InitiativePanel({ mapId, tokens, canvas }: InitiativePanelProps)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== ' ' || (e.target as Element).closest?.(KEEPS_SPACE)) return;
+      if (e.key !== ' ' || !isPlainKey(e) || (e.target as Element).closest?.(KEEPS_SPACE)) return;
       e.preventDefault();
       nextTurn();
     };

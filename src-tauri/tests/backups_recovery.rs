@@ -124,6 +124,7 @@ fn an_unfinished_swap_is_undone(
 /// Killed once the new database was open: the restore stands and only the cleaning is left.
 #[rstest]
 #[case::old_files_deleted(None, &[("campaign.sqlite", "new db")])]
+#[case::foreign_keep_name_ignored(Some("../outside"), &[("campaign.sqlite", "new db")])]
 #[case::old_files_kept(
     Some("campaign.damaged-20261124T142200Z"),
     &[

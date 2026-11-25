@@ -1,4 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { useFlusher } from '../entities/autosave';
 import { Link, useBlocker, useParams } from '@tanstack/react-router';
 import { ChevronLeft, Download, Info, Plus, Save } from 'lucide-react';
 import { useState } from 'react';
@@ -77,6 +78,7 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
   const conditionProblems = validateConditions(conditions);
   const blocked = validation.blocked || conditionProblems.size > 0;
 
+  useFlusher(() => !dirty);
   const blocker = useBlocker({
     shouldBlockFn: () => dirty,
     enableBeforeUnload: () => dirty,

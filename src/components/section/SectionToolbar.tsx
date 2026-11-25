@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { ArrowDownUp, Info, LayoutGrid, List, Search, Table } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import type { Ref } from 'react';
 
 /** `list` is a section's own list, which replaces grid and table; `extra` is its extra view. */
 export type SectionView = 'grid' | 'table' | 'list' | 'extra';
@@ -18,6 +19,8 @@ interface SectionToolbarProps {
   total: number;
   search: string;
   onSearch: (value: string) => void;
+  /** Lets the "/" shortcut focus the search field. */
+  searchRef?: Ref<HTMLInputElement>;
   view: SectionView;
   onView: (view: SectionView) => void;
   extraView?: ExtraView;
@@ -35,6 +38,7 @@ export function SectionToolbar({
   total,
   search,
   onSearch,
+  searchRef,
   view,
   onView,
   extraView,
@@ -58,6 +62,7 @@ export function SectionToolbar({
         <label className="flex min-w-48 flex-1 items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-3 focus-within:border-gold sm:max-w-sm">
           <Search aria-hidden="true" size={16} className="text-text-muted" />
           <input
+            ref={searchRef}
             type="search"
             value={search}
             onChange={(e) => onSearch(e.target.value)}

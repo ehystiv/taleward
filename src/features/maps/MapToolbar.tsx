@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { FogMode } from '../../bindings';
 import type { FogBrush, MapTool } from './canvas/types';
+import { mapKeyOf } from '../help/shortcuts';
 import { FogOptions } from './FogOptions';
 import { GridSettings } from './GridSettings';
 import type { GridEditor } from './useGridEditor';
@@ -51,6 +52,7 @@ export function MapToolbar({
       label={label}
       icon={icon(Icon)}
       pressed={tool === value}
+      title={`${label} (${mapKeyOf(value)})`}
       onClick={() => onTool(value)}
     />
   );
@@ -67,6 +69,7 @@ export function MapToolbar({
         label={t`Add unit`}
         icon={icon(UserPlus)}
         pressed={unitOpen}
+        title={`${t`Add unit`} (${mapKeyOf('add-unit')})`}
         onClick={onAddUnit}
       />
       <Separator />

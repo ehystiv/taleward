@@ -7,6 +7,7 @@ import type { MapCanvasHandle } from './canvas/MapCanvas';
 import type { Area } from './canvas/types';
 import { Field } from './controls';
 import { ObjectPopover } from './ObjectPopover';
+import { useFlusher } from '../entities/autosave';
 import { useDraft } from './useDraft';
 
 interface AreaPopoverProps {
@@ -23,10 +24,18 @@ export function AreaPopover({ area, canvas, onClose }: AreaPopoverProps) {
   const { draft, patch, dirty } = useDraft({ body: area.body ?? '' });
   const { x, y, w } = area.rect;
 
+  const commit = () => {
+    if (dirty) {
+      void update
+        .mutateAsync({ id: area.id, input: { rect: area.rect, body: draft.body || null } })
+        .catch(() => {});
+    }
+  };
   const close = () => {
-    if (dirty) update.mutate({ id: area.id, input: { rect: area.rect, body: draft.body || null } });
+    commit();
     onClose();
   };
+  useFlusher(commit);
   return (
     <ObjectPopover
       canvas={canvas}

@@ -4,7 +4,7 @@ import { commands } from '../../bindings';
 import { toast } from '../../components/toast-store';
 import { useCampaignMutation } from '../campaign/api';
 import { useErrorMessage } from '../campaign/errors';
-import { watchAutosaves } from '../entities/autosave';
+import { saveAllPending } from '../entities/autosave';
 
 const EXPORT = 'export';
 
@@ -41,7 +41,7 @@ export function useExportMarkdown() {
 /** Resolves to false when an edit still waiting to be saved failed, so the export would miss it. */
 export function useSavePending() {
   const queryClient = useQueryClient();
-  return () => watchAutosaves(queryClient)();
+  return () => saveAllPending(queryClient);
 }
 
 /** Imports a campaign zip; the core opens it, and it replaces the open campaign like Open does. */

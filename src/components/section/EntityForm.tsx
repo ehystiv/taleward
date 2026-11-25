@@ -6,6 +6,7 @@ import { useState, type ReactNode, type SubmitEvent } from 'react';
 import type { Doc, EntityData, EntityInput, EntityLink, EntityType } from '../../bindings';
 import type { Entity } from '../../features/entities/types';
 import { useCreateEntity, useEntity, useUpdateEntity } from '../../features/entities/api';
+import { useFlusher } from '../../features/entities/autosave';
 import { useFolders } from '../../features/entities/folders';
 import { flattenFolders } from '../../features/entities/folderTree';
 import { RichTextEditor } from '../../editor/RichTextEditor';
@@ -104,6 +105,7 @@ function FormBody({
   const update = useUpdateEntity();
 
   const dirty = !sameDraft(draft, initial) || (typeForm?.dirty ?? false);
+  useFlusher(() => !dirty);
   // Sidebar links, Settings links and browser back all go through the router.
   const blocker = useBlocker({
     shouldBlockFn: () => dirty,

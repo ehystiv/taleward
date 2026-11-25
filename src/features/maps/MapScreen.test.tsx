@@ -11,6 +11,7 @@ import {
 import { installFakeCore, type FakeCore } from '../../test/fakeCore';
 import { mapBuilder, mapSummaryBuilder } from '../../test/mapBuilders';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import { saveAllPending } from '../entities/autosave';
 import { applyMapChange } from './canvas/mapDetail';
 import { areaBuilder, mapDetailBuilder, pinBuilder, tokenBuilder } from './canvas/mapBuilders';
 import type { MapCanvasProps } from './canvas/MapCanvas';
@@ -124,6 +125,51 @@ describe('map tools', () => {
     expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.keyDown(window, { key: 'Escape' });
+    expect(props().tool).toBe('select');
+  });
+
+  it.each([
+    ['h', 'pan'],
+    ['V', 'select'],
+    ['p', 'pin'],
+    ['l', 'link'],
+    ['t', 'area'],
+    ['b', 'fog-brush'],
+    ['r', 'fog-rect'],
+  ])('the %s key picks the %s tool', async (key, tool) => {
+    await renderMap();
+
+    fireEvent.keyDown(document.body, { key });
+
+    expect(props().tool).toBe(tool);
+  });
+
+  it('the U key opens Add unit', async () => {
+    await renderMap();
+
+    fireEvent.keyDown(document.body, { key: 'u' });
+
+    expect(await screen.findByRole('dialog', { name: 'Add unit' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['with Ctrl', { key: 'p', ctrlKey: true }],
+    ['repeated', { key: 'p', repeat: true }],
+  ])('a letter key %s keeps the tool', async (_name, init) => {
+    await renderMap();
+
+    fireEvent.keyDown(document.body, init);
+
+    expect(props().tool).toBe('select');
+  });
+
+  it('a letter typed in a field keeps the tool', async () => {
+    await renderMap();
+    const field = document.body.appendChild(document.createElement('input'));
+
+    fireEvent.keyDown(field, { key: 'p' });
+    field.remove();
+
     expect(props().tool).toBe('select');
   });
 
@@ -504,6 +550,43 @@ describe('text areas', () => {
     );
   });
 
+  it('saves an open, edited popover when the window is closing', async () => {
+    await renderMap({ detail: { areas: [areaBuilder({ id: 'a1' })] } });
+    act(() => props().onSelect({ kind: 'area', id: 'a1' }));
+    await screen.findByRole('dialog', { name: 'Text area' });
+    type('Description', 'Deep water');
+
+    await saveAllPending(queryClient);
+
+    expect(commands.updateArea).toHaveBeenCalledWith(
+      'a1',
+      expect.objectContaining({ body: 'Deep water' }),
+    );
+  });
+
+  it('submits an edit again on popover close after the save on window close failed', async () => {
+    await renderMap({ detail: { areas: [areaBuilder({ id: 'a1' })] } });
+    vi.mocked(commands.updateArea).mockRejectedValueOnce({
+      kind: 'internal',
+      message: 'disk',
+    } as never);
+    act(() => props().onSelect({ kind: 'area', id: 'a1' }));
+    await screen.findByRole('dialog', { name: 'Text area' });
+    type('Description', 'Deep water');
+    expect(await saveAllPending(queryClient)).toBe(false);
+    expect(commands.updateArea).toHaveBeenCalledTimes(1);
+
+    // The first Esc dismisses the error toast.
+    closePopover('Text area');
+    closePopover('Text area');
+
+    await waitFor(() => expect(commands.updateArea).toHaveBeenCalledTimes(2));
+    expect(commands.updateArea).toHaveBeenLastCalledWith(
+      'a1',
+      expect.objectContaining({ body: 'Deep water' }),
+    );
+  });
+
   it('deletes an area from its editor', async () => {
     await renderMap({ detail: { areas: [areaBuilder({ id: 'a1' })] } });
     act(() => props().onSelect({ kind: 'area', id: 'a1' }));
@@ -625,6 +708,21 @@ describe('grid settings', () => {
       }),
     );
     expect(props().detail.map.grid.shape).toBe('square');
+  });
+
+  it('submits the draft again on close after the save on window close failed', async () => {
+    await openGrid();
+    vi.mocked(commands.setMapGrid).mockRejectedValueOnce({
+      kind: 'internal',
+      message: 'disk',
+    } as never);
+    click('Hidden');
+    expect(await saveAllPending(queryClient)).toBe(false);
+
+    closePopover('Grid settings');
+    closePopover('Grid settings');
+
+    await waitFor(() => expect(commands.setMapGrid).toHaveBeenCalledTimes(2));
   });
 
   it('hides the grid without losing its shape', async () => {

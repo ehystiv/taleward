@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useFlusher } from '../entities/autosave';
 import type { Grid } from '../../bindings';
 import { useSetMapGrid } from './api';
 import { calibrateGrid } from './calibration';
@@ -10,6 +11,11 @@ export function useGridEditor(detail: MapDetail, setTool: (tool: MapTool) => voi
   const [draft, setDraft] = useState<Grid | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   const [firstClick, setFirstClick] = useState<WorldPoint | null>(null);
+
+  const commit = () => {
+    if (draft && JSON.stringify(draft) !== JSON.stringify(detail.map.grid)) save.mutate(draft);
+  };
+  useFlusher(commit);
 
   const stopCalibrating = () => {
     setCalibrating(false);
@@ -28,7 +34,7 @@ export function useGridEditor(detail: MapDetail, setTool: (tool: MapTool) => voi
     open: () => setDraft(detail.map.grid),
     /** Saves the draft in one undo step when it differs from the stored grid. */
     close: () => {
-      if (draft && JSON.stringify(draft) !== JSON.stringify(detail.map.grid)) save.mutate(draft);
+      commit();
       setDraft(null);
       stopCalibrating();
     },

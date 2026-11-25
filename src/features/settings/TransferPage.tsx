@@ -72,7 +72,9 @@ function ZipCard() {
   const running = useExportingKind('zip');
 
   async function run() {
-    const dest = await pickSavePath(`${campaign?.name ?? t`campaign`}.zip`, t`Campaign zip`, 'zip');
+    // A slash in the name would be read as a folder.
+    const name = (campaign?.name ?? t`campaign`).replace(/[\\/:]/g, '-');
+    const dest = await pickSavePath(`${name}.zip`, t`Campaign zip`, 'zip');
     if (!dest || !(await saved())) return;
     exportZip.mutate(dest);
   }

@@ -433,7 +433,7 @@ pub fn save_current(root: &Path, protect: &str) -> Result<Current, AppError> {
 
 /// Name of the folder that keeps the files a restore replaced when no backup holds them.
 pub fn keep_name(root: &Path) -> Result<String, AppError> {
-    let base = format!("campaign.damaged-{}", now_stamp()?);
+    let base = format!("{}{}", swap::KEEP_PREFIX, now_stamp()?);
     let mut name = base.clone();
     let mut n = 1;
     while root.join(&name).exists() {

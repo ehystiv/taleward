@@ -43,6 +43,7 @@ import { boxToken } from '../npcs/boxColors';
 import { isNotFound } from '../campaign/errors';
 import { useFolders } from '../entities/folders';
 import { useGridEditor } from './useGridEditor';
+import { useMapShortcuts } from './useMapShortcuts';
 import { useOpenPin } from './useOpenPin';
 import { usePublishVisibleRect } from '../player/gm/visibleRect';
 
@@ -128,6 +129,7 @@ function MapView({ detail }: { detail: MapDetail }) {
     setEditing(null);
     setTool(next);
   };
+  useMapShortcuts((action) => (action === 'add-unit' ? setUnitOpen(true) : chooseTool(action)));
 
   function placeUnit(entity: { id: string; name: string }) {
     const box = frame.current?.getBoundingClientRect();

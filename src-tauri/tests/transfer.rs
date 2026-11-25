@@ -234,7 +234,10 @@ fn import_accepts_a_hand_made_archive(world: World, #[case] prefix: &str) {
     assert_eq!(names_in(target.path()), ["Saga"]);
     assert_eq!(names_in(&folder), ["assets", "backups", "campaign.sqlite"]);
     assert_eq!(fs::read(folder.join("assets/a.png")).unwrap(), b"png");
-    assert_eq!(names_in(&folder.join("backups")), Vec::<String>::new());
+    // Only the automatic backup of the first opening.
+    let backups = names_in(&folder.join("backups"));
+    assert_eq!(backups.len(), 1);
+    assert!(backups[0].ends_with("-automatic.zip"));
 }
 
 #[rstest]
