@@ -31,7 +31,9 @@ describe('createQueryClient', () => {
     it('still saves', async () => {
       const mutationFn = vi.fn().mockResolvedValue('saved');
 
-      const result = await new MutationObserver(createQueryClient(), { mutationFn }).mutate(undefined);
+      const result = await new MutationObserver(createQueryClient(), { mutationFn }).mutate(
+        undefined,
+      );
 
       expect(result).toBe('saved');
     });
