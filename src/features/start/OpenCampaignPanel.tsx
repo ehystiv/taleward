@@ -25,10 +25,7 @@ export function OpenCampaignPanel() {
         <Trans>Open a campaign</Trans>
       </h2>
       <p className="text-text-secondary">
-        <Trans>
-          Pick a campaign folder. It can come from another computer: a campaign is just a folder you
-          can copy.
-        </Trans>
+        <Trans>Pick a campaign folder, or import a campaign exported as a zip.</Trans>
       </p>
       <ErrorAlert error={openCampaign.error} />
       <div className="mt-auto flex flex-wrap gap-2">

@@ -48,7 +48,9 @@ export const invalidateCampaignData = (queryClient: QueryClient) =>
  * Mutation that stores the returned campaign (or null) as the open campaign. It joins the
  * autosave scope, so no save of the previous campaign can run after it.
  */
-function useCampaignMutation<V>(run: (variables: V) => Promise<Campaign_Serialize | null | void>) {
+export function useCampaignMutation<V>(
+  run: (variables: V) => Promise<Campaign_Serialize | null | void>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     ...autosaveScope,

@@ -1,23 +1,28 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { FileArchive, FileText, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { ErrorAlert } from '../../components/ErrorAlert';
 import { goldButton, panel, panelTitle } from '../../components/styles';
 import { toast } from '../../components/toast-store';
 import { useCampaign } from '../campaign/api';
 import { pickSavePath } from '../start/pickFile';
 import { pickFolder } from '../start/pickFolder';
 import { PackCards } from './packs/PackCards';
-import { useExportMarkdown, useExportZip, useSavePending } from './transfer';
+import {
+  useExportingKind,
+  useExporting,
+  useExportMarkdown,
+  useExportZip,
+  useSavePending,
+} from './transfer';
 
 interface CardProps {
   icon: LucideIcon;
   title: string;
   children: ReactNode;
   button: string;
-  running: string;
-  pending: boolean;
-  error: unknown;
+  runningText: string;
+  running: boolean;
+  busy: boolean;
   onClick: () => void;
 }
 
@@ -26,9 +31,9 @@ function ExportCard({
   title,
   children,
   button,
+  runningText,
   running,
-  pending,
-  error,
+  busy,
   onClick,
 }: CardProps) {
   return (
@@ -38,10 +43,9 @@ function ExportCard({
         {title}
       </h2>
       <p className="text-text-secondary">{children}</p>
-      <ErrorAlert error={error} />
       <div className="mt-auto">
-        <button type="button" className={goldButton} disabled={pending} onClick={onClick}>
-          {pending ? running : button}
+        <button type="button" className={goldButton} disabled={busy} onClick={onClick}>
+          {running ? runningText : button}
         </button>
       </div>
     </section>
@@ -64,12 +68,13 @@ function ZipCard() {
   const saved = useSavedFirst();
   const { data: campaign } = useCampaign();
   const exportZip = useExportZip();
+  const busy = useExporting();
+  const running = useExportingKind('zip');
 
   async function run() {
-    const name = (campaign?.name ?? t`campaign`).replace(/[\\/:*?"<>|]/g, '-');
-    const dest = await pickSavePath(`${name}.zip`, t`Campaign zip`, 'zip');
+    const dest = await pickSavePath(`${campaign?.name ?? t`campaign`}.zip`, t`Campaign zip`, 'zip');
     if (!dest || !(await saved())) return;
-    exportZip.mutate(dest, { onSuccess: () => toast.info(t`Exported to ${dest}`) });
+    exportZip.mutate(dest);
   }
 
   return (
@@ -77,9 +82,9 @@ function ZipCard() {
       icon={FileArchive}
       title={t`Campaign zip`}
       button={t`Export zip…`}
-      running={t`Exporting…`}
-      pending={exportZip.isPending}
-      error={exportZip.error}
+      runningText={t`Exporting…`}
+      running={running}
+      busy={busy}
       onClick={run}
     >
       <Trans>Everything in one file, to move to another computer or keep elsewhere.</Trans>
@@ -91,11 +96,13 @@ function MarkdownCard() {
   const { t } = useLingui();
   const saved = useSavedFirst();
   const exportMarkdown = useExportMarkdown();
+  const busy = useExporting();
+  const running = useExportingKind('markdown');
 
   async function run() {
     const parent = await pickFolder(t`Choose where to save the Markdown folder`);
     if (!parent || !(await saved())) return;
-    exportMarkdown.mutate(parent, { onSuccess: ({ path }) => toast.info(t`Exported to ${path}`) });
+    exportMarkdown.mutate(parent);
   }
 
   return (
@@ -103,9 +110,9 @@ function MarkdownCard() {
       icon={FileText}
       title={t`Markdown`}
       button={t`Export markdown…`}
-      running={t`Exporting…`}
-      pending={exportMarkdown.isPending}
-      error={exportMarkdown.error}
+      runningText={t`Exporting…`}
+      running={running}
+      busy={busy}
       onClick={run}
     >
       <Trans>

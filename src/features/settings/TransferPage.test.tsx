@@ -74,16 +74,27 @@ describe('TransferPage', () => {
     expect(await screen.findByRole('button', { name: 'Exporting…' })).toBeDisabled();
   });
 
-  it('shows a failed export as an alert in its card', async () => {
+  it('reports a failed export as an error toast', async () => {
     vi.mocked(pickSavePath).mockResolvedValue('/out/saga.zip');
     vi.mocked(commands.exportCampaignZip).mockRejectedValue({
       kind: 'InvalidInput',
-      detail: 'inside assets',
+      detail: 'inside the campaign',
     });
     await renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: 'Export zip…' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('inside assets');
+    await waitFor(() => expect(toasts()[0]?.tone).toBe('error'));
+    expect(toasts()[0]?.text).toContain('inside the campaign');
+  });
+
+  it('keeps the other export from starting while one runs', async () => {
+    vi.mocked(pickSavePath).mockResolvedValue('/out/saga.zip');
+    vi.mocked(commands.exportCampaignZip).mockReturnValue(new Promise(() => {}));
+    await renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Export zip…' }));
+
+    expect(await screen.findByRole('button', { name: 'Export markdown…' })).toBeDisabled();
   });
 });

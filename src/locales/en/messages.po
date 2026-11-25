@@ -662,7 +662,7 @@ msgstr "Calibrate with two clicks"
 msgid "Camp"
 msgstr "Camp"
 
-#: src/features/settings/TransferPage.tsx:69
+#: src/features/settings/TransferPage.tsx:75
 msgid "campaign"
 msgstr "campaign"
 
@@ -684,8 +684,8 @@ msgstr "Campaign name"
 msgid "Campaign system"
 msgstr "Campaign system"
 
-#: src/features/settings/TransferPage.tsx:70
-#: src/features/settings/TransferPage.tsx:78
+#: src/features/settings/TransferPage.tsx:75
+#: src/features/settings/TransferPage.tsx:83
 #: src/features/start/ImportZipButton.tsx:17
 msgid "Campaign zip"
 msgstr "Campaign zip"
@@ -807,7 +807,7 @@ msgstr "Choose a place"
 msgid "Choose an event nobody can ignore, one that asks for a response this week and not someday."
 msgstr "Choose an event nobody can ignore, one that asks for a response this week and not someday."
 
-#: src/features/start/OpenCampaignPanel.tsx:37
+#: src/features/start/OpenCampaignPanel.tsx:34
 msgid "Choose folder…"
 msgstr "Choose folder…"
 
@@ -819,7 +819,7 @@ msgstr "Choose the map image."
 msgid "Choose where to put the campaign"
 msgstr "Choose where to put the campaign"
 
-#: src/features/settings/TransferPage.tsx:96
+#: src/features/settings/TransferPage.tsx:103
 msgid "Choose where to save the Markdown folder"
 msgstr "Choose where to save the Markdown folder"
 
@@ -1425,7 +1425,7 @@ msgstr "Every month and weekday needs a name, and every month at least 1 day."
 msgid "Every ship in the harbor is found empty"
 msgstr "Every ship in the harbor is found empty"
 
-#: src/features/settings/TransferPage.tsx:85
+#: src/features/settings/TransferPage.tsx:90
 msgid "Everything in one file, to move to another computer or keep elsewhere."
 msgstr "Everything in one file, to move to another computer or keep elsewhere."
 
@@ -1447,11 +1447,11 @@ msgstr "Expand {name}"
 msgid "Export"
 msgstr "Export"
 
-#: src/features/settings/TransferPage.tsx:105
+#: src/features/settings/TransferPage.tsx:112
 msgid "Export markdown…"
 msgstr "Export markdown…"
 
-#: src/features/settings/TransferPage.tsx:79
+#: src/features/settings/TransferPage.tsx:84
 msgid "Export zip…"
 msgstr "Export zip…"
 
@@ -1460,16 +1460,16 @@ msgstr "Export zip…"
 msgid "Exported {0}"
 msgstr "Exported {0}"
 
-#: src/features/settings/TransferPage.tsx:72
+#: src/features/settings/transfer.ts:25
 msgid "Exported to {dest}"
 msgstr "Exported to {dest}"
 
-#: src/features/settings/TransferPage.tsx:98
+#: src/features/settings/transfer.ts:36
 msgid "Exported to {path}"
 msgstr "Exported to {path}"
 
-#: src/features/settings/TransferPage.tsx:80
-#: src/features/settings/TransferPage.tsx:106
+#: src/features/settings/TransferPage.tsx:85
+#: src/features/settings/TransferPage.tsx:113
 msgid "Exporting…"
 msgstr "Exporting…"
 
@@ -1814,7 +1814,7 @@ msgid "Import a zip…"
 msgstr "Import a zip…"
 
 #: src/features/settings/SettingsLayout.tsx:81
-#: src/features/settings/TransferPage.tsx:123
+#: src/features/settings/TransferPage.tsx:130
 msgid "Import and export"
 msgstr "Import and export"
 
@@ -2119,7 +2119,7 @@ msgstr "Maps"
 msgid "March"
 msgstr "March"
 
-#: src/features/settings/TransferPage.tsx:104
+#: src/features/settings/TransferPage.tsx:111
 msgid "Markdown"
 msgstr "Markdown"
 
@@ -2726,8 +2726,12 @@ msgid "Peace holds, but only for a season"
 msgstr "Peace holds, but only for a season"
 
 #: src/features/start/OpenCampaignPanel.tsx:28
-msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
-msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
+msgid "Pick a campaign folder, or import a campaign exported as a zip."
+msgstr "Pick a campaign folder, or import a campaign exported as a zip."
+
+#: src/features/start/OpenCampaignPanel.tsx:28
+#~ msgid "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
+#~ msgstr "Pick a campaign folder. It can come from another computer: a campaign is just a folder you can copy."
 
 #: src/features/idea/stepContent.ts:112
 msgid "Pick one buried event from before the story began, and decide who still remembers it."
@@ -2870,7 +2874,7 @@ msgstr "Rarity"
 msgid "Read full entry"
 msgstr "Read full entry"
 
-#: src/features/settings/TransferPage.tsx:111
+#: src/features/settings/TransferPage.tsx:118
 msgid "Readable notes for Obsidian or any text editor. It cannot be imported back, and the Trash is left out."
 msgstr "Readable notes for Obsidian or any text editor. It cannot be imported back, and the Trash is left out."
 
@@ -3365,7 +3369,7 @@ msgstr "Skull"
 msgid "Snow"
 msgstr "Snow"
 
-#: src/features/settings/TransferPage.tsx:57
+#: src/features/settings/TransferPage.tsx:61
 msgid "Some changes could not be saved yet, so nothing was exported."
 msgstr "Some changes could not be saved yet, so nothing was exported."
 

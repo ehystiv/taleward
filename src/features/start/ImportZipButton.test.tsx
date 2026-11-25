@@ -28,14 +28,13 @@ const importButton = () => screen.findByRole('button', { name: 'Import a zip…'
 describe('ImportZipButton', () => {
   it('imports the zip into the chosen folder, opens it and shows the campaign', async () => {
     vi.mocked(commands.importCampaignZip).mockResolvedValue(campaignFixture);
-    vi.mocked(commands.openCampaign).mockResolvedValue(campaignFixture);
     const { router } = await renderWithProviders('/');
 
     fireEvent.click(await importButton());
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaign'));
     expect(commands.importCampaignZip).toHaveBeenCalledWith('/in/saga.zip', '/games');
-    expect(commands.openCampaign).toHaveBeenCalledWith(campaignFixture.folder);
+    expect(commands.openCampaign).not.toHaveBeenCalled();
   });
 
   it.each([
