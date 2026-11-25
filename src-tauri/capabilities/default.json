@@ -143,6 +143,7 @@
     "allow-undo-change",
     "allow-redo-change",
     "allow-list-backups",
+    "allow-backup-warning",
     "allow-create-backup",
     "allow-restore-backup",
     "allow-export-campaign-zip",

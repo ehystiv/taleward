@@ -237,6 +237,12 @@
           "markdownDescription": "Enables the assign_item command without any pre-configured scope."
         },
         {
+          "description": "Enables the backup_warning command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-backup-warning",
+          "markdownDescription": "Enables the backup_warning command without any pre-configured scope."
+        },
+        {
           "description": "Enables the close_campaign command without any pre-configured scope.",
           "type": "string",
           "const": "allow-close-campaign",
@@ -1099,6 +1105,12 @@
           "type": "string",
           "const": "deny-assign-item",
           "markdownDescription": "Denies the assign_item command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the backup_warning command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-backup-warning",
+          "markdownDescription": "Denies the backup_warning command without any pre-configured scope."
         },
         {
           "description": "Denies the close_campaign command without any pre-configured scope.",

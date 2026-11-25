@@ -88,6 +88,11 @@ msgstr "{0} è sopra {1}."
 msgid "{0} of {1}"
 msgstr "{0} di {1}"
 
+#. placeholder {0}: backups.length
+#: src/features/settings/BackupsPage.tsx:36
+msgid "{0} of {MAX_BACKUPS}. The oldest is removed when a new one does not fit."
+msgstr "{0} di {MAX_BACKUPS}. Il più vecchio viene eliminato quando uno nuovo non ci sta."
+
 #. placeholder {0}: systems.length
 #: src/features/settings/SystemsList.tsx:35
 msgid "{0} systems"
@@ -533,6 +538,10 @@ msgstr "Agosto"
 msgid "Author"
 msgstr "Autore"
 
+#: src/features/settings/BackupList.tsx:20
+msgid "automatic"
+msgstr "automatico"
+
 #: src/features/settings/SystemsList.tsx:32
 #: src/features/settings/SystemsList.tsx:45
 msgid "Available systems"
@@ -548,6 +557,10 @@ msgstr "Media {0} fps, 1% più basso {1} fps"
 msgid "Back to game systems"
 msgstr "Torna ai sistemi di gioco"
 
+#: src/features/settings/BackupsPage.tsx:25
+msgid "Back up now"
+msgstr "Crea un backup ora"
+
 #: src/features/settings/CampaignPage.tsx:108
 msgid "Background"
 msgstr "Sfondo"
@@ -556,7 +569,11 @@ msgstr "Sfondo"
 msgid "Backstory"
 msgstr "Retroscena"
 
-#: src/features/settings/BackupsPage.tsx:6
+#: src/features/settings/backupsApi.ts:64
+msgid "Backup restored."
+msgstr "Backup ripristinato."
+
+#: src/features/settings/BackupsPage.tsx:16
 #: src/features/settings/SettingsLayout.tsx:73
 msgid "Backups"
 msgstr "Backup"
@@ -575,6 +592,10 @@ msgstr "Sezione note di battaglia"
 #: src/components/section/SectionPage.tsx:255
 msgid "before {0}"
 msgstr "prima di {0}"
+
+#: src/features/settings/BackupList.tsx:22
+msgid "before a restore"
+msgstr "prima di un ripristino"
 
 #: src/features/idea/stepContent.ts:132
 msgid "Believes the old order must fall to save the new one"
@@ -1398,6 +1419,14 @@ msgstr "Ogni mese e giorno della settimana ha bisogno di un nome, e ogni mese di
 msgid "Every ship in the harbor is found empty"
 msgstr "Ogni nave del porto viene trovata vuota"
 
+#: src/features/settings/BackupList.tsx:68
+msgid "Everything changed since then is replaced. The campaign as it is now is saved as a backup first."
+msgstr "Tutto ciò che è cambiato da allora viene sostituito. La campagna così com'è ora viene prima salvata come backup."
+
+#: src/features/settings/BackupList.tsx:69
+msgid "Everything changed since then is replaced. The files the campaign has now are saved as a backup first or, if they cannot be read, kept in a folder named campaign.damaged-… inside the campaign folder."
+msgstr "Tutto ciò che è cambiato da allora viene sostituito. I file che la campagna ha ora vengono prima salvati come backup oppure, se non si possono leggere, conservati in una cartella chiamata campaign.damaged-… dentro la cartella della campagna."
+
 #: src/features/start/StartPage.tsx:35
 msgid "Everything stays on this computer. No account needed."
 msgstr "Tutto resta su questo computer. Nessun account necessario."
@@ -2025,6 +2054,10 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Principale"
 
+#: src/features/settings/BackupList.tsx:21
+msgid "manual"
+msgstr "manuale"
+
 #: src/components/section/SectionToolbar.tsx:130
 msgid "Manual order"
 msgstr "Ordine manuale"
@@ -2296,6 +2329,10 @@ msgstr "Nessun risultato in {title} per la ricerca."
 #: src/features/dashboard/ActiveQuests.tsx:75
 msgid "No active quests."
 msgstr "Nessuna missione attiva."
+
+#: src/features/settings/BackupsPage.tsx:33
+msgid "No backups yet. Back up now to make the first one."
+msgstr "Ancora nessun backup. Crea un backup ora per fare il primo."
 
 #: src/features/campaign/errors.ts:22
 msgid "No campaign found in this folder. Choose the folder that holds campaign.sqlite."
@@ -2710,6 +2747,10 @@ msgstr "Finestra giocatori"
 msgid "Player Window: {label}"
 msgstr "Finestra giocatori: {label}"
 
+#: src/features/settings/RestoringDialog.tsx:22
+msgid "Please wait. The campaign is being replaced."
+msgstr "Attendi. La campagna viene sostituita."
+
 #: src/components/section/ImageField.tsx:65
 msgid "PNG, JPG, WebP or GIF. Stored inside the campaign folder."
 msgstr "PNG, JPG, WebP o GIF. Salvata nella cartella della campagna."
@@ -2981,6 +3022,8 @@ msgid "Reset them"
 msgstr "Ripristinali"
 
 #: src/features/maps/WorldMapBanner.tsx:76
+#: src/features/settings/BackupList.tsx:57
+#: src/features/settings/BackupList.tsx:71
 #: src/features/trash/TrashPage.tsx:139
 msgid "Restore"
 msgstr "Ripristina"
@@ -2989,6 +3032,20 @@ msgstr "Ripristina"
 #: src/features/trash/TrashPage.tsx:131
 msgid "Restore {0}"
 msgstr "Ripristina {0}"
+
+#. placeholder {0}: date(backup)
+#: src/features/settings/BackupList.tsx:53
+msgid "Restore the backup of {0}"
+msgstr "Ripristina il backup del {0}"
+
+#. placeholder {0}: date(chosen)
+#: src/features/settings/BackupList.tsx:65
+msgid "Restore the backup of {0}?"
+msgstr "Ripristinare il backup del {0}?"
+
+#: src/features/settings/RestoringDialog.tsx:19
+msgid "Restoring the backup…"
+msgstr "Ripristino del backup…"
 
 #: src/features/search/SearchPalette.tsx:105
 msgid "Results"
@@ -3297,6 +3354,10 @@ msgstr "Teschio"
 msgid "Snow"
 msgstr "Neve"
 
+#: src/features/settings/backupsApi.ts:48
+msgid "Some changes could not be saved, so nothing was restored. Try again."
+msgstr "Alcune modifiche non sono state salvate, quindi non è stato ripristinato nulla. Riprova."
+
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:34
 msgid "Some values are not valid: {0}"
@@ -3470,6 +3531,14 @@ msgstr "Testo"
 msgid "Text area"
 msgstr "Area di testo"
 
+#: src/features/campaign/api.ts:83
+msgid "The automatic backup could not be made: {warning}"
+msgstr "Non è stato possibile fare il backup automatico: {warning}"
+
+#: src/features/settings/BackupsPage.tsx:30
+msgid "The automatic backup made when this campaign was opened failed: {warning}"
+msgstr "Il backup automatico fatto all'apertura di questa campagna non è riuscito: {warning}"
+
 #: src/features/maps/MapDialog.tsx:205
 msgid "The big picture of your setting."
 msgstr "Il quadro generale della tua ambientazione."
@@ -3550,6 +3619,10 @@ msgstr "La mappa del mondo è nel Cestino. Ripristinala per riaverla."
 #: src/features/settings/SystemsList.tsx:108
 msgid "These library files could not be loaded"
 msgstr "Questi file della libreria non si sono potuti caricare"
+
+#: src/features/start/OpenError.tsx:19
+msgid "This campaign has no backup to restore."
+msgstr "Questa campagna non ha backup da ripristinare."
 
 #: src/features/campaign/errors.ts:38
 msgid "This campaign's database is damaged and cannot be opened. Restore one of its backups."

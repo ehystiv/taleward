@@ -1,10 +1,10 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
 import { X } from 'lucide-react';
-import { ErrorAlert } from '../../components/ErrorAlert';
 import { iconButton } from '../../components/styles';
 import { useOpenCampaign } from '../campaign/api';
 import { useRecentCampaigns, useRemoveRecentCampaign } from '../campaign/recent';
+import { OpenError } from './OpenError';
 
 /** The campaigns opened before, most recent first; hidden while there are none. */
 export function RecentCampaigns() {
@@ -62,7 +62,7 @@ export function RecentCampaigns() {
           </li>
         ))}
       </ul>
-      <ErrorAlert error={openCampaign.error} />
+      <OpenError error={openCampaign.error} dir={openCampaign.variables} />
     </section>
   );
 }

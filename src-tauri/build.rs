@@ -139,6 +139,7 @@ fn main() {
             "undo_change",
             "redo_change",
             "list_backups",
+            "backup_warning",
             "create_backup",
             "restore_backup",
             "export_campaign_zip",
