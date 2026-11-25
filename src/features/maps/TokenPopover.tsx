@@ -28,7 +28,7 @@ export function TokenPopover({ token, entity, canvas, onClose }: TokenPopoverPro
   const update = useUpdateToken();
   const remove = useRemoveToken();
   const openEntity = useOpenEntity();
-  const { draft, patch, dirty, claim } = useDraft({
+  const { draft, patch, dirty } = useDraft({
     label: token.label ?? '',
     size: token.size,
     alignment: token.alignment,
@@ -36,7 +36,7 @@ export function TokenPopover({ token, entity, canvas, onClose }: TokenPopoverPro
   });
 
   const commit = () => {
-    if (dirty && claim()) {
+    if (dirty) {
       void update
         .mutateAsync({
           id: token.id,

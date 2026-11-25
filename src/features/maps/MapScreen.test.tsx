@@ -564,16 +564,27 @@ describe('text areas', () => {
     );
   });
 
-  it('does not save the same popover edit twice when it stays open past a close', async () => {
+  it('submits an edit again on popover close after the save on window close failed', async () => {
     await renderMap({ detail: { areas: [areaBuilder({ id: 'a1' })] } });
+    vi.mocked(commands.updateArea).mockRejectedValueOnce({
+      kind: 'internal',
+      message: 'disk',
+    } as never);
     act(() => props().onSelect({ kind: 'area', id: 'a1' }));
     await screen.findByRole('dialog', { name: 'Text area' });
     type('Description', 'Deep water');
-    await saveAllPending(queryClient);
+    expect(await saveAllPending(queryClient)).toBe(false);
+    expect(commands.updateArea).toHaveBeenCalledTimes(1);
 
+    // The first Esc dismisses the error toast.
+    closePopover('Text area');
     closePopover('Text area');
 
-    expect(commands.updateArea).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(commands.updateArea).toHaveBeenCalledTimes(2));
+    expect(commands.updateArea).toHaveBeenLastCalledWith(
+      'a1',
+      expect.objectContaining({ body: 'Deep water' }),
+    );
   });
 
   it('deletes an area from its editor', async () => {
@@ -697,6 +708,21 @@ describe('grid settings', () => {
       }),
     );
     expect(props().detail.map.grid.shape).toBe('square');
+  });
+
+  it('submits the draft again on close after the save on window close failed', async () => {
+    await openGrid();
+    vi.mocked(commands.setMapGrid).mockRejectedValueOnce({
+      kind: 'internal',
+      message: 'disk',
+    } as never);
+    click('Hidden');
+    expect(await saveAllPending(queryClient)).toBe(false);
+
+    closePopover('Grid settings');
+    closePopover('Grid settings');
+
+    await waitFor(() => expect(commands.setMapGrid).toHaveBeenCalledTimes(2));
   });
 
   it('hides the grid without losing its shape', async () => {
