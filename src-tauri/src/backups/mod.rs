@@ -178,13 +178,18 @@ pub fn is_campaign_folder(root: &Path) -> bool {
         || root.join(swap::OLD_DIR).is_dir()
 }
 
-/// Whether the database file opens and holds a campaign row.
-pub fn has_campaign(db_path: &Path) -> bool {
-    Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .and_then(|conn| {
+/// Checks the database file opens and holds a campaign row: damaged when it cannot be read,
+/// not a campaign when it is sound but empty.
+pub fn check_campaign(db_path: &Path) -> Result<(), AppError> {
+    let count =
+        Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_ONLY).and_then(|conn| {
             conn.query_row("SELECT count(*) FROM campaign", [], |r| r.get::<_, i64>(0))
-        })
-        .is_ok_and(|n| n > 0)
+        });
+    match count {
+        Ok(0) => Err(AppError::NotACampaign),
+        Ok(_) => Ok(()),
+        Err(_) => Err(AppError::DamagedCampaign),
+    }
 }
 
 /// Path of a backup, which must be one the listing contains: a name can never leave the folder.

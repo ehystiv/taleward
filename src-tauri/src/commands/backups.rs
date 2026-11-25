@@ -73,9 +73,7 @@ fn swap_in(
 /// Opens the database a failed restore put back. It must exist: opening would create an empty one.
 fn reopen(root: &Path) -> Result<Connection, AppError> {
     let path = root.join(DB_FILE);
-    if !backups::has_campaign(&path) {
-        return Err(AppError::DamagedCampaign);
-    }
+    backups::check_campaign(&path)?;
     let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
     // Off by default in SQLite; the schema relies on cascades.
     conn.pragma_update(None, "foreign_keys", "ON")?;

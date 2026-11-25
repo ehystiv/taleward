@@ -187,9 +187,7 @@ pub fn open(state: &AppState, dir: &str) -> Result<Campaign, AppError> {
         return Err(AppError::NotACampaign);
     }
     // An empty or truncated file must not be migrated into a blank campaign.
-    if !backups::has_campaign(&db_path) {
-        return Err(AppError::DamagedCampaign);
-    }
+    backups::check_campaign(&db_path)?;
     // Before migrations, so a faulty one can be recovered from. Opening goes on if it fails.
     let backup_warning = backups::auto(&root).err().map(|e| e.to_string());
     let conn = db::open(&db_path)?;
