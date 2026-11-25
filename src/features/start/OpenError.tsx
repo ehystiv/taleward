@@ -2,19 +2,23 @@ import { useLingui } from '@lingui/react/macro';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { BackupList } from '../settings/BackupList';
 
-/** Why a campaign did not open; for a damaged one, also the backups of its folder to restore. */
+const kindOf = (error: unknown) =>
+  typeof error === 'object' && error !== null && 'kind' in error ? error.kind : undefined;
+
+/**
+ * Why a campaign did not open. When its database is damaged or gone, also the backups of its
+ * folder to restore; a folder with no database says nothing about them unless it has some.
+ */
 export function OpenError({ error, dir }: { error: unknown; dir: string | undefined }) {
   const { t } = useLingui();
-  const damaged =
-    typeof error === 'object' && error !== null && 'kind' in error
-      ? error.kind === 'DamagedCampaign'
-      : false;
+  const kind = kindOf(error);
   return (
     <>
       <ErrorAlert error={error} />
-      {damaged && dir && (
+      {dir && kind === 'DamagedCampaign' && (
         <BackupList dir={dir} emptyText={t`This campaign has no backup to restore.`} />
       )}
+      {dir && kind === 'NotACampaign' && <BackupList dir={dir} />}
     </>
   );
 }

@@ -6,6 +6,11 @@ import { installFakeCore } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 vi.mock('../../bindings');
+vi.mock('@tauri-apps/plugin-dialog');
+vi.mock('@tauri-apps/api/path', () => ({
+  documentDir: vi.fn(() => Promise.resolve('/docs')),
+  join: vi.fn((...parts: string[]) => Promise.resolve(parts.join('/'))),
+}));
 vi.mock('@tauri-apps/api/webview', () => ({
   getCurrentWebview: () => ({ onDragDropEvent: () => Promise.resolve(() => {}) }),
 }));
@@ -110,5 +115,59 @@ describe('BackupsPage', () => {
     await waitFor(() => expect(toasts()).toHaveLength(1));
     expect(toasts()[0]?.tone).toBe('error');
     expect(router.state.location.pathname).toBe('/campaign/settings/backups');
+  });
+
+  it('goes to the Start screen when a failed restore left no campaign open', async () => {
+    vi.mocked(commands.restoreBackup).mockRejectedValue({ kind: 'Io', detail: 'locked' });
+    const { router } = await renderPage([manual]);
+    vi.mocked(commands.getCampaign).mockResolvedValue(null);
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Restore the backup of/ }));
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByText('Restore'));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+  });
+
+  it('blocks the window while the restore runs, so nothing can be opened or saved', async () => {
+    let finish: (campaign: typeof campaignFixture) => void = () => {};
+    vi.mocked(commands.restoreBackup).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await renderPage([manual]);
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Restore the backup of/ }));
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByText('Restore'));
+
+    expect(await screen.findByRole('dialog', { name: 'Restoring the backup…' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Idea' })).not.toBeInTheDocument();
+    finish(campaignFixture);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('shows the restored scratchpad, not the cached text of the old state', async () => {
+    const text = (body: string) => ({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: body }] }],
+    });
+    const core = installFakeCore();
+    core.scratchpad = text('old idea') as never;
+    vi.mocked(commands.listBackups).mockResolvedValue([manual]);
+    vi.mocked(commands.backupWarning).mockResolvedValue(null);
+    vi.mocked(commands.restoreBackup).mockImplementation(() => {
+      core.scratchpad = text('restored idea') as never;
+      return Promise.resolve(campaignFixture);
+    });
+    const { router } = await renderWithProviders('/campaign/idea');
+    expect(await screen.findByRole('textbox', { name: 'Scratchpad' })).toHaveTextContent(
+      'old idea',
+    );
+    await router.navigate({ to: '/campaign/settings/backups' });
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Restore the backup of/ }));
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByText('Restore'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/campaign'));
+    await router.navigate({ to: '/campaign/idea' });
+
+    expect(await screen.findByRole('textbox', { name: 'Scratchpad' })).toHaveTextContent(
+      'restored idea',
+    );
   });
 });

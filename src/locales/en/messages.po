@@ -543,7 +543,7 @@ msgstr "August"
 msgid "Author"
 msgstr "Author"
 
-#: src/features/settings/BackupList.tsx:19
+#: src/features/settings/BackupList.tsx:20
 msgid "automatic"
 msgstr "automatic"
 
@@ -574,7 +574,7 @@ msgstr "Background"
 msgid "Backstory"
 msgstr "Backstory"
 
-#: src/features/settings/backupsApi.ts:53
+#: src/features/settings/backupsApi.ts:64
 msgid "Backup restored."
 msgstr "Backup restored."
 
@@ -598,7 +598,7 @@ msgstr "Battle notes section"
 msgid "before {0}"
 msgstr "before {0}"
 
-#: src/features/settings/BackupList.tsx:21
+#: src/features/settings/BackupList.tsx:22
 msgid "before a restore"
 msgstr "before a restore"
 
@@ -1424,9 +1424,13 @@ msgstr "Every month and weekday needs a name, and every month at least 1 day."
 msgid "Every ship in the harbor is found empty"
 msgstr "Every ship in the harbor is found empty"
 
-#: src/features/settings/BackupList.tsx:62
+#: src/features/settings/BackupList.tsx:68
 msgid "Everything changed since then is replaced. The campaign as it is now is saved as a backup first."
 msgstr "Everything changed since then is replaced. The campaign as it is now is saved as a backup first."
+
+#: src/features/settings/BackupList.tsx:69
+msgid "Everything changed since then is replaced. The files the campaign has now are saved as a backup first or, if they cannot be read, kept in a folder named campaign.damaged-… inside the campaign folder."
+msgstr "Everything changed since then is replaced. The files the campaign has now are saved as a backup first or, if they cannot be read, kept in a folder named campaign.damaged-… inside the campaign folder."
 
 #: src/features/start/StartPage.tsx:35
 msgid "Everything stays on this computer. No account needed."
@@ -2055,7 +2059,7 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
-#: src/features/settings/BackupList.tsx:20
+#: src/features/settings/BackupList.tsx:21
 msgid "manual"
 msgstr "manual"
 
@@ -2748,6 +2752,10 @@ msgstr "Player Window"
 msgid "Player Window: {label}"
 msgstr "Player Window: {label}"
 
+#: src/features/settings/RestoringDialog.tsx:22
+msgid "Please wait. The campaign is being replaced."
+msgstr "Please wait. The campaign is being replaced."
+
 #: src/components/section/ImageField.tsx:65
 msgid "PNG, JPG, WebP or GIF. Stored inside the campaign folder."
 msgstr "PNG, JPG, WebP or GIF. Stored inside the campaign folder."
@@ -3019,8 +3027,8 @@ msgid "Reset them"
 msgstr "Reset them"
 
 #: src/features/maps/WorldMapBanner.tsx:76
-#: src/features/settings/BackupList.tsx:54
-#: src/features/settings/BackupList.tsx:63
+#: src/features/settings/BackupList.tsx:57
+#: src/features/settings/BackupList.tsx:71
 #: src/features/trash/TrashPage.tsx:139
 msgid "Restore"
 msgstr "Restore"
@@ -3031,14 +3039,18 @@ msgid "Restore {0}"
 msgstr "Restore {0}"
 
 #. placeholder {0}: date(backup)
-#: src/features/settings/BackupList.tsx:50
+#: src/features/settings/BackupList.tsx:53
 msgid "Restore the backup of {0}"
 msgstr "Restore the backup of {0}"
 
 #. placeholder {0}: date(chosen)
-#: src/features/settings/BackupList.tsx:61
+#: src/features/settings/BackupList.tsx:65
 msgid "Restore the backup of {0}?"
 msgstr "Restore the backup of {0}?"
+
+#: src/features/settings/RestoringDialog.tsx:19
+msgid "Restoring the backup…"
+msgstr "Restoring the backup…"
 
 #: src/features/search/SearchPalette.tsx:105
 msgid "Results"
@@ -3347,7 +3359,7 @@ msgstr "Skull"
 msgid "Snow"
 msgstr "Snow"
 
-#: src/features/settings/backupsApi.ts:44
+#: src/features/settings/backupsApi.ts:48
 msgid "Some changes could not be saved, so nothing was restored. Try again."
 msgstr "Some changes could not be saved, so nothing was restored. Try again."
 
@@ -3613,7 +3625,7 @@ msgstr "The world map is in the Trash. Restore it to bring it back."
 msgid "These library files could not be loaded"
 msgstr "These library files could not be loaded"
 
-#: src/features/start/OpenError.tsx:16
+#: src/features/start/OpenError.tsx:19
 msgid "This campaign has no backup to restore."
 msgstr "This campaign has no backup to restore."
 

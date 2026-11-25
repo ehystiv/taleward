@@ -13,7 +13,22 @@ const dialogButton = (text: string) =>
   $(`//*[@role="dialog"]//button[normalize-space()="${text}"]`);
 const card = (name: string) => $(`//article//button[@title="${name}"]`);
 const restoreButton = () => $('//ul//button[starts-with(@aria-label, "Restore the backup of")]');
+// The newest backup may be the safety copy of a restore; the manual one holds the original.
+const manualRestoreButton = () =>
+  $(
+    '//li[.//span[normalize-space()="manual"]]//button[starts-with(@aria-label, "Restore the backup of")]',
+  );
 const confirmRestore = () => $('//*[@role="alertdialog"]//button[normalize-space()="Restore"]');
+const dashboard = () => $('//section[@aria-labelledby="dashboard-counts"]');
+
+// Only a restore leads to the Dashboard from Settings, so seeing it proves one happened.
+async function expectRestored() {
+  await expect(dashboard()).toBeDisplayed();
+  await expectCampaignOpen('Backup Campaign');
+  await goToSection('NPCs');
+  await expect(card('Original NPC')).toBeDisplayed();
+  await expect(card('Later NPC')).not.toBeExisting();
+}
 
 async function createNpc(name: string) {
   await byLabel('New NPC').click();
@@ -57,11 +72,7 @@ describe('backups', () => {
     await restoreButton().click();
     await confirmRestore().click();
 
-    // The Dashboard opens; the NPC made after the backup is gone.
-    await expectCampaignOpen('Backup Campaign');
-    await goToSection('NPCs');
-    await expect(card('Original NPC')).toBeDisplayed();
-    await expect(card('Later NPC')).not.toBeExisting();
+    await expectRestored();
   });
 
   it('offers the backups of a campaign whose database is damaged', async () => {
@@ -72,13 +83,11 @@ describe('backups', () => {
     await pickFolder(campaignDir);
     await $('aria/Choose folder…').click();
     await expect($('//*[@role="alert"]')).toBeDisplayed();
-    await expect(restoreButton()).toBeDisplayed();
-    await restoreButton().click();
+    await expect(manualRestoreButton()).toBeDisplayed();
+    await manualRestoreButton().click();
     await confirmRestore().click();
 
-    await expectCampaignOpen('Backup Campaign');
-    await goToSection('NPCs');
-    await expect(card('Original NPC')).toBeDisplayed();
+    await expectRestored();
     expect(fs.readdirSync(campaignDir).some((n) => n.startsWith('campaign.damaged-'))).toBe(true);
   });
 });

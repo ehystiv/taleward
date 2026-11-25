@@ -53,10 +53,36 @@ describe('start page: a campaign that does not open', () => {
     expect(await screen.findByText('This campaign has no backup to restore.')).toBeInTheDocument();
   });
 
-  it('offers no backups for other errors', async () => {
+  it('offers the backups of a folder whose database is gone', async () => {
+    vi.mocked(commands.listBackups).mockResolvedValue([backup]);
     await renderStart('NotACampaign');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No campaign found');
+    expect(await screen.findByRole('button', { name: /^Restore the backup of/ })).toBeVisible();
+  });
+
+  it('says nothing about backups for a folder that has none and no database', async () => {
+    vi.mocked(commands.listBackups).mockResolvedValue([]);
+    await renderStart('NotACampaign');
+
+    await screen.findByRole('alert');
+    await waitFor(() => expect(commands.listBackups).toHaveBeenCalled());
+    expect(screen.queryByText('This campaign has no backup to restore.')).not.toBeInTheDocument();
+  });
+
+  it('offers no backups for other errors', async () => {
+    await renderStart('Io');
+
+    await screen.findByRole('alert');
     expect(commands.listBackups).not.toHaveBeenCalled();
+  });
+
+  it('says where the current files go before restoring over a campaign that cannot open', async () => {
+    vi.mocked(commands.listBackups).mockResolvedValue([backup]);
+    await renderStart();
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Restore the backup of/ }));
+
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent(/campaign\.damaged-/);
   });
 });
