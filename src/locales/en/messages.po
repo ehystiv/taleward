@@ -8,7 +8,7 @@ msgstr ""
 "Language: en\n"
 
 #. placeholder {0}: pack.meta.author
-#: src/features/settings/packs/ImportPackDialog.tsx:65
+#: src/features/settings/packs/ImportPackDialog.tsx:66
 msgid " · by {0}"
 msgstr " · by {0}"
 
@@ -42,12 +42,12 @@ msgstr "\"{0}\" will be removed from the timeline."
 #. placeholder {0}: preview.entities
 #. placeholder {1}: preview.maps
 #. placeholder {2}: preview.images
-#: src/features/settings/packs/ExportPackDialog.tsx:88
+#: src/features/settings/packs/ExportPackDialog.tsx:94
 msgid "{0, plural, one {# entry} other {# entries}} · {1, plural, one {# map} other {# maps}} · {2, plural, one {# image} other {# images}}"
 msgstr "{0, plural, one {# entry} other {# entries}} · {1, plural, one {# map} other {# maps}} · {2, plural, one {# image} other {# images}}"
 
 #. placeholder {0}: preview.plainMentions
-#: src/features/settings/packs/ExportPackDialog.tsx:129
+#: src/features/settings/packs/ExportPackDialog.tsx:140
 msgid "{0, plural, one {# mention of an entry left out becomes plain text.} other {# mentions of entries left out become plain text.}}"
 msgstr "{0, plural, one {# mention of an entry left out becomes plain text.} other {# mentions of entries left out become plain text.}}"
 
@@ -135,8 +135,8 @@ msgstr "{0} XP"
 msgid "{done}/{total} objectives"
 msgstr "{done}/{total} objectives"
 
-#. placeholder {0}: ids.length
-#: src/features/settings/packs/SectionTree.tsx:133
+#. placeholder {0}: items.length
+#: src/features/settings/packs/SectionTree.tsx:139
 msgid "{ticked} of {0}"
 msgstr "{ticked} of {0}"
 
@@ -474,7 +474,7 @@ msgid "Already set: {0}."
 msgstr "Already set: {0}."
 
 #. placeholder {0}: preview.addedPlaces
-#: src/features/settings/packs/ExportPackDialog.tsx:123
+#: src/features/settings/packs/ExportPackDialog.tsx:134
 msgid "Also added: {0, plural, one {# place} other {# places}} that the ticked maps belong to. "
 msgstr "Also added: {0, plural, one {# place} other {# places}} that the ticked maps belong to. "
 
@@ -565,7 +565,7 @@ msgstr "Attacks"
 msgid "August"
 msgstr "August"
 
-#: src/features/settings/packs/ExportPackDialog.tsx:108
+#: src/features/settings/packs/ExportPackDialog.tsx:119
 #: src/features/settings/SystemEditor.tsx:156
 msgid "Author"
 msgstr "Author"
@@ -736,8 +736,8 @@ msgstr "Campfire"
 #: src/features/quests/CompleteDialog.tsx:38
 #: src/features/settings/CampaignSystemPanel.tsx:134
 #: src/features/settings/DuplicateDialog.tsx:50
-#: src/features/settings/packs/ExportPackDialog.tsx:96
-#: src/features/settings/packs/ImportPackDialog.tsx:44
+#: src/features/settings/packs/ExportPackDialog.tsx:107
+#: src/features/settings/packs/ImportPackDialog.tsx:45
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -982,7 +982,7 @@ msgstr "Conditions…"
 msgid "Contains"
 msgstr "Contains"
 
-#: src/features/settings/packs/ExportPackDialog.tsx:66
+#: src/features/settings/packs/ExportPackDialog.tsx:77
 #: src/features/settings/packs/PackCards.tsx:16
 msgid "Content pack"
 msgstr "Content pack"
@@ -1342,7 +1342,7 @@ msgstr "e.g. 60 ft"
 msgid "e.g. a cold drizzle"
 msgstr "e.g. a cold drizzle"
 
-#: src/features/settings/packs/ExportPackDialog.tsx:112
+#: src/features/settings/packs/ExportPackDialog.tsx:123
 msgid "e.g. CC-BY-4.0"
 msgstr "e.g. CC-BY-4.0"
 
@@ -1476,12 +1476,12 @@ msgstr "Expand {name}"
 msgid "Export"
 msgstr "Export"
 
-#: src/features/settings/packs/ExportPackDialog.tsx:81
+#: src/features/settings/packs/ExportPackDialog.tsx:87
 #: src/features/settings/packs/PackCards.tsx:24
 msgid "Export a content pack"
 msgstr "Export a content pack"
 
-#: src/features/settings/packs/ExportPackDialog.tsx:99
+#: src/features/settings/packs/ExportPackDialog.tsx:110
 msgid "Export…"
 msgstr "Export…"
 
@@ -1491,7 +1491,7 @@ msgid "Exported {0}"
 msgstr "Exported {0}"
 
 #. placeholder {0}: meta.name.trim()
-#: src/features/settings/packs/ExportPackDialog.tsx:72
+#: src/features/settings/packs/api.ts:45
 msgid "Exported {0} to {dest}"
 msgstr "Exported {0} to {dest}"
 
@@ -1763,7 +1763,7 @@ msgstr "Hidden"
 msgid "Hidden from players"
 msgstr "Hidden from players"
 
-#: src/features/settings/packs/SectionTree.tsx:115
+#: src/features/settings/packs/SectionTree.tsx:120
 msgid "Hide {label}"
 msgstr "Hide {label}"
 
@@ -1820,21 +1820,21 @@ msgid "Image"
 msgstr "Image"
 
 #: src/components/section/CollectionDialog.tsx:140
-#: src/features/settings/packs/ImportPackDialog.tsx:77
+#: src/features/settings/packs/ImportPackDialog.tsx:78
 msgid "Images"
 msgstr "Images"
 
 #: src/features/settings/ImportPanel.tsx:53
-#: src/features/settings/packs/ImportPackDialog.tsx:52
+#: src/features/settings/packs/ImportPackDialog.tsx:53
 msgid "Import"
 msgstr "Import"
 
 #. placeholder {0}: pack.meta.name
-#: src/features/settings/packs/ImportPackDialog.tsx:38
+#: src/features/settings/packs/ImportPackDialog.tsx:34
 msgid "Import {0}?"
 msgstr "Import {0}?"
 
-#: src/features/settings/packs/ImportPackDialog.tsx:38
+#: src/features/settings/packs/ImportPackDialog.tsx:34
 #: src/features/settings/packs/PackCards.tsx:38
 msgid "Import a content pack"
 msgstr "Import a content pack"
@@ -1866,9 +1866,13 @@ msgstr "Imported"
 msgid "Imported {0} {1}"
 msgstr "Imported {0} {1}"
 
+#: src/features/settings/packs/api.ts:70
+msgid "Imported {entities, plural, one {# entry} other {# entries}} and {maps, plural, one {# map} other {# maps}}"
+msgstr "Imported {entities, plural, one {# entry} other {# entries}} and {maps, plural, one {# map} other {# maps}}"
+
 #: src/features/settings/packs/ImportPackDialog.tsx:30
-msgid "Imported {entities} entries and {maps} maps"
-msgstr "Imported {entities} entries and {maps} maps"
+#~ msgid "Imported {entities} entries and {maps} maps"
+#~ msgstr "Imported {entities} entries and {maps} maps"
 
 #: src/features/settings/SystemsList.tsx:39
 msgid "Imported systems live in Taleward's library on this computer. A campaign keeps its own copy of the system it uses, so removing or editing a system here never changes an existing campaign."
@@ -2043,7 +2047,7 @@ msgstr "Leads to"
 msgid "Legendary"
 msgstr "Legendary"
 
-#: src/features/settings/packs/ExportPackDialog.tsx:110
+#: src/features/settings/packs/ExportPackDialog.tsx:121
 #: src/features/settings/SystemEditor.tsx:164
 msgid "License"
 msgstr "License"
@@ -2114,7 +2118,7 @@ msgstr "Look"
 
 #. placeholder {0}: pack.campaignSystem
 #. placeholder {1}: pack.campaignSystem
-#: src/features/settings/packs/ImportPackDialog.tsx:81
+#: src/features/settings/packs/ImportPackDialog.tsx:82
 msgid "Made for {otherSystem}; this campaign uses {0}. Stats that {1} does not have are kept as \"other fields\"."
 msgstr "Made for {otherSystem}; this campaign uses {0}. Stats that {1} does not have are kept as \"other fields\"."
 
@@ -2153,7 +2157,7 @@ msgid "Map tools"
 msgstr "Map tools"
 
 #: src/features/maps/MapsHome.tsx:163
-#: src/features/settings/packs/ImportPackDialog.tsx:76
+#: src/features/settings/packs/ImportPackDialog.tsx:77
 #: src/features/settings/packs/PackSections.tsx:58
 msgid "Maps"
 msgstr "Maps"
@@ -2292,7 +2296,7 @@ msgstr "Moving {0} was cancelled."
 #: src/features/items/trade/Catalog.tsx:109
 #: src/features/maps/MapDialog.tsx:171
 #: src/features/settings/DuplicateDialog.tsx:58
-#: src/features/settings/packs/ExportPackDialog.tsx:106
+#: src/features/settings/packs/ExportPackDialog.tsx:117
 #: src/features/settings/SystemEditor.tsx:140
 msgid "Name"
 msgstr "Name"
@@ -3243,11 +3247,11 @@ msgstr "Scroll"
 #: src/features/maps/AddUnitDialog.tsx:85
 #: src/features/maps/PinPopover.tsx:57
 #: src/features/search/SearchButton.tsx:18
-#: src/features/settings/packs/SectionTree.tsx:142
+#: src/features/settings/packs/SectionTree.tsx:148
 msgid "Search"
 msgstr "Search"
 
-#: src/features/settings/packs/SectionTree.tsx:141
+#: src/features/settings/packs/SectionTree.tsx:147
 msgid "Search {label}"
 msgstr "Search {label}"
 
@@ -3377,7 +3381,7 @@ msgstr "Ship"
 msgid "Shop"
 msgstr "Shop"
 
-#: src/features/settings/packs/SectionTree.tsx:115
+#: src/features/settings/packs/SectionTree.tsx:120
 msgid "Show {label}"
 msgstr "Show {label}"
 
@@ -3413,6 +3417,10 @@ msgstr "Skull"
 #: src/features/campaign/weather.ts:31
 msgid "Snow"
 msgstr "Snow"
+
+#: src/features/settings/packs/ExportPackDialog.tsx:73
+msgid "Some changes could not be saved, so nothing was exported. Try again."
+msgstr "Some changes could not be saved, so nothing was exported. Try again."
 
 #. placeholder {0}: error.detail
 #: src/features/campaign/errors.ts:34
@@ -3668,7 +3676,7 @@ msgstr "The world map is in the Trash. Restore it to bring it back."
 msgid "These library files could not be loaded"
 msgstr "These library files could not be loaded"
 
-#: src/features/settings/packs/ImportPackDialog.tsx:89
+#: src/features/settings/packs/ImportPackDialog.tsx:90
 msgid "This campaign already has a world map, so the pack's world map becomes an ordinary map."
 msgstr "This campaign already has a world map, so the pack's world map becomes an ordinary map."
 
@@ -3918,13 +3926,13 @@ msgstr "Value"
 msgid "Value ({currency})"
 msgstr "Value ({currency})"
 
-#: src/features/settings/packs/ExportPackDialog.tsx:107
+#: src/features/settings/packs/ExportPackDialog.tsx:118
 #: src/features/settings/SystemEditor.tsx:148
 msgid "Version"
 msgstr "Version"
 
 #. placeholder {0}: pack.meta.version
-#: src/features/settings/packs/ImportPackDialog.tsx:62
+#: src/features/settings/packs/ImportPackDialog.tsx:63
 msgid "Version <0>{0}</0>"
 msgstr "Version <0>{0}</0>"
 

@@ -3,7 +3,6 @@ import { sectionOfType } from '../../../app/sections';
 import { ErrorAlert } from '../../../components/ErrorAlert';
 import { Modal } from '../../../components/Modal';
 import { ghostButton, goldButton, hint } from '../../../components/styles';
-import { toast } from '../../../components/toast-store';
 import { useImportPack, usePackImportPreview } from './api';
 
 function Count({ name, value }: { name: string; value: number }) {
@@ -26,10 +25,7 @@ export function ImportPackDialog({ path, onClose }: { path: string; onClose: () 
 
   function add() {
     importing.mutate(path, {
-      onSuccess: ({ entities, maps }) => {
-        toast.info(t`Imported ${entities} entries and ${maps} maps`);
-        onClose();
-      },
+      onSuccess: onClose,
     });
   }
 
@@ -37,10 +33,15 @@ export function ImportPackDialog({ path, onClose }: { path: string; onClose: () 
     <Modal
       title={pack ? t`Import ${pack.meta.name}?` : t`Import a content pack`}
       size="sm"
-      onClose={onClose}
+      onClose={importing.isPending ? () => {} : onClose}
       footer={
         <>
-          <button type="button" className={`${ghostButton} ml-auto`} onClick={onClose}>
+          <button
+            type="button"
+            className={`${ghostButton} ml-auto`}
+            disabled={importing.isPending}
+            onClick={onClose}
+          >
             <Trans>Cancel</Trans>
           </button>
           <button

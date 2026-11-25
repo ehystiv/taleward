@@ -11,6 +11,7 @@ import { pickSavePath } from '../../start/pickFile';
 import { useExportPack, usePackExportPreview } from './api';
 import { PackSections, type PackPicks } from './PackSections';
 
+const MAX_FIELD_CHARS = 120;
 const FORBIDDEN_IN_FILE_NAMES = /[\\/:*?"<>|]/g;
 
 function selectionOf(picks: PackPicks): PackSelection {
@@ -33,6 +34,7 @@ function Field(props: {
       <input
         className={textInput}
         aria-label={props.name}
+        maxLength={MAX_FIELD_CHARS}
         value={props.value}
         placeholder={props.placeholder}
         onChange={(e) => props.onChange(e.target.value)}
@@ -55,32 +57,36 @@ export function ExportPackDialog({ onClose }: { onClose: () => void }) {
   const exporting = useExportPack();
   const selection = selectionOf(picks);
   const picked = selection.entityIds.length + selection.mapIds.length;
-  const preview = usePackExportPreview(selection, picked > 0).data;
+  const previewQuery = usePackExportPreview(selection, picked > 0);
+  // Counts of an earlier selection must not stay once nothing is ticked.
+  const preview = picked > 0 ? previewQuery.data : undefined;
+  const [saving, setSaving] = useState(false);
+  const busy = saving || exporting.isPending;
   const set = (key: keyof PackMeta) => (value: string) => setMeta({ ...meta, [key]: value });
-  const ready = meta.name.trim() !== '' && meta.version.trim() !== '' && picked > 0;
+  const ready = meta.name.trim() !== '' && meta.version.trim() !== '' && picked > 0 && !busy;
 
   async function save() {
-    // Text still waiting to be saved must be in the campaign before it is read.
-    await watchAutosaves(queryClient)();
-    const fileName = `${meta.name.trim().replace(FORBIDDEN_IN_FILE_NAMES, '-')}.taleward-pack.zip`;
-    const dest = await pickSavePath(fileName, t`Content pack`, 'zip');
-    if (!dest) return;
-    exporting.mutate(
-      { meta, selection, dest },
-      {
-        onSuccess: () => {
-          toast.info(t`Exported ${meta.name.trim()} to ${dest}`);
-          onClose();
-        },
-      },
-    );
+    setSaving(true);
+    try {
+      // Text still waiting to be saved must be in the campaign before it is read.
+      if (!(await watchAutosaves(queryClient)())) {
+        toast.error(t`Some changes could not be saved, so nothing was exported. Try again.`);
+        return;
+      }
+      const fileName = `${meta.name.trim().replace(FORBIDDEN_IN_FILE_NAMES, '-')}.taleward-pack.zip`;
+      const dest = await pickSavePath(fileName, t`Content pack`, 'zip');
+      if (!dest) return;
+      exporting.mutate({ meta, selection, dest }, { onSuccess: onClose });
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <Modal
       title={t`Export a content pack`}
       size="md"
-      onClose={onClose}
+      onClose={busy ? () => {} : onClose}
       footer={
         <>
           <span className="font-num text-sm text-text-secondary" aria-live="polite">
@@ -92,7 +98,12 @@ export function ExportPackDialog({ onClose }: { onClose: () => void }) {
               </Trans>
             )}
           </span>
-          <button type="button" className={`${ghostButton} ml-auto`} onClick={onClose}>
+          <button
+            type="button"
+            className={`${ghostButton} ml-auto`}
+            disabled={busy}
+            onClick={onClose}
+          >
             <Trans>Cancel</Trans>
           </button>
           <button type="button" className={goldButton} disabled={!ready} onClick={save}>
@@ -136,7 +147,7 @@ export function ExportPackDialog({ onClose }: { onClose: () => void }) {
             )}
           </p>
         )}
-        <ErrorAlert error={exporting.error} />
+        <ErrorAlert error={previewQuery.error ?? exporting.error} />
       </div>
     </Modal>
   );

@@ -15,10 +15,15 @@ import { PackCards } from './PackCards';
 
 vi.mock('../../../bindings');
 vi.mock('@tauri-apps/plugin-dialog');
+const autosaves = vi.hoisted(() => ({ settled: true }));
 vi.mock('../../entities/autosave', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../entities/autosave')>()),
-  watchAutosaves: () => () => Promise.resolve(true),
+  watchAutosaves: () => () => Promise.resolve(autosaves.settled),
 }));
+
+beforeEach(() => {
+  autosaves.settled = true;
+});
 
 const quests = [
   noteBuilder({ id: 'q1', type: 'quest', name: 'Tide Below' }),
@@ -200,6 +205,97 @@ describe('export dialog', () => {
     expect(screen.queryAllByRole('checkbox', { name: /Coin/ }).length).toBeLessThan(250);
   });
 
+  it('stops with an error when a pending save failed', async () => {
+    setup();
+    autosaves.settled = false;
+    const spy = vi.spyOn(toast, 'error');
+    await openExport();
+    type('Name', 'Pack');
+    fireEvent.click(box('Quests'));
+    await waitFor(() => expect(button('Export…')).toBeEnabled());
+
+    fireEvent.click(button('Export…'));
+
+    await waitFor(() =>
+      expect(spy).toHaveBeenCalledWith(expect.stringMatching(/could not be saved/)),
+    );
+    expect(save).not.toHaveBeenCalled();
+    expect(commands.exportPack).not.toHaveBeenCalled();
+  });
+
+  it('cannot be closed or repeated while the export runs, and still tells the outcome', async () => {
+    setup();
+    vi.mocked(save).mockResolvedValue('/out/pack.zip');
+    let finish: () => void = () => {};
+    vi.mocked(commands.exportPack).mockReturnValue(new Promise((r) => (finish = () => r(null))));
+    const spy = vi.spyOn(toast, 'info');
+    await openExport();
+    type('Name', 'Pack');
+    fireEvent.click(box('Quests'));
+    await waitFor(() => expect(button('Export…')).toBeEnabled());
+
+    fireEvent.click(button('Export…'));
+    await waitFor(() => expect(commands.exportPack).toHaveBeenCalled());
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(button('Export…')).toBeDisabled();
+    expect(button('Cancel')).toBeDisabled();
+    finish();
+    await waitFor(() => expect(spy).toHaveBeenCalledWith('Exported Pack to /out/pack.zip'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('drops the counts once nothing is ticked', async () => {
+    setup();
+    await openExport();
+    fireEvent.click(box('Quests'));
+    await screen.findByText(/3 entries/);
+
+    fireEvent.click(box('Quests'));
+
+    expect(screen.queryByText(/3 entries/)).not.toBeInTheDocument();
+  });
+
+  it('shows why a preview failed', async () => {
+    setup();
+    vi.mocked(commands.previewPackExport).mockRejectedValue({
+      kind: 'InvalidPack',
+      detail: 'a link chain loops',
+    });
+    await openExport();
+
+    fireEvent.click(box('Quests'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('a link chain loops');
+  });
+
+  it('leaves the checkbox of an empty section unavailable', async () => {
+    setup();
+    await openExport();
+
+    expect(box('Rules')).toBeDisabled();
+  });
+
+  it('ticks only the entries a search shows', async () => {
+    const many = Array.from({ length: 25 }, (_, i) =>
+      noteBuilder({ id: `n${i}`, type: 'npc', name: `Villager ${i}` }),
+    );
+    installFakeCore({ entities: many });
+    vi.mocked(commands.listMaps).mockResolvedValue([]);
+    renderWithQuery(<PackCards />);
+    await openExport('0 of 25');
+    fireEvent.click(button('Show NPCs'));
+    fireEvent.change(await screen.findByRole('searchbox', { name: 'Search NPCs' }), {
+      target: { value: 'villager 2' },
+    });
+
+    fireEvent.click(box('NPCs'));
+
+    // Villager 2 and 20 to 24.
+    expect(screen.getByText('6 of 25')).toBeInTheDocument();
+  });
+
   it('closes with Cancel', async () => {
     setup();
     await openExport();
@@ -283,7 +379,7 @@ describe('import dialog', () => {
 
     fireEvent.click(button('Import'));
 
-    await waitFor(() => expect(spy).toHaveBeenCalledWith('Imported 8 entries and 1 maps'));
+    await waitFor(() => expect(spy).toHaveBeenCalledWith('Imported 8 entries and 1 map'));
     expect(commands.importPack).toHaveBeenCalledWith('/in/gullet.taleward-pack.zip');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -301,6 +397,31 @@ describe('import dialog', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('entities.json is missing');
     expect(button('Import')).toBeDisabled();
+  });
+
+  it('cannot be closed while the import runs', async () => {
+    const dialog = await openImport();
+    let finish: (r: PackImportResult) => void = () => {};
+    vi.mocked(commands.importPack).mockReturnValue(new Promise((r) => (finish = r)));
+
+    fireEvent.click(button('Import'));
+    await waitFor(() => expect(commands.importPack).toHaveBeenCalled());
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(button('Cancel')).toBeDisabled();
+    finish({ entities: 1, maps: 0 });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('does not read the pack again after importing it', async () => {
+    await openImport();
+    vi.mocked(commands.importPack).mockResolvedValue({ entities: 1, maps: 0 });
+
+    fireEvent.click(button('Import'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    expect(commands.previewPackImport).toHaveBeenCalledTimes(1);
   });
 
   it('shows a failed import and stays open', async () => {

@@ -101,10 +101,15 @@ export function SectionTree({
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const ids = items.map((i) => i.id);
-  const rows = packRows(items, folders, query);
+  // Rows are only worked out for a section that is open.
+  const rows = open ? packRows(items, folders, query) : [];
+  // While searching, the section acts on the entries it shows, like the folders do.
+  const ids =
+    open && query.trim() !== ''
+      ? rows.flatMap((r) => (r.kind === 'item' ? [r.id] : []))
+      : items.map((i) => i.id);
   const Rows = rows.length > VIRTUALIZE_OVER ? VirtualRows : PlainRows;
-  const ticked = ids.filter((id) => selected.has(id)).length;
+  const ticked = items.filter((i) => selected.has(i.id)).length;
   return (
     <section aria-label={label}>
       <div className="flex items-center gap-2 py-1">
@@ -125,12 +130,13 @@ export function SectionTree({
           <TriCheckbox
             state={checkState(ids, selected)}
             label={label}
+            disabled={items.length === 0}
             onToggle={() => onChange(toggled(selected, ids))}
           />
           <Icon aria-hidden="true" size={16} style={{ color }} />
           <span className="font-display tracking-[0.04em]">{label}</span>
         </label>
-        <span className="font-num text-xs text-text-muted">{t`${ticked} of ${ids.length}`}</span>
+        <span className="font-num text-xs text-text-muted">{t`${ticked} of ${items.length}`}</span>
       </div>
       {open && (
         <div className="flex flex-col gap-1 pb-2">
