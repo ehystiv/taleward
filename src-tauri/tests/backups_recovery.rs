@@ -205,3 +205,40 @@ fn only_the_temporary_files_this_app_makes_are_cleaned() {
         ["backups/20261124T142200Z-manual.zip", "backups/notes.tmp"]
     );
 }
+
+#[test]
+fn a_fog_folder_recreated_meanwhile_is_kept_aside_and_the_old_fog_wins() {
+    let dir = leftover(
+        &[("fog/a.png", "old fog")],
+        &[
+            ("assets/fog/n.png", "new fog"),
+            ("campaign.sqlite", "old db"),
+        ],
+        Some("out\n"),
+    );
+
+    recover(dir.path()).unwrap();
+
+    let all = tree(dir.path());
+    let names: Vec<&str> = all.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(names.len(), 3);
+    assert!(all.contains(&("assets/fog/a.png".into(), "old fog".into())));
+    assert!(all.contains(&("campaign.sqlite".into(), "old db".into())));
+    assert!(names
+        .iter()
+        .any(|n| n.starts_with("campaign.damaged-") && n.ends_with("/fog/n.png")));
+    assert!(!dir.path().join(OLD).exists());
+}
+
+#[test]
+fn an_empty_fog_folder_recreated_meanwhile_does_not_block_recovery() {
+    let dir = leftover(&[("fog/a.png", "old fog")], &[], Some("out\n"));
+    fs::create_dir_all(dir.path().join("assets/fog")).unwrap();
+
+    recover(dir.path()).unwrap();
+
+    assert_eq!(
+        tree(dir.path()),
+        expected(&[("assets/fog/a.png", "old fog")])
+    );
+}

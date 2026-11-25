@@ -3,10 +3,11 @@ use crate::db::{self, assets, assets::AssetRow, campaign};
 use crate::domain::asset::{Asset, AssetFilter, ImportedAsset};
 use crate::domain::map::{MapTiles, TILE_SIZE};
 use crate::error::AppError;
+use crate::files;
 use image::{DynamicImage, ImageFormat, ImageReader};
 use sha2::{Digest, Sha256};
 use std::fs::{self, File};
-use std::io::Read;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use tauri::State;
 
@@ -72,18 +73,53 @@ fn bad_image(e: impl std::fmt::Display) -> AppError {
     AppError::InvalidInput(format!("unreadable image: {e}"))
 }
 
+/// A free name beside `path` for a file being written; `.part` files are never exported.
+fn part_path(path: &Path) -> PathBuf {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    path.with_file_name(format!("{name}.{}.part", db::new_id()))
+}
+
+/// Writes `path` through a temporary file and a rename, so an existing file is never left
+/// half written.
+fn write_atomic(
+    path: &Path,
+    write: impl FnOnce(&Path) -> Result<(), AppError>,
+) -> Result<(), AppError> {
+    let part = part_path(path);
+    let done = write(&part)
+        .and_then(|()| files::sync(&part))
+        .and_then(|()| Ok(fs::rename(&part, path)?));
+    if done.is_err() {
+        let _ = fs::remove_file(&part);
+        return done;
+    }
+    Ok(())
+}
+
 /// Writes the thumbnails, shrinking to fit the box and never upscaling.
-fn write_thumbnails(root: &Path, sha256: &str, image: &DynamicImage) -> Result<(), AppError> {
+fn write_thumbnails(
+    root: &Path,
+    sha256: &str,
+    image: &DynamicImage,
+    created: &mut Vec<PathBuf>,
+) -> Result<(), AppError> {
     for size in THUMB_SIZES {
         let fitted = if image.width() <= size && image.height() <= size {
             image.clone()
         } else {
             image.thumbnail(size, size)
         };
-        // The WebP encoder only takes 8-bit channels.
-        DynamicImage::ImageRgba8(fitted.to_rgba8())
-            .save_with_format(thumb_path(root, sha256, size), ImageFormat::WebP)
-            .map_err(bad_image)?;
+        let path = thumb_path(root, sha256, size);
+        let existed = path.exists();
+        write_atomic(&path, |part| {
+            // The WebP encoder only takes 8-bit channels.
+            DynamicImage::ImageRgba8(fitted.to_rgba8())
+                .save_with_format(part, ImageFormat::WebP)
+                .map_err(bad_image)
+        })?;
+        if !existed {
+            created.push(path);
+        }
     }
     Ok(())
 }
@@ -136,7 +172,9 @@ pub(crate) fn ensure_tiles(
     Ok(tiles)
 }
 
-/// Copies the file into the campaign and makes its thumbnails.
+/// Copies the file into the campaign and makes its thumbnails. A good copy already there (the
+/// source may be that very file) is left alone; a bad one is replaced. On failure only the
+/// files this call created are removed.
 fn store(
     root: &Path,
     source: &Path,
@@ -144,15 +182,48 @@ fn store(
     ext: &str,
     mime: &str,
 ) -> Result<AssetRow, AppError> {
+    let mut created = Vec::new();
+    let stored = copy_in(root, source, sha256, ext, mime, &mut created);
+    if stored.is_err() {
+        for path in created {
+            let _ = fs::remove_file(path);
+        }
+    }
+    stored
+}
+
+fn copy_in(
+    root: &Path,
+    source: &Path,
+    sha256: &str,
+    ext: &str,
+    mime: &str,
+    created: &mut Vec<PathBuf>,
+) -> Result<AssetRow, AppError> {
     let file_name = format!("assets/{sha256}.{ext}");
     let dest = root.join(&file_name);
     fs::create_dir_all(root.join("assets").join("thumbs"))?;
-    fs::copy(source, &dest)?;
+    if !dest.exists() || sha256_hex(&dest)? != sha256 {
+        let existed = dest.exists();
+        // Not `fs::copy`, which would copy a read-only flag too.
+        write_atomic(&dest, |part| {
+            io::copy(&mut File::open(source)?, &mut File::create(part)?)?;
+            Ok(())
+        })?;
+        if !existed {
+            created.push(dest.clone());
+        }
+    }
     let (width, height) = ImageReader::open(&dest)?
         .with_guessed_format()?
         .into_dimensions()
         .map_err(bad_image)?;
-    write_thumbnails(root, sha256, &image::open(&dest).map_err(bad_image)?)?;
+    write_thumbnails(
+        root,
+        sha256,
+        &image::open(&dest).map_err(bad_image)?,
+        created,
+    )?;
     Ok(AssetRow {
         id: db::new_id(),
         sha256: sha256.into(),
@@ -164,13 +235,6 @@ fn store(
         created_at: String::new(),
         used_by: 0,
     })
-}
-
-fn remove_files(root: &Path, sha256: &str, ext: &str) {
-    let _ = fs::remove_file(root.join(format!("assets/{sha256}.{ext}")));
-    for size in THUMB_SIZES {
-        let _ = fs::remove_file(thumb_path(root, sha256, size));
-    }
 }
 
 /// Runs `f` on the open campaign, which must still be the one the import started in.
@@ -224,8 +288,7 @@ fn import_one(
     if let Some(row) = locked(state, who, |o| assets::find_by_sha(&o.conn, &sha256))? {
         return Ok(reuse(row));
     }
-    let stored = store(&who.0, source, &sha256, &ext, mime)
-        .inspect_err(|_| remove_files(&who.0, &sha256, &ext))?;
+    let stored = store(&who.0, source, &sha256, &ext, mime)?;
     let inserted = locked(state, who, |open| {
         // Another import may have added the same image meanwhile.
         if let Some(row) = assets::find_by_sha(&open.conn, &sha256)? {

@@ -3,6 +3,7 @@ mod common;
 use common::*;
 use image::{ImageFormat, RgbImage};
 use rstest::rstest;
+use sha2::Digest;
 use std::fs;
 use std::path::Path;
 use taleward_lib::commands::assets::{import, import_images, list, list_assets};
@@ -200,4 +201,91 @@ fn reimporting_keeps_the_first_name(world: World) {
     let again = import_one(&world, copy.to_str().unwrap().into());
 
     assert_eq!(again.asset.name, "first.png");
+}
+
+fn stored_file(w: &World, asset: &taleward_lib::domain::asset::Asset) -> std::path::PathBuf {
+    w.dir.path().join("Saga").join(&asset.file_name)
+}
+
+#[rstest]
+fn reimporting_the_file_from_the_campaign_assets_folder_keeps_it(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let first = import_one(&world, picture(src.path(), "a.png", 50, 50, 3)).asset;
+    let stored = stored_file(&world, &first);
+    let before = fs::read(&stored).unwrap();
+    // A restore leaves the file without its row.
+    world
+        .state
+        .0
+        .lock()
+        .unwrap()
+        .as_ref()
+        .unwrap()
+        .conn
+        .execute("DELETE FROM assets", [])
+        .unwrap();
+
+    let again = import_one(&world, stored.to_str().unwrap().into());
+
+    assert!(!again.reused);
+    assert_eq!(fs::read(&stored).unwrap(), before);
+    assert_eq!(list(&world.state, AssetFilter::All).unwrap().len(), 1);
+}
+
+#[rstest]
+fn a_failed_import_leaves_existing_files_alone(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let broken = src.path().join("broken.png");
+    fs::write(&broken, "not an image").unwrap();
+    let sha: String = sha2::Sha256::digest(b"not an image")
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let existing = world
+        .dir
+        .path()
+        .join("Saga")
+        .join(format!("assets/{sha}.png"));
+    fs::write(&existing, "not an image").unwrap();
+
+    import(&world.state, &[broken.to_str().unwrap().into()]).unwrap_err();
+
+    assert_eq!(fs::read_to_string(existing).unwrap(), "not an image");
+}
+
+#[rstest]
+fn a_stored_file_with_the_wrong_content_is_repaired(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let path = picture(src.path(), "a.png", 50, 50, 3);
+    let first = import_one(&world, path.clone()).asset;
+    let stored = stored_file(&world, &first);
+    world
+        .state
+        .0
+        .lock()
+        .unwrap()
+        .as_ref()
+        .unwrap()
+        .conn
+        .execute("DELETE FROM assets", [])
+        .unwrap();
+    fs::write(&stored, "garbage").unwrap();
+
+    import_one(&world, path.clone());
+
+    assert_eq!(fs::read(stored).unwrap(), fs::read(path).unwrap());
+    assert!(asset_files(&world).iter().all(|n| !n.ends_with(".part")));
+}
+
+#[rstest]
+fn a_read_only_source_imports_as_a_writable_copy(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let path = picture(src.path(), "a.png", 10, 10, 9);
+    let mut permissions = fs::metadata(&path).unwrap().permissions();
+    permissions.set_readonly(true);
+    fs::set_permissions(&path, permissions).unwrap();
+
+    let asset = import_one(&world, path).asset;
+
+    assert!(!fs::metadata(asset.path).unwrap().permissions().readonly());
 }

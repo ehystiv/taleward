@@ -72,6 +72,9 @@ fn swap_in(
 
 /// Opens the database a failed restore put back. It must exist: opening would create an empty one.
 fn reopen(root: &Path) -> Result<Connection, AppError> {
+    if backups::restore_pending(root) {
+        return Err(AppError::Io("an earlier restore is not finished".into()));
+    }
     let path = root.join(DB_FILE);
     backups::check_campaign(&path)?;
     let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
@@ -175,4 +178,17 @@ pub fn restore_backup<R: Runtime>(
     allow_assets(&app, &state)?;
     remember_open(&settings.0, &state);
     Ok(campaign)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reopen_fails_while_a_restore_is_unfinished() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir(dir.path().join(".restore-old")).unwrap();
+
+        assert!(reopen(dir.path()).is_err());
+    }
 }

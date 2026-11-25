@@ -11,6 +11,7 @@
 use super::{clean_temp, Staged, FOG_DIR};
 use crate::commands::campaign::DB_FILE;
 use crate::error::AppError;
+use crate::files;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -70,7 +71,7 @@ fn read_state(old: &Path) -> Option<State> {
 fn write_state(old: &Path, phase: Phase, keep: Option<&str>) -> Result<(), AppError> {
     let tmp = old.join(format!("{STATE_FILE}.tmp"));
     fs::write(&tmp, format!("{}\n{}", phase.word(), keep.unwrap_or("")))?;
-    fs::File::open(&tmp)?.sync_all()?;
+    files::sync(&tmp)?;
     fs::rename(&tmp, old.join(STATE_FILE))?;
     Ok(())
 }
@@ -96,20 +97,55 @@ fn remove_any(path: &Path) -> Result<(), AppError> {
     Ok(())
 }
 
-/// Puts the old files back where they were.
+/// Whether a folder has nothing in it (or is not a folder).
+fn is_empty_dir(path: &Path) -> bool {
+    path.is_dir() && fs::read_dir(path).is_ok_and(|mut it| it.next().is_none())
+}
+
+/// Moves what sits where an old file must go into a `campaign.damaged-*` folder: the old file
+/// wins, and what was created meanwhile is kept, not deleted. An empty folder is just removed.
+fn clear_target(
+    root: &Path,
+    target: &Path,
+    name: &str,
+    aside: &mut Option<PathBuf>,
+) -> Result<(), AppError> {
+    if is_empty_dir(target) {
+        return Ok(fs::remove_dir(target)?);
+    }
+    let dir = match aside {
+        Some(dir) => dir.clone(),
+        None => {
+            let dir = root.join(super::keep_name(root)?);
+            fs::create_dir(&dir)?;
+            *aside = Some(dir.clone());
+            dir
+        }
+    };
+    Ok(fs::rename(target, dir.join(name))?)
+}
+
+/// Puts the old files back where they were. The state file goes only after every file is back:
+/// a failure leaves it, so a later `recover` can finish.
 fn put_back(root: &Path, old: &Path) -> Result<(), AppError> {
+    let mut aside = None;
     for (name, target) in replaced(root) {
         let kept = old.join(&name);
-        if kept.exists() && !target.exists() {
-            if let Some(parent) = target.parent() {
-                fs::create_dir_all(parent)?;
-            }
-            fs::rename(&kept, &target)?;
+        if !kept.exists() {
+            continue;
         }
+        if target.exists() {
+            clear_target(root, &target, &name, &mut aside)?;
+        }
+        if let Some(parent) = target.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::rename(&kept, &target)?;
     }
-    let _ = fs::remove_file(old.join(format!("{STATE_FILE}.tmp")));
-    fs::remove_file(old.join(STATE_FILE))?;
-    Ok(fs::remove_dir(old)?)
+    // Renamed first: a kill while deleting leaves a folder `recover` knows to delete.
+    let trash = root.join(TRASH_DIR);
+    fs::rename(old, &trash)?;
+    Ok(fs::remove_dir_all(trash)?)
 }
 
 /// Ends a committed swap: the old files are deleted, or moved to the `keep` folder.

@@ -4,6 +4,7 @@ pub mod commands;
 pub mod db;
 pub mod domain;
 pub mod error;
+pub mod files;
 pub mod library;
 pub mod settings;
 pub mod undo;

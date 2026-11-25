@@ -2,6 +2,7 @@
 //! restore. A backup is `backups/<UTC stamp>-<kind>.zip` holding the database and the fog masks;
 //! images are left out because the app never deletes or changes them.
 
+mod stamp;
 mod swap;
 
 pub use swap::{recover, Swap};
@@ -11,8 +12,10 @@ use crate::commands::campaign::DB_FILE;
 use crate::db;
 use crate::domain::backup::{Backup, BackupKind};
 use crate::error::AppError;
+use crate::files;
 use rusqlite::{Connection, OpenFlags};
 use rusqlite_migration::SchemaVersion;
+use stamp::{fields, iso_of, now_stamp, stamp_of, stamp_secs};
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -30,52 +33,6 @@ const KINDS: [(BackupKind, &str); 3] = [
     (BackupKind::Manual, "manual"),
     (BackupKind::BeforeRestore, "before-restore"),
 ];
-
-/// The date and time in a stamp such as `20261124T142200Z`, when they are possible.
-fn fields(stamp: &str) -> Option<[u32; 6]> {
-    let bytes = stamp.as_bytes();
-    if bytes.len() != 16 || bytes[8] != b'T' || bytes[15] != b'Z' {
-        return None;
-    }
-    let num = |range: std::ops::Range<usize>| {
-        let digits = stamp.get(range)?;
-        if digits.bytes().all(|b| b.is_ascii_digit()) {
-            digits.parse::<u32>().ok()
-        } else {
-            None
-        }
-    };
-    let [y, mo, d, h, mi, s] = [
-        num(0..4)?,
-        num(4..6)?,
-        num(6..8)?,
-        num(9..11)?,
-        num(11..13)?,
-        num(13..15)?,
-    ];
-    let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
-    let days = match mo {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 if leap => 29,
-        2 => 28,
-        _ => return None,
-    };
-    (d >= 1 && d <= days && h < 24 && mi < 60 && s < 60).then_some([y, mo, d, h, mi, s])
-}
-
-/// Seconds since the Unix epoch of a stamp.
-fn stamp_secs(stamp: &str) -> Option<u64> {
-    let [y, mo, d, h, mi, s] = fields(stamp)?.map(u64::from);
-    // Days since 1970-01-01 (proleptic Gregorian calendar).
-    let y = if mo <= 2 { y - 1 } else { y };
-    let era = y / 400;
-    let yoe = y - era * 400;
-    let doy = (153 * (if mo > 2 { mo - 3 } else { mo + 9 }) + 2) / 5 + d - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    let days = (era * 146_097 + doe).checked_sub(719_468)?;
-    Some(days * 86_400 + h * 3600 + mi * 60 + s)
-}
 
 /// Name parts: the stamp, the kind and the position among backups of the same second.
 fn parse(name: &str) -> Option<(&str, BackupKind, u32)> {
@@ -96,33 +53,6 @@ fn kind_label(kind: BackupKind) -> &'static str {
         .iter()
         .find(|(k, _)| *k == kind)
         .map_or("", |(_, label)| label)
-}
-
-/// `20261124T142200Z` from an ISO 8601 time; safe in file names on every OS.
-fn stamp_of(iso: &str) -> String {
-    let digits: String = iso
-        .chars()
-        .take(19)
-        .filter(char::is_ascii_alphanumeric)
-        .collect();
-    format!("{digits}Z")
-}
-
-fn iso_of(stamp: &str) -> String {
-    format!(
-        "{}-{}-{}T{}:{}:{}Z",
-        &stamp[..4],
-        &stamp[4..6],
-        &stamp[6..8],
-        &stamp[9..11],
-        &stamp[11..13],
-        &stamp[13..15]
-    )
-}
-
-/// The stamp of the current time.
-fn now_stamp() -> Result<String, AppError> {
-    Ok(stamp_of(&db::now(&Connection::open_in_memory()?)?))
 }
 
 fn dir_of(root: &Path) -> PathBuf {
@@ -178,6 +108,11 @@ pub fn is_campaign_folder(root: &Path) -> bool {
     root.join(DB_FILE).is_file()
         || list(root).is_ok_and(|all| !all.is_empty())
         || root.join(swap::OLD_DIR).is_dir()
+}
+
+/// Whether a restore left its old files behind, so the folder is not in a known good state.
+pub fn restore_pending(root: &Path) -> bool {
+    root.join(swap::OLD_DIR).exists()
 }
 
 /// Opens an existing database to read or copy it. Not read-only: a read-only connection cannot
@@ -374,15 +309,11 @@ pub fn stage(root: &Path, file: &str) -> Result<Staged, AppError> {
     verify(&staged.dir.join(DB_FILE))
         .map_err(|why| AppError::InvalidArchive(format!("the backup cannot be used: {why}")))?;
     // On disk before the swap starts, so a crash cannot leave a restored database that is not.
-    fsync(&staged.dir.join(DB_FILE))?;
+    files::sync(&staged.dir.join(DB_FILE))?;
     for path in fog_files(&staged.dir)? {
-        fsync(&path)?;
+        files::sync(&path)?;
     }
     Ok(staged)
-}
-
-fn fsync(path: &Path) -> Result<(), AppError> {
-    Ok(fs::File::open(path)?.sync_all()?)
 }
 
 fn verify(db_path: &Path) -> Result<(), String> {
