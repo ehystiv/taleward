@@ -3,7 +3,7 @@ use crate::commands::entities::{invalid, live_row};
 use crate::commands::maps::{emit_change, live_map};
 use crate::db::{self, map_items};
 use crate::domain::map::{
-    Area, AreaInput, ItemRef, MapChange, Pin, PinInput, PinKind, Token, TokenInput,
+    bounded, Area, AreaInput, ItemRef, MapChange, Pin, PinInput, PinKind, Token, TokenInput,
 };
 use crate::error::AppError;
 use crate::undo::Recorder;
@@ -198,7 +198,7 @@ pub fn replace_token(state: &AppState, id: &str, input: TokenInput) -> Result<To
 
 /// Moves a token.
 pub fn shift_token(state: &AppState, id: &str, x: f64, y: f64) -> Result<Token, AppError> {
-    if !(x.is_finite() && y.is_finite()) {
+    if !bounded(&[x, y]) {
         return Err(invalid("the position is not a number"));
     }
     with_open(state, |open| {
@@ -249,7 +249,7 @@ pub fn replace_pin(state: &AppState, id: &str, input: PinInput) -> Result<Pin, A
 
 /// Moves a pin or link.
 pub fn shift_pin(state: &AppState, id: &str, x: f64, y: f64) -> Result<Pin, AppError> {
-    if !(x.is_finite() && y.is_finite()) {
+    if !bounded(&[x, y]) {
         return Err(invalid("the position is not a number"));
     }
     with_open(state, |open| {

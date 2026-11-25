@@ -9,12 +9,22 @@ const SQRT3 = Math.sqrt(3);
 /** A grid with every optional field resolved. Hexes are pointy-top; `size` is their width. */
 export type GridSpec = { shape: GridShape; size: number; ox: number; oy: number };
 
-export const gridSpec = (grid: Grid): GridSpec => ({
-  shape: grid.shape,
-  size: grid.size > 0 ? grid.size : DEFAULT_CELL,
-  ox: grid.offsetX,
-  oy: grid.offsetY,
-});
+const mod = (value: number, period: number) => ((value % period) + period) % period;
+
+/**
+ * The offset is reduced to one lattice period, which draws the same grid but keeps the line
+ * loops short whatever a file says. A hex lattice repeats every two rows vertically.
+ */
+export const gridSpec = (grid: Grid): GridSpec => {
+  const size = grid.size > 0 ? grid.size : DEFAULT_CELL;
+  const periodY = grid.shape === 'square' ? size : 3 * (size / SQRT3);
+  return {
+    shape: grid.shape,
+    size,
+    ox: mod(Number.isFinite(grid.offsetX) ? grid.offsetX : 0, size),
+    oy: mod(Number.isFinite(grid.offsetY) ? grid.offsetY : 0, periodY),
+  };
+};
 
 const hexRadius = (g: GridSpec) => g.size / SQRT3;
 // Hex (0, 0) sits so that its bounding box starts at the offset, like a square cell.

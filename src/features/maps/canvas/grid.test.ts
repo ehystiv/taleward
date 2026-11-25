@@ -14,6 +14,14 @@ describe('gridSpec', () => {
       { size: 0, offsetX: 0, offsetY: 0 },
       { size: DEFAULT_CELL, ox: 0, oy: 0 },
     ],
+    [
+      { size: 40, offsetX: 3.2e299, offsetY: -5 },
+      { size: 40, ox: expect.any(Number), oy: 35 },
+    ],
+    [
+      { size: 40, offsetX: Infinity, offsetY: NaN },
+      { size: 40, ox: 0, oy: 0 },
+    ],
   ])('resolves %j', (grid, expected) => {
     const spec = gridSpec({
       shape: 'square',
@@ -24,6 +32,27 @@ describe('gridSpec', () => {
     });
 
     expect(spec).toEqual({ shape: 'square', ...expected });
+  });
+});
+
+describe('a huge offset', () => {
+  it('still draws a short, finite grid', () => {
+    const grid = {
+      size: 50,
+      offsetX: 3.2e299,
+      offsetY: 3.2e299,
+      color: '#fff',
+      opacity: 1,
+      visible: true,
+    };
+    const box = { x: 0, y: 0, w: 500, h: 500 };
+
+    for (const shape of ['square', 'hex'] as const) {
+      const lines = gridSegments(gridSpec({ ...grid, shape }), box);
+
+      expect(lines.length).toBeGreaterThan(0);
+      expect(lines.length).toBeLessThan(10_000);
+    }
   });
 });
 
