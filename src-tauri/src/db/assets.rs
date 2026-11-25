@@ -43,13 +43,6 @@ pub fn exists(conn: &Connection, id: &str) -> Result<bool, AppError> {
     )?)
 }
 
-/// The stored file name of every asset, fog masks included.
-pub fn files(conn: &Connection) -> Result<Vec<String>, AppError> {
-    let mut stmt = conn.prepare("SELECT file_name FROM assets")?;
-    let names = stmt.query_map([], |r| r.get(0))?;
-    Ok(names.collect::<Result<_, _>>()?)
-}
-
 /// The asset with this id.
 pub fn get(conn: &Connection, id: &str) -> Result<Option<AssetRow>, AppError> {
     let sql = format!("{SELECT} WHERE a.id = ?1");

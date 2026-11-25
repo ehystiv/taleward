@@ -186,8 +186,11 @@ fn export_leaves_out_backups_and_temporary_files(world: World) {
 }
 
 #[rstest]
-fn export_refuses_a_destination_inside_the_assets_folder(world: World) {
-    let zip = world.dir.path().join("Saga/assets/saga.zip");
+#[case::assets("Saga/assets")]
+#[case::backups("Saga/backups")]
+#[case::campaign_root("Saga")]
+fn export_refuses_a_destination_inside_the_campaign(world: World, #[case] inside: &str) {
+    let zip = world.dir.path().join(inside).join("saga.zip");
 
     let result = export_zip(&world.state, &text(&zip));
 
@@ -258,24 +261,32 @@ fn import_refuses_other_content(world: World, #[case] entries: &[&str]) {
     assert_refused(&world, &zip, |e| matches!(e, AppError::InvalidArchive(_)));
 }
 
+const SAFE_SHA: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+fn asset_row(sha: &str, file_name: &str) -> String {
+    format!(
+        "INSERT INTO assets (id, sha256, file_name, mime, created_at)
+         VALUES ('x', '{sha}', '{file_name}', 'image/png', 'now')"
+    )
+}
+
 #[rstest]
-#[case::newer_schema("newer")]
-#[case::asset_outside_the_folder("../escape.png")]
-#[case::absolute_asset("/etc/passwd")]
-#[case::asset_with_parent("assets/../../x.png")]
-#[case::windows_drive("C:\\x.png")]
-fn import_refuses_a_database_it_cannot_trust(world: World, #[case] kind: &str) {
+#[case::newer_schema("PRAGMA user_version = 999".to_string())]
+#[case::asset_outside_the_folder(asset_row(SAFE_SHA, "../escape.png"))]
+#[case::absolute_asset(asset_row(SAFE_SHA, "/etc/passwd"))]
+#[case::asset_with_parent(asset_row(SAFE_SHA, "assets/../../x.png"))]
+#[case::windows_drive(asset_row(SAFE_SHA, "C:\\x.png"))]
+#[case::hash_that_is_a_path(asset_row("../../evil", "assets/a.png"))]
+#[case::uppercase_hash(asset_row(&SAFE_SHA.to_uppercase(), "assets/a.png"))]
+#[case::map_id_that_is_a_path("UPDATE maps SET id = '../../evil'".to_string())]
+#[case::trigger("CREATE TRIGGER evil AFTER INSERT ON links BEGIN DELETE FROM entities; END".to_string())]
+#[case::view("CREATE VIEW leak AS SELECT * FROM entities".to_string())]
+#[case::extra_table("CREATE TABLE extra (a)".to_string())]
+#[case::missing_table("DROP TABLE scratchpad".to_string())]
+fn import_refuses_a_database_it_cannot_trust(world: World, #[case] sql: String) {
+    make_map(&world, "Harbor");
     let db = changed_database(&good_database(&world), |conn| {
-        if kind == "newer" {
-            conn.pragma_update(None, "user_version", 999).unwrap();
-        } else {
-            conn.execute(
-                "INSERT INTO assets (id, sha256, file_name, mime, created_at)
-                 VALUES ('x', 'h', ?1, 'image/png', 'now')",
-                [kind],
-            )
-            .unwrap();
-        }
+        conn.execute_batch(&sql).unwrap();
     });
     let zip = hand_zip(world.dir.path(), &[("campaign.sqlite", &db)]);
 
@@ -286,7 +297,7 @@ fn import_refuses_a_database_it_cannot_trust(world: World, #[case] kind: &str) {
 fn import_refuses_a_damaged_database(world: World) {
     let zip = hand_zip(world.dir.path(), &[("campaign.sqlite", &[b'x'; 3000])]);
 
-    assert_refused(&world, &zip, |e| *e == AppError::DamagedCampaign);
+    assert_refused(&world, &zip, |e| matches!(e, AppError::InvalidArchive(_)));
 }
 
 #[rstest]
@@ -296,7 +307,7 @@ fn import_refuses_a_database_without_a_campaign(world: World) {
     });
     let zip = hand_zip(world.dir.path(), &[("campaign.sqlite", &empty)]);
 
-    assert_refused(&world, &zip, |e| *e == AppError::NotACampaign);
+    assert_refused(&world, &zip, |e| matches!(e, AppError::InvalidArchive(_)));
 }
 
 /// The import fails, leaves nothing in the target folder and keeps the open campaign as it was.
@@ -831,4 +842,66 @@ fn the_command_wrappers_export_and_import_through_the_app() {
     );
     let recent = recent_campaigns(app.state());
     assert_eq!(recent[0].name, "Saga");
+}
+
+#[rstest]
+fn markdown_refuses_a_folder_inside_the_campaign(world: World) {
+    let inside = world.dir.path().join("Saga/backups");
+
+    let result = markdown(&world.state, &text(&inside));
+
+    assert!(matches!(result, Err(AppError::InvalidInput(_))));
+    assert_eq!(names_in(&inside), Vec::<String>::new());
+}
+
+#[rstest]
+#[case::damaged_copy("campaign.damaged-1.sqlite")]
+#[case::restore_in_progress(".restore-1/campaign.sqlite")]
+fn import_drops_the_apps_own_leftovers(world: World, #[case] leftover: &str) {
+    let db = good_database(&world);
+    let zip = hand_zip(
+        world.dir.path(),
+        &[("campaign.sqlite", &db), (leftover, b"old")],
+    );
+    let target = parent();
+
+    import_zip(&AppState::default(), &zip, &text(target.path())).unwrap();
+
+    assert_eq!(
+        names_in(&target.path().join("Saga")),
+        ["backups", "campaign.sqlite"]
+    );
+}
+
+#[rstest]
+#[case::journal("campaign.sqlite-journal")]
+#[case::wal("campaign.sqlite-wal")]
+fn import_refuses_a_journal_beside_the_database(world: World, #[case] extra: &str) {
+    let db = good_database(&world);
+    let zip = hand_zip(world.dir.path(), &[("campaign.sqlite", &db), (extra, b"x")]);
+
+    assert_refused(&world, &zip, |e| matches!(e, AppError::InvalidArchive(_)));
+}
+
+#[rstest]
+fn a_failed_fog_save_stops_the_import_and_keeps_the_open_campaign(world: World) {
+    let zip = world.dir.path().join("saga.zip");
+    export_zip(&world.state, &text(&zip)).unwrap();
+    let map = make_map(&world, "Harbor");
+    fog::paint_all(&world.state, &map.id, FogMode::Cover).unwrap();
+    // The mask cannot be written once its folder is a file.
+    let assets = world.dir.path().join("Saga/assets");
+    fs::remove_dir_all(&assets).unwrap();
+    fs::write(&assets, b"not a folder").unwrap();
+    let target = parent();
+
+    let result = import_zip(&world.state, &text(&zip), &text(target.path()));
+
+    assert!(result.is_err());
+    assert!(names_in(target.path()).is_empty());
+    let open = current(&world.state).unwrap().unwrap();
+    assert_eq!(
+        open.folder,
+        text(&world.dir.path().join("Saga").canonicalize().unwrap())
+    );
 }

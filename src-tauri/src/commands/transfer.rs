@@ -2,18 +2,18 @@ mod markdown;
 
 use crate::archive::{self, Archive, Entry, CAMPAIGN_LIMITS};
 use crate::commands::campaign::{allow_assets, open, with_open, AppState, OpenCampaign, DB_FILE};
+use crate::commands::fog::flush_all;
 use crate::commands::player::close_window;
 use crate::commands::settings::{remember_open, SettingsFile};
-use crate::db::{self, assets, campaign, entities, events, folders, links, map_items, maps};
-use crate::db::{scratchpad, stat_templates, MIGRATIONS};
+use crate::db::{self, assets, campaign, check, entities, events, folders, links, map_items, maps};
+use crate::db::{scratchpad, stat_templates};
 use crate::domain::campaign::Campaign;
 use crate::domain::export::{safe_folder_name, MarkdownExport};
 use crate::error::AppError;
 use markdown::Snapshot;
-use rusqlite::{Connection, OpenFlags};
-use rusqlite_migration::SchemaVersion;
+use rusqlite::Connection;
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Runtime, State};
 
 const ASSETS: &str = "assets";
@@ -69,6 +69,15 @@ fn free_path(parent: &Path, name: &str) -> PathBuf {
     path
 }
 
+/// What the app leaves beside a campaign: backups, a damaged database kept by a restore and a
+/// restore in progress. Dropped on import.
+fn is_leftover(name: &str) -> bool {
+    is_junk(name)
+        || name == BACKUPS
+        || name.starts_with("campaign.damaged-")
+        || name.starts_with(".restore-")
+}
+
 /// Files the app leaves behind or the OS adds; never exported, ignored on import.
 fn is_junk(name: &str) -> bool {
     name.split('/').any(|part| {
@@ -81,16 +90,21 @@ fn is_junk(name: &str) -> bool {
 /// Writes the open campaign as a zip at `dest`.
 pub fn export_zip(state: &AppState, dest: &str) -> Result<(), AppError> {
     let dest = Path::new(dest);
-    let work = Scratch::work_in(&std::env::temp_dir(), "export")?;
+    let parent = match dest.parent() {
+        Some(p) if !p.as_os_str().is_empty() => p,
+        _ => Path::new("."),
+    };
+    with_open(state, |open| refuse_inside_campaign(&open.root, parent))?;
+    // Beside the destination, so the copy of the database is on the same disk.
+    let work = Scratch::work_in(parent, "export")?;
     // The lock covers only what changes while the app runs: fog and the database. Images never
     // change, so the zip is written without it and other commands keep working.
-    let entries = with_open(state, |open| stage(open, dest, &work.path))?;
+    let entries = with_open(state, |open| stage(open, &work.path))?;
     archive::write(dest, &entries)
 }
 
 /// Saves the fog, snapshots the database and lists the files to zip.
-fn stage(open: &mut OpenCampaign, dest: &Path, work: &Path) -> Result<Vec<Entry>, AppError> {
-    refuse_inside_assets(&open.root, dest)?;
+fn stage(open: &mut OpenCampaign, work: &Path) -> Result<Vec<Entry>, AppError> {
     open.flush_fog()?;
     let database = work.join(DB_FILE);
     db::snapshot(&open.conn, &database)?;
@@ -99,20 +113,19 @@ fn stage(open: &mut OpenCampaign, dest: &Path, work: &Path) -> Result<Vec<Entry>
     Ok(entries)
 }
 
-/// A zip written inside `assets/` would end up in the next export.
-fn refuse_inside_assets(root: &Path, dest: &Path) -> Result<(), AppError> {
-    let parent = match dest.parent() {
-        Some(p) if !p.as_os_str().is_empty() => p,
-        _ => Path::new("."),
+/// An export written inside the campaign folder would end up in the next export or backup.
+fn refuse_inside_campaign(root: &Path, parent: &Path) -> Result<(), AppError> {
+    let parent = if parent.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        parent
     };
-    let inside = match (parent.canonicalize(), root.join(ASSETS).canonicalize()) {
-        (Ok(parent), Ok(assets)) => parent.starts_with(assets),
-        _ => false,
-    };
-    if inside {
-        return Err(AppError::InvalidInput(
-            "the zip cannot be saved inside the campaign's assets folder".into(),
-        ));
+    if let (Ok(parent), Ok(root)) = (parent.canonicalize(), root.canonicalize()) {
+        if parent.starts_with(root) {
+            return Err(AppError::InvalidInput(
+                "choose a destination outside the campaign folder".into(),
+            ));
+        }
     }
     Ok(())
 }
@@ -157,6 +170,8 @@ pub fn import_zip(
     parent_dir: &str,
 ) -> Result<Campaign, AppError> {
     let parent = Path::new(parent_dir);
+    // The old campaign's fog is saved first: a failure here leaves everything as it was.
+    flush_all(state)?;
     let mut archive = Archive::open(Path::new(zip_path), CAMPAIGN_LIMITS)?;
     let prefix = layout(archive.entries())?;
     // Unpacked beside the final place so the last step is a rename on the same disk.
@@ -168,12 +183,16 @@ pub fn import_zip(
     } else {
         unpacked.join(prefix.trim_end_matches('/'))
     };
-    let campaign = check_campaign(&root)?;
-    // A wrapped archive can leave OS junk and old backups beside the database.
+    let campaign = check_campaign(&root).map_err(|e| match e {
+        AppError::DamagedCampaign | AppError::NotACampaign => {
+            invalid("the campaign database is damaged or empty")
+        }
+        other => other,
+    })?;
+    // The app's own leftovers and OS junk are not part of the campaign.
     for child in fs::read_dir(&root)? {
         let child = child?;
-        let name = child.file_name().to_string_lossy().into_owned();
-        if is_junk(&name) || name == BACKUPS {
+        if is_leftover(&child.file_name().to_string_lossy()) {
             if child.file_type()?.is_dir() {
                 fs::remove_dir_all(child.path())?;
             } else {
@@ -208,7 +227,7 @@ fn layout(names: &[String]) -> Result<String, AppError> {
         let known = name.strip_prefix(prefix.as_str()).is_some_and(|rest| {
             rest == DB_FILE
                 || rest.starts_with(&format!("{ASSETS}/"))
-                || rest.starts_with(&format!("{BACKUPS}/"))
+                || is_leftover(rest.split('/').next().unwrap_or_default())
         });
         if !known {
             return Err(AppError::InvalidArchive(format!("unexpected file {name}")));
@@ -223,35 +242,20 @@ fn layout(names: &[String]) -> Result<String, AppError> {
 /// Checks the unpacked database and returns its campaign. Runs before anything is opened.
 fn check_campaign(root: &Path) -> Result<Campaign, AppError> {
     let path = root.join(DB_FILE);
-    let raw = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-    if matches!(MIGRATIONS.current_version(&raw)?, SchemaVersion::Outside(_)) {
-        return Err(invalid(
-            "the campaign was saved by a newer version of Taleward",
-        ));
-    }
-    let verdict: String = raw.query_row("PRAGMA integrity_check", [], |r| r.get(0))?;
-    if verdict != "ok" {
-        return Err(AppError::DamagedCampaign);
-    }
-    drop(raw);
+    check::verify_file(&path)?;
     // Closed again before the folder is renamed: Windows cannot move an open file.
     let conn = db::open(&path)?;
     let campaign = campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
-    for file in assets::files(&conn)? {
-        let inside = !file.contains(['\\', ':'])
-            && Path::new(&file)
-                .components()
-                .all(|c| matches!(c, Component::Normal(_)));
-        if !inside {
-            return Err(invalid("an image is stored outside the campaign folder"));
-        }
-    }
+    check::check_path_columns(&conn)?;
     Ok(campaign)
 }
 
 /// Writes the open campaign as Markdown files in a new folder under `parent_dir`.
 pub fn markdown(state: &AppState, parent_dir: &str) -> Result<MarkdownExport, AppError> {
-    let (root, snapshot) = with_open(state, |open| Ok((open.root.clone(), snapshot(&open.conn)?)))?;
+    let (root, snapshot) = with_open(state, |open| {
+        refuse_inside_campaign(&open.root, Path::new(parent_dir))?;
+        Ok((open.root.clone(), snapshot(&open.conn)?))
+    })?;
     let output = markdown::render(&snapshot)?;
     let name = format!("{} (markdown)", safe_folder_name(&snapshot.campaign.name));
     let dir = Scratch::create(free_path(Path::new(parent_dir), &name))?;
@@ -268,7 +272,8 @@ pub fn markdown(state: &AppState, parent_dir: &str) -> Result<MarkdownExport, Ap
             fs::create_dir_all(folder)?;
         }
         // An image deleted by hand must not block the export of the notes.
-        if root.join(source).is_file() {
+        // The folder may never have gone through the import check, so the name is checked again.
+        if check::is_inside(source) && root.join(source).is_file() {
             fs::copy(root.join(source), target)?;
         }
     }

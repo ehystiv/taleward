@@ -186,12 +186,15 @@ pub fn open(state: &AppState, dir: &str) -> Result<Campaign, AppError> {
     Ok(campaign)
 }
 
-/// Makes `next` the open campaign, saving the fog of the one it replaces.
+/// Makes `next` the open campaign, saving the fog of the one it replaces first.
 fn install(state: &AppState, next: Option<OpenCampaign>) -> Result<(), AppError> {
     let mut guard = state.0.lock().map_err(poisoned)?;
-    let saved = guard.as_mut().map_or(Ok(()), OpenCampaign::flush_fog);
+    // A failed save keeps the current campaign open: swapping would lose its unsaved fog.
+    if let Some(current) = guard.as_mut() {
+        current.flush_fog()?;
+    }
     *guard = next;
-    saved
+    Ok(())
 }
 
 /// Closes the open campaign, if any, after saving its fog.

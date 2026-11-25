@@ -1,5 +1,6 @@
 pub mod assets;
 pub mod campaign;
+pub mod check;
 pub mod dashboard;
 pub mod encounters;
 pub mod entities;
@@ -65,6 +66,13 @@ pub fn snapshot(conn: &Connection, dest: &Path) -> Result<(), AppError> {
         .ok_or_else(|| AppError::Io("the path is not valid UTF-8".into()))?;
     conn.execute("VACUUM INTO ?1", [dest])?;
     Ok(())
+}
+
+/// An in-memory database migrated to `version` only; used to compare schemas.
+pub(crate) fn open_in_memory_at(version: usize) -> Result<Connection, AppError> {
+    let mut conn = Connection::open_in_memory()?;
+    MIGRATIONS.to_version(&mut conn, version)?;
+    Ok(conn)
 }
 
 fn prepare(mut conn: Connection) -> Result<Connection, AppError> {
