@@ -18,7 +18,7 @@ use taleward_lib::commands::transfer::{
     export_campaign_zip, export_markdown, export_zip, import_campaign_zip, import_zip, markdown,
 };
 use taleward_lib::commands::{
-    entities, events, factions, fog, map_items, notes, places, quests, scratchpad, trash,
+    entities, events, factions, fog, guided, map_items, notes, places, quests, scratchpad, trash,
 };
 use taleward_lib::domain::calendar::GameTime;
 use taleward_lib::domain::entity::{
@@ -27,6 +27,7 @@ use taleward_lib::domain::entity::{
     SpellKind, StatValue,
 };
 use taleward_lib::domain::fog::FogMode;
+use taleward_lib::domain::guided::{Antagonist, GuidedStep, StepText};
 use taleward_lib::domain::map::{AreaInput, PinKind, Rect};
 use taleward_lib::error::AppError;
 use tauri::test::mock_app;
@@ -736,6 +737,24 @@ fn catalog(w: &World) {
     let mut door = pin_input(PinKind::Link);
     door.target_map_id = Some(second.id.clone());
     map_items::insert_pin(&w.state, &first.id, door).unwrap();
+    guided::save_step(
+        &w.state,
+        GuidedStep::Antagonist(Antagonist {
+            name: "Vex".into(),
+            look: "Pale".into(),
+            motivation: String::new(),
+        }),
+    )
+    .unwrap();
+    guided::save_step(
+        &w.state,
+        GuidedStep::Setting(StepText {
+            name: String::new(),
+            text: "A drowned port".into(),
+        }),
+    )
+    .unwrap();
+    make(w, EntityType::Note, "Map.png");
     let mut event = common::event_input("Feast");
     event.body = Some("Bring *bread*".into());
     events::create(&w.state, event).unwrap();
@@ -780,6 +799,9 @@ fn catalog(w: &World) {
 #[case::untitled_box_and_paragraphs("NPCs/Mute.md", "## Box\n\nLine one\n\nLine two")]
 #[case::note_fallbacks("NPCs/Mute.md", "## Attack notes\n\nBites")]
 #[case::map_link("Places/Cellar.md", "- **Map link**: [[Attic]]")]
+#[case::guided_setting("Guided path.md", "# Guided path\n\n## Setting\n\nA drowned port")]
+#[case::guided_antagonist("Guided path.md", "## Antagonist\n\n- **Vex**\n- **Look:** Pale")]
+#[case::note_that_looks_like_an_image("Notes/Map-png.md", "aliases: [\"Map.png\"]")]
 #[case::event_text("Calendar.md", "Bring \\*bread\\*")]
 fn markdown_keeps_what_each_section_holds(
     world: World,

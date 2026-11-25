@@ -19,9 +19,13 @@ const RESERVED: [&str; 22] = [
     "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8",
     "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
 ];
-const MAX_NAME_CHARS: usize = 100;
+/// Leaves room for a ` (2)` suffix under the 255 bytes most file systems allow.
+const MAX_NAME_BYTES: usize = 120;
+/// Extensions Obsidian resolves as files of their own.
+const FILE_EXTENSIONS: [&str; 6] = ["md", "png", "jpg", "jpeg", "webp", "gif"];
 
 fn sanitize(name: &str, fallback: &str, forbidden: impl Fn(char) -> bool) -> String {
+    let mut bytes = 0;
     let replaced: String = name
         .chars()
         .map(|c| {
@@ -31,7 +35,10 @@ fn sanitize(name: &str, fallback: &str, forbidden: impl Fn(char) -> bool) -> Str
                 c
             }
         })
-        .take(MAX_NAME_CHARS)
+        .take_while(|c| {
+            bytes += c.len_utf8();
+            bytes <= MAX_NAME_BYTES
+        })
         .collect();
     // Windows drops trailing dots and spaces; a leading dot hides the file on Unix.
     let trimmed = replaced.trim_matches(|c: char| c == '.' || c.is_whitespace());
@@ -42,6 +49,17 @@ fn sanitize(name: &str, fallback: &str, forbidden: impl Fn(char) -> bool) -> Str
         format!("{trimmed}_")
     } else {
         trimmed.into()
+    }
+}
+
+/// Turns a trailing `.md`, `.png`… into `-md`, `-png`, so a note or folder never looks like a file
+/// of that type to a `[[link]]`.
+pub fn fold_extension(name: String) -> String {
+    match name.rsplit_once('.') {
+        Some((head, ext)) if FILE_EXTENSIONS.iter().any(|e| e.eq_ignore_ascii_case(ext)) => {
+            format!("{head}-{ext}")
+        }
+        _ => name,
     }
 }
 
@@ -91,9 +109,18 @@ mod tests {
     #[rstest]
     #[case::links("[Act 1] #2 ^x|y", "-Act 1- -2 -x-y")]
     #[case::reserved("Com3", "Com3_")]
-    #[case::long(&"é".repeat(150), &"é".repeat(100))]
+    #[case::long(&"é".repeat(150), &"é".repeat(60))]
     fn file_names_can_be_linked(#[case] name: &str, #[case] expected: &str) {
         assert_eq!(safe_file_name(name), expected);
+    }
+
+    #[rstest]
+    #[case::markdown("Notes.md", "Notes-md")]
+    #[case::image("Map.PNG", "Map-PNG")]
+    #[case::other_dot("St. Mary", "St. Mary")]
+    #[case::no_dot("Map", "Map")]
+    fn names_do_not_end_like_files(#[case] name: &str, #[case] expected: &str) {
+        assert_eq!(fold_extension(name.into()), expected);
     }
 
     #[test]

@@ -10,9 +10,13 @@ const SPECIAL: &str = "\\`*_[]<>|~#$&^";
 
 /// Escapes text for use inside a line; line breaks are kept.
 pub fn escape_text(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
     let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
-        if SPECIAL.contains(c) {
+    for (i, &c) in chars.iter().enumerate() {
+        // `%%` starts an Obsidian comment and `==` a highlight, only as a pair.
+        let paired = matches!(c, '%' | '=')
+            && (chars.get(i + 1) == Some(&c) || (i > 0 && chars[i - 1] == c));
+        if SPECIAL.contains(c) || paired {
             out.push('\\');
         }
         out.push(c);
@@ -51,11 +55,7 @@ pub fn plain(text: &str) -> String {
 
 /// Renders the blocks of a document, separated by blank lines.
 pub fn render(doc: &Doc, mentions: Mentions) -> String {
-    blocks(doc, mentions)
-        .into_iter()
-        .map(|b| b.text)
-        .collect::<Vec<_>>()
-        .join("\n\n")
+    join_blocks(blocks(doc, mentions), false)
 }
 
 struct Block {
@@ -85,7 +85,9 @@ fn block(node: &Doc, mentions: Mentions) -> Option<Block> {
         )),
         "heading" => {
             let level = node.attrs.as_ref().and_then(|a| a.level).unwrap_or(1);
-            let title = inline(node.content.as_deref().unwrap_or_default(), mentions);
+            // A heading is one line.
+            let title =
+                inline(node.content.as_deref().unwrap_or_default(), mentions).replace("\\\n", " ");
             text(format!("{} {title}", "#".repeat(level.clamp(1, 6).into())))
         }
         "bulletList" => list(node, mentions, |_| "- ".into()),
@@ -94,7 +96,7 @@ fn block(node: &Doc, mentions: Mentions) -> Option<Block> {
             list(node, mentions, |i| format!("{}. ", start as usize + i))
         }
         "blockquote" => text(
-            join_blocks(blocks(node, mentions))
+            join_blocks(blocks(node, mentions), false)
                 .lines()
                 .map(|l| {
                     if l.is_empty() {
@@ -108,16 +110,21 @@ fn block(node: &Doc, mentions: Mentions) -> Option<Block> {
         ),
         // Unknown nodes keep their content: loose inline runs become a paragraph.
         "text" | "hardBreak" | "mention" => text(inline(std::slice::from_ref(node), mentions)),
-        _ => text(join_blocks(blocks(node, mentions))),
+        _ => text(join_blocks(blocks(node, mentions), false)),
     }
 }
 
-/// A list nests inside the item above it without a blank line.
-fn join_blocks(blocks: Vec<Block>) -> String {
+/// Blocks separated by blank lines; a list nests inside the item text above it without one.
+fn join_blocks(blocks: Vec<Block>, in_item: bool) -> String {
     let mut out = String::new();
     for (i, b) in blocks.iter().enumerate() {
         if i > 0 {
-            out.push_str(if b.is_list { "\n" } else { "\n\n" });
+            // A comment keeps two lists in a row from merging into one.
+            out.push_str(match (blocks[i - 1].is_list, b.is_list) {
+                (true, true) => "\n\n<!-- -->\n\n",
+                (false, true) if in_item => "\n",
+                _ => "\n\n",
+            });
         }
         out.push_str(&b.text);
     }
@@ -130,29 +137,30 @@ fn list(node: &Doc, mentions: Mentions, marker: impl Fn(usize) -> String) -> Opt
         .iter()
         .flatten()
         .enumerate()
-        .map(|(i, item)| {
-            let marker = marker(i);
-            let body = join_blocks(blocks(item, mentions));
-            let pad = " ".repeat(marker.len());
-            let mut lines = body.lines();
-            let first = lines.next().unwrap_or_default();
-            let rest = lines.map(|l| {
-                if l.is_empty() {
-                    String::new()
-                } else {
-                    format!("{pad}{l}")
-                }
-            });
-            std::iter::once(format!("{marker}{first}").trim_end().to_owned())
-                .chain(rest)
-                .collect::<Vec<_>>()
-                .join("\n")
-        })
+        .map(|(i, item)| hang(&marker(i), &join_blocks(blocks(item, mentions), true)))
         .collect();
     (!items.is_empty()).then(|| Block {
         text: items.join("\n"),
         is_list: true,
     })
+}
+
+/// A list item: `marker` before the first line, the other lines lined up under the text.
+pub fn hang(marker: &str, body: &str) -> String {
+    let pad = " ".repeat(marker.len());
+    let mut lines = body.lines();
+    let first = lines.next().unwrap_or_default();
+    let rest = lines.map(|l| {
+        if l.is_empty() {
+            String::new()
+        } else {
+            format!("{pad}{l}")
+        }
+    });
+    std::iter::once(format!("{marker}{first}").trim_end().to_owned())
+        .chain(rest)
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn marks(node: &Doc) -> Vec<&str> {
@@ -208,13 +216,18 @@ fn inline(nodes: &[Doc], mentions: Mentions) -> String {
         flush(&mut out, &mut run);
         match node.node_type.as_str() {
             "hardBreak" => out.push_str("\\\n"),
-            "mention" => out.push_str(
-                &node
+            "mention" => {
+                let text = node
                     .attrs
                     .as_ref()
                     .and_then(|a| a.id.as_deref())
-                    .map_or_else(String::new, mentions),
-            ),
+                    .map_or_else(String::new, mentions);
+                // `![[…]]` would embed the note instead of linking it.
+                if text.starts_with("[[") && out.ends_with('!') {
+                    out.insert(out.len() - 1, '\\');
+                }
+                out.push_str(&text);
+            }
             _ => out.push_str(&inline(
                 node.content.as_deref().unwrap_or_default(),
                 mentions,
@@ -339,6 +352,31 @@ mod tests {
     #[case::unknown_marks_are_ignored(
         doc(vec![para(vec![marked("x", &["underline"])])]),
         "x"
+    )]
+    #[case::heading_with_a_break(
+        doc(vec![json!({"type":"heading","attrs":{"level":3},"content":[text("a"), json!({"type":"hardBreak"}), text("b")]})]),
+        "### a b"
+    )]
+    #[case::adjacent_lists_stay_apart(
+        doc(vec![
+            json!({"type":"bulletList","content":[item(vec![para(vec![text("x")])])]}),
+            json!({"type":"bulletList","content":[item(vec![para(vec![text("y")])])]})]),
+        "- x\n\n<!-- -->\n\n- y"
+    )]
+    #[case::nested_ordered_list_with_a_start(
+        doc(vec![json!({"type":"orderedList","content":[item(vec![
+            para(vec![text("x")]),
+            json!({"type":"orderedList","attrs":{"start":9},"content":[
+                item(vec![para(vec![text("a")])]), item(vec![para(vec![text("b")])])]})])]})]),
+        "1. x\n   9. a\n   10. b"
+    )]
+    #[case::exclamation_before_a_link(
+        doc(vec![para(vec![text("Wow!"), json!({"type":"mention","attrs":{"id":"a"}})])]),
+        "Wow\\![[Aria]]"
+    )]
+    #[case::comment_and_highlight_pairs(
+        doc(vec![para(vec![text("50% 100%% a == b ==c")])]),
+        "50% 100\\%\\% a \\=\\= b \\=\\=c"
     )]
     #[case::empty_document(json!({"type":"doc"}), "")]
     fn renders_every_node(#[case] doc: Value, #[case] expected: &str) {

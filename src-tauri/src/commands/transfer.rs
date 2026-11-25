@@ -6,13 +6,15 @@ use crate::commands::fog::flush_all;
 use crate::commands::player::close_window;
 use crate::commands::settings::{remember_open, SettingsFile};
 use crate::db::{self, assets, campaign, check, entities, events, folders, links, map_items, maps};
-use crate::db::{scratchpad, stat_templates};
+use crate::db::{guided_path, scratchpad, stat_templates};
 use crate::domain::campaign::Campaign;
 use crate::domain::export::{safe_folder_name, MarkdownExport};
+use crate::domain::guided::STEPS;
 use crate::error::AppError;
 use markdown::Snapshot;
 use rusqlite::Connection;
-use std::fs;
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Runtime, State};
 
@@ -250,6 +252,25 @@ fn check_campaign(root: &Path) -> Result<Campaign, AppError> {
     Ok(campaign)
 }
 
+/// Creates a file that must not exist yet, with its folders. Two names that only differ by
+/// Unicode normalization are the same file on macOS; failing beats overwriting a note.
+fn create_new(path: &Path) -> Result<File, AppError> {
+    if let Some(folder) = path.parent() {
+        fs::create_dir_all(folder)?;
+    }
+    OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map_err(|e| match e.kind() {
+            io::ErrorKind::AlreadyExists => AppError::Io(format!(
+                "two entries would be saved as {}: rename one and export again",
+                path.display()
+            )),
+            _ => e.into(),
+        })
+}
+
 /// Writes the open campaign as Markdown files in a new folder under `parent_dir`.
 pub fn markdown(state: &AppState, parent_dir: &str) -> Result<MarkdownExport, AppError> {
     let (root, snapshot) = with_open(state, |open| {
@@ -260,21 +281,17 @@ pub fn markdown(state: &AppState, parent_dir: &str) -> Result<MarkdownExport, Ap
     let name = format!("{} (markdown)", safe_folder_name(&snapshot.campaign.name));
     let dir = Scratch::create(free_path(Path::new(parent_dir), &name))?;
     for (rel, text) in &output.notes {
-        let target = dir.path.join(rel);
-        if let Some(folder) = target.parent() {
-            fs::create_dir_all(folder)?;
-        }
-        fs::write(target, text)?;
+        create_new(&dir.path.join(rel))?.write_all(text.as_bytes())?;
     }
     for (rel, source) in &output.attachments {
-        let target = dir.path.join(rel);
-        if let Some(folder) = target.parent() {
-            fs::create_dir_all(folder)?;
-        }
-        // An image deleted by hand must not block the export of the notes.
         // The folder may never have gone through the import check, so the name is checked again.
-        if check::is_inside(source) && root.join(source).is_file() {
-            fs::copy(root.join(source), target)?;
+        // An image deleted by hand must not block the export of the notes.
+        let from = root.join(source);
+        if check::is_inside(source) && from.is_file() {
+            io::copy(
+                &mut File::open(from)?,
+                &mut create_new(&dir.path.join(rel))?,
+            )?;
         }
     }
     Ok(MarkdownExport {
@@ -301,6 +318,9 @@ fn snapshot(conn: &Connection) -> Result<Snapshot, AppError> {
         assets: assets::list(conn, false)?,
         events: events::list(conn)?,
         scratchpad: scratchpad::get(conn)?,
+        guided: (1..=STEPS)
+            .map(|n| guided_path::get(conn, n).map(|stored| stored.data))
+            .collect::<Result<_, _>>()?,
         campaign,
     })
 }
