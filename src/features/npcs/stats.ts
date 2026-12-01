@@ -63,6 +63,8 @@ export function otherStats(system: GameSystem, stats: Stats): [string, StatValue
 }
 
 export interface FieldGroup {
+  /** Group id; null for fields outside any group. */
+  id: string | null;
   /** Group label; null for fields outside any group. */
   group: string | null;
   fields: StatField[];
@@ -74,10 +76,11 @@ export function groupFields(system: GameSystem, fields: StatField[]): FieldGroup
   const known = new Set(groups.map((g) => g.id));
   return [
     ...groups.map(({ id, label }) => ({
+      id,
       group: label,
       fields: fields.filter((f) => f.group === id),
     })),
-    { group: null, fields: fields.filter((f) => !f.group || !known.has(f.group)) },
+    { id: null, group: null, fields: fields.filter((f) => !f.group || !known.has(f.group)) },
   ].filter((g) => g.fields.length > 0);
 }
 
