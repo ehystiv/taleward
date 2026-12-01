@@ -14,6 +14,7 @@ import type {
   Event_Serialize,
   JournalDate,
   GuidedStep_Serialize,
+  SystemGroup,
 } from '../bindings';
 import { docToText } from '../features/entities/doc';
 
@@ -107,6 +108,13 @@ export const fieldBuilder = (
   overrides: Partial<StatField_Serialize> = {},
 ): StatField_Serialize => ({ key, label: key.toUpperCase(), type: 'number', ...overrides });
 
+/** A format v3 system: ordered groups, with fields pointing at group ids. */
+export const groupedSystemBuilder = (
+  groups: SystemGroup[],
+  fields: StatField_Serialize[],
+  overrides: Partial<GameSystem_Serialize> = {},
+) => ({ ...systemBuilder({ formatVersion: 3, fields, ...overrides }), groups });
+
 export function systemBuilder(overrides: Partial<GameSystem_Serialize> = {}): GameSystem_Serialize {
   return {
     format: 'taleward-system',
@@ -117,6 +125,7 @@ export function systemBuilder(overrides: Partial<GameSystem_Serialize> = {}): Ga
     author: 'lantern_crew',
     license: 'CC-BY-SA-4.0',
     fields: [fieldBuilder('wounds', { role: 'hp' }), fieldBuilder('panache'), fieldBuilder('wits')],
+    groups: [],
     conditions: [],
     ...overrides,
   };

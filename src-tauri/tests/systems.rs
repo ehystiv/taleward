@@ -113,8 +113,8 @@ fn import_adds_a_valid_file_then_replaces_the_same_id(lab: Lab) {
     AppError::InvalidSystem("unknown format \"other\"".into())
 )]
 #[case::future_version(
-    serde_json::json!({ "formatVersion": 3 }),
-    AppError::InvalidSystem("unsupported formatVersion 3 (supported: 1 to 2)".into())
+    serde_json::json!({ "formatVersion": 4 }),
+    AppError::InvalidSystem("unsupported formatVersion 4 (supported: 1 to 3)".into())
 )]
 #[case::duplicate_condition_keys(
     serde_json::json!({ "conditions": [
@@ -160,7 +160,7 @@ fn import_rejects_a_condition_with_a_color_outside_the_swatches(lab: Lab) {
 }
 
 #[rstest]
-fn a_version_1_file_imports_without_conditions_and_exports_as_version_2(lab: Lab) {
+fn a_version_1_file_imports_without_conditions_and_exports_as_version_3(lab: Lab) {
     let mut json = serde_json::to_value(custom("old", &["a"])).unwrap();
     json["formatVersion"] = 1.into();
     json.as_object_mut().unwrap().remove("conditions");
@@ -174,7 +174,7 @@ fn a_version_1_file_imports_without_conditions_and_exports_as_version_2(lab: Lab
     assert!(find(&lab.lib(), "old").unwrap().conditions.is_empty());
     let written: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(dest).unwrap()).unwrap();
-    assert_eq!(written["formatVersion"], 2);
+    assert_eq!(written["formatVersion"], 3);
     assert_eq!(written["conditions"], serde_json::json!([]));
 }
 

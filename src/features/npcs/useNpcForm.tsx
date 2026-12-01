@@ -9,7 +9,7 @@ import { ExtraBoxesEditor } from './ExtraBoxesEditor';
 import { LinkedListEditor } from './LinkedListEditor';
 import { linkedLists, npcDataOf } from './npcData';
 import { NpcStatFields, type StatEdits } from './NpcStatFields';
-import { parseStatInput, type Stats } from './stats';
+import { defaultEdits, parseStatInput, type Stats } from './stats';
 
 type PlainLink = Pick<EntityLink, 'toId' | 'kind'>;
 
@@ -60,17 +60,19 @@ export function useNpcForm(entity: Entity | null): TypeForm | null {
     (key) => !known.has(key) && !draft.removed.includes(key),
   );
 
+  // Defaults apply only to a new NPC, and a user edit (even clearing) wins over them.
+  const edits = entity ? draft.edits : { ...defaultEdits(system), ...draft.edits };
   const stats: Stats = { ...stored.stats };
   draft.removed.forEach((key) => delete stats[key]);
   let valid = true;
   for (const field of system.fields) {
-    const edit = draft.edits[field.key];
+    const edit = edits[field.key];
     if (edit === undefined) continue;
     if (typeof edit === 'boolean') {
       stats[field.key] = edit;
       continue;
     }
-    const parsed = parseStatInput(field.type, edit);
+    const parsed = parseStatInput(field.type, edit, field);
     if (!parsed.ok) valid = false;
     else if (parsed.value === null) delete stats[field.key];
     else stats[field.key] = parsed.value;
@@ -107,10 +109,11 @@ export function useNpcForm(entity: Entity | null): TypeForm | null {
       <NpcStatFields
         system={system}
         stats={stored.stats}
-        edits={draft.edits}
+        edits={edits}
         onEdit={(key, value) => patch({ edits: { ...draft.edits, [key]: value } })}
         others={others}
         onRemoveOther={(key) => patch({ removed: [...draft.removed, key] })}
+        prefilled={!entity && system.fields.some((f) => f.default != null)}
       />
     ),
     extras: (

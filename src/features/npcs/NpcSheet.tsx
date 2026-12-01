@@ -175,6 +175,9 @@ export function NpcSheet({ npc, color }: { npc: Entity; color: string }) {
   const targets = useLinkTargets();
   const data = npcDataOf(npc.data);
   const lists = linkedLists(npc.links, targets);
+  const filledGroups = system
+    ? plainFieldGroups(system).filter((g) => g.fields.some((f) => hasValue(data.stats[f.key])))
+    : [];
   return (
     <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1.15fr)_minmax(0,1fr)]">
       <EntityImage
@@ -191,9 +194,11 @@ export function NpcSheet({ npc, color }: { npc: Entity; color: string }) {
               {t`Game system: ${system.name}`}
             </span>
             <StatBoxes system={system} stats={data.stats} />
-            {plainFieldGroups(system).map(({ group, fields }) => (
+            {filledGroups.map(({ group, fields }) => (
               <section key={group ?? ''} aria-label={group ?? t`Other stats`}>
-                {group && <div className={`${smallLabel} mb-2`}>{group}</div>}
+                {(group ?? (filledGroups.length > 1 ? t`Other` : null)) && (
+                  <h4 className={`${smallLabel} mb-2`}>{group ?? t`Other`}</h4>
+                )}
                 <FieldValues fields={fields} stats={data.stats} boxed={group !== null} />
               </section>
             ))}

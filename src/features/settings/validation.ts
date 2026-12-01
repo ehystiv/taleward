@@ -1,4 +1,5 @@
 import type { BoxColor, FieldRole, FieldType } from '../../bindings';
+import { isValidDice } from '../../lib/dice';
 
 export interface DraftField {
   /** Client-only identity so rows keep their place while the key is being typed. */
@@ -7,10 +8,33 @@ export interface DraftField {
   label: string;
   type: FieldType;
   role: FieldRole | '';
+  /** Id of a group, '' for none. */
   group: string;
+  /** What the user typed; '' (or missing) means unset. A bool default is 'true' or 'false'. */
+  default?: string;
+  min?: string;
+  max?: string;
+  help?: string;
 }
 
-export type FieldProblem = 'emptyKey' | 'badKey' | 'duplicateKey' | 'duplicateRole';
+export interface DraftGroup {
+  uid: string;
+  /** Slug set when the group is created; renaming the label keeps it. */
+  id: string;
+  label: string;
+}
+
+export type FieldProblem =
+  | 'emptyKey'
+  | 'badKey'
+  | 'duplicateKey'
+  | 'duplicateRole'
+  | 'unknownGroup'
+  | 'boundsNotAllowed'
+  | 'badBound'
+  | 'minAboveMax'
+  | 'badDefault'
+  | 'defaultOutOfRange';
 
 export interface Validation {
   /** First problem of each field, by uid. */
@@ -22,8 +46,32 @@ export interface Validation {
 
 const KEY = /^[A-Za-z0-9_]+$/;
 
+const INTEGER = /^[+-]?\d+$/;
+
+const fitsI32 = (text: string) => Math.abs(Number(text)) <= 2147483647;
+
+/** Problems of the group, bounds and default of a field; the core checks the same. */
+function detailProblem(f: DraftField, groups: DraftGroup[]): FieldProblem | undefined {
+  if (f.group && !groups.some((g) => g.id === f.group)) return 'unknownGroup';
+  const { min = '', max = '' } = f;
+  const value = f.type === 'dice' ? (f.default ?? '').trim() : (f.default ?? '');
+  const numeric = f.type === 'number' || f.type === 'modifier';
+  if (!numeric && (min || max)) return 'boundsNotAllowed';
+  if ((min && !INTEGER.test(min)) || (max && !INTEGER.test(max))) return 'badBound';
+  if ((min && !fitsI32(min)) || (max && !fitsI32(max))) return 'badBound';
+  if (min && max && Number(min) > Number(max)) return 'minAboveMax';
+  if (!value) return undefined;
+  if (numeric) {
+    if (!INTEGER.test(value)) return 'badDefault';
+    if ((min && Number(value) < Number(min)) || (max && Number(value) > Number(max)))
+      return 'defaultOutOfRange';
+  } else if (f.type === 'dice' && !isValidDice(value)) return 'badDefault';
+  else if (f.type === 'bool' && value !== 'true' && value !== 'false') return 'badDefault';
+  return undefined;
+}
+
 /** Mirrors the core's checks so errors show before Save is pressed. */
-export function validateFields(fields: DraftField[]): Validation {
+export function validateFields(fields: DraftField[], groups: DraftGroup[] = []): Validation {
   const problems = new Map<string, FieldProblem>();
   const keys = new Set<string>();
   const roles = new Set<string>();
@@ -32,11 +80,30 @@ export function validateFields(fields: DraftField[]): Validation {
     else if (!KEY.test(f.key)) problems.set(f.uid, 'badKey');
     else if (keys.has(f.key)) problems.set(f.uid, 'duplicateKey');
     else if (f.role && roles.has(f.role)) problems.set(f.uid, 'duplicateRole');
+    else {
+      const detail = detailProblem(f, groups);
+      if (detail) problems.set(f.uid, detail);
+    }
     keys.add(f.key);
     if (f.role) roles.add(f.role);
   }
   const noFields = fields.length === 0;
   return { fields: problems, noFields, blocked: problems.size > 0 || noFields };
+}
+
+export type GroupProblem = 'emptyLabel' | 'duplicateLabel';
+
+/** The first problem of each group, by uid; labels compare trimmed and case-insensitively. */
+export function validateGroups(groups: DraftGroup[]): Map<string, GroupProblem> {
+  const problems = new Map<string, GroupProblem>();
+  const labels = new Set<string>();
+  for (const g of groups) {
+    const label = g.label.trim().toLowerCase();
+    if (!label) problems.set(g.uid, 'emptyLabel');
+    else if (labels.has(label)) problems.set(g.uid, 'duplicateLabel');
+    labels.add(label);
+  }
+  return problems;
 }
 
 export const isValidSystemId = (id: string) => /^[A-Za-z0-9_-]+$/.test(id);

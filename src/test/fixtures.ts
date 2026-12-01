@@ -32,6 +32,7 @@ const systemOf = (id: string, name: string, fields: GameSystem_Serialize['fields
   author: 'Taleward',
   license: 'CC-BY-4.0',
   fields,
+  groups: [],
   conditions: [],
 });
 

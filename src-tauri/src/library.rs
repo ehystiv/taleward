@@ -8,8 +8,11 @@ const SUFFIX: &str = ".taleward-system.json";
 
 /// Reads and validates a system file; older versions are upgraded in memory.
 pub fn read_file(path: &Path) -> Result<GameSystem, AppError> {
-    let system: GameSystem = serde_json::from_str(&fs::read_to_string(path)?)
+    let mut system: GameSystem = serde_json::from_str(&fs::read_to_string(path)?)
         .map_err(|e| AppError::InvalidSystem(e.to_string()))?;
+    if system.format_version < 3 {
+        system.derive_groups();
+    }
     system.validate()?;
     Ok(GameSystem {
         format_version: FORMAT_VERSION,
@@ -96,4 +99,92 @@ pub fn list(dir: &Path) -> (Vec<GameSystem>, Vec<BrokenSystem>) {
     }
     systems.sort_by_key(|s| s.name.to_lowercase());
     (systems, broken)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::system::built_in_systems;
+    use rstest::rstest;
+    use serde_json::{json, Value};
+
+    fn write_json(dir: &Path, value: Value) -> PathBuf {
+        let path = dir.join(format!("x{SUFFIX}"));
+        fs::write(&path, value.to_string()).unwrap();
+        path
+    }
+
+    fn legacy(version: u32, fields: Value) -> Value {
+        json!({
+            "format": "taleward-system", "formatVersion": version, "id": "x", "name": "X",
+            "version": "1.0.0", "author": "a", "license": "l", "fields": fields,
+        })
+    }
+
+    #[rstest]
+    #[case::v1(1)]
+    #[case::v2(2)]
+    fn old_files_are_read_as_v3_with_groups_derived_from_labels(#[case] version: u32) {
+        let dir = tempfile::tempdir().unwrap();
+        let path = write_json(
+            dir.path(),
+            legacy(
+                version,
+                json!([
+                    { "key": "a", "label": "A", "type": "number", "group": "Core Stats" },
+                    { "key": "b", "label": "B", "type": "number" },
+                    { "key": "c", "label": "C", "type": "number", "group": "Core Stats" },
+                    { "key": "d", "label": "D", "type": "number", "group": "core-stats" },
+                ]),
+            ),
+        );
+
+        let system = read_file(&path).unwrap();
+
+        assert_eq!(system.format_version, 3);
+        let ids: Vec<_> = system.groups.iter().map(|g| g.id.as_str()).collect();
+        assert_eq!(ids, ["core-stats", "core-stats-2"]);
+        assert_eq!(system.groups[0].label, "Core Stats");
+        let groups: Vec<_> = system.fields.iter().map(|f| f.group.as_deref()).collect();
+        assert_eq!(
+            groups,
+            [
+                Some("core-stats"),
+                None,
+                Some("core-stats"),
+                Some("core-stats-2")
+            ]
+        );
+    }
+
+    #[test]
+    fn written_v3_system_round_trips_with_groups_and_new_keys() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(format!("x{SUFFIX}"));
+        let system: GameSystem = serde_json::from_value(json!({
+            "format": "taleward-system", "formatVersion": 3, "id": "x", "name": "X",
+            "version": "1.0.0", "author": "a", "license": "l",
+            "groups": [{ "id": "body", "label": "Body" }],
+            "fields": [{ "key": "str", "label": "Str", "type": "number", "group": "body",
+                         "default": 10, "min": 1, "max": 30, "help": "Power" }],
+        }))
+        .unwrap();
+
+        write_file(&path, &system).unwrap();
+
+        let written: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(written["formatVersion"], 3);
+        assert_eq!(read_file(&path).unwrap(), system);
+    }
+
+    #[test]
+    fn built_in_systems_survive_a_write_and_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(format!("x{SUFFIX}"));
+        let dnd = built_in_systems().remove(1);
+
+        write_file(&path, &dnd).unwrap();
+
+        assert_eq!(read_file(&path).unwrap(), dnd);
+    }
 }

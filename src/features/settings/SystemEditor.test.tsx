@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../../bindings';
-import { fieldBuilder, systemBuilder } from '../../test/builders';
+import { fieldBuilder, groupedSystemBuilder, systemBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
@@ -25,19 +25,19 @@ const setKey = (index: number, value: string) =>
 
 describe('system editor validation', () => {
   it('starts valid and saves the edited system', async () => {
-    await renderEditor();
+    await renderEditor(groupedSystemBuilder([{ id: 'traits', label: 'Traits' }], system.fields));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Seventh Tide 3e' } });
-    fireEvent.change(screen.getAllByLabelText('Group')[1]!, { target: { value: 'Traits' } });
+    fireEvent.change(screen.getAllByLabelText('Group')[1]!, { target: { value: 'traits' } });
 
     expect(saveButton()).toBeEnabled();
     fireEvent.click(saveButton());
 
     await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
     const saved = vi.mocked(commands.saveSystem).mock.calls[0]![0];
-    expect(saved).toMatchObject({ id: 'seventh-tide', name: 'Seventh Tide 3e', formatVersion: 2 });
+    expect(saved).toMatchObject({ id: 'seventh-tide', name: 'Seventh Tide 3e', formatVersion: 3 });
     expect(saved.fields).toEqual([
       { key: 'wounds', label: 'WOUNDS', type: 'number', role: 'hp', group: null },
-      { key: 'panache', label: 'PANACHE', type: 'number', role: null, group: 'Traits' },
+      { key: 'panache', label: 'PANACHE', type: 'number', role: null, group: 'traits' },
       { key: 'wits', label: 'WITS', type: 'number', role: null, group: null },
     ]);
   });
@@ -252,5 +252,227 @@ describe('unsaved changes guard', () => {
     fireEvent.click(screen.getByRole('link', { name: /Back to game systems/ }));
 
     expect(await screen.findByRole('heading', { name: 'Game systems' })).toBeInTheDocument();
+  });
+});
+
+const structured = () =>
+  groupedSystemBuilder(
+    [
+      { id: 'abilities', label: 'Abilities' },
+      { id: 'saves', label: 'Saves' },
+    ],
+    [
+      fieldBuilder('brawn', { label: 'Brawn', group: 'abilities', default: 10, min: 1, max: 30 }),
+      fieldBuilder('cutlass', { label: 'Cutlass', type: 'dice' }),
+    ],
+  );
+
+const disclosure = (name: string) => screen.getByRole('button', { name });
+
+describe('system editor: group column', () => {
+  it('offers No group and the groups in order, and shows the current one', async () => {
+    await renderEditor(structured());
+
+    const [first, second] = screen.getAllByLabelText('Group') as HTMLSelectElement[];
+
+    expect([...first!.options].map((o) => o.textContent)).toEqual([
+      'No group',
+      'Abilities',
+      'Saves',
+    ]);
+    expect(first!.selectedOptions[0]!.textContent).toBe('Abilities');
+    expect(second!.selectedOptions[0]!.textContent).toBe('No group');
+  });
+
+  it('saves the id of the chosen group', async () => {
+    await renderEditor(structured());
+
+    fireEvent.change(screen.getAllByLabelText('Group')[1]!, { target: { value: 'saves' } });
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
+    expect(vi.mocked(commands.saveSystem).mock.calls[0]![0].fields[1]).toMatchObject({
+      group: 'saves',
+    });
+  });
+});
+
+describe('system editor: field details', () => {
+  it('opens and closes the details row of a field', async () => {
+    await renderEditor(structured());
+    const toggle = disclosure('Details for Brawn');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByLabelText('Help text')).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    for (const name of ['Default', 'Min', 'Max', 'Help text']) {
+      expect(screen.getByLabelText(name)).toBeVisible();
+    }
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByLabelText('Help text')).not.toBeInTheDocument();
+  });
+
+  it('shows the stored default, min and max', async () => {
+    await renderEditor(structured());
+
+    fireEvent.click(disclosure('Details for Brawn'));
+
+    expect(screen.getByLabelText('Default')).toHaveValue('10');
+    expect(screen.getByLabelText('Min')).toHaveValue('1');
+    expect(screen.getByLabelText('Max')).toHaveValue('30');
+  });
+
+  it.each(['text', 'dice', 'bool'] as const)('offers no Min or Max on %s', async (type) => {
+    await renderEditor(groupedSystemBuilder([], [fieldBuilder('x', { label: 'X', type })]));
+
+    fireEvent.click(disclosure('Details for X'));
+
+    expect(screen.getAllByText('Number types only')).toHaveLength(2);
+    expect(screen.queryByLabelText('Min')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Max')).not.toBeInTheDocument();
+  });
+
+  it.each(['number', 'modifier'] as const)('offers Min and Max on %s', async (type) => {
+    await renderEditor(groupedSystemBuilder([], [fieldBuilder('x', { label: 'X', type })]));
+
+    fireEvent.click(disclosure('Details for X'));
+
+    expect(screen.queryByText('Number types only')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Min')).toBeVisible();
+    expect(screen.getByLabelText('Max')).toBeVisible();
+  });
+
+  it('clears min and max when the type changes to text', async () => {
+    await renderEditor(structured());
+    fireEvent.click(disclosure('Details for Brawn'));
+
+    fireEvent.change(screen.getAllByLabelText('Type')[0]!, { target: { value: 'text' } });
+    fireEvent.change(screen.getByLabelText('Default'), { target: { value: '' } });
+
+    expect(saveButton()).toBeEnabled();
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
+    const [brawn] = vi.mocked(commands.saveSystem).mock.calls[0]![0].fields;
+    expect(brawn!.min ?? undefined).toBeUndefined();
+    expect(brawn!.max ?? undefined).toBeUndefined();
+  });
+
+  it.each(['text', 'dice'] as const)('saves a blank %s default as unset', async (type) => {
+    await renderEditor(groupedSystemBuilder([], [fieldBuilder('x', { label: 'X', type })]));
+    fireEvent.click(disclosure('Details for X'));
+
+    fireEvent.change(screen.getByLabelText('Default'), { target: { value: '   ' } });
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
+    expect(
+      vi.mocked(commands.saveSystem).mock.calls[0]![0].fields[0]!.default ?? undefined,
+    ).toBeUndefined();
+  });
+
+  it('marks a collapsed row that has an error', async () => {
+    await renderEditor(
+      groupedSystemBuilder(
+        [],
+        [fieldBuilder('a', { label: 'A' }), fieldBuilder('b', { label: 'B' })],
+      ),
+    );
+
+    setKey(1, 'a');
+
+    expect(disclosure('Details for B, has an error')).toHaveAttribute('aria-expanded', 'false');
+    expect(disclosure('Details for A')).toBeInTheDocument();
+  });
+
+  it('shows a details error inline', async () => {
+    await renderEditor(structured());
+    fireEvent.click(disclosure('Details for Brawn'));
+
+    fireEvent.change(screen.getByLabelText('Min'), { target: { value: '40' } });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Min must not exceed max.');
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it('saves the groups and the new field keys', async () => {
+    await renderEditor(structured());
+    fireEvent.click(disclosure('Details for Brawn'));
+
+    fireEvent.change(screen.getByLabelText('Default'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText('Min'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('Max'), { target: { value: '20' } });
+    fireEvent.change(screen.getByLabelText('Help text'), { target: { value: 'Raw power.' } });
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
+    const saved = vi.mocked(commands.saveSystem).mock.calls[0]![0];
+    expect(saved.groups).toEqual([
+      { id: 'abilities', label: 'Abilities' },
+      { id: 'saves', label: 'Saves' },
+    ]);
+    expect(saved.fields[0]).toMatchObject({
+      key: 'brawn',
+      group: 'abilities',
+      default: 12,
+      min: 3,
+      max: 20,
+      help: 'Raw power.',
+    });
+  });
+
+  it('counts a change in the details as an unsaved edit', async () => {
+    await renderEditor(structured());
+    fireEvent.click(disclosure('Details for Brawn'));
+
+    fireEvent.change(screen.getByLabelText('Help text'), { target: { value: 'Changed' } });
+    fireEvent.click(screen.getByRole('link', { name: /Back to game systems/ }));
+
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+  });
+});
+
+describe('system editor: field details accessibility', () => {
+  it('offers no extra option for a group that has no id yet', async () => {
+    await renderEditor(structured());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add group' }));
+
+    const [select] = screen.getAllByLabelText('Group') as HTMLSelectElement[];
+    expect([...select!.options].map((o) => o.value)).toEqual(['', 'abilities', 'saves']);
+  });
+
+  it.each([
+    ['Default', 'abc', ['Default']],
+    ['Min', 'x', ['Min', 'Max']],
+    ['Min', '40', ['Min', 'Max']],
+  ])('marks only the inputs at fault when %s is set to %s', async (changed, value, expected) => {
+    await renderEditor(structured());
+    fireEvent.click(disclosure('Details for Brawn'));
+
+    fireEvent.change(screen.getByLabelText(changed), { target: { value } });
+
+    const invalid = ['Default', 'Min', 'Max', 'Help text'].filter(
+      (name) => screen.getByLabelText(name).getAttribute('aria-invalid') === 'true',
+    );
+    expect(invalid).toEqual(expected);
+    const alert = await screen.findByRole('alert');
+    for (const name of invalid) {
+      expect(screen.getByLabelText(name)).toHaveAccessibleDescription(alert.textContent!);
+    }
+  });
+
+  it('collapses the details of a field while it is dragged', async () => {
+    await renderEditor(structured());
+    fireEvent.click(disclosure('Details for Brawn'));
+    expect(screen.getByLabelText('Help text')).toBeVisible();
+
+    const grip = screen.getByRole('button', { name: 'Reorder Brawn' });
+    grip.focus();
+    fireEvent.keyDown(grip, { code: 'Space', key: ' ' });
+
+    await waitFor(() => expect(screen.queryByLabelText('Help text')).not.toBeInTheDocument());
   });
 });

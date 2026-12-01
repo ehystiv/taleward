@@ -3,8 +3,10 @@ import {
   slugify,
   validateConditions,
   validateFields,
+  validateGroups,
   type DraftCondition,
   type DraftField,
+  type DraftGroup,
 } from './validation';
 
 const field = (uid: string, key: string, role: DraftField['role'] = ''): DraftField => ({
@@ -75,5 +77,70 @@ describe('slugify', () => {
     ['!!!', ''],
   ])('%s becomes %s', (text, expected) => {
     expect(slugify(text)).toBe(expected);
+  });
+});
+
+// Draft inputs are text: min/max/default are what the user typed, a bool default is 'true' or 'false'.
+const structured = (changes: Partial<DraftField>): DraftField => ({
+  ...field('f1', 'brawn'),
+  default: '',
+  min: '',
+  max: '',
+  help: '',
+  ...changes,
+});
+
+const group = (uid: string, label: string): DraftGroup => ({ uid, id: uid, label });
+
+describe('validateGroups', () => {
+  it.each([
+    ['distinct labels', [group('a', 'Abilities'), group('b', 'Saves')], false],
+    ['blank label', [group('a', '  ')], true],
+    ['same label', [group('a', 'Saves'), group('b', 'Saves')], true],
+    ['same label in another case', [group('a', 'Saves'), group('b', ' saves ')], true],
+  ])('%s', (_name, groups, flagged) => {
+    const problems = validateGroups(groups);
+
+    expect(problems.has(groups.at(-1)!.uid)).toBe(flagged);
+    expect(problems.has(groups[0]!.uid)).toBe(groups[0]!.label.trim() === '');
+  });
+});
+
+describe('validateFields: structure of format v3', () => {
+  const groups = [group('abilities', 'Abilities')];
+
+  it.each([
+    ['a field in no group', { group: '' }, false],
+    ['a field in an existing group', { group: 'abilities' }, false],
+    ['a field in a missing group', { group: 'saves' }, true],
+    ['min and max on a number', { min: '1', max: '30' }, false],
+    ['min and max on a modifier', { type: 'modifier', min: '-5', max: '10' }, false],
+    ['only min', { min: '1' }, false],
+    ['min equal to max', { min: '5', max: '5' }, false],
+    ['a max beyond i32', { max: '2147483648' }, true],
+    ['a min beyond i32', { min: '-2147483649' }, true],
+    ['a max on the i32 bound', { max: '2147483647' }, false],
+    ['min above max', { min: '20', max: '5' }, true],
+    ['min on text', { type: 'text', min: '1' }, true],
+    ['max on dice', { type: 'dice', max: '9' }, true],
+    ['min on bool', { type: 'bool', min: '1' }, true],
+    ['a number default', { default: '10' }, false],
+    ['a number default that is not whole', { default: '1.5' }, true],
+    ['a number default that is text', { default: 'strong' }, true],
+    ['a number default below min', { min: '5', default: '4' }, true],
+    ['a number default above max', { max: '30', default: '31' }, true],
+    ['a number default on the bound', { min: '1', max: '30', default: '30' }, false],
+    ['a modifier default', { type: 'modifier', default: '+2' }, false],
+    ['a modifier default that is text', { type: 'modifier', default: 'two' }, true],
+    ['a text default', { type: 'text', default: 'Common' }, false],
+    ['a dice default', { type: 'dice', default: '2d6+3' }, false],
+    ['a dice default that is not dice', { type: 'dice', default: '2 dice' }, true],
+    ['a bool default', { type: 'bool', default: 'true' }, false],
+    ['a bool default that is text', { type: 'bool', default: 'yes' }, true],
+  ] as [string, Partial<DraftField>, boolean][])('%s', (_name, changes, flagged) => {
+    const result = validateFields([structured(changes)], groups);
+
+    expect(result.fields.has('f1')).toBe(flagged);
+    expect(result.blocked).toBe(flagged);
   });
 });

@@ -3,7 +3,7 @@ import { useFlusher } from '../entities/autosave';
 import { Link, useBlocker, useParams } from '@tanstack/react-router';
 import { ChevronLeft, Download, Info, Plus, Save } from 'lucide-react';
 import { useState } from 'react';
-import type { GameSystem_Serialize } from '../../bindings';
+import type { GameSystem_Serialize, StatField_Deserialize, StatValue } from '../../bindings';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { toast } from '../../components/toast-store';
@@ -11,11 +11,13 @@ import { ghostButton, goldButton, hint, label, panel, textInput } from '../../co
 import { useSaveSystem, useSystem } from './api';
 import { ConditionsEditor, newCondition } from './ConditionsEditor';
 import { FieldsTable } from './FieldsTable';
+import { GroupsEditor, newGroup, type NewDraftGroup } from './GroupsEditor';
 import { OriginChip } from './SystemChips';
 import { useExportFlow } from './useExportFlow';
 import {
   validateConditions,
   validateFields,
+  validateGroups,
   type DraftCondition,
   type DraftField,
 } from './validation';
@@ -34,7 +36,34 @@ const toDraft = (system: GameSystem_Serialize): DraftField[] =>
     type: f.type,
     role: f.role ?? '',
     group: f.group ?? '',
+    default: f.default === undefined ? '' : String(f.default),
+    min: f.min === undefined ? '' : String(f.min),
+    max: f.max === undefined ? '' : String(f.max),
+    help: f.help ?? '',
   }));
+
+const toDraftGroups = (system: GameSystem_Serialize): NewDraftGroup[] =>
+  system.groups.map((g) => newGroup(g));
+
+/** The validated draft text as the typed default of its field. */
+function toDefault({ type, default: raw = '' }: DraftField): StatValue | undefined {
+  const text = type === 'text' || type === 'dice' ? raw.trim() : raw;
+  if (!text) return undefined;
+  if (type === 'number' || type === 'modifier') return Number(text);
+  return type === 'bool' ? text === 'true' : text;
+}
+
+const toField = (f: DraftField): StatField_Deserialize => ({
+  key: f.key,
+  label: f.label,
+  type: f.type,
+  role: f.role || null,
+  group: f.group || null,
+  default: toDefault(f),
+  min: f.min ? Number(f.min) : undefined,
+  max: f.max ? Number(f.max) : undefined,
+  help: f.help?.trim() || undefined,
+});
 
 const toDraftConditions = (system: GameSystem_Serialize): DraftCondition[] =>
   system.conditions.map((c) => newCondition(c));
@@ -65,18 +94,22 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
   });
   const [otherLicense, setOtherLicense] = useState(!LICENSES.includes(system.license));
   const [fields, setFields] = useState(() => toDraft(system));
+  const [groups, setGroups] = useState(() => toDraftGroups(system));
   const [conditions, setConditions] = useState(() => toDraftConditions(system));
-  const snapshot = (m: Meta, f: DraftField[], c: DraftCondition[]) =>
+  const snapshot = (m: Meta, f: DraftField[], g: NewDraftGroup[], c: DraftCondition[]) =>
     JSON.stringify([
       m,
-      f.map(({ key, label, type, role, group }) => [key, label, type, role, group]),
+      g.map(({ id, label }) => [id, label]),
+      f.map(toField),
       c.map(({ key, label, color }) => [key, label, color]),
     ]);
-  const [saved, setSaved] = useState(() => snapshot(meta, fields, conditions));
-  const dirty = snapshot(meta, fields, conditions) !== saved;
-  const validation = validateFields(fields);
+  const [saved, setSaved] = useState(() => snapshot(meta, fields, groups, conditions));
+  const dirty = snapshot(meta, fields, groups, conditions) !== saved;
+  const groupProblems = validateGroups(groups);
+  const validation = validateFields(fields, groups);
   const conditionProblems = validateConditions(conditions);
-  const blocked = validation.blocked || conditionProblems.size > 0;
+  const problemCount = validation.fields.size + groupProblems.size + conditionProblems.size;
+  const blocked = validation.blocked || groupProblems.size > 0 || conditionProblems.size > 0;
 
   useFlusher(() => !dirty);
   const blocker = useBlocker({
@@ -99,22 +132,28 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
       {
         ...system,
         ...meta,
-        fields: fields.map((f) => ({
-          key: f.key,
-          label: f.label,
-          type: f.type,
-          role: f.role || null,
-          group: f.group.trim() || null,
-        })),
+        formatVersion: 3,
+        groups: groups.map(({ id, label }) => ({ id, label: label.trim() })),
+        fields: fields.map(toField),
         conditions: conditions.map(({ key, label, color }) => ({ key, label, color })),
       },
       {
         onSuccess: () => {
-          setSaved(snapshot(meta, fields, conditions));
+          setSaved(snapshot(meta, fields, groups, conditions));
           toast.info(t`Saved ${meta.name}`);
         },
       },
     );
+  }
+
+  const groupFieldNames = new Map<string, string[]>();
+  for (const f of fields) {
+    groupFieldNames.set(f.group, [...(groupFieldNames.get(f.group) ?? []), f.label || f.key]);
+  }
+
+  function removeGroup(removed: NewDraftGroup) {
+    setGroups(groups.filter((g) => g.uid !== removed.uid));
+    setFields(fields.map((f) => (f.group === removed.id ? { ...f, group: '' } : f)));
   }
 
   const addField = () =>
@@ -196,7 +235,14 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
           </Trans>
         </span>
       </p>
-      <FieldsTable fields={fields} validation={validation} onChange={setFields} />
+      <GroupsEditor
+        groups={groups}
+        fieldNames={groupFieldNames}
+        problems={groupProblems}
+        onChange={setGroups}
+        onRemove={removeGroup}
+      />
+      <FieldsTable fields={fields} groups={groups} validation={validation} onChange={setFields} />
       {validation.noFields && (
         <p role="alert" className="text-sm text-danger">
           <Trans>A system needs at least one field.</Trans>
@@ -217,10 +263,10 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
           <Trans>{fields.length} fields</Trans>
           {' · '}
           <Trans>{conditions.length} conditions</Trans>
-          {validation.fields.size + conditionProblems.size > 0 && (
+          {problemCount > 0 && (
             <>
               {' · '}
-              <Trans>{validation.fields.size + conditionProblems.size} to fix before saving</Trans>
+              <Trans>{problemCount} to fix before saving</Trans>
             </>
           )}
         </span>

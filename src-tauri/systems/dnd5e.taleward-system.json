@@ -1,11 +1,14 @@
 {
   "format": "taleward-system",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "id": "dnd5e",
   "name": "D&D 5e",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Taleward",
   "license": "CC-BY-4.0",
+  "groups": [
+    { "id": "abilities", "label": "Abilities" }
+  ],
   "fields": [
     {
       "key": "hp_max",
@@ -33,37 +36,49 @@
       "key": "str",
       "label": "STR",
       "type": "number",
-      "group": "Abilities"
+      "group": "abilities",
+      "min": 1,
+      "max": 30
     },
     {
       "key": "dex",
       "label": "DEX",
       "type": "number",
-      "group": "Abilities"
+      "group": "abilities",
+      "min": 1,
+      "max": 30
     },
     {
       "key": "con",
       "label": "CON",
       "type": "number",
-      "group": "Abilities"
+      "group": "abilities",
+      "min": 1,
+      "max": 30
     },
     {
       "key": "int",
       "label": "INT",
       "type": "number",
-      "group": "Abilities"
+      "group": "abilities",
+      "min": 1,
+      "max": 30
     },
     {
       "key": "wis",
       "label": "WIS",
       "type": "number",
-      "group": "Abilities"
+      "group": "abilities",
+      "min": 1,
+      "max": 30
     },
     {
       "key": "cha",
       "label": "CHA",
       "type": "number",
-      "group": "Abilities"
+      "group": "abilities",
+      "min": 1,
+      "max": 30
     },
     {
       "key": "prof",

@@ -1023,10 +1023,10 @@ export type Fork_Serialize = {
 	outcomes: [StepText_Serialize, StepText_Serialize],
 };
 
-/**  A game system file (`*.taleward-system.json`), format version 2. */
+/**  A game system file (`*.taleward-system.json`), format version 3. */
 export type GameSystem = GameSystem_Serialize | GameSystem_Deserialize;
 
-/**  A game system file (`*.taleward-system.json`), format version 2. */
+/**  A game system file (`*.taleward-system.json`), format version 3. */
 export type GameSystem_Deserialize = {
 	format: string,
 	formatVersion: number,
@@ -1038,9 +1038,11 @@ export type GameSystem_Deserialize = {
 	fields: StatField_Deserialize[],
 	/**  Absent in version 1 files. */
 	conditions?: SystemCondition[],
+	/**  Absent before version 3. */
+	groups?: SystemGroup[],
 };
 
-/**  A game system file (`*.taleward-system.json`), format version 2. */
+/**  A game system file (`*.taleward-system.json`), format version 3. */
 export type GameSystem_Serialize = {
 	format: string,
 	formatVersion: number,
@@ -1052,6 +1054,8 @@ export type GameSystem_Serialize = {
 	fields: StatField_Serialize[],
 	/**  Absent in version 1 files. */
 	conditions: SystemCondition[],
+	/**  Absent before version 3. */
+	groups: SystemGroup[],
 };
 
 /**
@@ -1974,7 +1978,16 @@ export type StatField_Deserialize = {
 	label: string,
 	type: FieldType,
 	role?: FieldRole | null,
+	/**  Group id; in version 1 and 2 files a free-text label (see `derive_groups`). */
 	group?: string | null,
+	/**  Value a new NPC starts with. */
+	default?: StatValue | null,
+	/**  Lower bound, number and modifier fields only. */
+	min?: number | null,
+	/**  Upper bound, number and modifier fields only. */
+	max?: number | null,
+	/**  One-line hint shown in the NPC form. */
+	help?: string | null,
 };
 
 /**  One NPC stat field of a game system. */
@@ -1983,7 +1996,16 @@ export type StatField_Serialize = {
 	label: string,
 	type: FieldType,
 	role?: FieldRole,
+	/**  Group id; in version 1 and 2 files a free-text label (see `derive_groups`). */
 	group?: string,
+	/**  Value a new NPC starts with. */
+	default?: StatValue,
+	/**  Lower bound, number and modifier fields only. */
+	min?: number,
+	/**  Upper bound, number and modifier fields only. */
+	max?: number,
+	/**  One-line hint shown in the NPC form. */
+	help?: string,
 };
 
 /**  Value of one NPC stat; the stat template says which kind each key holds. */
@@ -2020,6 +2042,13 @@ export type SystemCondition = {
 	key: string,
 	label: string,
 	color: BoxColor,
+};
+
+/**  A named section of stat fields; array order is display order. */
+export type SystemGroup = {
+	/**  Slug referenced by `StatField::group`. */
+	id: string,
+	label: string,
 };
 
 /**  Every available system plus the library files that were skipped. */

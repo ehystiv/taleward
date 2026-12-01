@@ -31,6 +31,14 @@ async function openForm(name: string) {
   return screen.findByRole('dialog', { name: 'Edit NPC' });
 }
 
+// dnd5eSystem in format v3: the ability fields point at a group id.
+const dnd5eV3: GameSystem_Serialize = {
+  ...dnd5eSystem,
+  formatVersion: 3,
+  groups: [{ id: 'abilities', label: 'Abilities' }],
+  fields: dnd5eSystem.fields.map((f) => (f.group ? { ...f, group: 'abilities' } : f)),
+};
+
 const npcSeed = () =>
   npcBuilder(
     {},
@@ -58,7 +66,7 @@ interface SheetCase {
 describe('npc sheet: stats come from the game system', () => {
   const sheetCases: SheetCase[] = [
     {
-      system: dnd5eSystem,
+      system: dnd5eV3,
       stats: { hp_max: 58, ac: 15, init: 3, str: 12, speed: '30 ft', legendary: true, health: 9 },
       shown: ['HP max', 'Initiative', 'Abilities', 'STR', 'AC', 'Speed', 'Legendary', 'Yes'],
       shownValues: ['58', '+3', '12', '15', '30 ft'],

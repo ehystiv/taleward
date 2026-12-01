@@ -1,28 +1,13 @@
+import { fieldBuilder, groupedSystemBuilder } from '../../test/builders';
 import { dnd5eSystem } from '../../test/fixtures';
 import {
   formatModifier,
   formatStat,
-  isValidDice,
   otherStats,
   parseStatInput,
   plainFieldGroups,
   statInputText,
 } from './stats';
-
-describe('isValidDice', () => {
-  it.each([
-    ['2d6+3', true],
-    ['d20', true],
-    ['1d8 + 2d6 - 1', true],
-    ['4', true],
-    ['2d', false],
-    ['abc', false],
-    ['2d6+', false],
-    ['', false],
-  ])('%j is %s', (text, valid) => {
-    expect(isValidDice(text)).toBe(valid);
-  });
-});
 
 describe('parseStatInput', () => {
   it.each([
@@ -57,10 +42,43 @@ describe('system fields', () => {
     expect(otherStats(dnd5eSystem, { ac: 15, bounty: 120 })).toEqual([['bounty', 120]]);
   });
 
-  it('groups fields without a role by group label, in order', () => {
-    expect(plainFieldGroups(dnd5eSystem).map((g) => [g.group, g.fields.length])).toEqual([
-      [null, 4],
+  it('groups fields without a role by group, ungrouped last', () => {
+    const system = groupedSystemBuilder(
+      [{ id: 'abilities', label: 'Abilities' }],
+      [
+        fieldBuilder('ac'),
+        fieldBuilder('str', { group: 'abilities' }),
+        fieldBuilder('dex', { group: 'abilities' }),
+        fieldBuilder('speed', { type: 'text' }),
+        fieldBuilder('hp_max', { role: 'hp' }),
+      ],
+    );
+
+    expect(plainFieldGroups(system).map((g) => [g.group, g.fields.length])).toEqual([
       ['Abilities', 2],
+      [null, 2],
+    ]);
+  });
+
+  it('follows the group order of the system, not the field order', () => {
+    const system = groupedSystemBuilder(
+      [
+        { id: 'saves', label: 'Saves' },
+        { id: 'abilities', label: 'Abilities' },
+        { id: 'senses', label: 'Senses' },
+      ],
+      [
+        fieldBuilder('dmg'),
+        fieldBuilder('brawn', { group: 'abilities' }),
+        fieldBuilder('save_dex', { group: 'saves' }),
+        fieldBuilder('finesse', { group: 'abilities' }),
+      ],
+    );
+
+    expect(plainFieldGroups(system).map((g) => g.fields.map((f) => f.key))).toEqual([
+      ['save_dex'],
+      ['brawn', 'finesse'],
+      ['dmg'],
     ]);
   });
 });
