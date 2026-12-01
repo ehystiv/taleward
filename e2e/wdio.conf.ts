@@ -1,9 +1,12 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { browser } from '@wdio/globals';
 
 const root = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
+const artifacts = path.join(root, 'e2e', 'artifacts');
 const exe = process.platform === 'win32' ? 'taleward.exe' : 'taleward';
 
 let tauriDriver: ChildProcess | undefined;
@@ -52,6 +55,24 @@ export const config = {
         process.exit(1);
       }
     });
+  },
+
+  // CI has no screen to look at: keep what the window showed when a test failed.
+  afterTest: async (
+    test: { parent: string; title: string },
+    _context: unknown,
+    result: { passed: boolean },
+  ) => {
+    if (result.passed) return;
+    const name = `${test.parent} ${test.title}`.replace(/[^\w-]+/g, '_').slice(0, 120);
+    fs.mkdirSync(artifacts, { recursive: true });
+    try {
+      await browser.saveScreenshot(path.join(artifacts, `${name}.png`));
+      const text = await browser.execute(() => document.body.innerText);
+      fs.writeFileSync(path.join(artifacts, `${name}.txt`), text);
+    } catch (error) {
+      console.error('Could not save the failure snapshot:', error);
+    }
   },
 
   afterSession: () => closeTauriDriver(),

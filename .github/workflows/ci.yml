@@ -137,3 +137,10 @@ jobs:
       - name: E2E (Windows)
         if: runner.os == 'Windows'
         run: pnpm test:e2e
+      - name: Upload failure snapshots
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: e2e-failures-${{ matrix.os }}
+          path: e2e/artifacts/
+          retention-days: 7

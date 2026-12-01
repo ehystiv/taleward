@@ -10,3 +10,4 @@ src-tauri/gen/android
 src-tauri/gen/apple
 *.tsbuildinfo
 .claude/worktrees/
+e2e/artifacts/
