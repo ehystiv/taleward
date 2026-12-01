@@ -161,10 +161,15 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     const saved = {
       ...system,
       conditions: system.conditions ?? [],
+      groups: system.groups ?? [],
       fields: system.fields.map((f) => ({
         ...f,
         role: f.role ?? undefined,
         group: f.group ?? undefined,
+        default: f.default ?? undefined,
+        min: f.min ?? undefined,
+        max: f.max ?? undefined,
+        help: f.help ?? undefined,
       })),
     };
     core.library = core.library.map((s) => (s.id === system.id ? saved : s));

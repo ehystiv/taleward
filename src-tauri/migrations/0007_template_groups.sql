@@ -1,0 +1,1 @@
+ALTER TABLE stat_templates ADD COLUMN groups TEXT NOT NULL DEFAULT '[]';

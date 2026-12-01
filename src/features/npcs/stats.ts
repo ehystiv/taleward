@@ -1,17 +1,11 @@
+import { isValidDice } from '../../lib/dice';
 import type { FieldType, GameSystem, StatField, StatValue } from '../../bindings';
 
 export type Stats = Record<string, StatValue>;
-export type StatError = 'integer' | 'modifier' | 'dice';
+export type StatError = 'integer' | 'modifier' | 'dice' | 'range';
 export type StatParse = { ok: true; value: StatValue | null } | { ok: false; error: StatError };
 
 const INTEGER = /^[+-]?\d+$/;
-const DICE_TERM = /^(\d*d\d+|\d+)$/i;
-
-/** Dice notation: terms like "2d6", "d20" or "3" joined by + or -, e.g. "2d6+3". */
-export function isValidDice(text: string): boolean {
-  const compact = text.replace(/\s+/g, '');
-  return compact.split(/[+-]/).every((term) => DICE_TERM.test(term));
-}
 
 /** An explicit sign, as modifiers are always shown. */
 export const formatModifier = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
@@ -23,16 +17,27 @@ export function statInputText(type: FieldType, value: StatValue | undefined): st
   return String(value);
 }
 
+export interface Bounds {
+  min?: number | null;
+  max?: number | null;
+}
+
+const inBounds = (n: number, { min, max }: Bounds) =>
+  (min == null || n >= min) && (max == null || n <= max);
+
 /** Turns what the user typed into the stored value; empty text clears the stat. */
-export function parseStatInput(type: FieldType, text: string): StatParse {
+export function parseStatInput(type: FieldType, text: string, bounds: Bounds = {}): StatParse {
   const trimmed = text.trim();
   if (trimmed === '') return { ok: true, value: null };
   switch (type) {
     case 'number':
     case 'modifier':
-      return INTEGER.test(trimmed)
+      if (!INTEGER.test(trimmed)) {
+        return { ok: false, error: type === 'number' ? 'integer' : 'modifier' };
+      }
+      return inBounds(Number(trimmed), bounds)
         ? { ok: true, value: Number(trimmed) }
-        : { ok: false, error: type === 'number' ? 'integer' : 'modifier' };
+        : { ok: false, error: 'range' };
     case 'dice':
       return isValidDice(trimmed) ? { ok: true, value: trimmed } : { ok: false, error: 'dice' };
     default:
@@ -58,19 +63,38 @@ export function otherStats(system: GameSystem, stats: Stats): [string, StatValue
 }
 
 export interface FieldGroup {
-  /** Null for fields outside any group. */
+  /** Group label; null for fields outside any group. */
   group: string | null;
   fields: StatField[];
 }
 
-/** Role fields are shown as boxes; the rest are grouped by label in first-seen order. */
-export function plainFieldGroups(system: GameSystem): FieldGroup[] {
-  const groups: FieldGroup[] = [];
-  for (const field of system.fields.filter((f) => !f.role)) {
-    const group = field.group ?? null;
-    const found = groups.find((g) => g.group === group);
-    if (found) found.fields.push(field);
-    else groups.push({ group, fields: [field] });
+/** Fields split by group in the system's group order, ungrouped last; empty sections are dropped. */
+export function groupFields(system: GameSystem, fields: StatField[]): FieldGroup[] {
+  const groups = system.groups ?? [];
+  const known = new Set(groups.map((g) => g.id));
+  return [
+    ...groups.map(({ id, label }) => ({
+      group: label,
+      fields: fields.filter((f) => f.group === id),
+    })),
+    { group: null, fields: fields.filter((f) => !f.group || !known.has(f.group)) },
+  ].filter((g) => g.fields.length > 0);
+}
+
+/** Role fields are shown as boxes; the rest follow the system's group order, ungrouped last. */
+export const plainFieldGroups = (system: GameSystem) =>
+  groupFields(
+    system,
+    system.fields.filter((f) => !f.role),
+  );
+
+/** The text a new NPC starts with for each field that has a default. */
+export function defaultEdits(system: GameSystem): Record<string, string | boolean> {
+  const edits: Record<string, string | boolean> = {};
+  for (const field of system.fields) {
+    if (field.default == null) continue;
+    edits[field.key] =
+      field.type === 'bool' ? field.default === true : statInputText(field.type, field.default);
   }
-  return groups;
+  return edits;
 }

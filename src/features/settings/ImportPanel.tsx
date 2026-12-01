@@ -59,7 +59,8 @@ export function ImportPanel() {
         </button>
         <span className={hint}>
           <Trans>
-            Format version 1 · <span className="font-num">.taleward-system.json</span>
+            Format version 3 · <span className="font-num">.taleward-system.json</span> · files in
+            versions 1 and 2 are upgraded on import
           </Trans>
         </span>
       </div>

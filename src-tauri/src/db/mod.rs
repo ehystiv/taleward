@@ -32,6 +32,7 @@ pub static MIGRATIONS: LazyLock<Migrations<'static>> = LazyLock::new(|| {
         )),
         M::up(include_str!("../../migrations/0005_combat.sql")),
         M::up(include_str!("../../migrations/0006_currency.sql")),
+        M::up(include_str!("../../migrations/0007_template_groups.sql")),
     ])
 });
 
@@ -85,6 +86,7 @@ fn prepare(mut conn: Connection) -> Result<Connection, AppError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::db::stat_templates;
     use rstest::{fixture, rstest};
 
     #[fixture]
@@ -179,6 +181,41 @@ mod tests {
             .query_row("SELECT conditions FROM stat_templates", [], |r| r.get(0))
             .unwrap();
         assert_eq!(conditions, "[]");
+    }
+
+    #[rstest]
+    fn existing_stat_templates_start_without_groups(conn: Connection) {
+        exec(
+            &conn,
+            "INSERT INTO stat_templates (id, name, fields) VALUES ('t','T','[]')",
+        )
+        .unwrap();
+        let groups: String = conn
+            .query_row("SELECT groups FROM stat_templates", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(groups, "[]");
+    }
+
+    #[test]
+    fn upgrading_from_0006_derives_groups_from_old_field_labels() {
+        let mut conn = open_in_memory_at(6).unwrap();
+        conn.execute(
+            "INSERT INTO stat_templates (id, name, fields) VALUES ('t','T',?1)",
+            [
+                r#"[{"key":"str","label":"STR","type":"number","group":"Abilities"},
+                 {"key":"hp","label":"HP","type":"number"}]"#,
+            ],
+        )
+        .unwrap();
+
+        MIGRATIONS.to_latest(&mut conn).unwrap();
+
+        let system = stat_templates::system(&conn, "t").unwrap().unwrap();
+        assert_eq!(system.groups.len(), 1);
+        assert_eq!(system.groups[0].id, "abilities");
+        assert_eq!(system.groups[0].label, "Abilities");
+        assert_eq!(system.fields[0].group.as_deref(), Some("abilities"));
+        assert_eq!(system.fields[1].group, None);
     }
 
     #[rstest]

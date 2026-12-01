@@ -5,8 +5,8 @@ use rusqlite::{params, Connection, OptionalExtension};
 /// Inserts a copy of a game system as a stat template with the given id.
 pub fn insert(conn: &Connection, id: &str, system: &GameSystem) -> Result<(), AppError> {
     conn.execute(
-        "INSERT INTO stat_templates (id, name, fields, system_id, version, author, license, conditions)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        "INSERT INTO stat_templates (id, name, fields, system_id, version, author, license, conditions, groups)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         params![
             id,
             system.name,
@@ -15,7 +15,8 @@ pub fn insert(conn: &Connection, id: &str, system: &GameSystem) -> Result<(), Ap
             system.version,
             system.author,
             system.license,
-            serde_json::to_string(&system.conditions)?
+            serde_json::to_string(&system.conditions)?,
+            serde_json::to_string(&system.groups)?
         ],
     )?;
     Ok(())
@@ -30,7 +31,7 @@ pub fn fields(conn: &Connection, id: &str) -> Result<Option<Vec<StatField>>, App
 pub fn system(conn: &Connection, id: &str) -> Result<Option<GameSystem>, AppError> {
     let row = conn
         .query_row(
-            "SELECT system_id, name, version, author, license, fields, conditions FROM stat_templates WHERE id = ?1",
+            "SELECT system_id, name, version, author, license, fields, conditions, groups FROM stat_templates WHERE id = ?1",
             [id],
             |r| {
                 Ok((
@@ -41,23 +42,30 @@ pub fn system(conn: &Connection, id: &str) -> Result<Option<GameSystem>, AppErro
                     r.get(4)?,
                     r.get::<_, String>(5)?,
                     r.get::<_, String>(6)?,
+                    r.get::<_, String>(7)?,
                 ))
             },
         )
         .optional()?;
-    row.map(|(id, name, version, author, license, fields, conditions)| {
-        Ok(GameSystem {
-            format: FORMAT.into(),
-            format_version: FORMAT_VERSION,
-            id,
-            name,
-            version,
-            author,
-            license,
-            fields: serde_json::from_str(&fields)?,
-            conditions: serde_json::from_str(&conditions)?,
-        })
-    })
+    row.map(
+        |(id, name, version, author, license, fields, conditions, groups)| {
+            let mut system = GameSystem {
+                format: FORMAT.into(),
+                format_version: FORMAT_VERSION,
+                id,
+                name,
+                version,
+                author,
+                license,
+                fields: serde_json::from_str(&fields)?,
+                conditions: serde_json::from_str(&conditions)?,
+                groups: serde_json::from_str(&groups)?,
+            };
+            // Deterministic on every read, so it is intentionally never written back.
+            system.derive_groups();
+            Ok(system)
+        },
+    )
     .transpose()
 }
 
@@ -93,5 +101,37 @@ mod tests {
         delete(&conn, "t1").unwrap();
 
         assert_eq!(system(&conn, "t1").unwrap(), None);
+    }
+
+    #[test]
+    fn inserted_system_keeps_its_groups() {
+        let conn = open_in_memory().unwrap();
+        let dnd = built_in_systems().remove(1);
+        assert!(!dnd.groups.is_empty());
+
+        insert(&conn, "t1", &dnd).unwrap();
+
+        assert_eq!(system(&conn, "t1").unwrap().unwrap().groups, dnd.groups);
+    }
+
+    #[test]
+    fn old_rows_get_groups_derived_from_field_labels() {
+        let conn = open_in_memory().unwrap();
+        conn.execute(
+            "INSERT INTO stat_templates (id, name, fields, groups) VALUES ('t', 'T', ?1, '[]')",
+            [
+                r#"[{"key":"str","label":"Str","type":"number","group":"Core Stats"},
+                 {"key":"x","label":"X","type":"text"}]"#,
+            ],
+        )
+        .unwrap();
+
+        let system = system(&conn, "t").unwrap().unwrap();
+
+        assert_eq!(system.groups.len(), 1);
+        assert_eq!(system.groups[0].id, "core-stats");
+        assert_eq!(system.groups[0].label, "Core Stats");
+        let groups: Vec<_> = system.fields.iter().map(|f| f.group.as_deref()).collect();
+        assert_eq!(groups, [Some("core-stats"), None]);
     }
 }

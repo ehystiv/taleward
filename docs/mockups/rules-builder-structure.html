@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Taleward Rules builder: structure (S1)</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  .wrap { max-width: 1040px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-right, 0px)) var(--space-6) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page-title { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page-lead { color: var(--text-secondary); margin-top: var(--space-1); max-width: 70ch; }
+  .state { display: flex; flex-direction: column; gap: var(--space-3); }
+  .state-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-faint); padding-bottom: var(--space-1); }
+  .state-cap .tag { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--gold); }
+  .state-cap h2 { font-size: var(--fs-md); letter-spacing: 0.06em; color: var(--gold-light); }
+  .state-cap p { font-size: var(--fs-sm); color: var(--text-muted); flex-basis: 100%; }
+  .group-title { font-size: var(--fs-lg); color: var(--gold-light); border-top: 1px solid var(--border-subtle); padding-top: var(--space-4); }
+
+  .panel { background: var(--surface); border: 1px solid var(--border-faint); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+  .panel h3 { font-size: var(--fs-md); letter-spacing: 0.06em; }
+  .hint { font-size: var(--fs-sm); color: var(--text-muted); }
+  .btn svg.lucide, .btn [data-lucide] { width: 15px; height: 15px; }
+  .btn[disabled], .icon-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+  .btn-gold-ghost { border: 1px solid var(--gold); color: var(--gold-light); background: color-mix(in srgb, var(--gold) 8%, transparent); }
+  .btn-danger { background: var(--danger); color: var(--surface-deep); font-weight: 600; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+
+  /* Form controls (same as systems.html) */
+  .field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .field > span.cap, .cap { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .input, select.input { width: 100%; min-width: 0; background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text); font: inherit; font-size: var(--fs-sm); padding: 6px var(--space-2); }
+  .input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 30%, transparent); }
+  .input.mono { font-family: var(--font-num); font-size: var(--fs-xs); }
+  .input.invalid { border-color: var(--danger); }
+  .err { display: flex; align-items: center; gap: var(--space-1); color: var(--danger); font-size: var(--fs-xs); margin-top: 3px; }
+  .err svg.lucide, .err [data-lucide] { width: 12px; height: 12px; }
+  .icon-btn svg.lucide, .icon-btn [data-lucide] { width: 16px; height: 16px; }
+
+  /* Groups editor (pattern of ConditionsEditor) */
+  .glist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+  .grow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); padding: var(--space-3); }
+  .grow .field { flex: 1; min-width: 160px; }
+  .grow .used { font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; }
+  .grow .moves { display: flex; align-items: center; }
+  .empty { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border: 1px dashed var(--border-subtle); border-radius: var(--radius); background: var(--surface-inset); color: var(--text-secondary); font-style: italic; }
+  .empty svg.lucide, .empty [data-lucide] { color: var(--text-muted); width: 20px; height: 20px; }
+  .dialog { width: min(440px, 100%); background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: 0 24px 80px color-mix(in srgb, var(--surface-deep) 90%, transparent); }
+  .dialog h3 { color: var(--gold-light); display: flex; gap: var(--space-2); align-items: center; }
+  .dialog p { color: var(--text-secondary); }
+  .backdrop { background: var(--overlay); border-radius: var(--radius); padding: var(--space-5) var(--space-4); display: grid; place-items: center; }
+  .dialog .row-actions { justify-content: flex-end; }
+
+  /* Fields table */
+  .twrap { overflow-x: auto; border: 1px solid var(--border-faint); border-radius: var(--radius); }
+  table.fields { width: 100%; min-width: 820px; border-collapse: collapse; }
+  .fields th { text-align: left; padding: var(--space-2); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); font-weight: 500; color: var(--text-muted); background: var(--surface-inset); border-bottom: 1px solid var(--border-faint); }
+  .fields td { padding: var(--space-2); vertical-align: top; border-top: 1px solid var(--border-faint); }
+  .fields tbody tr:first-child td { border-top: 0; }
+  .fields td.grip { width: 32px; color: var(--text-muted); padding-top: 12px; }
+  .fields td.tog { width: 36px; }
+  .fields td.rm { width: 40px; }
+  .fields tr.detail td { background: var(--surface-inset); border-top: 0; padding: var(--space-3) var(--space-4) var(--space-4) 68px; }
+  .fields tr.has-detail > td { border-bottom: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  .disclose svg.lucide, .disclose [data-lucide] { transition: rotate 0.15s; }
+  .disclose[aria-expanded="true"] svg.lucide, .disclose[aria-expanded="true"] [data-lucide] { rotate: 90deg; color: var(--gold-light); }
+  .disclose .dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
+  .disclose { position: relative; }
+  .dgrid { display: grid; grid-template-columns: 140px 110px 110px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .dgrid .check { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); padding-top: 6px; }
+  .dnote { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 3px; }
+  .na { color: var(--text-muted); font-size: var(--fs-xs); font-style: italic; padding-top: 7px; }
+  .editor-foot { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .alert { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--danger) 60%, transparent); background: color-mix(in srgb, var(--danger) 12%, var(--surface-modal)); }
+  .alert svg.lucide, .alert [data-lucide] { color: var(--danger); margin-top: 4px; }
+
+  /* Import */
+  .import-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+  /* NPC form */
+  .form-modal { width: min(560px, 100%); background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+  .form-modal > header { display: flex; align-items: center; gap: var(--space-3); }
+  .form-modal > header h3 { font-size: var(--fs-lg); color: var(--gold-light); }
+  .chip { display: inline-flex; align-items: center; gap: var(--space-2); border: 1px dashed var(--border-subtle); border-radius: 999px; padding: 2px var(--space-3); font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-secondary); }
+  .chip svg.lucide, .chip [data-lucide] { color: var(--gold); width: 13px; height: 13px; }
+  fieldset.grp { margin: 0; border: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  fieldset.grp legend { padding: 0; margin-bottom: var(--space-1); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  fieldset.grp.ungrouped legend { color: var(--text-muted); }
+  .gfields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .gfields.one { grid-template-columns: minmax(0, 1fr); }
+  .lab { display: flex; align-items: center; gap: var(--space-1); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .lab .th { font-family: var(--font-num); font-variant: normal; letter-spacing: 0; font-size: 0.625rem; text-transform: none; color: var(--text-muted); }
+  .info { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--text-muted); }
+  .info:hover, .info:focus-visible { color: var(--gold-light); }
+  .info svg.lucide, .info [data-lucide] { width: 14px; height: 14px; }
+  .tip { position: absolute; left: 50%; translate: -50% 0; bottom: calc(100% + 6px); width: 220px; padding: var(--space-2) var(--space-3); background: var(--surface-modal); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-family: var(--font-body); font-variant: normal; letter-spacing: 0; text-transform: none; font-size: var(--fs-sm); line-height: 1.3; color: var(--text-secondary); text-align: left; visibility: hidden; opacity: 0; transition: opacity 0.15s; pointer-events: none; z-index: 3; }
+  .info:hover .tip, .info:focus-visible .tip, .info.open .tip { visibility: visible; opacity: 1; }
+  .rangehint { font-family: var(--font-num); font-size: 0.625rem; color: var(--text-muted); }
+  .check-row { display: flex; align-items: center; gap: var(--space-2); }
+  .prefill { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--fs-sm); color: var(--text-muted); }
+  .prefill svg.lucide, .prefill [data-lucide] { margin-top: 3px; color: var(--gold); width: 14px; height: 14px; }
+
+  /* NPC sheet read view */
+  .sheet { width: min(560px, 100%); background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+  .sheet h3 { font-size: var(--fs-lg); color: var(--gold-light); }
+  .stats3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+  .stat { --c: var(--gold); text-align: center; padding: var(--space-3) var(--space-2); border-radius: var(--radius); background: var(--bg-c); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+  .stat .cap { display: block; color: color-mix(in srgb, var(--c) 70%, var(--text)); }
+  .stat .val { display: block; font-family: var(--font-num); font-weight: 500; font-size: 1.75rem; line-height: 1.15; }
+  .stat.hp { --c: var(--sec-attacks); --bg-c: var(--stat-hp-bg); }
+  .stat.init { --c: var(--sec-gear); --bg-c: var(--stat-init-bg); }
+  .sgroup { border-top: 1px solid var(--border-faint); padding-top: var(--space-2); }
+  .sgroup dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 0; }
+  .sgroup dt { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.06em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .sgroup dd { margin: 0; font-family: var(--font-num); font-size: var(--fs-md); }
+  .sgroup .ord { font-family: var(--font-num); font-size: 0.625rem; color: var(--gold); margin-left: var(--space-2); }
+
+  @media (max-width: 760px) {
+    .two, .dgrid, .gfields, .sgroup dl { grid-template-columns: minmax(0, 1fr); }
+    .fields tr.detail td { padding-left: var(--space-3); }
+  }
+</style>
+</head>
+<body>
+<div class="mock-note">Mockup · Rules builder S1 · structure · sample data</div>
+
+<div class="wrap">
+  <header>
+    <span class="label">Rules builder · slice S1 · for approval</span>
+    <h1 class="page-title">Richer system structure</h1>
+    <p class="page-lead">Groups become objects with an order, fields gain a default, a range and help text, and the NPC form follows. Every state is on this page, one section each. Sample system: Seventh Tide 2e.</p>
+  </header>
+
+  <h2 class="group-title">1. System editor: Groups</h2>
+
+  <section class="state" aria-labelledby="s1a">
+    <div class="state-cap"><span class="tag">STATE 1a</span><h2 id="s1a">Groups: empty</h2><p>No group defined. Fields keep showing ungrouped on the NPC form and sheet.</p></div>
+    <section class="panel" aria-labelledby="g-empty-title">
+      <h3 id="g-empty-title">Groups</h3>
+      <p class="hint">Sections that gather fields on the NPC form and sheet. The order here is the display order.</p>
+      <div class="empty"><i data-lucide="folder-open"></i><span>No groups — fields show ungrouped.</span></div>
+      <button class="btn btn-ghost" style="align-self:flex-start"><i data-lucide="plus"></i>Add group</button>
+    </section>
+  </section>
+
+  <section class="state" aria-labelledby="s1b">
+    <div class="state-cap"><span class="tag">STATE 1b</span><h2 id="s1b">Groups: normal</h2><p>Move up and down set the order. The first row cannot move up, the last cannot move down. "Used by" counts the fields in the group. The last row shows a label error.</p></div>
+    <section class="panel" aria-labelledby="g-norm-title">
+      <h3 id="g-norm-title">Groups</h3>
+      <p class="hint">Sections that gather fields on the NPC form and sheet. The order here is the display order.</p>
+      <ul class="glist">
+        <li class="grow">
+          <div class="field"><input class="input" aria-label="Group label" value="Abilities"></div>
+          <span class="used num">3 fields</span>
+          <div class="moves">
+            <button class="icon-btn" aria-label="Move Abilities up" disabled><i data-lucide="arrow-up"></i></button>
+            <button class="icon-btn" aria-label="Move Abilities down"><i data-lucide="arrow-down"></i></button>
+            <button class="icon-btn" aria-label="Remove group Abilities"><i data-lucide="x"></i></button>
+          </div>
+        </li>
+        <li class="grow">
+          <div class="field"><input class="input" aria-label="Group label" value="Saves"></div>
+          <span class="used num">2 fields</span>
+          <div class="moves">
+            <button class="icon-btn" aria-label="Move Saves up"><i data-lucide="arrow-up"></i></button>
+            <button class="icon-btn" aria-label="Move Saves down"><i data-lucide="arrow-down"></i></button>
+            <button class="icon-btn" aria-label="Remove group Saves"><i data-lucide="x"></i></button>
+          </div>
+        </li>
+        <li class="grow">
+          <div class="field"><input class="input" aria-label="Group label" value="Senses"></div>
+          <span class="used num">1 field</span>
+          <div class="moves">
+            <button class="icon-btn" aria-label="Move Senses up"><i data-lucide="arrow-up"></i></button>
+            <button class="icon-btn" aria-label="Move Senses down" disabled><i data-lucide="arrow-down"></i></button>
+            <button class="icon-btn" aria-label="Remove group Senses"><i data-lucide="x"></i></button>
+          </div>
+        </li>
+        <li class="grow">
+          <div class="field">
+            <input class="input invalid" aria-label="Group label" aria-invalid="true" aria-describedby="g-e1" value="Saves">
+            <div class="err" id="g-e1" role="alert"><i data-lucide="circle-alert"></i>Label already used.</div>
+          </div>
+          <span class="used num">0 fields</span>
+          <div class="moves">
+            <button class="icon-btn" aria-label="Move Saves up"><i data-lucide="arrow-up"></i></button>
+            <button class="icon-btn" aria-label="Move Saves down" disabled><i data-lucide="arrow-down"></i></button>
+            <button class="icon-btn" aria-label="Remove group Saves"><i data-lucide="x"></i></button>
+          </div>
+        </li>
+      </ul>
+      <button class="btn btn-ghost" style="align-self:flex-start"><i data-lucide="plus"></i>Add group</button>
+    </section>
+  </section>
+
+  <section class="state" aria-labelledby="s1c">
+    <div class="state-cap"><span class="tag">STATE 1c</span><h2 id="s1c">Groups: remove a group that still has fields</h2><p>Removing an empty group is immediate. If fields use it, a confirm dialog opens. Focus lands on Cancel; Esc closes.</p></div>
+    <div class="backdrop">
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc">
+        <h3 id="dlg-title"><i data-lucide="triangle-alert"></i>Remove group Saves?</h3>
+        <p id="dlg-desc">2 fields use this group: Save DEX and Save WIS. They are kept and show ungrouped.</p>
+        <div class="row-actions">
+          <button class="btn btn-ghost">Cancel</button>
+          <button class="btn btn-danger"><i data-lucide="trash-2"></i>Remove group</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="group-title">2. System editor: fields table</h2>
+
+  <section class="state" aria-labelledby="s2a">
+    <div class="state-cap"><span class="tag">STATE 2a</span><h2 id="s2a">Fields: collapsed, expanded and error rows</h2><p>The Group column is now a select of the defined groups plus "No group". A disclosure button opens the details row. A red dot on the button marks a collapsed row that has an error. Row 1 collapsed, row 2 expanded (number), row 3 expanded (dice), row 4 expanded with errors, row 5 collapsed with an error.</p></div>
+    <section class="panel" aria-labelledby="ed-title">
+      <h3 id="ed-title">System editor · Seventh Tide 2e</h3>
+      <div class="twrap" role="region" aria-label="System fields" tabindex="0">
+        <table class="fields">
+          <thead><tr>
+            <th><span class="sr">Reorder</span></th><th><span class="sr">Details</span></th><th>Key</th><th>Label</th><th>Type</th><th>Role</th><th>Group</th><th><span class="sr">Remove</span></th>
+          </tr></thead>
+          <tbody>
+            <!-- 1 collapsed -->
+            <tr>
+              <td class="grip"><i data-lucide="grip-vertical" aria-label="Drag to reorder"></i></td>
+              <td class="tog"><button class="icon-btn disclose" aria-expanded="false" aria-controls="d1" aria-label="Details for Wounds"><i data-lucide="chevron-right"></i></button></td>
+              <td><input class="input mono" aria-label="Key" value="wounds"></td>
+              <td><input class="input" aria-label="Label" value="Wounds"></td>
+              <td><select class="input" aria-label="Type"><option selected>number</option><option>modifier</option><option>text</option><option>dice</option><option>bool</option></select></td>
+              <td><select class="input" aria-label="Role"><option>—</option><option selected>HP</option><option>Initiative</option></select></td>
+              <td><select class="input" aria-label="Group"><option selected>No group</option><option>Abilities</option><option>Saves</option><option>Senses</option></select></td>
+              <td class="rm"><button class="icon-btn" aria-label="Remove field Wounds"><i data-lucide="x"></i></button></td>
+            </tr>
+            <!-- 2 expanded number -->
+            <tr class="has-detail">
+              <td class="grip"><i data-lucide="grip-vertical" aria-label="Drag to reorder"></i></td>
+              <td class="tog"><button class="icon-btn disclose" aria-expanded="true" aria-controls="d2" aria-label="Details for Brawn"><i data-lucide="chevron-right"></i></button></td>
+              <td><input class="input mono" aria-label="Key" value="brawn"></td>
+              <td><input class="input" aria-label="Label" value="Brawn"></td>
+              <td><select class="input" aria-label="Type"><option selected>number</option><option>modifier</option><option>text</option><option>dice</option><option>bool</option></select></td>
+              <td><select class="input" aria-label="Role"><option selected>—</option><option>HP</option><option>Initiative</option></select></td>
+              <td><select class="input" aria-label="Group"><option>No group</option><option selected>Abilities</option><option>Saves</option><option>Senses</option></select></td>
+              <td class="rm"><button class="icon-btn" aria-label="Remove field Brawn"><i data-lucide="x"></i></button></td>
+            </tr>
+            <tr class="detail" id="d2">
+              <td colspan="8">
+                <div class="dgrid">
+                  <label class="field"><span class="cap">Default</span><input class="input mono" inputmode="numeric" value="10"></label>
+                  <label class="field"><span class="cap">Min</span><input class="input mono" inputmode="numeric" value="1"></label>
+                  <label class="field"><span class="cap">Max</span><input class="input mono" inputmode="numeric" value="30"></label>
+                  <label class="field"><span class="cap">Help text</span><input class="input" maxlength="120" value="Raw physical power. Drives lifting, grappling and melee damage."></label>
+                </div>
+              </td>
+            </tr>
+            <!-- 3 expanded dice -->
+            <tr class="has-detail">
+              <td class="grip"><i data-lucide="grip-vertical" aria-label="Drag to reorder"></i></td>
+              <td class="tog"><button class="icon-btn disclose" aria-expanded="true" aria-controls="d3" aria-label="Details for Cutlass damage"><i data-lucide="chevron-right"></i></button></td>
+              <td><input class="input mono" aria-label="Key" value="cutlass_dmg"></td>
+              <td><input class="input" aria-label="Label" value="Cutlass damage"></td>
+              <td><select class="input" aria-label="Type"><option>number</option><option>modifier</option><option>text</option><option selected>dice</option><option>bool</option></select></td>
+              <td><select class="input" aria-label="Role"><option selected>—</option><option>HP</option><option>Initiative</option></select></td>
+              <td><select class="input" aria-label="Group"><option selected>No group</option><option>Abilities</option><option>Saves</option><option>Senses</option></select></td>
+              <td class="rm"><button class="icon-btn" aria-label="Remove field Cutlass damage"><i data-lucide="x"></i></button></td>
+            </tr>
+            <tr class="detail" id="d3">
+              <td colspan="8">
+                <div class="dgrid">
+                  <label class="field"><span class="cap">Default</span><input class="input mono" value="2d6+3" placeholder="2d6+3"></label>
+                  <div class="field"><span class="cap">Min</span><span class="na">Number types only</span></div>
+                  <div class="field"><span class="cap">Max</span><span class="na">Number types only</span></div>
+                  <label class="field"><span class="cap">Help text</span><input class="input" maxlength="120" value="" placeholder="One short line shown next to the field"></label>
+                </div>
+              </td>
+            </tr>
+            <!-- 4 expanded with errors -->
+            <tr class="has-detail">
+              <td class="grip"><i data-lucide="grip-vertical" aria-label="Drag to reorder"></i></td>
+              <td class="tog"><button class="icon-btn disclose" aria-expanded="true" aria-controls="d4" aria-label="Details for Resolve"><i data-lucide="chevron-right"></i></button></td>
+              <td>
+                <input class="input mono invalid" aria-label="Key" aria-invalid="true" aria-describedby="k4" value="re-solve">
+                <div class="err" id="k4" role="alert"><i data-lucide="circle-alert"></i>Use only letters, digits and _.</div>
+              </td>
+              <td><input class="input" aria-label="Label" value="Resolve"></td>
+              <td><select class="input" aria-label="Type"><option selected>number</option><option>modifier</option><option>text</option><option>dice</option><option>bool</option></select></td>
+              <td><select class="input" aria-label="Role"><option selected>—</option><option>HP</option><option>Initiative</option></select></td>
+              <td><select class="input" aria-label="Group"><option>No group</option><option selected>Abilities</option><option>Saves</option><option>Senses</option></select></td>
+              <td class="rm"><button class="icon-btn" aria-label="Remove field Resolve"><i data-lucide="x"></i></button></td>
+            </tr>
+            <tr class="detail" id="d4">
+              <td colspan="8">
+                <div class="dgrid">
+                  <label class="field"><span class="cap">Default</span>
+                    <input class="input mono invalid" aria-invalid="true" aria-describedby="e-def" value="strong">
+                    <div class="err" id="e-def" role="alert"><i data-lucide="circle-alert"></i>Enter a whole number.</div>
+                  </label>
+                  <label class="field"><span class="cap">Min</span>
+                    <input class="input mono invalid" aria-invalid="true" aria-describedby="e-range" value="20">
+                  </label>
+                  <label class="field"><span class="cap">Max</span>
+                    <input class="input mono invalid" aria-invalid="true" aria-describedby="e-range" value="5">
+                    <div class="err" id="e-range" role="alert"><i data-lucide="circle-alert"></i>Min must not exceed max.</div>
+                  </label>
+                  <label class="field"><span class="cap">Help text</span><input class="input" maxlength="120" value="Nerve under pressure."></label>
+                </div>
+              </td>
+            </tr>
+            <!-- 5 collapsed with error -->
+            <tr>
+              <td class="grip"><i data-lucide="grip-vertical" aria-label="Drag to reorder"></i></td>
+              <td class="tog"><button class="icon-btn disclose" aria-expanded="false" aria-controls="d5" aria-label="Details for Wits, has an error"><i data-lucide="chevron-right"></i><span class="dot" aria-hidden="true"></span></button></td>
+              <td>
+                <input class="input mono invalid" aria-label="Key" aria-invalid="true" aria-describedby="k5" value="brawn">
+                <div class="err" id="k5" role="alert"><i data-lucide="circle-alert"></i>Key already used.</div>
+              </td>
+              <td><input class="input" aria-label="Label" value="Wits"></td>
+              <td><select class="input" aria-label="Type"><option selected>number</option><option>modifier</option><option>text</option><option>dice</option><option>bool</option></select></td>
+              <td><select class="input" aria-label="Role"><option selected>—</option><option>HP</option><option>Initiative</option></select></td>
+              <td><select class="input" aria-label="Group"><option>No group</option><option selected>Abilities</option><option>Saves</option><option>Senses</option></select></td>
+              <td class="rm"><button class="icon-btn" aria-label="Remove field Wits"><i data-lucide="x"></i></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="editor-foot">
+        <button class="btn btn-ghost"><i data-lucide="plus"></i>Add field</button>
+        <span class="hint">5 fields · 3 errors to fix before saving</span>
+        <button class="btn btn-gold" style="margin-left:auto" disabled><i data-lucide="save"></i>Save</button>
+      </div>
+    </section>
+  </section>
+
+  <section class="state" aria-labelledby="s2b">
+    <div class="state-cap"><span class="tag">STATE 2b</span><h2 id="s2b">Details by type</h2><p>Default input follows the type. Min and Max appear for number and modifier only; for the other types they show a short note.</p></div>
+    <div class="two">
+      <section class="panel"><h3>modifier</h3>
+        <div class="dgrid" style="grid-template-columns: 1fr 1fr 1fr">
+          <label class="field"><span class="cap">Default</span><input class="input mono" value="+0"></label>
+          <label class="field"><span class="cap">Min</span><input class="input mono" value="-5"></label>
+          <label class="field"><span class="cap">Max</span><input class="input mono" value="+10"></label>
+        </div></section>
+      <section class="panel"><h3>text</h3>
+        <label class="field"><span class="cap">Default</span><input class="input" value="Common"></label></section>
+      <section class="panel"><h3>bool</h3>
+        <div class="field"><span class="cap">Default</span><label class="check-row"><input type="checkbox" checked> Checked for new NPCs</label></div></section>
+      <section class="panel"><h3>dice</h3>
+        <label class="field"><span class="cap">Default</span>
+          <input class="input mono invalid" aria-invalid="true" aria-describedby="e-dice" value="2 dice">
+          <div class="err" id="e-dice" role="alert"><i data-lucide="circle-alert"></i>Use dice notation like 2d6+3.</div></label></section>
+    </div>
+  </section>
+
+  <h2 class="group-title">3. Import panel</h2>
+
+  <section class="state" aria-labelledby="s3">
+    <div class="state-cap"><span class="tag">STATE 3</span><h2 id="s3">Import hint with format version 3</h2><p>Replaces "Format version 1". Older files are upgraded silently on import.</p></div>
+    <section class="panel" aria-labelledby="imp-title">
+      <h3 id="imp-title">Import</h3>
+      <div class="import-row">
+        <button class="btn btn-gold-ghost"><i data-lucide="file-up"></i>Import a system file…</button>
+        <span class="hint">Format version 3 · files in versions 1 and 2 are upgraded on import · <span class="num">.taleward-system.json</span></span>
+      </div>
+    </section>
+  </section>
+
+  <h2 class="group-title">4. NPC stat form (edit)</h2>
+
+  <section class="state" aria-labelledby="s4a">
+    <div class="state-cap"><span class="tag">STATE 4a</span><h2 id="s4a">Editing an existing NPC</h2><p>One fieldset per group, in the system's group order (Abilities, Saves, Senses), ungrouped fields last under no legend heading text of their own. The info button on Brawn shows its tooltip (open here for review; it opens on hover and focus, closes on Esc). STR out of range shows an error. Range appears as a small hint next to the type.</p></div>
+    <div class="backdrop">
+      <form class="form-modal" aria-labelledby="f-title" onsubmit="return false">
+        <header><h3 id="f-title">Edit NPC · Captain Vesna Orlic</h3></header>
+        <div class="row-actions">
+          <span class="chip"><i data-lucide="layout-template"></i>Game system: Seventh Tide 2e</span>
+          <a href="systems.html" style="color:var(--gold); font-size:var(--fs-sm)">Change in Settings</a>
+        </div>
+
+        <fieldset class="grp">
+          <legend>Abilities</legend>
+          <div class="gfields">
+            <div class="field">
+              <div class="lab"><label for="a-brawn">Brawn <span class="th">number · 1–30</span></label>
+                <button type="button" class="info open" aria-label="About Brawn" aria-describedby="tip-brawn"><i data-lucide="info"></i><span class="tip" role="tooltip" id="tip-brawn">Raw physical power. Drives lifting, grappling and melee damage.</span></button></div>
+              <input id="a-brawn" class="input mono invalid" value="35" inputmode="numeric" aria-invalid="true" aria-describedby="a-brawn-e">
+              <p class="err" id="a-brawn-e" role="alert"><i data-lucide="circle-alert"></i>Enter a value between 1 and 30.</p>
+            </div>
+            <div class="field">
+              <div class="lab"><label for="a-finesse">Finesse <span class="th">number · 1–30</span></label>
+                <button type="button" class="info" aria-label="About Finesse"><i data-lucide="info"></i><span class="tip" role="tooltip">Balance, aim and quick hands.</span></button></div>
+              <input id="a-finesse" class="input mono" value="14" inputmode="numeric">
+            </div>
+            <div class="field">
+              <div class="lab"><label for="a-wits">Wits <span class="th">number · 1–30</span></label></div>
+              <input id="a-wits" class="input mono" value="12" inputmode="numeric">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="grp">
+          <legend>Saves</legend>
+          <div class="gfields">
+            <div class="field">
+              <div class="lab"><label for="a-sdex">Save DEX <span class="th">modifier</span></label></div>
+              <input id="a-sdex" class="input mono" value="+4" inputmode="numeric">
+            </div>
+            <div class="field">
+              <div class="lab"><label for="a-swis">Save WIS <span class="th">modifier</span></label></div>
+              <input id="a-swis" class="input mono" value="+1" inputmode="numeric">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="grp">
+          <legend>Senses</legend>
+          <div class="gfields">
+            <div class="field">
+              <div class="lab"><label for="a-pp">Passive Perception <span class="th">number</span></label></div>
+              <input id="a-pp" class="input mono" value="13" inputmode="numeric">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="grp ungrouped">
+          <legend class="sr">Other stats</legend>
+          <div class="gfields one">
+            <div class="field">
+              <div class="lab"><label for="a-dmg">Cutlass damage <span class="th">dice</span></label></div>
+              <input id="a-dmg" class="input mono" value="2d6+3" placeholder="2d6+3">
+            </div>
+            <div class="check-row"><input id="a-cap" type="checkbox" checked><label for="a-cap">Ship captain</label></div>
+          </div>
+        </fieldset>
+
+        <div class="row-actions" style="justify-content:flex-end">
+          <button type="button" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-gold" disabled><i data-lucide="save"></i>Save</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="state" aria-labelledby="s4b">
+    <div class="state-cap"><span class="tag">STATE 4b</span><h2 id="s4b">Newly created NPC: defaults prefilled</h2><p>Fields with a default start filled in. Fields without a default start empty. The note appears on a new NPC only. Save stays enabled while nothing is out of range.</p></div>
+    <div class="backdrop">
+      <form class="form-modal" aria-labelledby="f2-title" onsubmit="return false">
+        <header><h3 id="f2-title">New NPC</h3></header>
+        <p class="prefill"><i data-lucide="wand-sparkles"></i><span>Starting values come from the defaults of Seventh Tide 2e. Change anything you like.</span></p>
+        <fieldset class="grp">
+          <legend>Abilities</legend>
+          <div class="gfields">
+            <div class="field">
+              <div class="lab"><label for="b-brawn">Brawn <span class="th">number · 1–30</span></label>
+                <button type="button" class="info" aria-label="About Brawn"><i data-lucide="info"></i><span class="tip" role="tooltip">Raw physical power. Drives lifting, grappling and melee damage.</span></button></div>
+              <input id="b-brawn" class="input mono" value="10" inputmode="numeric">
+            </div>
+            <div class="field">
+              <div class="lab"><label for="b-finesse">Finesse <span class="th">number · 1–30</span></label></div>
+              <input id="b-finesse" class="input mono" value="10" inputmode="numeric">
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="grp ungrouped">
+          <legend class="sr">Other stats</legend>
+          <div class="gfields">
+            <div class="field">
+              <div class="lab"><label for="b-dmg">Cutlass damage <span class="th">dice</span></label></div>
+              <input id="b-dmg" class="input mono" value="2d6+3">
+            </div>
+            <div class="field">
+              <div class="lab"><label for="b-lang">Languages <span class="th">text</span></label></div>
+              <input id="b-lang" class="input" value="" placeholder="No default">
+            </div>
+          </div>
+        </fieldset>
+        <div class="row-actions" style="justify-content:flex-end">
+          <button type="button" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-gold"><i data-lucide="save"></i>Create</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <h2 class="group-title">5. NPC sheet (read view)</h2>
+
+  <section class="state" aria-labelledby="s5">
+    <div class="state-cap"><span class="tag">STATE 5</span><h2 id="s5">Sheet: group order follows the system</h2><p>Same look as the approved sheet. Only the order of the group blocks changes: it follows the Groups list (small gold numbers are for this review, not in the app). Ungrouped fields come last. Help text is not shown on the sheet.</p></div>
+    <div class="backdrop">
+      <article class="sheet" aria-labelledby="sh-title">
+        <h3 id="sh-title">Captain Vesna Orlic</h3>
+        <div class="stats3">
+          <div class="stat hp"><span class="cap">HP</span><span class="val">58</span></div>
+          <div class="stat init"><span class="cap">Initiative</span><span class="val">+3</span></div>
+          <div class="stat" style="--bg-c: var(--stat-ac-bg); --c: var(--sec-spells)"><span class="cap">Cutlass damage</span><span class="val" style="font-size:1.25rem; padding-top:6px">2d6+3</span></div>
+        </div>
+        <section class="sgroup" aria-labelledby="sg1">
+          <h4 id="sg1" class="cap" style="font-weight:500">Abilities<span class="ord" aria-hidden="true">1</span></h4>
+          <dl><div><dt>Brawn</dt><dd>18</dd></div><div><dt>Finesse</dt><dd>14</dd></div><div><dt>Wits</dt><dd>12</dd></div></dl>
+        </section>
+        <section class="sgroup" aria-labelledby="sg2">
+          <h4 id="sg2" class="cap" style="font-weight:500">Saves<span class="ord" aria-hidden="true">2</span></h4>
+          <dl><div><dt>Save DEX</dt><dd>+4</dd></div><div><dt>Save WIS</dt><dd>+1</dd></div></dl>
+        </section>
+        <section class="sgroup" aria-labelledby="sg3">
+          <h4 id="sg3" class="cap" style="font-weight:500">Senses<span class="ord" aria-hidden="true">3</span></h4>
+          <dl><div><dt>Passive Perception</dt><dd>13</dd></div></dl>
+        </section>
+        <section class="sgroup" aria-labelledby="sg4">
+          <h4 id="sg4" class="cap" style="font-weight:500">Other</h4>
+          <dl><div><dt>Ship captain</dt><dd>Yes</dd></div></dl>
+        </section>
+      </article>
+    </div>
+  </section>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
