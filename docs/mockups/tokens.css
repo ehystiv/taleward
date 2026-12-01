@@ -1,4 +1,4 @@
-/* Taleward mockups: shared tokens (PROJECT.md §9.1) and the app shell (§9.2).
+/* Taleward mockups: shared tokens (mirrors src/styles/tokens.css) and the app shell.
    Single dark look by design. Derive any extra shade with color-mix() from these tokens. */
 :root {
   --bg-top: #1a0a16;

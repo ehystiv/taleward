@@ -6,7 +6,7 @@ model: sonnet
 
 You implement one well-scoped task in this repository.
 
-- Read `CLAUDE.md` and the parts of `PROJECT.md` named in your brief before writing code.
+- Read `CLAUDE.md` and the ADRs in `docs/decisions/` named in your brief before writing code.
 - Touch only the files your brief says you own. If you need to change anything else, stop and report back.
 - Keep it simple (KISS), organized and consistent with the existing patterns. Do not introduce new patterns or dependencies.
 - Everything in English. Comments are brief and explain why, not what.

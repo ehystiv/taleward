@@ -1,4 +1,4 @@
-/* Design tokens (PROJECT.md §9.1). Single dark look by design. */
+/* Design tokens: the only source of UI colors. Single dark look by design. */
 :root {
   --bg-top: #1a0a16;
   --bg-bottom: #1e0e12;

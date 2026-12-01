@@ -8,5 +8,4 @@ src/locales
 pnpm-lock.yaml
 docs
 CLAUDE.md
-PROJECT.md
 .claude

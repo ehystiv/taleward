@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Instructions for Claude Code in this repository. The full specification is in `PROJECT.md`: read it before starting a milestone.
+Instructions for Claude Code in this repository. Design decisions live in `docs/decisions/` (ADRs); read the ones that touch your area before starting a feature. The game system file format is in ADR 0022.
 
 ## Project
 
@@ -33,21 +33,21 @@ The only exception is the Italian translation catalog in `src/locales/it/`.
 - No sleeps, no real network, no reliance on test order; tests must be deterministic and fast.
 - Mock only at boundaries (Tauri commands in UI tests); never mock the code under test.
 - Coverage targets, enforced in CI: **Rust core ≥ 90% lines**, **frontend ≥ 80% lines**. Raise coverage with meaningful cases (errors, edge cases), not filler.
-- E2E tests cover only the main user flows listed in the milestone's definition of done.
+- E2E tests cover only the main user flows listed in the feature's approved plan.
 
 ## How we work
 
-- **One milestone at a time**, in the order of `PROJECT.md` §10. Do not pull in features from later milestones.
+- **One feature at a time.** Milestones 0–11 are done; new work is planned feature by feature. Do not start the next feature before the current one is approved.
 - **Mockup before code** for every new screen: propose the mockup, wait for approval, then implement.
-- Before starting a milestone, write a short plan (files touched, new Rust commands, components, tests, which parts run in parallel) and ask for confirmation.
-- If a choice is not covered by `PROJECT.md`, stop and ask. Once decided, record it in `docs/decisions/NNNN-title.md` (context, decision, consequences: 10 lines max).
+- Before starting a feature, write a short plan (acceptance criteria, files touched, new Rust commands, components, tests, which parts run in parallel) and ask for confirmation.
+- If a choice is not covered by the approved plan, this file or an ADR, stop and ask. Once decided, record it in `docs/decisions/NNNN-title.md` (context, decision, consequences: 10 lines max).
 - Small, frequent commits using Conventional Commits (`feat(maps): add hex grid`).
 
 ## Subagents and parallel work
 
 - **Implementation** tasks go to subagents running **Sonnet** (`.claude/agents/implementer.md`).
 - **Research and documentation** tasks go to subagents running **Haiku** (`.claude/agents/researcher.md`): reading library docs, checking APIs and versions, writing ADRs, README and help text.
-- The main session plans, splits the work, reviews every subagent result against `PROJECT.md` and this file, and runs the final checks.
+- The main session plans, splits the work, reviews every subagent result against the approved plan, the ADRs and this file, and runs the final checks.
 - **Parallelize whenever tasks are independent.** Launch the subagents in the same step instead of one after another. Typical splits:
   - Rust command + its tests ‖ React feature UI against the generated bindings ‖ docs/ADR.
   - Different entity sections in milestone 2 (Places ‖ Items ‖ Weapons/Spells ‖ Notes ‖ Rules) once the shared components exist.
@@ -102,27 +102,44 @@ If a script does not exist yet, add it to `package.json` during milestone 1. Bef
 - Accessibility: focus managed in modals, `Esc` closes, ARIA labels on icon-only buttons.
 
 ### Style
-- Use the tokens in `PROJECT.md` §9.1; do not add colors outside the tokens without updating that table.
+- Use only the tokens in `src/styles/tokens.css`; a new color means a new token there (and in `docs/mockups/tokens.css`) plus an ADR.
 - Fonts: Cinzel for headings and menus, Cormorant Garamond for body text, IBM Plex Mono for numbers. Icons: Lucide.
 
 ### Performance
 - Map: no React render per token inside the PixiJS loop; update sprites imperatively.
 - Long lists (over 200 cards): virtualize.
 
+## Stack
+
+Prefer these; check versions and APIs against the official docs.
+
+- Shell: Tauri 2, `tauri-plugin-dialog`. Contract: `tauri-specta` + `specta`.
+- Core: `rusqlite` (`bundled`, FTS5), `rusqlite_migration`, `serde`, `serde_json`, `uuid` (v7), `image`, `zip`, `sha2`, `thiserror`.
+- Frontend: React + TypeScript + Vite, TanStack Router and Query, Zustand, Radix UI + Tailwind CSS 4, dnd-kit, `@tanstack/react-virtual`, TipTap, PixiJS 8 + `pixi-viewport`, Lucide, Lingui, Fontsource fonts.
+- Tests and quality: Vitest + Testing Library, `rstest`, `cargo-llvm-cov`, WebdriverIO + `tauri-driver`, ESLint, Prettier, clippy, rustfmt.
+
+## Legal and provenance
+
+- Taleward is inspired **functionally** by an existing commercial GM app. Never use its name, logo, illustrations, textures, icons, extracted assets, UI text, help text or guided-path text.
+- Fonts: OFL only. Icons: Lucide (ISC). Map icons: game-icons.net (CC BY 3.0), credited in `CREDITS.md`.
+- Sample images: our own or compatibly licensed, never taken from products for sale.
+- Built-in game systems contain labels only, never rules text from published books.
+- Project license: AGPL-3.0-or-later (`LICENSE`).
+
 ## Do not
 
-- Copy the name, text, illustrations, icons or assets of the commercial app we take inspiration from (`PROJECT.md` §11). All UI, help and guided-path text is written from scratch.
+- Copy the name, text, illustrations, icons or assets of the commercial app we take inspiration from (see "Legal and provenance"). All UI, help and guided-path text is written from scratch.
 - Add telemetry or network calls (exception: the updater, which can be disabled).
-- Add heavy dependencies without asking; prefer those listed in `PROJECT.md` §7.
+- Add heavy dependencies without asking; prefer those listed in "Stack".
 - Hardcode D&D fields on NPCs: stats come from templates.
 - Change the database schema without a new migration and a test.
 
 ## Definition of done (per PR or milestone)
 
-- [ ] Meets the acceptance criteria in `PROJECT.md`.
+- [ ] Meets the acceptance criteria in the approved plan.
 - [ ] Mockup approved, if there is a new screen.
 - [ ] Rust and frontend tests added and green, clean and minimal; coverage targets met; lint and typecheck clean.
 - [ ] Strings in `en` and `it`.
 - [ ] Nothing hidden is visible in the Player Window (from milestone 8).
 - [ ] Code is simple, organized and lightly commented as described above.
-- [ ] `PROJECT.md` updated if anything it describes has changed.
+- [ ] ADRs (and this file) updated if anything they describe has changed.

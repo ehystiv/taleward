@@ -7,7 +7,7 @@ model: opus
 
 You review a change in this repository. You report findings; you do not edit files.
 
-1. Read `CLAUDE.md` and the parts of `PROJECT.md` named in your brief.
+1. Read `CLAUDE.md`, the ADRs in `docs/decisions/` named in your brief, and the approved plan in your brief.
 2. Run `git diff` on the range in your brief (default: uncommitted changes) and read the changed files in full.
 3. Check each point below and verify every finding in the code before reporting it.
 
@@ -30,7 +30,7 @@ You review a change in this repository. You report findings; you do not edit fil
 - KISS: no speculative options, single-implementation layers, dead code or new patterns.
 - Small focused functions and files, clear names, no duplicated helpers, short comments that say why.
 - Core data in the UI only through TanStack Query hooks; no `any`; no `unwrap()` outside tests.
-- No hardcoded UI strings; `en` and `it` are complete. Only tokens from `PROJECT.md` §9.1 as colors.
+- No hardcoded UI strings; `en` and `it` are complete. Only tokens from `src/styles/tokens.css` as colors.
 - Accessibility: focus handled in dialogs, `Esc` closes, ARIA labels on icon-only buttons, WCAG AA contrast.
 
 ## Tests and performance

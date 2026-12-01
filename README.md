@@ -4,7 +4,7 @@ Taleward is an offline desktop campaign manager for tabletop RPG game masters. I
 
 ## Status
 
-Milestones 1 to 10 are built and milestone 11 is in progress. It adds backups with restore, campaign zip, markdown export, content packs, keyboard shortcuts and built-in help. See the roadmap in [PROJECT.md](PROJECT.md#10-roadmap).
+Milestones 1 to 11 are built, including backups with restore, campaign zip, markdown export, content packs, keyboard shortcuts and built-in help. Work now continues one feature at a time; decisions are recorded in [docs/decisions](docs/decisions).
 
 Taleward creates and opens campaigns with a game system (Generic or D&D 5e). It stores quests, factions, NPCs, places, items, weapons and spells, notes and rules as linked cards with folders, search and Trash. Text can link to any entity, and the campaign has a calendar, a journal with a timeline, a trade calculator, a scratchpad and a guided path for ideas. Map Mode shows maps with grid, tokens, pins, fog, initiative and combat, and a second Player Window shows only what the GM reveals.
 
@@ -71,7 +71,6 @@ pnpm tauri dev
 
 ## Documentation
 
-- [PROJECT.md](PROJECT.md): full specification (goals, features, data model, architecture, roadmap)
 - [CLAUDE.md](CLAUDE.md): rules for contributors and coding agents
 - [docs/decisions](docs/decisions): architecture decision records
 - [docs/mockups](docs/mockups): approved screen mockups
