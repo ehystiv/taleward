@@ -39,6 +39,9 @@ jobs:
 
   rust:
     runs-on: ubuntu-latest
+    env:
+      # Full debuginfo on every test binary filled the runner disk and crashed the linker; coverage does not need it.
+      CARGO_PROFILE_DEV_DEBUG: 0
     steps:
       - uses: actions/checkout@v7
       - name: Install Linux dependencies
