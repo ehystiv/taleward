@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Backpack, ChevronRight, LayoutTemplate, Sparkles, Swords } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
-import type { GameSystem, StatField } from '../../bindings';
+import type { GameSystem } from '../../bindings';
 import { RichText } from '../../editor/RichText';
 import { EntityImage } from '../../components/section/EntityImage';
 import { EntityLinkChip } from '../../components/section/EntityLinkChip';
@@ -9,94 +9,11 @@ import type { Entity, EntitySummary } from '../entities/types';
 import { useCampaignSystem, useLinkTargets } from './api';
 import { boxToken } from './boxColors';
 import { linkedLists, noteLines, npcDataOf } from './npcData';
-import { fieldWithRole, hasValue, otherStats, plainFieldGroups, type Stats } from './stats';
-import { useStatText } from './useStatText';
+import { StatBlocks, smallLabel } from './StatBlocks';
+import { otherStats, type Stats } from './stats';
 
 const colTitle =
   'flex items-center gap-2 font-display text-xs uppercase tracking-[0.14em] text-text-muted after:h-px after:flex-1 after:bg-border-faint';
-const smallLabel =
-  'font-display text-xs tracking-[0.08em] text-text-muted [font-variant:small-caps]';
-
-const roleBox = {
-  hp: { color: 'var(--sec-attacks)', bg: 'var(--stat-hp-bg)' },
-  initiative: { color: 'var(--sec-gear)', bg: 'var(--stat-init-bg)' },
-};
-
-function StatBoxes({ system, stats }: { system: GameSystem; stats: Stats }) {
-  const text = useStatText();
-  const boxes = (['hp', 'initiative'] as const).flatMap((role) => {
-    const field = fieldWithRole(system, role);
-    return field ? [{ role, field }] : [];
-  });
-  if (boxes.length === 0) return null;
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {boxes.map(({ role, field }) => {
-        const value = stats[field.key];
-        const style = {
-          '--c': roleBox[role].color,
-          background: roleBox[role].bg,
-        } as CSSProperties;
-        return (
-          <div
-            key={field.key}
-            style={style}
-            className="rounded-md border border-[color-mix(in_srgb,var(--c)_60%,transparent)] px-2 py-3 text-center"
-          >
-            <span
-              className={`${smallLabel} block !text-[color-mix(in_srgb,var(--c)_70%,var(--text))]`}
-            >
-              {field.label}
-            </span>
-            <span className="block font-num text-3xl text-text">
-              {hasValue(value) ? text(field, value) : '—'}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function FieldValues({
-  fields,
-  stats,
-  boxed,
-}: {
-  fields: StatField[];
-  stats: Stats;
-  boxed: boolean;
-}) {
-  const text = useStatText();
-  const filled = fields.flatMap((field) => {
-    const value = stats[field.key];
-    return hasValue(value) ? [{ field, text: text(field, value) }] : [];
-  });
-  if (filled.length === 0) return null;
-  return boxed ? (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-2">
-      {filled.map(({ field, text }) => (
-        <div
-          key={field.key}
-          className="rounded-sm border border-border-faint bg-surface-inset px-1 py-2 text-center"
-        >
-          <span className={`${smallLabel} block`}>{field.label}</span>
-          <span className="block font-num text-xl">{text}</span>
-        </div>
-      ))}
-    </div>
-  ) : (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-      {filled.map(({ field, text }) => (
-        <div key={field.key} className="contents">
-          <dt className={`${smallLabel} pt-1`}>{field.label}</dt>
-          <dd className="font-num">{text}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 function OtherFields({ system, stats }: { system: GameSystem; stats: Stats }) {
   const { t } = useLingui();
   const others = otherStats(system, stats);
@@ -175,9 +92,6 @@ export function NpcSheet({ npc, color }: { npc: Entity; color: string }) {
   const targets = useLinkTargets();
   const data = npcDataOf(npc.data);
   const lists = linkedLists(npc.links, targets);
-  const filledGroups = system
-    ? plainFieldGroups(system).filter((g) => g.fields.some((f) => hasValue(data.stats[f.key])))
-    : [];
   return (
     <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1.15fr)_minmax(0,1fr)]">
       <EntityImage
@@ -193,15 +107,7 @@ export function NpcSheet({ npc, color }: { npc: Entity; color: string }) {
               <LayoutTemplate aria-hidden="true" size={13} className="text-gold" />
               {t`Game system: ${system.name}`}
             </span>
-            <StatBoxes system={system} stats={data.stats} />
-            {filledGroups.map(({ group, fields }) => (
-              <section key={group ?? ''} aria-label={group ?? t`Other stats`}>
-                {(group ?? (filledGroups.length > 1 ? t`Other` : null)) && (
-                  <h4 className={`${smallLabel} mb-2`}>{group ?? t`Other`}</h4>
-                )}
-                <FieldValues fields={fields} stats={data.stats} boxed={group !== null} />
-              </section>
-            ))}
+            <StatBlocks system={system} stats={data.stats} />
           </>
         )}
         <ListSection

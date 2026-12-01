@@ -51,6 +51,11 @@ msgstr "{0, plural, one {# voce} other {# voci}} · {1, plural, one {# mappa} ot
 msgid "{0, plural, one {# field uses this group: {list}. It is kept and shows ungrouped.} other {# fields use this group: {list}. They are kept and show ungrouped.}}"
 msgstr "{0, plural, one {# campo usa questo gruppo: {list}. Viene conservato e appare senza gruppo.} other {# campi usano questo gruppo: {list}. Vengono conservati e appaiono senza gruppo.}}"
 
+#. placeholder {0}: invalid.size
+#: src/features/settings/SystemPreview.tsx:104
+msgid "{0, plural, one {# field with an error in the editor} other {# fields with an error in the editor}}"
+msgstr "{0, plural, one {# campo con un errore nell'editor} other {# campi con un errore nell'editor}}"
+
 #. placeholder {0}: preview.plainMentions
 #: src/features/settings/packs/ExportPackDialog.tsx:140
 msgid "{0, plural, one {# mention of an entry left out becomes plain text.} other {# mentions of entries left out become plain text.}}"
@@ -81,10 +86,8 @@ msgstr "{0} (continua)"
 msgid "{0} (copy)"
 msgstr "{0} (copia)"
 
-#. placeholder {0}: conditions.length
 #. placeholder {0}: current.conditions.length
 #: src/features/settings/CampaignSystemPanel.tsx:25
-#: src/features/settings/SystemEditor.tsx:265
 msgid "{0} conditions"
 msgstr "{0} condizioni"
 
@@ -94,9 +97,9 @@ msgid "{0} entries will be deleted for good. This can't be undone."
 msgstr "{0} voci verranno eliminate per sempre. L'operazione non può essere annullata."
 
 #. placeholder {0}: fields.length
-#: src/features/settings/SystemEditor.tsx:263
-msgid "{0} fields"
-msgstr "{0} campi"
+#: src/features/settings/SystemEditor.tsx:260
+#~ msgid "{0} fields"
+#~ msgstr "{0} campi"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
@@ -141,6 +144,10 @@ msgstr "{0} è stato rilasciato."
 msgid "{0} XP"
 msgstr "{0} PE"
 
+#: src/features/settings/EditorActions.tsx:34
+msgid "{conditionCount} conditions"
+msgstr "{conditionCount} condizioni"
+
 #: src/features/settings/GroupsEditor.tsx:150
 msgid "{count, plural, one {# field} other {# fields}}"
 msgstr "{count, plural, one {# campo} other {# campi}}"
@@ -149,7 +156,11 @@ msgstr "{count, plural, one {# campo} other {# campi}}"
 msgid "{done}/{total} objectives"
 msgstr "{done}/{total} obiettivi"
 
-#: src/features/settings/SystemEditor.tsx:269
+#: src/features/settings/EditorActions.tsx:32
+msgid "{fieldCount} fields"
+msgstr "{fieldCount} campi"
+
+#: src/features/settings/EditorActions.tsx:38
 msgid "{problemCount} to fix before saving"
 msgstr "{problemCount} da correggere prima di salvare"
 
@@ -190,7 +201,7 @@ msgstr "1 ora"
 msgid "1 to 12 characters."
 msgstr "Da 1 a 12 caratteri."
 
-#: src/features/npcs/NpcStatFields.tsx:123
+#: src/features/npcs/StatFieldSections.tsx:128
 #: src/features/settings/FieldDetails.tsx:75
 msgid "2d6+3"
 msgstr "2d6+3"
@@ -307,7 +318,7 @@ msgstr "Un ponte di corda sopra una scalinata sommersa"
 msgid "A stranger arrives carrying a dead noble's seal"
 msgstr "Uno straniero arriva con il sigillo di un nobile defunto"
 
-#: src/features/settings/SystemEditor.tsx:248
+#: src/features/settings/SystemEditor.tsx:160
 msgid "A system needs at least one field."
 msgstr "Un sistema richiede almeno un campo."
 
@@ -327,7 +338,7 @@ msgstr "Una guerra che ora tutti chiamano un malinteso"
 msgid "Ability"
 msgstr "Abilità"
 
-#: src/features/npcs/NpcStatFields.tsx:59
+#: src/features/npcs/StatFieldSections.tsx:59
 msgid "About {fieldLabel}"
 msgstr "Informazioni su {fieldLabel}"
 
@@ -363,6 +374,10 @@ msgstr "Aggiungi {0} all'offerta dei giocatori"
 msgid "Add {0} to the received offer"
 msgstr "Aggiungi {0} all'offerta ricevuta"
 
+#: src/features/settings/SystemPreview.tsx:38
+msgid "Add a field to see the preview."
+msgstr "Aggiungi un campo per vedere l'anteprima."
+
 #: src/features/maps/combat/InitiativePanel.tsx:113
 msgid "Add all tokens"
 msgstr "Aggiungi tutti i token"
@@ -383,7 +398,7 @@ msgstr "Aggiungi condizione a {name}"
 msgid "Add existing NPCs"
 msgstr "Aggiungi PNG esistenti"
 
-#: src/features/settings/SystemEditor.tsx:260
+#: src/features/settings/EditorActions.tsx:29
 msgid "Add field"
 msgstr "Aggiungi campo"
 
@@ -608,7 +623,7 @@ msgstr "Attacco"
 msgid "Attack bonus"
 msgstr "Bonus di attacco"
 
-#: src/features/npcs/NpcSheet.tsx:208
+#: src/features/npcs/NpcSheet.tsx:114
 #: src/features/npcs/useNpcForm.tsx:123
 msgid "Attacks"
 msgstr "Attacchi"
@@ -618,7 +633,7 @@ msgid "August"
 msgstr "Agosto"
 
 #: src/features/settings/packs/ExportPackDialog.tsx:119
-#: src/features/settings/SystemEditor.tsx:197
+#: src/features/settings/SystemMetaFields.tsx:49
 msgid "Author"
 msgstr "Autore"
 
@@ -637,7 +652,7 @@ msgstr "Sistemi disponibili"
 msgid "Average {0} fps, 1% low {1} fps"
 msgstr "Media {0} fps, 1% più basso {1} fps"
 
-#: src/features/settings/SystemEditor.tsx:172
+#: src/features/settings/SystemEditor.tsx:127
 msgid "Back to game systems"
 msgstr "Torna ai sistemi di gioco"
 
@@ -662,7 +677,7 @@ msgid "Backup restored."
 msgstr "Backup ripristinato."
 
 #: src/features/settings/BackupsPage.tsx:16
-#: src/features/settings/SettingsLayout.tsx:73
+#: src/features/settings/SettingsLayout.tsx:77
 msgid "Backups"
 msgstr "Backup"
 
@@ -766,7 +781,7 @@ msgid "by {author}"
 msgstr "di {author}"
 
 #: src/features/settings/CalendarPage.tsx:21
-#: src/features/settings/SettingsLayout.tsx:57
+#: src/features/settings/SettingsLayout.tsx:61
 msgid "Calendar"
 msgstr "Calendario"
 
@@ -783,7 +798,7 @@ msgid "campaign"
 msgstr "campagna"
 
 #: src/features/settings/CampaignPage.tsx:20
-#: src/features/settings/SettingsLayout.tsx:41
+#: src/features/settings/SettingsLayout.tsx:45
 msgid "Campaign"
 msgstr "Campagna"
 
@@ -879,7 +894,7 @@ msgstr "Vista catene"
 msgid "Change date, time and weather"
 msgstr "Cambia data, ora e meteo"
 
-#: src/features/npcs/NpcStatFields.tsx:161
+#: src/features/npcs/NpcStatFields.tsx:49
 msgid "Change in Settings"
 msgstr "Cambia nelle Impostazioni"
 
@@ -1194,7 +1209,7 @@ msgid "Crossed swords"
 msgstr "Spade incrociate"
 
 #: src/features/settings/CurrencyPage.tsx:14
-#: src/features/settings/SettingsLayout.tsx:65
+#: src/features/settings/SettingsLayout.tsx:69
 msgid "Currency"
 msgstr "Valuta"
 
@@ -1355,7 +1370,7 @@ msgstr "Descrivi due strade che costano entrambe qualcosa, così che nessuna sia
 #: src/features/items/ItemSheet.tsx:69
 #: src/features/maps/AreaPopover.tsx:51
 #: src/features/maps/PinPopover.tsx:150
-#: src/features/npcs/NpcSheet.tsx:231
+#: src/features/npcs/NpcSheet.tsx:137
 #: src/features/quests/QuestSheet.tsx:115
 msgid "Description"
 msgstr "Descrizione"
@@ -1378,7 +1393,7 @@ msgstr "Dettagli di {name}, contiene un errore"
 
 #: src/components/section/EntityForm.tsx:246
 #: src/components/section/EntityForm.tsx:255
-#: src/features/settings/SystemEditor.tsx:291
+#: src/features/settings/SystemEditor.tsx:182
 msgid "Discard"
 msgstr "Scarta"
 
@@ -1387,7 +1402,7 @@ msgid "Discard changes?"
 msgstr "Scartare le modifiche?"
 
 #: src/components/section/EntityForm.tsx:253
-#: src/features/settings/SystemEditor.tsx:289
+#: src/features/settings/SystemEditor.tsx:180
 msgid "Discard unsaved changes?"
 msgstr "Scartare le modifiche non salvate?"
 
@@ -1406,6 +1421,10 @@ msgstr "Porta"
 #: src/features/maps/LinkPopover.tsx:108
 msgid "Double-click the link on the map to open the other map."
 msgstr "Doppio clic sul collegamento per aprire l'altra mappa."
+
+#: src/features/settings/SystemPreview.tsx:110
+msgid "Draft preview with default values. Nothing here is saved."
+msgstr "Anteprima della bozza con i valori predefiniti. Nulla qui viene salvato."
 
 #: src/components/section/SectionToolbar.tsx:132
 msgid "Drag cards to reorder"
@@ -1509,7 +1528,7 @@ msgstr "es. Luce, a volontà"
 msgid "e.g. Rope, 50 ft"
 msgstr "es. Corda, 15 m"
 
-#: src/features/settings/SystemEditor.tsx:232
+#: src/features/settings/SystemEditor.tsx:139
 msgid "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
 msgstr "Ogni ruolo (PF, Iniziativa) può essere usato da un solo campo. I campi senza ruolo appaiono nel loro gruppo nella scheda PNG."
 
@@ -1573,15 +1592,15 @@ msgstr "Nemico"
 msgid "Enter a number of 0 or more."
 msgstr "Inserisci un numero uguale o maggiore di 0."
 
-#: src/features/npcs/NpcStatFields.tsx:42
+#: src/features/npcs/StatFieldSections.tsx:39
 msgid "Enter a value between {min} and {max}."
 msgstr "Inserisci un valore tra {min} e {max}."
 
-#: src/features/npcs/NpcStatFields.tsx:44
+#: src/features/npcs/StatFieldSections.tsx:41
 msgid "Enter a value of at least {min}."
 msgstr "Inserisci un valore di almeno {min}."
 
-#: src/features/npcs/NpcStatFields.tsx:45
+#: src/features/npcs/StatFieldSections.tsx:42
 msgid "Enter a value of at most {max}."
 msgstr "Inserisci un valore di al massimo {max}."
 
@@ -1593,11 +1612,11 @@ msgstr "Inserisci un numero intero pari o superiore a 0."
 msgid "Enter a whole number with a sign, like +2."
 msgstr "Inserisci un numero intero con segno, come +2."
 
-#: src/features/npcs/NpcStatFields.tsx:40
+#: src/features/npcs/StatFieldSections.tsx:37
 msgid "Enter a whole number, like +2 or -1."
 msgstr "Inserisci un numero intero, come +2 o -1."
 
-#: src/features/npcs/NpcStatFields.tsx:47
+#: src/features/npcs/StatFieldSections.tsx:44
 msgid "Enter a whole number."
 msgstr "Inserisci un numero intero."
 
@@ -1650,7 +1669,7 @@ msgstr "Luogo esistente"
 msgid "Expand {name}"
 msgstr "Espandi {name}"
 
-#: src/features/settings/SystemEditor.tsx:284
+#: src/features/settings/EditorActions.tsx:53
 #: src/features/settings/SystemsList.tsx:62
 msgid "Export"
 msgstr "Esporta"
@@ -1740,6 +1759,10 @@ msgstr "Febbraio"
 #: src/features/settings/CampaignSystemPanel.tsx:93
 msgid "Fields kept"
 msgstr "Campi mantenuti"
+
+#: src/features/settings/SystemPreview.tsx:39
+msgid "Fields you add appear here as you type."
+msgstr "I campi che aggiungi compaiono qui mentre scrivi."
 
 #: src/features/settings/SystemsList.tsx:103
 msgid "Files that could not be loaded"
@@ -1844,6 +1867,10 @@ msgstr "Le cartelle tengono in ordine un elenco lungo. Trascina le schede da una
 msgid "Fork in the story"
 msgstr "Bivio della storia"
 
+#: src/features/settings/SystemPreview.tsx:78
+msgid "Form"
+msgstr "Modulo"
+
 #: src/features/settings/ImportPanel.tsx:61
 #~ msgid "Format version 1 · <0>.taleward-system.json</0>"
 #~ msgstr "Formato versione 1 · <0>.taleward-system.json</0>"
@@ -1884,12 +1911,12 @@ msgid "Game system"
 msgstr "Sistema di gioco"
 
 #. placeholder {0}: system.name
-#: src/features/npcs/NpcSheet.tsx:194
-#: src/features/npcs/NpcStatFields.tsx:154
+#: src/features/npcs/NpcSheet.tsx:108
+#: src/features/npcs/NpcStatFields.tsx:42
 msgid "Game system: {0}"
 msgstr "Sistema di gioco: {0}"
 
-#: src/features/settings/SettingsLayout.tsx:49
+#: src/features/settings/SettingsLayout.tsx:53
 #: src/features/settings/SystemsPage.tsx:11
 msgid "Game systems"
 msgstr "Sistemi di gioco"
@@ -1898,7 +1925,7 @@ msgstr "Sistemi di gioco"
 msgid "gear"
 msgstr "equipaggiamento"
 
-#: src/features/npcs/NpcSheet.tsx:222
+#: src/features/npcs/NpcSheet.tsx:128
 #: src/features/npcs/useNpcForm.tsx:151
 msgid "Gear"
 msgstr "Equipaggiamento"
@@ -1973,6 +2000,10 @@ msgstr "I gruppi definiscono le sezioni del modulo e della scheda PNG. I campi s
 msgid "Guided path"
 msgstr "Percorso guidato"
 
+#: src/features/npcs/ErrorMark.tsx:10
+msgid "has an error in the editor"
+msgstr "ha un errore nell'editor"
+
 #: src/editor/Toolbar.tsx:52
 msgid "Heading"
 msgstr "Titolo"
@@ -2016,6 +2047,10 @@ msgstr "Nascondi {label}"
 #: src/features/player/gm/ShowToPlayersButton.tsx:21
 msgid "Hide from players"
 msgstr "Nascondi ai giocatori"
+
+#: src/features/settings/SystemPreview.tsx:56
+msgid "Hide preview"
+msgstr "Nascondi anteprima"
 
 #: src/features/player/gm/PlayerWindowButton.tsx:110
 msgid "Hide the shown image"
@@ -2097,7 +2132,7 @@ msgstr "Importa un file di sistema…"
 msgid "Import a zip…"
 msgstr "Importa uno zip…"
 
-#: src/features/settings/SettingsLayout.tsx:81
+#: src/features/settings/SettingsLayout.tsx:85
 #: src/features/settings/TransferPage.tsx:132
 msgid "Import and export"
 msgstr "Importa ed esporta"
@@ -2319,11 +2354,11 @@ msgid "Legendary"
 msgstr "Leggendario"
 
 #: src/features/settings/packs/ExportPackDialog.tsx:121
-#: src/features/settings/SystemEditor.tsx:205
+#: src/features/settings/SystemMetaFields.tsx:57
 msgid "License"
 msgstr "Licenza"
 
-#: src/features/settings/SystemEditor.tsx:221
+#: src/features/settings/SystemMetaFields.tsx:73
 msgid "License identifier"
 msgstr "Identificatore della licenza"
 
@@ -2366,6 +2401,10 @@ msgstr "Collega a"
 #: src/components/section/SectionToolbar.tsx:83
 msgid "List view"
 msgstr "Vista elenco"
+
+#: src/features/settings/SystemPreview.tsx:59
+msgid "Live from your unsaved draft"
+msgstr "Dalla bozza non ancora salvata"
 
 #: src/components/section/ReferencedBy.tsx:21
 msgid "located here"
@@ -2607,7 +2646,7 @@ msgstr "Lo spostamento di {0} è stato annullato."
 #: src/features/maps/MapDialog.tsx:171
 #: src/features/settings/DuplicateDialog.tsx:58
 #: src/features/settings/packs/ExportPackDialog.tsx:117
-#: src/features/settings/SystemEditor.tsx:181
+#: src/features/settings/SystemMetaFields.tsx:33
 msgid "Name"
 msgstr "Nome"
 
@@ -2947,7 +2986,7 @@ msgstr "Niente da collegare."
 msgid "Nothing to show yet."
 msgstr "Ancora niente da mostrare."
 
-#: src/features/npcs/NpcSheet.tsx:158
+#: src/features/npcs/NpcSheet.tsx:75
 msgid "Nothing yet."
 msgstr "Ancora nulla."
 
@@ -3081,23 +3120,23 @@ msgid "or write it"
 msgstr "oppure scrivilo"
 
 #: src/features/journal/eventKinds.ts:8
-#: src/features/npcs/NpcSheet.tsx:199
-#: src/features/npcs/NpcSheet.tsx:200
+#: src/features/npcs/StatBlocks.tsx:131
+#: src/features/npcs/StatBlocks.tsx:132
 msgid "Other"
 msgstr "Altro"
 
 #. placeholder {0}: others.length
-#: src/features/npcs/NpcSheet.tsx:108
-#: src/features/npcs/NpcStatFields.tsx:190
+#: src/features/npcs/NpcSheet.tsx:25
+#: src/features/npcs/NpcStatFields.tsx:61
 msgid "Other fields ({0})"
 msgstr "Altri campi ({0})"
 
-#: src/features/npcs/NpcSheet.tsx:198
-#: src/features/npcs/NpcStatFields.tsx:173
+#: src/features/npcs/StatBlocks.tsx:130
+#: src/features/npcs/StatFieldSections.tsx:153
 msgid "Other stats"
 msgstr "Altre statistiche"
 
-#: src/features/settings/SystemEditor.tsx:217
+#: src/features/settings/SystemMetaFields.tsx:69
 msgid "Other…"
 msgstr "Altro…"
 
@@ -3211,6 +3250,14 @@ msgstr "Portale"
 #: src/features/maps/mapIcons.tsx:53
 msgid "Potion"
 msgstr "Pozione"
+
+#: src/features/settings/SystemPreview.tsx:71
+msgid "Preview"
+msgstr "Anteprima"
+
+#: src/features/settings/SystemPreview.tsx:73
+msgid "Preview mode"
+msgstr "Modalità anteprima"
 
 #: src/features/quests/ChainPanel.tsx:44
 msgid "Previous"
@@ -3357,7 +3404,7 @@ msgstr "Relazioni"
 #: src/components/section/ImageField.tsx:61
 #: src/features/items/trade/OfferColumn.tsx:91
 #: src/features/maps/TokenPopover.tsx:77
-#: src/features/npcs/NpcStatFields.tsx:202
+#: src/features/npcs/NpcStatFields.tsx:73
 #: src/features/settings/FieldsTable.tsx:92
 #: src/features/settings/SystemsList.tsx:91
 #: src/features/settings/SystemsList.tsx:127
@@ -3383,7 +3430,7 @@ msgstr "Rimuovi {0} dall'elenco"
 msgid "Remove {0}?"
 msgstr "Rimuovere {0}?"
 
-#: src/features/npcs/NpcStatFields.tsx:198
+#: src/features/npcs/NpcStatFields.tsx:69
 msgid "Remove {key}"
 msgstr "Rimuovi {key}"
 
@@ -3641,6 +3688,10 @@ msgstr "In corso…"
 msgid "Sage"
 msgstr "Salvia"
 
+#: src/features/settings/PreviewSheet.tsx:18
+msgid "Sample NPC"
+msgstr "PNG di esempio"
+
 #: src/features/settings/CalendarPage.tsx:66
 msgid "Saturday"
 msgstr "Sabato"
@@ -3652,7 +3703,7 @@ msgstr "Sabato"
 #: src/features/settings/CalendarPage.tsx:147
 #: src/features/settings/CampaignPage.tsx:72
 #: src/features/settings/CurrencyPage.tsx:57
-#: src/features/settings/SystemEditor.tsx:280
+#: src/features/settings/EditorActions.tsx:49
 msgid "Save"
 msgstr "Salva"
 
@@ -3661,7 +3712,7 @@ msgid "Saved"
 msgstr "Salvato"
 
 #. placeholder {0}: meta.name
-#: src/features/settings/SystemEditor.tsx:143
+#: src/features/settings/SystemEditor.tsx:93
 msgid "Saved {0}"
 msgstr "Salvato {0}"
 
@@ -3801,11 +3852,11 @@ msgid "Setting"
 msgstr "Ambientazione"
 
 #: src/components/Header.tsx:74
-#: src/features/settings/SettingsLayout.tsx:26
+#: src/features/settings/SettingsLayout.tsx:30
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: src/features/settings/SettingsLayout.tsx:32
+#: src/features/settings/SettingsLayout.tsx:36
 msgid "Settings pages"
 msgstr "Pagine delle impostazioni"
 
@@ -3816,6 +3867,10 @@ msgstr "SHA-256 del contenuto del file"
 #: src/features/settings/packs/PackCards.tsx:27
 msgid "Share part of the campaign: an adventure, a town, a set of items."
 msgstr "Condividi una parte della campagna: un'avventura, una città, un insieme di oggetti."
+
+#: src/features/settings/SystemPreview.tsx:75
+msgid "Sheet"
+msgstr "Scheda"
 
 #: src/features/maps/mapIcons.tsx:57
 msgid "Ship"
@@ -3832,6 +3887,10 @@ msgstr "Scorciatoie"
 #: src/features/settings/packs/SectionTree.tsx:120
 msgid "Show {label}"
 msgstr "Mostra {label}"
+
+#: src/features/settings/SystemPreview.tsx:56
+msgid "Show preview"
+msgstr "Mostra anteprima"
 
 #: src/features/player/gm/PlayerWindowButton.tsx:89
 msgid "Show this map to players"
@@ -3907,7 +3966,7 @@ msgstr "incantesimo"
 msgid "Spell"
 msgstr "Incantesimo"
 
-#: src/features/npcs/NpcSheet.tsx:215
+#: src/features/npcs/NpcSheet.tsx:121
 #: src/features/npcs/useNpcForm.tsx:137
 msgid "Spells"
 msgstr "Incantesimi"
@@ -3937,11 +3996,11 @@ msgid "Start with a place the party can picture in a single sentence, then add o
 msgstr "Parti da un luogo che il gruppo riesce a immaginare in una sola frase, poi aggiungi qualcosa che non quadra."
 
 #. placeholder {0}: system.name
-#: src/features/npcs/NpcStatFields.tsx:167
+#: src/features/npcs/NpcStatFields.tsx:55
 msgid "Starting values come from the defaults of {0}. Change any you like."
 msgstr "I valori iniziali arrivano dai valori predefiniti di {0}. Modifica quelli che vuoi."
 
-#: src/features/npcs/NpcStatFields.tsx:150
+#: src/features/npcs/NpcStatFields.tsx:38
 msgid "Stats"
 msgstr "Statistiche"
 
@@ -4015,7 +4074,7 @@ msgid "Switched to {0}"
 msgstr "Passato a {0}"
 
 #. placeholder {0}: system.name
-#: src/features/settings/SystemEditor.tsx:176
+#: src/features/settings/SystemEditor.tsx:131
 msgid "System editor · {0}"
 msgstr "Editor del sistema · {0}"
 
@@ -4052,7 +4111,7 @@ msgstr "Taverna"
 msgid "Teal"
 msgstr "Verde acqua"
 
-#: src/features/npcs/NpcSheet.tsx:189
+#: src/features/npcs/NpcSheet.tsx:103
 msgid "Technical"
 msgstr "Tecnica"
 
@@ -4060,7 +4119,7 @@ msgstr "Tecnica"
 msgid "Temple"
 msgstr "Tempio"
 
-#: src/features/npcs/NpcSheet.tsx:139
+#: src/features/npcs/NpcSheet.tsx:56
 msgid "Text"
 msgstr "Testo"
 
@@ -4409,7 +4468,7 @@ msgstr "Aggiornato {0} {1}"
 msgid "Upload image"
 msgstr "Carica immagine"
 
-#: src/features/npcs/NpcStatFields.tsx:38
+#: src/features/npcs/StatFieldSections.tsx:35
 msgid "Use dice notation like 2d6+3."
 msgstr "Usa la notazione dei dadi, come 2d6+3."
 
@@ -4453,7 +4512,7 @@ msgid "Value ({currency})"
 msgstr "Valore ({currency})"
 
 #: src/features/settings/packs/ExportPackDialog.tsx:118
-#: src/features/settings/SystemEditor.tsx:189
+#: src/features/settings/SystemMetaFields.tsx:41
 msgid "Version"
 msgstr "Versione"
 
@@ -4616,7 +4675,7 @@ msgstr "La tua campagna, tutta in un posto."
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Le modifiche a questa {singular} non sono state salvate."
 
-#: src/features/settings/SystemEditor.tsx:290
+#: src/features/settings/SystemEditor.tsx:181
 msgid "Your edits to this system have not been saved."
 msgstr "Le tue modifiche a questo sistema non sono state salvate."
 

@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Taleward Rules builder: live preview (S2)</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  .wrap { max-width: 1240px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-right, 0px)) var(--space-6) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page-title { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page-lead { color: var(--text-secondary); margin-top: var(--space-1); max-width: 76ch; }
+  .state { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+  .state-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-faint); padding-bottom: var(--space-1); }
+  .state-cap .tag { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--gold); }
+  .state-cap h2 { font-size: var(--fs-md); letter-spacing: 0.06em; color: var(--gold-light); }
+  .state-cap p { font-size: var(--fs-sm); color: var(--text-muted); flex-basis: 100%; max-width: 100ch; }
+  .group-title { font-size: var(--fs-lg); color: var(--gold-light); border-top: 1px solid var(--border-subtle); padding-top: var(--space-4); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hint { font-size: var(--fs-sm); color: var(--text-muted); }
+  .btn svg.lucide, .btn [data-lucide] { width: 15px; height: 15px; }
+  .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+  .icon-btn svg.lucide, .icon-btn [data-lucide] { width: 16px; height: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+  .scrollx { overflow-x: auto; }
+
+  /* Demo frames: container queries stand in for the viewport so both layouts show on one page */
+  .frame { container-type: inline-size; --pane-max: 568px; height: 600px; overflow: auto; border: 1px solid var(--border-faint); border-radius: var(--radius); background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)); position: relative; }
+  .frame.wide { min-width: 1120px; }
+  .frame.narrow { width: 520px; max-width: 100%; }
+  .frame.short { height: auto; overflow: visible; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4); align-items: start; }
+  .editor { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+  .editor-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .editor-head h3 { font-size: var(--fs-lg); color: var(--gold-light); margin-right: auto; }
+  .btn-gold-ghost { border: 1px solid var(--gold); color: var(--gold-light); background: color-mix(in srgb, var(--gold) 8%, transparent); }
+
+  /* Preview column placement */
+  .pane-wrap { min-width: 0; }
+  .toggle-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--surface-modal); border: 1px solid var(--border-subtle); border-radius: var(--radius); }
+  .toggle-bar button { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-size: var(--fs-sm); letter-spacing: 0.06em; color: var(--gold-light); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+  .toggle-bar button:hover { background: var(--active-bg); }
+  .toggle-bar button svg.lucide { width: 16px; height: 16px; }
+  .toggle-bar button[aria-expanded="true"] .chev { rotate: 90deg; }
+  .toggle-bar .hint { margin-left: auto; font-size: var(--fs-xs); }
+  .col-right[data-open="false"] .pane-wrap { display: none; }
+  .col-right { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .col-right .pane { --pane-body-max: 360px; }
+  @container (min-width: 1100px) {
+    .split { grid-template-columns: minmax(0, 1fr) 400px; }
+    .toggle-bar { display: none; }
+    .col-right { position: sticky; top: var(--space-4); align-self: start; }
+    .col-right[data-open="false"] .pane-wrap { display: block; }
+    .col-right .pane { --pane-body-max: calc(var(--pane-max) - 128px); }
+  }
+
+  /* Condensed editor (stand-in for the approved S1 editor) */
+  .panel { background: var(--surface); border: 1px solid var(--border-faint); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+  .panel h4 { font-size: var(--fs-md); letter-spacing: 0.06em; }
+  .input { width: 100%; min-width: 0; background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text); font: inherit; font-size: var(--fs-sm); padding: 6px var(--space-2); }
+  .input.mono { font-family: var(--font-num); font-size: var(--fs-xs); }
+  .input.invalid { border-color: var(--danger); }
+  .input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 30%, transparent); }
+  .mini { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+  .mini li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1fr); gap: var(--space-2); align-items: center; border: 1px solid var(--border-faint); border-radius: var(--radius-sm); padding: var(--space-2); }
+  .mini .t { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-muted); }
+  .mini .g { font-size: var(--fs-sm); color: var(--text-secondary); }
+  .mini .e { display: flex; align-items: center; gap: var(--space-1); color: var(--danger); font-size: var(--fs-xs); grid-column: 1 / -1; }
+  .mini .e svg.lucide { width: 12px; height: 12px; }
+  .empty { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border: 1px dashed var(--border-subtle); border-radius: var(--radius); background: var(--surface-inset); color: var(--text-secondary); font-style: italic; }
+  .empty svg.lucide { color: var(--text-muted); width: 20px; height: 20px; }
+
+  /* Preview pane */
+  .pane { background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+  .pane > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+  .pane > header h3 { font-size: var(--fs-md); color: var(--gold-light); letter-spacing: 0.06em; margin-right: auto; display: inline-flex; gap: var(--space-2); align-items: center; }
+  .pane > header h3 svg.lucide { color: var(--gold); }
+  .seg { display: inline-flex; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+  .seg [role="tab"] { padding: var(--space-1) var(--space-3); font-family: var(--font-display); font-size: var(--fs-xs); letter-spacing: 0.08em; font-variant: small-caps; color: var(--text-secondary); }
+  .seg [role="tab"] + [role="tab"] { border-left: 1px solid var(--border-subtle); }
+  .seg [role="tab"]:hover { color: var(--text); background: var(--active-bg); }
+  .seg [role="tab"][aria-selected="true"] { background: var(--active-bg); color: var(--gold-light); box-shadow: inset 0 -2px 0 var(--gold); }
+  .chip { display: inline-flex; align-items: center; gap: var(--space-2); border: 1px dashed var(--border-subtle); border-radius: 999px; padding: 2px var(--space-3); font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-secondary); align-self: flex-start; }
+  .chip svg.lucide { color: var(--gold); width: 13px; height: 13px; }
+  .pane-body { display: flex; flex-direction: column; gap: var(--space-3); max-height: var(--pane-body-max, 420px); overflow-y: auto; padding-right: var(--space-1); }
+  .pane-body[hidden] { display: none; }
+  .pane-foot { font-size: var(--fs-xs); color: var(--text-muted); display: flex; gap: var(--space-2); align-items: flex-start; border-top: 1px solid var(--border-faint); padding-top: var(--space-2); }
+  .pane-foot svg.lucide { width: 13px; height: 13px; margin-top: 2px; }
+  .pane-foot.warn { color: var(--text-secondary); }
+  .pane-foot.warn svg.lucide { color: var(--danger); }
+  .pane .empty { flex-direction: column; text-align: center; padding: var(--space-5) var(--space-4); }
+  .pane .empty b { font-family: var(--font-display); font-style: normal; font-weight: 600; color: var(--text); letter-spacing: 0.04em; }
+  .pane .empty span { font-size: var(--fs-sm); color: var(--text-muted); }
+
+  /* Sheet (mirrors NpcSheet) */
+  .npc-name { font-family: var(--font-display); font-size: var(--fs-md); color: var(--text-secondary); font-style: normal; }
+  .stats2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .stat { --c: var(--gold); text-align: center; padding: var(--space-3) var(--space-2); border-radius: var(--radius); background: var(--bg-c); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+  .stat .cap { display: block; color: color-mix(in srgb, var(--c) 70%, var(--text)); }
+  .stat .val { display: block; font-family: var(--font-num); font-weight: 500; font-size: 1.75rem; line-height: 1.15; }
+  .stat.hp { --c: var(--sec-attacks); --bg-c: var(--stat-hp-bg); }
+  .stat.init { --c: var(--sec-gear); --bg-c: var(--stat-init-bg); }
+  .cap { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .sgroup { border-top: 1px solid var(--border-faint); padding-top: var(--space-2); }
+  .sgroup h4 { margin-bottom: var(--space-2); font-weight: 500; }
+  .boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr)); gap: var(--space-2); }
+  .box { border: 1px solid var(--border-faint); background: var(--surface-inset); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-1); text-align: center; position: relative; min-width: 0; }
+  .box .cap { display: block; overflow-wrap: anywhere; }
+  .box .v { display: block; font-family: var(--font-num); font-size: var(--fs-md); }
+  .dim { color: var(--text-muted); }
+  .sgroup dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-4); margin: 0; }
+  .sgroup dt { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); padding-top: 4px; }
+  .sgroup dd { margin: 0; font-family: var(--font-num); }
+  .flagged { border-style: dashed; border-color: color-mix(in srgb, var(--danger) 70%, transparent); }
+  .flag { color: var(--danger); display: inline-grid; vertical-align: middle; margin-left: 2px; }
+  .flag svg.lucide { width: 11px; height: 11px; }
+  .box .flag { position: absolute; top: 3px; right: 3px; margin: 0; }
+
+  /* Form view (mirrors NpcStatFields) */
+  fieldset.grp { margin: 0; border: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  fieldset.grp legend { padding: 0; margin-bottom: var(--space-1); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .gfields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .gfields.one { grid-template-columns: minmax(0, 1fr); }
+  .pfield { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .lab { display: flex; align-items: center; gap: var(--space-1); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); flex-wrap: wrap; }
+  .lab .th { font-family: var(--font-num); font-variant: normal; letter-spacing: 0; font-size: 0.625rem; text-transform: none; }
+  .info { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--text-muted); }
+  .info:hover, .info:focus-visible { color: var(--gold-light); }
+  .info svg.lucide { width: 14px; height: 14px; }
+  .tip { position: absolute; left: 0; bottom: calc(100% + 6px); width: 200px; padding: var(--space-2) var(--space-3); background: var(--surface-modal); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-family: var(--font-body); font-variant: normal; letter-spacing: 0; font-size: var(--fs-sm); line-height: 1.3; color: var(--text-secondary); text-align: left; visibility: hidden; opacity: 0; transition: opacity 0.15s; pointer-events: none; z-index: 4; }
+  .info:hover .tip, .info:focus-visible .tip { visibility: visible; opacity: 1; }
+  .check-row { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); flex-wrap: wrap; }
+  .input.flagged { border-style: dashed; }
+
+  @media (max-width: 760px) {
+    .gfields { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="mock-note">Mockup · Rules builder S2 · live preview · sample data</div>
+
+<div class="wrap">
+  <header>
+    <span class="label">Rules builder · slice S2 · for approval</span>
+    <h1 class="page-title">Live NPC preview in the system editor</h1>
+    <p class="page-lead">A preview pane shows how an NPC of the system being edited will look. It renders from the unsaved draft, makes no core call and updates as you edit groups and fields. Every state is on this page, one section each. Sample system: Seventh Tide 2e. The editor on the left is a condensed stand-in for the approved S1 editor. The "Sheet / Form" switch, the "Show preview" bar and the form tooltips work in this page.</p>
+  </header>
+
+  <h2 class="group-title">1. Layout</h2>
+
+  <section class="state" aria-labelledby="s1a">
+    <div class="state-cap"><span class="tag">STATE 1a</span><h2 id="s1a">Wide: editor left, preview right, sticky</h2><p>From 1100px of content width, the preview sits in a 400px column on the right. It stays in view while the editor scrolls (scroll inside the frame to see it). If the draft is taller than the pane, the pane body scrolls on its own. This frame is at least 1120px wide: scroll sideways on a small screen.</p></div>
+    <div class="scrollx"><div class="frame wide" id="frame-wide" tabindex="0" role="group" aria-label="Wide layout demo, scrollable"></div></div>
+  </section>
+
+  <section class="state" aria-labelledby="s1b">
+    <div class="state-cap"><span class="tag">STATE 1b</span><h2 id="s1b">Narrow: preview collapsed behind a "Show preview" bar</h2><p>Below 1100px, one sticky bar at the top of the editor holds a disclosure button (aria-expanded, aria-controls). Collapsed by default, so the editor keeps the full width. The choice is a collapsible section, not a tab or a second page: the preview and the editor stay on one screen, and the editor keeps its scroll position.</p></div>
+    <div class="row">
+      <div class="frame narrow" id="frame-narrow-closed" tabindex="0" role="group" aria-label="Narrow layout, preview collapsed"></div>
+      <div class="frame narrow" id="frame-narrow-open" tabindex="0" role="group" aria-label="Narrow layout, preview expanded"></div>
+    </div>
+    <p class="hint">Left: collapsed. Right: expanded, with the pane body capped at 360px and scrolling on its own so the editor stays visible below it. The expanded state is remembered while the editor is open.</p>
+  </section>
+
+  <h2 class="group-title">2. Preview content</h2>
+
+  <section class="state" aria-labelledby="s2a">
+    <div class="state-cap"><span class="tag">STATE 2a</span><h2 id="s2a">Sheet view (default)</h2><p>Same blocks as the real NPC sheet: HP and Initiative role boxes, then one block per group in the group order, then "Other" for ungrouped fields. Group fields are boxed, ungrouped fields are a plain list. Values are the field defaults. A field with no default shows a dash. Unlike the real sheet, the preview does not hide empty fields: the author needs to see the structure. A group with no field is skipped, as on the real sheet.</p></div>
+    <div class="row" id="host-sheet"></div>
+  </section>
+
+  <section class="state" aria-labelledby="s2b">
+    <div class="state-cap"><span class="tag">STATE 2b</span><h2 id="s2b">Form view</h2><p>The edit form as the GM sees it on a new NPC: one fieldset per group, defaults prefilled, range hint next to the type, help icon with tooltip (hover or focus the icon on Brawn). Inputs are read-only here. Fields without a default show a dash as placeholder. The ungrouped fieldset has no visible heading, as on the real form.</p></div>
+    <div class="row" id="host-form"></div>
+  </section>
+
+  <h2 class="group-title">3. Edge states</h2>
+
+  <section class="state" aria-labelledby="s3a">
+    <div class="state-cap"><span class="tag">STATE 3a</span><h2 id="s3a">Empty system</h2><p>No field yet. The pane keeps its header and switch, and the body explains what to do. Same message on both tabs. The editor shows its own empty state next to it.</p></div>
+    <div class="row" id="host-empty"></div>
+  </section>
+
+  <section class="state" aria-labelledby="s3b">
+    <div class="state-cap"><span class="tag">STATE 3b</span><h2 id="s3b">Long system scrolls inside the pane</h2><p>22 fields in 5 groups. The pane body has a capped height and its own scrollbar (focusable, so the keyboard can scroll it). The header and the switch stay put. The editor keeps scrolling independently.</p></div>
+    <div class="row" id="host-long"></div>
+  </section>
+
+  <section class="state" aria-labelledby="s3c">
+    <div class="state-cap"><span class="tag">STATE 3c</span><h2 id="s3c">Draft with validation errors</h2><p>The preview still renders everything. A field with an error stays visible, shows a dash instead of its invalid default, and carries a dashed border with a small alert icon (the label has a hidden "has an error in the editor" text for screen readers). No error text in the pane: the editor owns the messages. A one-line note at the bottom counts the flagged fields. Rows below: Resolve has a bad default, Wits has a duplicate key.</p></div>
+    <div class="row" id="host-error"></div>
+  </section>
+
+  <section class="state" aria-labelledby="s3d">
+    <div class="state-cap"><span class="tag">STATE 3d</span><h2 id="s3d">Loading</h2><p>None needed: the draft is already in memory when the editor opens, and the preview is a pure render of it. No spinner, no skeleton. Nothing waits on the core.</p></div>
+  </section>
+</div>
+
+<script>
+/* Sample drafts (mockup data only) */
+const G = (id, label) => ({ id, label });
+const F = (key, label, type, o = {}) => Object.assign({ key, label, type, role: '', group: '', def: null, min: null, max: null, help: '', err: '' }, o);
+
+const seventh = {
+  name: 'Seventh Tide 2e',
+  groups: [G('abilities', 'Abilities'), G('saves', 'Saves'), G('senses', 'Senses')],
+  fields: [
+    F('wounds', 'Wounds', 'number', { role: 'hp' }),
+    F('initiative', 'Initiative', 'modifier', { role: 'initiative', def: '+0' }),
+    F('brawn', 'Brawn', 'number', { group: 'abilities', def: '10', min: 1, max: 30, help: 'Raw physical power. Drives lifting, grappling and melee damage.' }),
+    F('finesse', 'Finesse', 'number', { group: 'abilities', def: '10', min: 1, max: 30, help: 'Balance, aim and quick hands.' }),
+    F('wits', 'Wits', 'number', { group: 'abilities', min: 1, max: 30 }),
+    F('save_dex', 'Save DEX', 'modifier', { group: 'saves', def: '+0' }),
+    F('save_wis', 'Save WIS', 'modifier', { group: 'saves' }),
+    F('passive_perception', 'Passive Perception', 'number', { group: 'senses' }),
+    F('cutlass_dmg', 'Cutlass damage', 'dice', { def: '2d6+3' }),
+    F('languages', 'Languages', 'text'),
+    F('ship_captain', 'Ship captain', 'bool', { def: 'true' })
+  ]
+};
+
+const errorDraft = JSON.parse(JSON.stringify(seventh));
+errorDraft.fields.push(F('resolve', 'Resolve', 'number', { group: 'abilities', def: 'strong', min: 20, max: 5, err: 'default' }));
+errorDraft.fields.find(f => f.key === 'wits').err = 'key';
+
+const longGroups = [G('a', 'Abilities'), G('b', 'Skills'), G('c', 'Saves'), G('d', 'Senses'), G('e', 'Social')];
+const names = [['Brawn','a'],['Finesse','a'],['Wits','a'],['Nerve','a'],['Athletics','b'],['Acrobatics','b'],['Stealth','b'],['Sailing','b'],['Medicine','b'],['Lore','b'],['Save DEX','c'],['Save WIS','c'],['Save CON','c'],['Passive Perception','d'],['Passive Insight','d'],['Darkvision','d'],['Persuasion','e'],['Intimidation','e'],['Deception','e'],['Cutlass damage','']];
+const longSys = {
+  name: 'Seventh Tide 2e',
+  groups: longGroups,
+  fields: [F('wounds', 'Wounds', 'number', { role: 'hp' }), F('initiative', 'Initiative', 'modifier', { role: 'initiative' })]
+    .concat(names.map(([l, g]) => F(l.toLowerCase().replace(/ /g, '_'), l, g === 'c' ? 'modifier' : (l === 'Cutlass damage' ? 'dice' : 'number'), { group: g, def: l === 'Cutlass damage' ? '2d6+3' : null })))
+};
+const emptySys = { name: 'Seventh Tide 2e', groups: [], fields: [] };
+
+/* Rendering: pure functions of the draft, like the real feature will be */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const flagIcon = '<span class="flag" aria-hidden="true"><i data-lucide="circle-alert"></i></span>';
+const errNote = '<span class="sr"> (has an error in the editor)</span>';
+
+function shown(f) {
+  if (f.err === 'default' || f.def === null || f.def === '') return '—';
+  if (f.type === 'bool') return f.def === 'true' ? 'Yes' : 'No';
+  return f.def;
+}
+function typeHint(f) {
+  const n = f.type === 'number' || f.type === 'modifier';
+  if (!n || (f.min == null && f.max == null) || f.err === 'range') return f.type;
+  if (f.min != null && f.max != null) return `${f.type} · ${f.min}–${f.max}`;
+  return f.min != null ? `${f.type} · ≥ ${f.min}` : `${f.type} · ≤ ${f.max}`;
+}
+function sections(sys, fields) {
+  const out = sys.groups.map(g => ({ group: g.label, fields: fields.filter(f => f.group === g.id) })).filter(s => s.fields.length);
+  const rest = fields.filter(f => !sys.groups.some(g => g.id === f.group));
+  if (rest.length) out.push({ group: null, fields: rest });
+  return out;
+}
+
+function sheetHTML(sys) {
+  const roleBoxes = [['hp', 'hp'], ['initiative', 'init']].flatMap(([role, cls]) => {
+    const f = sys.fields.find(x => x.role === role);
+    return f ? [`<div class="stat ${cls}${f.err ? ' flagged' : ''}"><span class="cap">${esc(f.label)}${f.err ? flagIcon + errNote : ''}</span><span class="val">${esc(shown(f))}</span></div>`] : [];
+  });
+  const plain = sys.fields.filter(f => !f.role);
+  const secs = sections(sys, plain);
+  const blocks = secs.map((s, i) => {
+    const title = s.group ?? (secs.length > 1 ? 'Other' : null);
+    const head = title ? `<h4 class="cap">${esc(title)}</h4>` : '';
+    const body = s.group !== null
+      ? `<div class="boxes">${s.fields.map(f => `<div class="box${f.err ? ' flagged' : ''}"><span class="cap">${esc(f.label)}${f.err ? flagIcon + errNote : ''}</span><span class="v${shown(f) === '—' ? ' dim' : ''}">${esc(shown(f))}</span></div>`).join('')}</div>`
+      : `<dl>${s.fields.map(f => `<div style="display:contents"><dt>${esc(f.label)}${f.err ? flagIcon + errNote : ''}</dt><dd class="${shown(f) === '—' ? 'dim' : ''}">${esc(shown(f))}</dd></div>`).join('')}</dl>`;
+    return `<section class="sgroup" aria-label="${esc(title ?? 'Other stats')}">${head}${body}</section>`;
+  });
+  return `<p class="npc-name">Sample NPC</p>${roleBoxes.length ? `<div class="stats2">${roleBoxes.join('')}</div>` : ''}${blocks.join('')}`;
+}
+
+let uid = 0;
+function inputHTML(f, id) {
+  if (f.type === 'bool') {
+    return `<div class="check-row"><input id="${id}" type="checkbox" disabled ${f.def === 'true' ? 'checked' : ''}><label for="${id}">${esc(f.label)}${f.err ? flagIcon + errNote : ''}</label>${helpHTML(f)}</div>`;
+  }
+  const mono = f.type === 'text' ? '' : ' mono';
+  const val = f.err === 'default' || f.def === null ? '' : f.def;
+  return `<div class="pfield"><div class="lab"><label for="${id}">${esc(f.label)} <span class="th">${esc(typeHint(f))}</span>${f.err ? flagIcon + errNote : ''}</label>${helpHTML(f)}</div>
+    <input id="${id}" class="input${mono}${f.err ? ' flagged' : ''}" readonly value="${esc(val)}" placeholder="—"></div>`;
+}
+function helpHTML(f) {
+  if (!f.help) return '';
+  return `<button type="button" class="info" aria-label="About ${esc(f.label)}"><i data-lucide="info"></i><span class="tip" role="tooltip">${esc(f.help)}</span></button>`;
+}
+function formHTML(sys) {
+  const secs = sections(sys, sys.fields);
+  return `<p class="chip"><i data-lucide="layout-template"></i>Game system: ${esc(sys.name)}</p>` + secs.map(s => `<fieldset class="grp"><legend${s.group ? '' : ' class="sr"'}>${esc(s.group ?? 'Other stats')}</legend><div class="gfields${s.group ? '' : ' one'}">${s.fields.map(f => inputHTML(f, 'pf-' + (++uid))).join('')}</div></fieldset>`).join('');
+}
+
+const emptyBody = '<div class="empty"><i data-lucide="eye-off"></i><b>Add a field to see the preview</b><span>Fields you add on the left appear here as soon as you type.</span></div>';
+
+function paneHTML(sys, tab = 'sheet') {
+  const n = ++uid;
+  const flagged = sys.fields.filter(f => f.err).length;
+  const isEmpty = sys.fields.length === 0;
+  const tabBtn = (name, text) => `<button type="button" role="tab" id="t${n}-${name}" aria-selected="${tab === name}" aria-controls="p${n}-${name}" tabindex="${tab === name ? 0 : -1}">${text}</button>`;
+  const panel = (name, html) => `<div class="pane-body" role="tabpanel" id="p${n}-${name}" aria-labelledby="t${n}-${name}" tabindex="0" ${tab === name ? '' : 'hidden'}>${isEmpty ? emptyBody : html}</div>`;
+  const foot = flagged
+    ? `<p class="pane-foot warn" role="status"><i data-lucide="circle-alert"></i><span>${flagged} field${flagged > 1 ? 's' : ''} with errors, marked with a dashed border. Invalid values show a dash. Fix them in the editor.</span></p>`
+    : `<p class="pane-foot"><i data-lucide="info"></i><span>Draft preview with default values. Nothing here is saved.</span></p>`;
+  return `<section class="pane" role="region" aria-labelledby="pt${n}">
+    <header><h3 id="pt${n}"><i data-lucide="eye"></i>Preview</h3>
+      <div class="seg" role="tablist" aria-label="Preview mode">${tabBtn('sheet', 'Sheet')}${tabBtn('form', 'Form')}</div></header>
+    ${panel('sheet', sheetHTML(sys))}${panel('form', formHTML(sys))}${foot}</section>`;
+}
+
+function editorHTML(sys, { errors = false } = {}) {
+  const counts = g => sys.fields.filter(f => f.group === g).length;
+  const groupRows = sys.groups.map(g => `<li><input class="input" aria-label="Group label" value="${esc(g.label)}"><span class="t">${counts(g.id)} field${counts(g.id) === 1 ? '' : 's'}</span><span class="g">Move · Remove</span></li>`).join('');
+  const rows = sys.fields.map(f => {
+    const g = sys.groups.find(x => x.id === f.group);
+    const bad = f.err ? ' invalid" aria-invalid="true' : '';
+    const msg = f.err === 'default' ? 'Enter a whole number.' : f.err === 'key' ? 'Key already used.' : '';
+    return `<li><input class="input${bad}" aria-label="Label" value="${esc(f.label)}"><span class="t">${f.type}${f.role ? ' · ' + f.role.toUpperCase() : ''}</span><span class="g">${g ? esc(g.label) : 'No group'}</span>${msg ? `<span class="e" role="alert"><i data-lucide="circle-alert"></i>${msg}</span>` : ''}</li>`;
+  }).join('');
+  return `<div class="editor">
+    <div class="editor-head"><h3>System editor · ${esc(sys.name)}</h3><button class="btn btn-gold" ${errors ? 'disabled' : ''}><i data-lucide="save"></i>Save</button></div>
+    <section class="panel" aria-label="Groups"><h4>Groups</h4>${sys.groups.length ? `<ul class="mini">${groupRows}</ul>` : '<div class="empty"><i data-lucide="folder-open"></i><span>No groups — fields show ungrouped.</span></div>'}<button class="btn btn-ghost" style="align-self:flex-start"><i data-lucide="plus"></i>Add group</button></section>
+    <section class="panel" aria-label="Fields"><h4>Fields</h4>${sys.fields.length ? `<ul class="mini">${rows}</ul>` : '<div class="empty"><i data-lucide="list-plus"></i><span>No fields yet. Add the first one.</span></div>'}<button class="btn btn-ghost" style="align-self:flex-start"><i data-lucide="plus"></i>Add field</button></section>
+  </div>`;
+}
+
+function splitHTML(sys, { open = false, tab = 'sheet', errors = false } = {}) {
+  const n = ++uid;
+  return `<div class="split">${editorHTML(sys, { errors })}
+    <div class="col-right" data-open="${open}">
+      <div class="toggle-bar"><button type="button" aria-expanded="${open}" aria-controls="pw${n}"><i data-lucide="chevron-right" class="chev"></i><i data-lucide="eye"></i><span class="lbl">${open ? 'Hide preview' : 'Show preview'}</span></button><span class="hint">Live from your unsaved draft</span></div>
+      <div class="pane-wrap" id="pw${n}">${paneHTML(sys, tab)}</div>
+    </div></div>`;
+}
+
+const put = (sel, html) => { document.querySelector(sel).innerHTML = html; };
+put('#frame-wide', splitHTML(seventh));
+put('#frame-narrow-closed', splitHTML(seventh, { open: false }));
+put('#frame-narrow-open', splitHTML(seventh, { open: true }));
+put('#host-sheet', paneHTML(seventh, 'sheet'));
+put('#host-form', paneHTML(seventh, 'form'));
+put('#host-empty', `<div style="width:min(400px,100%)">${paneHTML(emptySys, 'sheet')}</div>`);
+put('#host-long', `<div style="width:min(400px,100%)">${paneHTML(longSys, 'sheet')}</div><div style="width:min(400px,100%)">${paneHTML(longSys, 'form')}</div>`);
+put('#host-error', `<div style="width:min(400px,100%)">${paneHTML(errorDraft, 'sheet')}</div><div style="width:min(400px,100%)">${paneHTML(errorDraft, 'form')}</div>`);
+document.querySelectorAll('#host-sheet > .pane, #host-form > .pane').forEach(p => { p.style.width = 'min(400px, 100%)'; p.style['--pane-body-max'] = 'none'; });
+document.querySelectorAll('#host-sheet .pane-body, #host-form .pane-body').forEach(b => b.style.maxHeight = 'none');
+document.querySelectorAll('#host-long .pane-body, #host-error .pane-body, #host-empty .pane-body').forEach(b => b.style.maxHeight = b.closest('#host-long') ? '320px' : 'none');
+
+/* Interaction: segmented tablist (arrows, Home, End) and the Show preview disclosure */
+function selectTab(tab) {
+  const list = tab.parentElement;
+  list.querySelectorAll('[role=tab]').forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tab.focus();
+}
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[role=tab]');
+  if (tab) return selectTab(tab);
+  const tg = e.target.closest('.toggle-bar button');
+  if (tg) {
+    const open = tg.getAttribute('aria-expanded') !== 'true';
+    tg.setAttribute('aria-expanded', open);
+    tg.querySelector('.lbl').textContent = open ? 'Hide preview' : 'Show preview';
+    tg.closest('.col-right').dataset.open = open;
+  }
+});
+document.addEventListener('keydown', e => {
+  const tab = e.target.closest && e.target.closest('[role=tab]');
+  if (!tab) return;
+  const tabs = [...tab.parentElement.querySelectorAll('[role=tab]')];
+  const i = tabs.indexOf(tab);
+  const next = { ArrowRight: tabs[(i + 1) % tabs.length], ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs[tabs.length - 1] }[e.key];
+  if (next) { e.preventDefault(); selectTab(next); }
+});
+lucide.createIcons();
+</script>
+</body>
+</html>

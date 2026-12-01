@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Link, Outlet } from '@tanstack/react-router';
+import { Link, Outlet, useMatchRoute } from '@tanstack/react-router';
 import {
   ArrowLeftRight,
   BookMarked,
@@ -18,8 +18,12 @@ const active = 'bg-active-bg border-gold! text-gold-light';
 /** Frame of the Settings pages; later milestones add their tabs to the sub-nav. */
 export function SettingsLayout() {
   const { t } = useLingui();
+  // The editor needs room for the fields table and the preview side by side.
+  const wide = useMatchRoute()({ to: '/campaign/settings/systems/$systemId' }) !== false;
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-6">
+    <div
+      className={`mx-auto flex w-full flex-col gap-4 p-6 ${wide ? 'max-w-[1600px]' : 'max-w-6xl'}`}
+    >
       <div className="flex items-center gap-2 font-display text-sm tracking-[0.04em] text-text-muted">
         <Settings aria-hidden="true" size={14} />
         <span>
