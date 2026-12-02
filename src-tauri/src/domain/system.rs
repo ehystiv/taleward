@@ -78,6 +78,35 @@ pub struct SystemCondition {
     pub color: BoxColor,
 }
 
+/// An item rarity offered by the game system, shown as a colored chip. Labels only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct SystemRarity {
+    /// Slug: lowercase letters, digits, "-" or "_".
+    pub key: String,
+    pub label: String,
+    pub color: BoxColor,
+}
+
+/// The six rarities of systems that do not declare their own.
+pub fn default_rarities() -> Vec<SystemRarity> {
+    [
+        ("common", "Common", BoxColor::Sage),
+        ("uncommon", "Uncommon", BoxColor::Green),
+        ("rare", "Rare", BoxColor::Blue),
+        ("very_rare", "Very rare", BoxColor::Violet),
+        ("legendary", "Legendary", BoxColor::Amber),
+        ("artifact", "Artifact", BoxColor::Rose),
+    ]
+    .into_iter()
+    .map(|(key, label, color)| SystemRarity {
+        key: key.into(),
+        label: label.into(),
+        color,
+    })
+    .collect()
+}
+
 /// A game system file (`*.taleward-system.json`), format version 3.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -96,6 +125,9 @@ pub struct GameSystem {
     /// Absent before version 3.
     #[serde(default)]
     pub groups: Vec<SystemGroup>,
+    /// Absent means the defaults; an explicit empty list means no rarities.
+    #[serde(default = "default_rarities")]
+    pub rarities: Vec<SystemRarity>,
 }
 
 /// Where a game system comes from.
@@ -220,6 +252,7 @@ pub fn preview_stats(fields: Vec<StatField>, values: BTreeMap<String, StatValue>
         fields,
         conditions: vec![],
         groups: vec![],
+        rarities: vec![],
     };
     let (ordered, problems) = system.analyze_formulas();
     let mut values = values;
@@ -267,6 +300,7 @@ impl GameSystem {
             }
         }
         self.validate_conditions()?;
+        self.validate_rarities()?;
         self.validate_field_keys()?;
         self.validate_groups()?;
         self.fields
@@ -459,6 +493,30 @@ impl GameSystem {
                 return Err(AppError::InvalidSystem(format!(
                     "duplicate condition key \"{}\"",
                     condition.key
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_rarities(&self) -> Result<(), AppError> {
+        let mut keys = HashSet::new();
+        for rarity in &self.rarities {
+            if !is_slug(&rarity.key) {
+                return Err(AppError::InvalidSystem(format!(
+                    "rarity keys must be letters, digits, \"-\" or \"_\": \"{}\"",
+                    rarity.key
+                )));
+            }
+            if rarity.label.trim().is_empty() {
+                return Err(AppError::InvalidSystem(
+                    "rarity labels must not be empty".into(),
+                ));
+            }
+            if !keys.insert(rarity.key.as_str()) {
+                return Err(AppError::InvalidSystem(format!(
+                    "duplicate rarity key \"{}\"",
+                    rarity.key
                 )));
             }
         }
@@ -736,6 +794,7 @@ mod tests {
             fields,
             conditions: vec![],
             groups: vec![],
+            rarities: vec![],
         }
     }
 
@@ -794,6 +853,52 @@ mod tests {
         }
     }
 
+    fn rarity(key: &str, label: &str) -> SystemRarity {
+        SystemRarity {
+            key: key.into(),
+            label: label.into(),
+            color: BoxColor::Amber,
+        }
+    }
+
+    fn with_rarities(rarities: Vec<SystemRarity>) -> GameSystem {
+        GameSystem {
+            rarities,
+            ..system(vec![field("a", None)])
+        }
+    }
+
+    /// A system file of the given version, with `extra` keys merged in.
+    fn file_of_version(version: u32, extra: serde_json::Value) -> GameSystem {
+        let mut json = serde_json::json!({
+            "format": FORMAT, "formatVersion": version, "id": "test", "name": "Test",
+            "version": "1.0.0", "author": "Taleward", "license": "CC-BY-4.0",
+            "fields": [{ "key": "a", "label": "A", "type": "number" }],
+        });
+        json.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        serde_json::from_value(json).unwrap()
+    }
+
+    fn default_pairs() -> Vec<(&'static str, &'static str, BoxColor)> {
+        vec![
+            ("common", "Common", BoxColor::Sage),
+            ("uncommon", "Uncommon", BoxColor::Green),
+            ("rare", "Rare", BoxColor::Blue),
+            ("very_rare", "Very rare", BoxColor::Violet),
+            ("legendary", "Legendary", BoxColor::Amber),
+            ("artifact", "Artifact", BoxColor::Rose),
+        ]
+    }
+
+    fn pairs(rarities: &[SystemRarity]) -> Vec<(&str, &str, BoxColor)> {
+        rarities
+            .iter()
+            .map(|r| (r.key.as_str(), r.label.as_str(), r.color))
+            .collect()
+    }
+
     #[test]
     fn every_built_in_system_is_valid() {
         let systems = built_in_systems();
@@ -812,6 +917,11 @@ mod tests {
     #[case::unsafe_condition_key(with_conditions(vec![condition("Out Of", "A")]))]
     #[case::custom_prefix_key(with_conditions(vec![condition("custom:x", "A")]))]
     #[case::blank_condition_label(with_conditions(vec![condition("a", " ")]))]
+    #[case::duplicate_rarity(with_rarities(vec![rarity("a", "A"), rarity("a", "B")]))]
+    #[case::empty_rarity_key(with_rarities(vec![rarity("", "A")]))]
+    #[case::unsafe_rarity_key(with_rarities(vec![rarity("Very Rare", "A")]))]
+    #[case::custom_prefix_rarity_key(with_rarities(vec![rarity("custom:x", "A")]))]
+    #[case::blank_rarity_label(with_rarities(vec![rarity("a", " ")]))]
     #[case::duplicate_keys(system(vec![field("a", None), field("a", None)]))]
     #[case::empty_key(system(vec![field(" ", None)]))]
     #[case::same_role_twice(system(vec![
@@ -834,6 +944,40 @@ mod tests {
             ..with_conditions(vec![condition("a", "A")])
         };
         s.validate().unwrap();
+    }
+
+    #[rstest]
+    #[case::v1(1)]
+    #[case::v2(2)]
+    #[case::v3(3)]
+    fn a_file_without_rarities_gets_the_six_defaults_in_order(#[case] version: u32) {
+        let s = file_of_version(version, serde_json::json!({}));
+
+        assert_eq!(pairs(&s.rarities), default_pairs());
+        s.validate().unwrap();
+    }
+
+    #[test]
+    fn explicit_empty_rarities_stay_empty_and_valid() {
+        let s = file_of_version(3, serde_json::json!({ "rarities": [] }));
+
+        assert!(s.rarities.is_empty());
+        s.validate().unwrap();
+    }
+
+    #[test]
+    fn built_in_systems_expose_the_default_rarities() {
+        for s in built_in_systems() {
+            assert_eq!(pairs(&s.rarities), default_pairs());
+        }
+        assert_eq!(pairs(&default_rarities()), default_pairs());
+    }
+
+    #[test]
+    fn a_rarity_with_an_unknown_color_does_not_parse() {
+        let json = serde_json::json!({ "key": "a", "label": "A", "color": "pink" });
+
+        assert!(serde_json::from_value::<SystemRarity>(json).is_err());
     }
 
     #[test]

@@ -12,6 +12,10 @@ msgstr ""
 msgid " · by {0}"
 msgstr " · by {0}"
 
+#: src/features/items/RarityChip.tsx:23
+msgid ", not in this game system"
+msgstr ", not in this game system"
+
 #. placeholder {0}: dialog.map.name
 #: src/features/maps/MapsHome.tsx:210
 msgid "\"{0}\" and its Place will be moved to the Trash."
@@ -38,6 +42,10 @@ msgstr "\"{0}\" will be deleted for good. This can't be undone."
 #: src/features/journal/EventDialog.tsx:143
 msgid "\"{0}\" will be removed from the timeline."
 msgstr "\"{0}\" will be removed from the timeline."
+
+#: src/features/items/RarityChip.tsx:31
+msgid "\"{rarity}\" is not in this game system. The item keeps it until you pick another rarity."
+msgstr "\"{rarity}\" is not in this game system. The item keeps it until you pick another rarity."
 
 #. placeholder {0}: preview.entities
 #. placeholder {1}: preview.maps
@@ -172,6 +180,10 @@ msgstr "{name} is not a number or modifier field."
 #: src/features/npcs/ComputedStat.tsx:30
 msgid "{name}, computed"
 msgstr "{name}, computed"
+
+#: src/features/items/useItemForm.tsx:126
+msgid "{orphan} (not in this system)"
+msgstr "{orphan} (not in this system)"
 
 #: src/features/settings/EditorActions.tsx:41
 msgid "{problemCount} to fix before saving"
@@ -335,7 +347,7 @@ msgstr "A rope bridge over a drowned stair"
 msgid "A stranger arrives carrying a dead noble's seal"
 msgstr "A stranger arrives carrying a dead noble's seal"
 
-#: src/features/settings/SystemEditor.tsx:136
+#: src/features/settings/SystemEditor.tsx:145
 msgid "A system needs at least one field."
 msgstr "A system needs at least one field."
 
@@ -382,12 +394,12 @@ msgid "Add"
 msgstr "Add"
 
 #. placeholder {0}: item.name
-#: src/features/items/trade/Catalog.tsx:32
+#: src/features/items/trade/Catalog.tsx:33
 msgid "Add {0} to the player offer"
 msgstr "Add {0} to the player offer"
 
 #. placeholder {0}: item.name
-#: src/features/items/trade/Catalog.tsx:40
+#: src/features/items/trade/Catalog.tsx:41
 msgid "Add {0} to the received offer"
 msgstr "Add {0} to the received offer"
 
@@ -403,7 +415,7 @@ msgstr "Add all tokens"
 msgid "Add box"
 msgstr "Add box"
 
-#: src/features/settings/ConditionsEditor.tsx:69
+#: src/features/settings/ConditionsEditor.tsx:24
 msgid "Add condition"
 msgstr "Add condition"
 
@@ -434,6 +446,10 @@ msgstr "Add month"
 #: src/features/quests/useQuestForm.tsx:141
 msgid "Add objective"
 msgstr "Add objective"
+
+#: src/features/settings/RaritiesEditor.tsx:26
+msgid "Add rarity"
+msgstr "Add rarity"
 
 #: src/features/factions/RelationsPanel.tsx:154
 msgid "Add relation"
@@ -631,12 +647,12 @@ msgstr "At higher levels"
 
 #: src/editor/QuickView.tsx:24
 #: src/features/items/ItemSheet.tsx:46
-#: src/features/items/useItemForm.tsx:127
+#: src/features/items/useItemForm.tsx:136
 msgid "Attack"
 msgstr "Attack"
 
 #: src/features/items/ItemSheet.tsx:48
-#: src/features/items/useItemForm.tsx:129
+#: src/features/items/useItemForm.tsx:138
 msgid "Attack bonus"
 msgstr "Attack bonus"
 
@@ -669,7 +685,7 @@ msgstr "Available systems"
 msgid "Average {0} fps, 1% low {1} fps"
 msgstr "Average {0} fps, 1% low {1} fps"
 
-#: src/features/settings/SystemEditor.tsx:101
+#: src/features/settings/SystemEditor.tsx:110
 msgid "Back to game systems"
 msgstr "Back to game systems"
 
@@ -876,8 +892,8 @@ msgstr "Carried by"
 msgid "Castle"
 msgstr "Castle"
 
-#: src/features/items/trade/Catalog.tsx:85
-#: src/features/items/trade/Catalog.tsx:89
+#: src/features/items/trade/Catalog.tsx:87
+#: src/features/items/trade/Catalog.tsx:91
 msgid "Catalog"
 msgstr "Catalog"
 
@@ -1072,9 +1088,13 @@ msgstr "Collapse {name}"
 msgid "Collection"
 msgstr "Collection"
 
-#: src/components/section/ColorSwatches.tsx:18
+#: src/components/section/ColorSwatches.tsx:20
 msgid "Color"
 msgstr "Color"
+
+#: src/features/settings/KeyedColorRows.tsx:142
+msgid "Color of {name}"
+msgstr "Color of {name}"
 
 #: src/features/help/topics.ts:82
 #: src/features/maps/MapCard.tsx:30
@@ -1129,15 +1149,15 @@ msgstr "Concentration"
 msgid "Condition"
 msgstr "Condition"
 
-#: src/features/settings/ConditionsEditor.tsx:120
+#: src/features/settings/ConditionsEditor.tsx:26
 msgid "Condition key"
 msgstr "Condition key"
 
-#: src/features/settings/ConditionsEditor.tsx:104
+#: src/features/settings/ConditionsEditor.tsx:25
 msgid "Condition label"
 msgstr "Condition label"
 
-#: src/features/settings/ConditionsEditor.tsx:44
+#: src/features/settings/ConditionsEditor.tsx:18
 msgid "Conditions"
 msgstr "Conditions"
 
@@ -1427,7 +1447,7 @@ msgstr "Details for {name}, has an error"
 
 #: src/components/section/EntityForm.tsx:246
 #: src/components/section/EntityForm.tsx:255
-#: src/features/settings/SystemEditor.tsx:164
+#: src/features/settings/SystemEditor.tsx:174
 msgid "Discard"
 msgstr "Discard"
 
@@ -1436,7 +1456,7 @@ msgid "Discard changes?"
 msgstr "Discard changes?"
 
 #: src/components/section/EntityForm.tsx:253
-#: src/features/settings/SystemEditor.tsx:162
+#: src/features/settings/SystemEditor.tsx:172
 msgid "Discard unsaved changes?"
 msgstr "Discard unsaved changes?"
 
@@ -1510,7 +1530,7 @@ msgstr "Duplicate to edit"
 msgid "Duration"
 msgstr "Duration"
 
-#: src/features/items/useItemForm.tsx:129
+#: src/features/items/useItemForm.tsx:138
 msgid "e.g. +2"
 msgstr "e.g. +2"
 
@@ -1518,7 +1538,7 @@ msgstr "e.g. +2"
 msgid "e.g. 1 minute"
 msgstr "e.g. 1 minute"
 
-#: src/features/items/useItemForm.tsx:127
+#: src/features/items/useItemForm.tsx:136
 msgid "e.g. 1d8+3 slashing"
 msgstr "e.g. 1d8+3 slashing"
 
@@ -1530,7 +1550,7 @@ msgstr "e.g. 20 ft radius"
 msgid "e.g. 2d8 cold"
 msgstr "e.g. 2d8 cold"
 
-#: src/features/items/useItemForm.tsx:128
+#: src/features/items/useItemForm.tsx:137
 msgid "e.g. 30 ft"
 msgstr "e.g. 30 ft"
 
@@ -1562,7 +1582,7 @@ msgstr "e.g. Light, at will"
 msgid "e.g. Rope, 50 ft"
 msgstr "e.g. Rope, 50 ft"
 
-#: src/features/settings/SystemEditor.tsx:113
+#: src/features/settings/SystemEditor.tsx:122
 msgid "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
 msgstr "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
 
@@ -1622,7 +1642,7 @@ msgstr "End encounter"
 msgid "Enemy"
 msgstr "Enemy"
 
-#: src/features/items/useItemForm.tsx:59
+#: src/features/items/useItemForm.tsx:60
 msgid "Enter a number of 0 or more."
 msgstr "Enter a number of 0 or more."
 
@@ -1642,7 +1662,7 @@ msgstr "Enter a value of at most {max}."
 msgid "Enter a whole number of 0 or more."
 msgstr "Enter a whole number of 0 or more."
 
-#: src/features/items/useItemForm.tsx:60
+#: src/features/items/useItemForm.tsx:61
 msgid "Enter a whole number with a sign, like +2."
 msgstr "Enter a whole number with a sign, like +2."
 
@@ -1925,7 +1945,7 @@ msgstr "Formatting"
 msgid "Formula"
 msgstr "Formula"
 
-#: src/features/settings/SystemEditor.tsx:141
+#: src/features/settings/SystemEditor.tsx:150
 msgid "Formulas could not be checked."
 msgstr "Formulas could not be checked."
 
@@ -2340,13 +2360,13 @@ msgstr "Keep them"
 msgid "Key"
 msgstr "Key"
 
-#: src/features/settings/ConditionsEditor.tsx:173
 #: src/features/settings/FieldDetails.tsx:25
+#: src/features/settings/KeyedColorRows.tsx:185
 msgid "Key already used."
 msgstr "Key already used."
 
-#: src/features/settings/ConditionsEditor.tsx:171
 #: src/features/settings/FieldDetails.tsx:23
+#: src/features/settings/KeyedColorRows.tsx:183
 msgid "Key is required."
 msgstr "Key is required."
 
@@ -2369,8 +2389,8 @@ msgstr "Label"
 msgid "Label already used."
 msgstr "Label already used."
 
-#: src/features/settings/ConditionsEditor.tsx:170
 #: src/features/settings/GroupsEditor.tsx:142
+#: src/features/settings/KeyedColorRows.tsx:182
 msgid "Label is required."
 msgstr "Label is required."
 
@@ -2653,13 +2673,15 @@ msgstr "Move {0} down"
 msgid "Move {0} up"
 msgstr "Move {0} up"
 
-#: src/features/settings/ConditionsEditor.tsx:147
+#: src/features/settings/ConditionsEditor.tsx:28
 #: src/features/settings/GroupsEditor.tsx:165
+#: src/features/settings/RaritiesEditor.tsx:30
 msgid "Move {name} down"
 msgstr "Move {name} down"
 
-#: src/features/settings/ConditionsEditor.tsx:138
+#: src/features/settings/ConditionsEditor.tsx:27
 #: src/features/settings/GroupsEditor.tsx:156
+#: src/features/settings/RaritiesEditor.tsx:29
 msgid "Move {name} up"
 msgstr "Move {name} up"
 
@@ -2688,7 +2710,7 @@ msgstr "Moving {0} was cancelled."
 #: src/components/section/EntityForm.tsx:176
 #: src/components/section/EntityTable.tsx:32
 #: src/features/idea/stepContent.ts:38
-#: src/features/items/trade/Catalog.tsx:109
+#: src/features/items/trade/Catalog.tsx:111
 #: src/features/maps/MapDialog.tsx:171
 #: src/features/settings/DuplicateDialog.tsx:58
 #: src/features/settings/packs/ExportPackDialog.tsx:117
@@ -2877,7 +2899,7 @@ msgstr "No ideas yet."
 msgid "No images found."
 msgstr "No images found."
 
-#: src/features/items/trade/Catalog.tsx:115
+#: src/features/items/trade/Catalog.tsx:117
 msgid "No items match your search."
 msgstr "No items match your search."
 
@@ -2949,7 +2971,11 @@ msgstr "No quests yet"
 msgid "No quests yet."
 msgstr "No quests yet."
 
-#: src/features/items/useItemForm.tsx:117
+#: src/features/settings/RaritiesEditor.tsx:25
+msgid "No rarities. Items in this system have no rarity choice."
+msgstr "No rarities. Items in this system have no rarity choice."
+
+#: src/features/items/useItemForm.tsx:120
 msgid "No rarity"
 msgstr "No rarity"
 
@@ -3376,7 +3402,7 @@ msgstr "Rain"
 #: src/editor/QuickView.tsx:26
 #: src/editor/QuickView.tsx:33
 #: src/features/items/ItemSheet.tsx:47
-#: src/features/items/useItemForm.tsx:128
+#: src/features/items/useItemForm.tsx:137
 #: src/features/spells/SpellSheet.tsx:28
 #: src/features/spells/SpellsPage.tsx:42
 #: src/features/spells/useSpellForm.tsx:95
@@ -3387,11 +3413,23 @@ msgstr "Range"
 msgid "Rare"
 msgstr "Rare"
 
+#: src/features/settings/RaritiesEditor.tsx:18
+msgid "Rarities"
+msgstr "Rarities"
+
 #: src/features/items/ItemsPage.tsx:50
-#: src/features/items/trade/Catalog.tsx:111
-#: src/features/items/useItemForm.tsx:110
+#: src/features/items/trade/Catalog.tsx:113
+#: src/features/items/useItemForm.tsx:111
 msgid "Rarity"
 msgstr "Rarity"
+
+#: src/features/settings/RaritiesEditor.tsx:28
+msgid "Rarity key"
+msgstr "Rarity key"
+
+#: src/features/settings/RaritiesEditor.tsx:27
+msgid "Rarity label"
+msgstr "Rarity label"
 
 #: src/features/dashboard/LatestJournal.tsx:44
 msgid "Read full entry"
@@ -3493,7 +3531,7 @@ msgstr "Remove {name} from initiative"
 msgid "Remove box {name}"
 msgstr "Remove box {name}"
 
-#: src/features/settings/ConditionsEditor.tsx:156
+#: src/features/settings/ConditionsEditor.tsx:29
 msgid "Remove condition {name}"
 msgstr "Remove condition {name}"
 
@@ -3531,6 +3569,10 @@ msgstr "Remove link"
 #: src/features/quests/useQuestForm.tsx:125
 msgid "Remove objective {0}"
 msgstr "Remove objective {0}"
+
+#: src/features/settings/RaritiesEditor.tsx:31
+msgid "Remove rarity {name}"
+msgstr "Remove rarity {name}"
 
 #. placeholder {0}: other.name
 #: src/features/factions/RelationsPanel.tsx:132
@@ -3758,7 +3800,7 @@ msgid "Saved"
 msgstr "Saved"
 
 #. placeholder {0}: meta.name
-#: src/features/settings/SystemEditor.tsx:78
+#: src/features/settings/SystemEditor.tsx:87
 msgid "Saved {0}"
 msgstr "Saved {0}"
 
@@ -3775,7 +3817,7 @@ msgstr "Scratchpad"
 msgid "Scroll"
 msgstr "Scroll"
 
-#: src/features/items/trade/Catalog.tsx:97
+#: src/features/items/trade/Catalog.tsx:99
 #: src/features/maps/AddUnitDialog.tsx:85
 #: src/features/maps/PinPopover.tsx:58
 #: src/features/search/SearchButton.tsx:18
@@ -3833,7 +3875,7 @@ msgstr "Search NPCs"
 msgid "Search places"
 msgstr "Search places"
 
-#: src/features/items/trade/Catalog.tsx:96
+#: src/features/items/trade/Catalog.tsx:98
 msgid "Search the catalog"
 msgstr "Search the catalog"
 
@@ -3996,7 +4038,7 @@ msgstr "Some values are not valid: {0}"
 msgid "Something went wrong: {0}"
 msgstr "Something went wrong: {0}"
 
-#: src/features/items/trade/Catalog.tsx:104
+#: src/features/items/trade/Catalog.tsx:106
 msgid "Sort by"
 msgstr "Sort by"
 
@@ -4059,7 +4101,7 @@ msgstr "Statues that turn to face the intruder"
 msgid "Status"
 msgstr "Status"
 
-#: src/features/settings/ConditionsEditor.tsx:47
+#: src/features/settings/ConditionsEditor.tsx:20
 msgid "Statuses a token can carry in combat, such as Stunned. Labels only, no rules."
 msgstr "Statuses a token can carry in combat, such as Stunned. Labels only, no rules."
 
@@ -4120,7 +4162,7 @@ msgid "Switched to {0}"
 msgstr "Switched to {0}"
 
 #. placeholder {0}: system.name
-#: src/features/settings/SystemEditor.tsx:105
+#: src/features/settings/SystemEditor.tsx:114
 msgid "System editor · {0}"
 msgstr "System editor · {0}"
 
@@ -4243,6 +4285,10 @@ msgstr "The party gains a stronghold and a powerful enemy"
 msgid "The players gain {amount}."
 msgstr "The players gain {amount}."
 
+#: src/features/settings/RaritiesEditor.tsx:20
+msgid "The rarity choices of items in this system, lowest first. Items already using a removed rarity keep it."
+msgstr "The rarity choices of items in this system, lowest first. Items already using a removed rarity keep it."
+
 #: src/features/idea/stepContent.ts:175
 msgid "The relic is destroyed along with its curse"
 msgstr "The relic is destroyed along with its curse"
@@ -4328,6 +4374,10 @@ msgstr "This file is not a valid Taleward archive: {0}"
 #: src/features/campaign/errors.ts:30
 msgid "This folder still holds entries or subfolders. Move or delete them first."
 msgstr "This folder still holds entries or subfolders. Move or delete them first."
+
+#: src/features/items/useItemForm.tsx:130
+msgid "This game system has no rarities."
+msgstr "This game system has no rarities."
 
 #: src/features/campaign/errors.ts:24
 msgid "This game system is not available."
@@ -4556,7 +4606,7 @@ msgstr "Use only letters, digits and _."
 msgid "Use only letters, digits, - and _."
 msgstr "Use only letters, digits, - and _."
 
-#: src/features/settings/ConditionsEditor.tsx:172
+#: src/features/settings/KeyedColorRows.tsx:184
 msgid "Use only lowercase letters, digits, - and _."
 msgstr "Use only lowercase letters, digits, - and _."
 
@@ -4575,11 +4625,11 @@ msgstr "used by {0}"
 #: src/features/items/ChestSummaryBar.tsx:19
 #: src/features/items/ItemSheet.tsx:42
 #: src/features/items/ItemsPage.tsx:58
-#: src/features/items/trade/Catalog.tsx:110
+#: src/features/items/trade/Catalog.tsx:112
 msgid "Value"
 msgstr "Value"
 
-#: src/features/items/useItemForm.tsx:125
+#: src/features/items/useItemForm.tsx:134
 msgid "Value ({currency})"
 msgstr "Value ({currency})"
 
@@ -4656,7 +4706,7 @@ msgstr "Weekdays"
 #: src/features/items/ChestSummaryBar.tsx:22
 #: src/features/items/ItemSheet.tsx:45
 #: src/features/items/ItemsPage.tsx:66
-#: src/features/items/useItemForm.tsx:126
+#: src/features/items/useItemForm.tsx:135
 msgid "Weight"
 msgstr "Weight"
 
@@ -4756,7 +4806,7 @@ msgstr "Your campaign, kept in one place."
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Your changes to this {singular} have not been saved."
 
-#: src/features/settings/SystemEditor.tsx:163
+#: src/features/settings/SystemEditor.tsx:173
 msgid "Your edits to this system have not been saved."
 msgstr "Your edits to this system have not been saved."
 

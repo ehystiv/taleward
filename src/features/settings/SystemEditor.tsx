@@ -10,6 +10,7 @@ import { hint, panel } from '../../components/styles';
 import { toField } from './draftSystem';
 import { useSaveSystem, useSystem } from './api';
 import { ConditionsEditor } from './ConditionsEditor';
+import { RaritiesEditor } from './RaritiesEditor';
 import { EditorActions } from './EditorActions';
 import { FieldsTable } from './FieldsTable';
 import { GroupsEditor } from './GroupsEditor';
@@ -19,7 +20,7 @@ import { SystemPreview } from './SystemPreview';
 import { useDraftFormulas } from './useDraftFormulas';
 import { useExportFlow } from './useExportFlow';
 import { useSystemDraft } from './useSystemDraft';
-import { validateConditions, validateFields, validateGroups } from './validation';
+import { validateFields, validateGroups, validateKeyedRows } from './validation';
 
 export function SystemEditorPage() {
   const { systemId } = useParams({ from: '/campaign/settings/systems/$systemId' });
@@ -41,6 +42,8 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
     setGroups,
     conditions,
     setConditions,
+    rarities,
+    setRarities,
     dirty,
     markSaved,
     addField,
@@ -48,10 +51,15 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
   } = useSystemDraft(system);
   const groupProblems = validateGroups(groups);
   const validation = validateFields(fields, groups);
-  const conditionProblems = validateConditions(conditions);
+  const conditionProblems = validateKeyedRows(conditions);
+  const rarityProblems = validateKeyedRows(rarities);
   const formulas = useDraftFormulas(fields, validation.fields);
   const problemCount =
-    validation.fields.size + formulas.problems.size + groupProblems.size + conditionProblems.size;
+    validation.fields.size +
+    formulas.problems.size +
+    groupProblems.size +
+    conditionProblems.size +
+    rarityProblems.size;
   const blocked = validation.blocked || formulas.pending || problemCount > 0;
 
   useFlusher(() => !dirty);
@@ -71,6 +79,7 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
         groups: groups.map(({ id, label }) => ({ id, label: label.trim() })),
         fields: fields.map(toField),
         conditions: conditions.map(({ key, label, color }) => ({ key, label, color })),
+        rarities: rarities.map(({ key, label, color }) => ({ key, label, color })),
       },
       {
         onSuccess: () => {
@@ -146,6 +155,7 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
             problems={conditionProblems}
             onChange={setConditions}
           />
+          <RaritiesEditor rarities={rarities} problems={rarityProblems} onChange={setRarities} />
           <ErrorAlert error={save.error ?? exportError} />
           <EditorActions
             fieldCount={fields.length}

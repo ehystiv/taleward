@@ -217,7 +217,7 @@ describe('quick view', () => {
     fireEvent.click(await screen.findByRole('button', { name: target.name }));
 
     const popover = await screen.findByRole('dialog', { name: target.name });
-    texts.forEach((text) => expect(within(popover).getByText(text)).toBeInTheDocument());
+    for (const text of texts) expect(await within(popover).findByText(text)).toBeInTheDocument();
   });
 
   it('opens the entity sheet in its section', async () => {

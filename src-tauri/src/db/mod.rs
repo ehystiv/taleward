@@ -33,6 +33,7 @@ pub static MIGRATIONS: LazyLock<Migrations<'static>> = LazyLock::new(|| {
         M::up(include_str!("../../migrations/0005_combat.sql")),
         M::up(include_str!("../../migrations/0006_currency.sql")),
         M::up(include_str!("../../migrations/0007_template_groups.sql")),
+        M::up(include_str!("../../migrations/0008_template_rarities.sql")),
     ])
 });
 
@@ -87,6 +88,7 @@ fn prepare(mut conn: Connection) -> Result<Connection, AppError> {
 mod tests {
     use super::*;
     use crate::db::stat_templates;
+    use crate::domain::entity::{EntityData, EntityType};
     use rstest::{fixture, rstest};
 
     #[fixture]
@@ -216,6 +218,60 @@ mod tests {
         assert_eq!(system.groups[0].label, "Abilities");
         assert_eq!(system.fields[0].group.as_deref(), Some("abilities"));
         assert_eq!(system.fields[1].group, None);
+    }
+
+    #[test]
+    fn existing_stat_templates_start_without_rarities() {
+        let mut conn = open_in_memory_at(7).unwrap();
+        conn.execute(
+            "INSERT INTO stat_templates (id, name, fields) VALUES ('t','T','[]')",
+            [],
+        )
+        .unwrap();
+
+        MIGRATIONS.to_latest(&mut conn).unwrap();
+
+        let rarities: Option<String> = conn
+            .query_row("SELECT rarities FROM stat_templates", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(rarities, None);
+    }
+
+    #[test]
+    fn upgrading_from_0007_gives_existing_templates_the_default_rarities() {
+        let mut conn = open_in_memory_at(7).unwrap();
+        conn.execute(
+            "INSERT INTO stat_templates (id, name, fields) VALUES ('t','T','[]')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO entities (id, type, name, data, created_at, updated_at)
+             VALUES ('i', 'item', 'Lamp', '{\"rarity\":\"very_rare\"}', 'now', 'now')",
+            [],
+        )
+        .unwrap();
+
+        MIGRATIONS.to_latest(&mut conn).unwrap();
+
+        let system = stat_templates::system(&conn, "t").unwrap().unwrap();
+        let keys: Vec<_> = system.rarities.iter().map(|r| r.key.as_str()).collect();
+        assert_eq!(
+            keys,
+            [
+                "common",
+                "uncommon",
+                "rare",
+                "very_rare",
+                "legendary",
+                "artifact"
+            ]
+        );
+        let data: String = conn
+            .query_row("SELECT data FROM entities WHERE id = 'i'", [], |r| r.get(0))
+            .unwrap();
+        let item = EntityData::from_json(EntityType::Item, &data).unwrap();
+        assert!(matches!(item, EntityData::Item(i) if i.rarity.as_deref() == Some("very_rare")));
     }
 
     #[rstest]

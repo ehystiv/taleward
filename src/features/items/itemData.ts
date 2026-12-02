@@ -1,14 +1,5 @@
-import type { EntityData_Serialize, ItemData_Serialize, Rarity } from '../../bindings';
+import type { EntityData_Serialize, ItemData_Serialize } from '../../bindings';
 import { formatModifier } from '../npcs/stats';
-
-export const rarities: Rarity[] = [
-  'common',
-  'uncommon',
-  'rare',
-  'very_rare',
-  'legendary',
-  'artifact',
-];
 
 export const emptyItemData: ItemData_Serialize = {
   rarity: null,
@@ -23,9 +14,6 @@ export const emptyItemData: ItemData_Serialize = {
 /** The item part of an entity's `data`, with defaults for anything missing. */
 export const itemDataOf = (data: EntityData_Serialize): ItemData_Serialize =>
   data.type === 'item' ? { ...emptyItemData, ...data } : emptyItemData;
-
-/** The rarity's theme color, e.g. `very_rare` is `--rarity-very-rare`. */
-export const rarityColor = (rarity: Rarity) => `var(--rarity-${rarity.replace('_', '-')})`;
 
 export interface Parsed {
   ok: boolean;

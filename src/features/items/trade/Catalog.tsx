@@ -9,6 +9,7 @@ import type { EntitySummary } from '../../entities/types';
 import { itemDataOf } from '../itemData';
 import { formatValue } from '../itemValue';
 import { useCurrency } from '../useCurrency';
+import { useRarities } from '../useRarities';
 import { catalogOf, type CatalogSort } from './catalogSort';
 import { useTradeStore, type Side } from './tradeStore';
 
@@ -79,7 +80,8 @@ export function Catalog() {
   const items = useEntities('item').data ?? [];
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<CatalogSort>('name');
-  const shown = catalogOf(items, search, sort);
+  const rarityKeys = useRarities()?.map((r) => r.key);
+  const shown = catalogOf(items, search, sort, rarityKeys);
   return (
     <section
       aria-label={t`Catalog`}

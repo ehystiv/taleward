@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { commands, type Rarity } from '../../bindings';
+import { commands } from '../../bindings';
 import { itemBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -32,25 +32,6 @@ async function openSheet(name: string) {
   await within(sheet).findByText('Description');
   return sheet;
 }
-
-const rarityCases: [Rarity, string, string][] = [
-  ['common', 'Common', '--rarity-common'],
-  ['uncommon', 'Uncommon', '--rarity-uncommon'],
-  ['rare', 'Rare', '--rarity-rare'],
-  ['very_rare', 'Very rare', '--rarity-very-rare'],
-  ['legendary', 'Legendary', '--rarity-legendary'],
-  ['artifact', 'Artifact', '--rarity-artifact'],
-];
-
-describe('item rarity chip', () => {
-  it.each(rarityCases)('shows %s as "%s" with its token dot', async (rarity, text, token) => {
-    await renderItems([item('Tide key', { rarity })]);
-
-    const chip = (await screen.findByText(text)).closest('span')!;
-
-    expect(chip.querySelector('span')).toHaveAttribute('style', expect.stringContaining(token));
-  });
-});
 
 describe('item sheet', () => {
   it('shows the stat boxes that have a value and hides the others', async () => {
@@ -116,6 +97,7 @@ describe('item lifecycle', () => {
 
     click('New item');
     type(/^Name/, 'Tide key');
+    await screen.findByRole('option', { name: 'Very rare' });
     type('Rarity', 'very_rare');
     type(/^Value/, '250');
     type('Weight', '0.5');

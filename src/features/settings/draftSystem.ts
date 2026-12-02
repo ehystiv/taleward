@@ -5,9 +5,9 @@ import type {
   StatField_Deserialize,
   StatValue,
 } from '../../bindings';
-import { newCondition } from './ConditionsEditor';
+import { newKeyedRow } from './KeyedColorRows';
 import { newGroup, type NewDraftGroup } from './GroupsEditor';
-import type { DraftCondition, DraftField, DraftGroup } from './validation';
+import type { DraftKeyedRow, DraftField, DraftGroup } from './validation';
 
 let nextUid = 0;
 export const newUid = () => `field-${++nextUid}`;
@@ -31,8 +31,11 @@ export const toDraft = (system: GameSystem_Serialize): DraftField[] =>
 export const toDraftGroups = (system: GameSystem_Serialize): NewDraftGroup[] =>
   system.groups.map((g) => newGroup(g));
 
-export const toDraftConditions = (system: GameSystem_Serialize): DraftCondition[] =>
-  system.conditions.map((c) => newCondition(c));
+export const toDraftConditions = (system: GameSystem_Serialize): DraftKeyedRow[] =>
+  system.conditions.map((c) => newKeyedRow(c));
+
+export const toDraftRarities = (system: GameSystem_Serialize): DraftKeyedRow[] =>
+  system.rarities.map((r) => newKeyedRow(r));
 
 /** Bounds and formulas only exist on number types; stale ones would block Save behind hidden inputs. */
 export const typeChanges = (type: FieldType): Partial<DraftField> =>
@@ -81,6 +84,7 @@ export function previewSystem(
     author: '',
     license: '',
     conditions: [],
+    rarities: [],
     groups: groups.map(({ id, label }) => ({ id, label: label.trim() })),
     fields: fields.map((f, i) => {
       const field = toField(f);

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import type { Rarity } from '../../bindings';
 
-export function useRarityLabels(): Record<Rarity, string> {
+/** Translated labels of the six default rarity keys; used for built-in systems only. */
+export function useRarityLabels(): Record<string, string> {
   const { t } = useLingui();
   return {
     common: t`Common`,

@@ -23,6 +23,16 @@ export const campaignFixture: Campaign_Serialize = {
   updatedAt: 'now',
 };
 
+/** What the core serves for a system that declares no rarities. */
+export const defaultRarities: GameSystem_Serialize['rarities'] = [
+  { key: 'common', label: 'Common', color: 'sage' },
+  { key: 'uncommon', label: 'Uncommon', color: 'green' },
+  { key: 'rare', label: 'Rare', color: 'blue' },
+  { key: 'very_rare', label: 'Very rare', color: 'violet' },
+  { key: 'legendary', label: 'Legendary', color: 'amber' },
+  { key: 'artifact', label: 'Artifact', color: 'rose' },
+];
+
 const systemOf = (id: string, name: string, fields: GameSystem_Serialize['fields']) => ({
   format: 'taleward-system',
   formatVersion: 2,
@@ -34,6 +44,7 @@ const systemOf = (id: string, name: string, fields: GameSystem_Serialize['fields
   fields,
   groups: [],
   conditions: [],
+  rarities: defaultRarities,
 });
 
 export const dnd5eSystem = systemOf('dnd5e', 'D&D 5e', [

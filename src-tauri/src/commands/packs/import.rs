@@ -2,7 +2,7 @@
 
 use super::read::Pack;
 use super::validate::bad;
-use crate::commands::entities::{create_in, update_in};
+use crate::commands::entities::{create_checked, update_in};
 use crate::commands::folders;
 use crate::db::links::{self, LinkRow};
 use crate::db::{self, assets, campaign, map_items, maps};
@@ -112,7 +112,11 @@ fn add_entities(
             data: adapted(&e.data, &campaign, map_places.contains(e.id.as_str())),
             links: vec![],
         };
-        let created = create_in(conn, rec, input.clone())?;
+        let own_rarity = match &input.data {
+            EntityData::Item(item) => item.rarity.clone(),
+            _ => None,
+        };
+        let created = create_checked(conn, rec, input.clone(), own_rarity.as_deref())?;
         ids.insert(e.id.clone(), created.id.clone());
         inputs.push((created.id, input));
     }

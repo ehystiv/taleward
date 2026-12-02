@@ -8,14 +8,16 @@ interface ColorSwatchesProps {
   name: string;
   value: BoxColor;
   onChange: (color: BoxColor) => void;
+  /** Group name for screen readers; defaults to "Color". */
+  legend?: string;
 }
 
 /** The 8 box-color swatches as a radio group. */
-export function ColorSwatches({ name, value, onChange }: ColorSwatchesProps) {
+export function ColorSwatches({ name, value, onChange, legend }: ColorSwatchesProps) {
   const { t, i18n } = useLingui();
   return (
     <fieldset className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
-      <legend className={`${label} mb-1 p-0`}>{t`Color`}</legend>
+      <legend className={`${label} mb-1 p-0`}>{legend ?? t`Color`}</legend>
       {boxColors.map(({ color, name: colorName, token }) => (
         <label key={color} className="cursor-pointer">
           <input
