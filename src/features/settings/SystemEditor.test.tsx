@@ -476,3 +476,81 @@ describe('system editor: field details accessibility', () => {
     await waitFor(() => expect(screen.queryByLabelText('Help text')).not.toBeInTheDocument());
   });
 });
+
+const relic = { key: 'relic', label: 'Relic', color: 'violet' } as const;
+const junk = { key: 'junk', label: 'Junk', color: 'teal' } as const;
+const rarityKeys = () =>
+  screen.getAllByLabelText('Rarity key').map((el) => (el as HTMLInputElement).value);
+const setRarityLabel = (index: number, value: string) =>
+  fireEvent.change(screen.getAllByLabelText('Rarity label')[index]!, { target: { value } });
+
+describe('system editor rarities', () => {
+  it('shows the section after Conditions, with its hint', async () => {
+    await renderEditor(systemBuilder({ rarities: [relic, junk] }));
+
+    const conditions = screen.getByRole('heading', { name: 'Conditions' });
+    const rarities = screen.getByRole('heading', { name: 'Rarities' });
+    expect(conditions.compareDocumentPosition(rarities)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(rarityKeys()).toEqual(['relic', 'junk']);
+    expect(screen.getByText(/Items already using a removed rarity keep it\./)).toBeInTheDocument();
+  });
+
+  it('explains an empty list', async () => {
+    await renderEditor(systemBuilder({ rarities: [] }));
+
+    expect(
+      screen.getByText('No rarities. Items in this system have no rarity choice.'),
+    ).toBeInTheDocument();
+  });
+
+  it('adds a row with a key that follows the label and the amber color', async () => {
+    await renderEditor(systemBuilder({ rarities: [] }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add rarity' }));
+    setRarityLabel(0, 'Mythic Tier');
+
+    expect(rarityKeys()).toEqual(['mythic_tier']);
+    expect(screen.getByLabelText('Amber')).toBeChecked();
+  });
+
+  it('saves the rarities in the edited order', async () => {
+    await renderEditor(systemBuilder({ rarities: [relic, junk] }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Move Junk up' }));
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
+    expect(vi.mocked(commands.saveSystem).mock.calls[0]![0].rarities).toEqual([junk, relic]);
+  });
+
+  it('saves an emptied list as an empty list', async () => {
+    await renderEditor(systemBuilder({ rarities: [relic] }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove rarity Relic' }));
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
+    expect(vi.mocked(commands.saveSystem).mock.calls[0]![0].rarities).toEqual([]);
+  });
+
+  it.each([
+    ['blank label', [{ ...relic, label: ' ' }], 'Label is required.'],
+    ['empty key', [{ ...relic, key: '' }], 'Key is required.'],
+    ['bad key', [{ ...relic, key: 'Very Rare' }], 'Use only lowercase letters, digits, - and _.'],
+    ['duplicate key', [relic, { ...junk, key: 'relic' }], 'Key already used.'],
+  ])('blocks Save on %s', async (_name, rarities, message) => {
+    await renderEditor(systemBuilder({ rarities }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it('counts a change to the rarities alone as an unsaved edit', async () => {
+    await renderEditor(systemBuilder({ rarities: [relic] }));
+
+    setRarityLabel(0, 'Heirloom');
+    fireEvent.click(screen.getByRole('link', { name: /Back to game systems/ }));
+
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+  });
+});

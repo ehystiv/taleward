@@ -28,7 +28,7 @@ import {
   summaryOf,
   summaryOfSystem,
 } from './builders';
-import { campaignFixture, genericSystem } from './fixtures';
+import { campaignFixture, defaultRarities, genericSystem } from './fixtures';
 import { compareGameTime } from '../features/journal/journalDate';
 
 /** What the core's `preview_stats` command returns for the given fields and values. */
@@ -174,6 +174,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
       ...system,
       conditions: system.conditions ?? [],
       groups: system.groups ?? [],
+      rarities: system.rarities ?? defaultRarities,
       fields: system.fields.map((f) => ({
         ...f,
         role: f.role ?? undefined,

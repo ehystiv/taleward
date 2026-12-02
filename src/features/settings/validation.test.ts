@@ -1,10 +1,10 @@
 import {
   isValidSystemId,
   slugify,
-  validateConditions,
+  validateKeyedRows,
   validateFields,
   validateGroups,
-  type DraftCondition,
+  type DraftKeyedRow,
   type DraftField,
   type DraftGroup,
 } from './validation';
@@ -49,7 +49,7 @@ describe('isValidSystemId', () => {
   });
 });
 
-const condition = (uid: string, key: string, label = 'Label'): DraftCondition => ({
+const condition = (uid: string, key: string, label = 'Label'): DraftKeyedRow => ({
   uid,
   key,
   label,
@@ -57,7 +57,7 @@ const condition = (uid: string, key: string, label = 'Label'): DraftCondition =>
   keyTouched: true,
 });
 
-describe('validateConditions', () => {
+describe('validateKeyedRows', () => {
   it.each([
     ['valid', [condition('1', 'stunned'), condition('2', 'out-of_2')], undefined],
     ['empty label', [condition('1', 'a', '  ')], 'emptyLabel'],
@@ -66,7 +66,7 @@ describe('validateConditions', () => {
     ['custom prefix', [condition('1', 'custom:x')], 'badKey'],
     ['duplicate key', [condition('1', 'a'), condition('2', 'a')], 'duplicateKey'],
   ])('%s', (_name, conditions, problem) => {
-    expect([...validateConditions(conditions).values()][0]).toBe(problem);
+    expect([...validateKeyedRows(conditions).values()][0]).toBe(problem);
   });
 });
 

@@ -1,5 +1,5 @@
 # 0011. Rarity tokens and system library
-Date: 2026-11-19 · Status: accepted
+Date: 2026-11-19 · Status: accepted · Partly superseded by 0023
 
 ## Context
 Item rarity had no color tokens, so borrowed colors clashed with the Move and Delete actions; imported game systems needed a home; empty item stats cluttered sheets.

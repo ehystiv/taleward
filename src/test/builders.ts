@@ -17,6 +17,7 @@ import type {
   SystemGroup,
 } from '../bindings';
 import { docToText } from '../features/entities/doc';
+import { defaultRarities } from './fixtures';
 
 let counter = 0;
 const nextId = (prefix: string) => `${prefix}${++counter}`;
@@ -134,6 +135,7 @@ export function systemBuilder(overrides: Partial<GameSystem_Serialize> = {}): Ga
     fields: [fieldBuilder('wounds', { role: 'hp' }), fieldBuilder('panache'), fieldBuilder('wits')],
     groups: [],
     conditions: [],
+    rarities: defaultRarities,
     ...overrides,
   };
 }

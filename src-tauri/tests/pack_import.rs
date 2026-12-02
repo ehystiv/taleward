@@ -431,6 +431,25 @@ fn the_party_chest_and_the_inner_ids_start_fresh(parts: Parts) {
     assert!(data.objectives[0].done);
 }
 
+#[rstest]
+fn an_item_with_a_rarity_the_campaign_does_not_know_is_imported_with_it(parts: Parts) {
+    let w = world();
+    let mut parts = parts;
+    let lamp = ItemData {
+        rarity: Some("mythic".into()),
+        ..ItemData::default()
+    };
+    parts
+        .entities
+        .entities
+        .push(entity("i", "Lamp", EntityData::Item(lamp.clone())));
+
+    import_parts(&w, &parts).unwrap();
+
+    let found = entities::list(&w.state, EntityType::Item, None, true).unwrap();
+    assert_eq!(found[0].data, EntityData::Item(lamp));
+}
+
 fn with_world(mut parts: Parts, extra: bool) -> Parts {
     parts.maps[0].kind = MapKind::World;
     if extra {

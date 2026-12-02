@@ -2,10 +2,16 @@ mod common;
 
 use common::*;
 use rstest::rstest;
+use std::path::Path;
+use taleward_lib::commands::campaign::with_open;
 use taleward_lib::commands::entities::{create, get, update};
 use taleward_lib::commands::items::{assign, holders, set_chest, unassign};
+use taleward_lib::commands::systems::{find, save, switch};
 use taleward_lib::commands::trash;
-use taleward_lib::domain::entity::{Entity, EntityData, EntityType, ItemData, LinkKind, Rarity};
+use taleward_lib::domain::entity::{
+    BoxColor, Entity, EntityData, EntityInput, EntityType, ItemData, LinkKind,
+};
+use taleward_lib::domain::system::{GameSystem, SystemRarity};
 use taleward_lib::error::AppError;
 use taleward_lib::undo::{redo, undo};
 
@@ -32,7 +38,7 @@ fn gear(w: &World, npc_id: &str) -> Vec<String> {
 fn the_chest_flag_changes_only_that_field(world: World) {
     let mut rich = input(EntityType::Item, "Crown");
     rich.data = EntityData::Item(ItemData {
-        rarity: Some(Rarity::Legendary),
+        rarity: Some("legendary".into()),
         value: Some(900.0),
         attack: Some("1d6".into()),
         ..Default::default()
@@ -250,4 +256,97 @@ fn holders_lists_live_carriers_by_name_and_ignores_mentions(world: World) {
     let found = holders(&world.state, &item.id).unwrap();
 
     assert_eq!(names(&found), ["Aria", "Zed"]);
+}
+
+fn item_with(rarity: Option<&str>) -> EntityInput {
+    let mut item = input(EntityType::Item, "Lamp");
+    item.data = EntityData::Item(ItemData {
+        rarity: rarity.map(Into::into),
+        ..Default::default()
+    });
+    item
+}
+
+fn rarity_of(item: &Entity) -> Option<String> {
+    match &item.data {
+        EntityData::Item(data) => data.rarity.clone(),
+        other => panic!("not an item: {other:?}"),
+    }
+}
+
+/// Switches the campaign to a new system that offers only the given rarity keys.
+fn switch_to_rarities(w: &World, keys: &[&str]) {
+    let lib = w.dir.path().join("library");
+    let system = GameSystem {
+        id: "mine".into(),
+        name: "Mine".into(),
+        rarities: keys
+            .iter()
+            .map(|k| SystemRarity {
+                key: (*k).into(),
+                label: (*k).into(),
+                color: BoxColor::Teal,
+            })
+            .collect(),
+        ..find(Path::new("."), "generic").unwrap()
+    };
+    save(&lib, &system).unwrap();
+    switch(&w.state, &lib, "mine").unwrap();
+}
+
+#[rstest]
+#[case::known_key(Some("very_rare"), true)]
+#[case::no_rarity(None, true)]
+#[case::unknown_key(Some("mythic"), false)]
+fn creating_an_item_checks_the_rarity_against_the_campaign_system(
+    world: World,
+    #[case] rarity: Option<&str>,
+    #[case] accepted: bool,
+) {
+    let result = create(&world.state, item_with(rarity));
+
+    if accepted {
+        assert_eq!(rarity_of(&result.unwrap()).as_deref(), rarity);
+    } else {
+        assert!(matches!(result, Err(AppError::InvalidInput(_))));
+    }
+}
+
+#[rstest]
+#[case::kept_unchanged(Some("very_rare"), Some(Some("very_rare")))]
+#[case::to_a_known_key(Some("rare"), Some(Some("rare")))]
+#[case::cleared(None, Some(None))]
+#[case::to_another_unknown_key(Some("mythic"), None)]
+fn an_item_with_a_rarity_removed_from_the_system_can_only_keep_or_leave_it(
+    world: World,
+    #[case] new_rarity: Option<&str>,
+    #[case] expected: Option<Option<&str>>,
+) {
+    let item = create(&world.state, item_with(Some("very_rare"))).unwrap();
+    switch_to_rarities(&world, &["rare"]);
+
+    let result = update(&world.state, &item.id, item_with(new_rarity));
+
+    match expected {
+        Some(rarity) => assert_eq!(rarity_of(&result.unwrap()).as_deref(), rarity),
+        None => assert!(matches!(result, Err(AppError::InvalidInput(_)))),
+    }
+}
+
+#[rstest]
+fn a_campaign_without_a_system_accepts_the_default_rarities(world: World) {
+    with_open(&world.state, |open| {
+        open.conn
+            .execute("UPDATE campaign SET stat_template_id = NULL", [])?;
+        Ok(())
+    })
+    .unwrap();
+
+    let item = create(&world.state, item_with(Some("legendary"))).unwrap();
+
+    assert_eq!(rarity_of(&item).as_deref(), Some("legendary"));
+    assert!(matches!(
+        create(&world.state, item_with(Some("mythic"))),
+        Err(AppError::InvalidInput(_))
+    ));
 }

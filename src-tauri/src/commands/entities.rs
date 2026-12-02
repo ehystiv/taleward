@@ -4,10 +4,11 @@ use crate::db::entities::{self, EntityRow};
 use crate::db::links::{self, LinkRow};
 use crate::db::{self, assets, folders};
 use crate::domain::entity::{
-    Backlink, Doc, Entity, EntityData, EntityInput, EntitySummary, EntityType, JournalData,
-    JournalDate,
+    Backlink, Doc, Entity, EntityData, EntityInput, EntitySummary, EntityType, ItemData,
+    JournalData, JournalDate,
 };
 use crate::domain::ordering;
+use crate::domain::system::default_rarities;
 use crate::error::AppError;
 use crate::undo::Recorder;
 use rusqlite::Connection;
@@ -160,12 +161,65 @@ fn compute_npc_stats(conn: &Connection, data: &mut EntityData) -> Result<(), App
     Ok(())
 }
 
+/// An item rarity must be offered by the campaign's game system, unless it is unchanged.
+/// Orphans (rarities removed from the system later) keep loading and saving as they are.
+fn check_rarity(
+    conn: &Connection,
+    data: &EntityData,
+    previous: Option<&str>,
+) -> Result<(), AppError> {
+    let EntityData::Item(ItemData {
+        rarity: Some(rarity),
+        ..
+    }) = data
+    else {
+        return Ok(());
+    };
+    if previous == Some(rarity.as_str()) {
+        return Ok(());
+    }
+    let rarities = match systems::system_in(conn) {
+        Ok(system) => system.rarities,
+        Err(AppError::UnknownSystem) => default_rarities(),
+        Err(e) => return Err(e),
+    };
+    if rarities.iter().any(|r| &r.key == rarity) {
+        Ok(())
+    } else {
+        Err(AppError::InvalidInput(format!(
+            "\"{rarity}\" is not a rarity of the game system"
+        )))
+    }
+}
+
+/// The rarity an item already has, if the stored data is an item.
+fn stored_rarity(existing: &EntityRow) -> Result<Option<String>, AppError> {
+    Ok(
+        match EntityData::from_json(existing.parsed_type()?, &existing.data)? {
+            EntityData::Item(item) => item.rarity,
+            _ => None,
+        },
+    )
+}
+
 pub(crate) fn create_in(
     conn: &Connection,
     rec: &mut Recorder,
+    input: EntityInput,
+) -> Result<Entity, AppError> {
+    create_checked(conn, rec, input, None)
+}
+
+/// Creates an entity; an item rarity equal to `known_rarity` is not checked
+/// (pack import passes the item's own rarity to keep orphans).
+pub(crate) fn create_checked(
+    conn: &Connection,
+    rec: &mut Recorder,
     mut input: EntityInput,
+    known_rarity: Option<&str>,
 ) -> Result<Entity, AppError> {
     let name = validate(conn, &input)?;
+    check_rarity(conn, &input.data, known_rarity)?;
     compute_npc_stats(conn, &mut input.data)?;
     let id = db::new_id();
     let now = db::now(conn)?;
@@ -205,6 +259,7 @@ pub(crate) fn update_in(
         return Err(invalid("the type of an entity cannot change"));
     }
     let name = validate(conn, &input)?;
+    check_rarity(conn, &input.data, stored_rarity(&existing)?.as_deref())?;
     compute_npc_stats(conn, &mut input.data)?;
     rec.track_entity(conn, id)?;
     rec.track_links(conn, id)?;

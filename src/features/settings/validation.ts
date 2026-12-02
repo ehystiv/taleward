@@ -121,7 +121,7 @@ export function validateGroups(groups: DraftGroup[]): Map<string, GroupProblem> 
 
 export const isValidSystemId = (id: string) => /^[A-Za-z0-9_-]+$/.test(id);
 
-export interface DraftCondition {
+export interface DraftKeyedRow {
   uid: string;
   label: string;
   key: string;
@@ -130,9 +130,9 @@ export interface DraftCondition {
   keyTouched: boolean;
 }
 
-export type ConditionProblem = 'emptyLabel' | 'emptyKey' | 'badKey' | 'duplicateKey';
+export type KeyedRowProblem = 'emptyLabel' | 'emptyKey' | 'badKey' | 'duplicateKey';
 
-const CONDITION_KEY = /^[a-z0-9_-]+$/;
+const ROW_KEY = /^[a-z0-9_-]+$/;
 
 export const slugify = (text: string) =>
   text
@@ -140,14 +140,14 @@ export const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
 
-/** Mirrors the core's condition checks; the first problem of each row, by uid. */
-export function validateConditions(conditions: DraftCondition[]): Map<string, ConditionProblem> {
-  const problems = new Map<string, ConditionProblem>();
+/** Mirrors the core's checks for conditions and rarities; the first problem of each row, by uid. */
+export function validateKeyedRows(rows: DraftKeyedRow[]): Map<string, KeyedRowProblem> {
+  const problems = new Map<string, KeyedRowProblem>();
   const keys = new Set<string>();
-  for (const c of conditions) {
+  for (const c of rows) {
     if (!c.label.trim()) problems.set(c.uid, 'emptyLabel');
     else if (!c.key) problems.set(c.uid, 'emptyKey');
-    else if (!CONDITION_KEY.test(c.key)) problems.set(c.uid, 'badKey');
+    else if (!ROW_KEY.test(c.key)) problems.set(c.uid, 'badKey');
     else if (keys.has(c.key)) problems.set(c.uid, 'duplicateKey');
     keys.add(c.key);
   }

@@ -1,4 +1,5 @@
 use super::{EntityType, JournalData};
+use crate::domain::system::is_slug;
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -64,23 +65,12 @@ pub struct PlaceData {
     pub place_kind: PlaceKind,
 }
 
-/// Item rarity, from common to artifact.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "snake_case")]
-pub enum Rarity {
-    Common,
-    Uncommon,
-    Rare,
-    VeryRare,
-    Legendary,
-    Artifact,
-}
-
 /// Item `data`; `in_party_chest` is managed from milestone 9.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, Type)]
 #[serde(default, deny_unknown_fields)]
 pub struct ItemData {
-    pub rarity: Option<Rarity>,
+    /// Key of a rarity of the campaign's game system.
+    pub rarity: Option<String>,
     pub value: Option<f64>,
     pub weight: Option<f64>,
     pub attack: Option<String>,
@@ -224,6 +214,11 @@ impl EntityData {
                 }
             }
             Self::Item(item) => {
+                if item.rarity.as_deref().is_some_and(|r| !is_slug(r)) {
+                    return Err(AppError::InvalidInput(
+                        "the rarity must be a slug key".into(),
+                    ));
+                }
                 let negative = |v: Option<f64>| v.is_some_and(|v| !v.is_finite() || v < 0.0);
                 if negative(item.value) || negative(item.weight) {
                     return Err(AppError::InvalidInput(
@@ -268,6 +263,7 @@ mod tests {
         "notes_attacks":"a","notes_spells":"s","notes_gear":"g"}))]
     #[case::npc_empty(json!({"type":"npc"}))]
     #[case::place(json!({"type":"place","place_kind":"map"}))]
+    #[case::item_with_a_custom_rarity(json!({"type":"item","rarity":"mythic"}))]
     #[case::item(json!({"type":"item","rarity":"very_rare","value":12.5,"weight":1,
         "attack":"1d8","range":"5 ft","attack_bonus":2,"in_party_chest":false}))]
     #[case::spell(json!({"type":"spell","spell_kind":"weapon","concentration":true,"damage":"2d6"}))]
@@ -290,7 +286,6 @@ mod tests {
     #[case::bad_stat_value(json!({"type":"npc","stats":{"hp":[1]}}))]
     #[case::bad_color(json!({"type":"npc","extra_boxes":[{"id":"b","title":"","text":"","color":"mauve"}]}))]
     #[case::bad_place_kind(json!({"type":"place","place_kind":"city"}))]
-    #[case::bad_rarity(json!({"type":"item","rarity":"mythic"}))]
     #[case::string_value(json!({"type":"item","value":"cheap"}))]
     #[case::bad_spell_kind(json!({"type":"spell","spell_kind":"potion"}))]
     #[case::fields_on_note(json!({"type":"note","range":"x"}))]
@@ -306,6 +301,7 @@ mod tests {
 
     #[rstest]
     #[case::bad_journal_date(json!({"type":"journal","date":{"kind":"real","date":"2026-02-30"}}))]
+    #[case::non_slug_rarity(json!({"type":"item","rarity":"Very Rare"}))]
     #[case::negative_value(json!({"type":"item","value":-1}))]
     #[case::negative_weight(json!({"type":"item","weight":-0.5}))]
     #[case::duplicate_box_ids(json!({"type":"npc","extra_boxes":[

@@ -21,7 +21,8 @@ Current format: version 3. File name: `<id>.taleward-system.json`.
     { "key": "hp_max", "label": "HP max", "type": "number", "role": "hp", "default": 10, "min": 1 },
     { "key": "str", "label": "STR", "type": "number", "group": "abilities", "min": 1, "max": 30, "help": "Strength score" }
   ],
-  "conditions": [ { "key": "poisoned", "label": "Poisoned", "color": "green" } ]
+  "conditions": [ { "key": "poisoned", "label": "Poisoned", "color": "green" } ],
+  "rarities": [ { "key": "rare", "label": "Rare", "color": "blue" } ]
 }
 ```
 
@@ -32,6 +33,7 @@ Current format: version 3. File name: `<id>.taleward-system.json`.
 - Types: `number`, `modifier`, `text`, `dice`, `bool`.
 - Roles: `hp`, `initiative`. At most one field per role. Map Mode uses them.
 - Condition: `key` (lowercase slug), `label`, `color`. Colors: `blue`, `sage`, `teal`, `magenta`, `rose`, `amber`, `violet`, `green` (`BoxColor`).
+- Rarities: `[{ key, label, color }]`. Key is a unique slug, label is not blank, color is a `BoxColor`. Array order is display and sort order. A missing key gives the six defaults `common`, `uncommon`, `rare`, `very_rare`, `legendary`, `artifact`; an explicit `[]` means none. Built-ins omit it and inherit the defaults. Items store the key. Only a changed rarity is checked against the campaign system; orphans are kept, and pack import keeps them.
 - Validation: `format` is `taleward-system`; `formatVersion` is 1, 2 or 3; `id` is non-empty, letters, digits, `-` or `_`; at least one field; field keys non-empty and unique; condition keys unique slugs; condition labels not blank.
 - Unknown keys are rejected (`deny_unknown_fields`), not dropped.
 - Versions 1 and 2 upgrade to 3 on read: version 1 files get no conditions, and the free-text field `group` labels become groups with slug ids (labels matched after trim, case-insensitive; first label seen wins). Every file is written back as version 3.
@@ -42,7 +44,6 @@ Current format: version 3. File name: `<id>.taleward-system.json`.
 
 ### Planned (v3)
 Approved 2026-12-01. Slices land one by one; this section changes as each one lands. Later additions are optional keys under v3.
-- `rarities`: `[{ key, label, color }]`.
 - `currencies`: `[string]`.
 - `rules`: `[{ key, title, text }]`. Optional condition `description`. Installed as rule entities on request.
 

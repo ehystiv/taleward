@@ -160,6 +160,40 @@ fn import_rejects_a_condition_with_a_color_outside_the_swatches(lab: Lab) {
 }
 
 #[rstest]
+fn import_rejects_a_rarity_with_a_color_outside_the_swatches(lab: Lab) {
+    let mut json = serde_json::to_value(custom("homebrew", &["a"])).unwrap();
+    json["rarities"] = serde_json::json!([{ "key": "a", "label": "A", "color": "pink" }]);
+    let file = lab.file("bad.json");
+    std::fs::write(&file, json.to_string()).unwrap();
+
+    assert!(matches!(
+        import(&lab.lib(), &file),
+        Err(AppError::InvalidSystem(_))
+    ));
+    assert_eq!(ids(&lab.lib()), ["generic", "dnd5e"]);
+}
+
+#[rstest]
+fn custom_rarities_survive_an_import_and_an_export(lab: Lab) {
+    let rarities = serde_json::json!([
+        { "key": "junk", "label": "Junk", "color": "rose" },
+        { "key": "mythic", "label": "Mythic", "color": "teal" },
+    ]);
+    let mut json = serde_json::to_value(custom("homebrew", &["a"])).unwrap();
+    json["rarities"] = rarities.clone();
+    let file = lab.file("v3.json");
+    std::fs::write(&file, json.to_string()).unwrap();
+    let dest = lab.file("out.json");
+
+    import(&lab.lib(), &file).unwrap();
+    export(&lab.lib(), "homebrew", &dest).unwrap();
+
+    let written: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(dest).unwrap()).unwrap();
+    assert_eq!(written["rarities"], rarities);
+}
+
+#[rstest]
 fn a_version_1_file_imports_without_conditions_and_exports_as_version_3(lab: Lab) {
     let mut json = serde_json::to_value(custom("old", &["a"])).unwrap();
     json["formatVersion"] = 1.into();

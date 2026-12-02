@@ -73,7 +73,7 @@ pub(super) fn front_matter(note: &Note, calendar: &Calendar) -> String {
         ]),
         EntityData::Place(p) => fields.push(Some(("place_kind", variant(p.place_kind)))),
         EntityData::Item(i) => fields.extend([
-            i.rarity.map(|r| ("rarity", variant(r))),
+            opt_text("rarity", &i.rarity),
             opt_number("value", i.value),
             opt_number("weight", i.weight),
             opt_text("attack", &i.attack),

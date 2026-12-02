@@ -23,8 +23,8 @@ use taleward_lib::commands::{
 use taleward_lib::domain::calendar::GameTime;
 use taleward_lib::domain::entity::{
     BoxColor, Doc, EntityData, EntityLink, EntityType, ExtraBox, ItemData, JournalData,
-    JournalDate, LinkKind, NpcData, Objective, QuestData, Rarity, RelationKind, SpellData,
-    SpellKind, StatValue,
+    JournalDate, LinkKind, NpcData, Objective, QuestData, RelationKind, SpellData, SpellKind,
+    StatValue,
 };
 use taleward_lib::domain::fog::FogMode;
 use taleward_lib::domain::guided::{Antagonist, GuidedStep, StepText};
@@ -688,7 +688,7 @@ fn catalog(w: &World) {
         w,
         "Brass lamp",
         EntityData::Item(ItemData {
-            rarity: Some(Rarity::VeryRare),
+            rarity: Some("very_rare".into()),
             value: Some(12.5),
             attack_bonus: Some(2),
             ..ItemData::default()

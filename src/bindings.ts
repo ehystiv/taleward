@@ -1055,6 +1055,8 @@ export type GameSystem_Deserialize = {
 	conditions?: SystemCondition[],
 	/**  Absent before version 3. */
 	groups?: SystemGroup[],
+	/**  Absent means the defaults; an explicit empty list means no rarities. */
+	rarities?: SystemRarity[],
 };
 
 /**  A game system file (`*.taleward-system.json`), format version 3. */
@@ -1071,6 +1073,8 @@ export type GameSystem_Serialize = {
 	conditions: SystemCondition[],
 	/**  Absent before version 3. */
 	groups: SystemGroup[],
+	/**  Absent means the defaults; an explicit empty list means no rarities. */
+	rarities: SystemRarity[],
 };
 
 /**
@@ -1225,7 +1229,8 @@ export type ItemData = ItemData_Serialize | ItemData_Deserialize;
 
 /**  Item `data`; `in_party_chest` is managed from milestone 9. */
 export type ItemData_Deserialize = {
-	rarity?: Rarity | null,
+	/**  Key of a rarity of the campaign's game system. */
+	rarity?: string | null,
 	value?: number | null,
 	weight?: number | null,
 	attack?: string | null,
@@ -1236,7 +1241,8 @@ export type ItemData_Deserialize = {
 
 /**  Item `data`; `in_party_chest` is managed from milestone 9. */
 export type ItemData_Serialize = {
-	rarity: Rarity | null,
+	/**  Key of a rarity of the campaign's game system. */
+	rarity: string | null,
 	value: number | null,
 	weight: number | null,
 	attack: string | null,
@@ -1898,9 +1904,6 @@ export type QuestData_Serialize = {
 /**  Quest progress. */
 export type QuestStatus = "active" | "completed" | "failed";
 
-/**  Item rarity, from common to artifact. */
-export type Rarity = "common" | "uncommon" | "rare" | "very_rare" | "legendary" | "artifact";
-
 /**  A recent campaign as listed, with whether its folder still holds a campaign. */
 export type RecentCampaign = {
 	path: string,
@@ -2084,6 +2087,14 @@ export type SystemList = {
 
 /**  Where a game system comes from. */
 export type SystemOrigin = "builtIn" | "library";
+
+/**  An item rarity offered by the game system, shown as a colored chip. Labels only. */
+export type SystemRarity = {
+	/**  Slug: lowercase letters, digits, "-" or "_". */
+	key: string,
+	label: string,
+	color: BoxColor,
+};
 
 /**  A game system as listed in the picker and the library. */
 export type SystemSummary = {

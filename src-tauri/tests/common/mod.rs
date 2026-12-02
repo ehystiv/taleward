@@ -120,7 +120,7 @@ pub fn npcs(w: &World, folder_id: Option<&str>) -> Vec<EntitySummary> {
 const TABLES: [(&str, &str, &str); 14] = [
     ("campaign", "id, name, locale, calendar, game_time, weather, stat_template_id, background_asset_id, currency, created_at, updated_at", "id"),
     ("assets", "id, sha256, file_name, mime, width, height, in_collection, created_at, original_name", "id"),
-    ("stat_templates", "id, name, fields, system_id, version, author, license, conditions, groups", "id"),
+    ("stat_templates", "id, name, fields, system_id, version, author, license, conditions, groups, rarities", "id"),
     ("folders", "id, scope, name, parent_id, sort", "id"),
     ("entities", "id, type, name, image_asset_id, body, body_text, data, folder_id, favorite, sort, deleted_at, created_at, updated_at", "id"),
     ("links", "from_id, to_id, kind, role, sort", "from_id, to_id, kind"),

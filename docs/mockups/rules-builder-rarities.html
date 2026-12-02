@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Taleward Rules builder: rarities (S4)</title>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  /* BoxColor to token (src/features/npcs/boxColors.ts). No --rarity-* token is used. */
+  :root {
+    --bc-blue: var(--cat-npc); --bc-sage: var(--cat-quest); --bc-teal: var(--cat-place); --bc-magenta: var(--cat-spell);
+    --bc-rose: var(--cat-item); --bc-amber: var(--act-move); --bc-violet: var(--act-duplicate); --bc-green: var(--sec-gear);
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: var(--space-5) max(16px, env(safe-area-inset-right, 0px)) var(--space-6) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: var(--space-6); }
+  .page-title { font-size: var(--fs-xl); color: var(--gold-light); }
+  .page-lead { color: var(--text-secondary); margin-top: var(--space-1); max-width: 70ch; }
+  .state { display: flex; flex-direction: column; gap: var(--space-3); }
+  .state-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-faint); padding-bottom: var(--space-1); }
+  .state-cap .tag { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--gold); }
+  .state-cap h2 { font-size: var(--fs-md); letter-spacing: 0.06em; color: var(--gold-light); }
+  .state-cap p { font-size: var(--fs-sm); color: var(--text-muted); flex-basis: 100%; }
+  .group-title { font-size: var(--fs-lg); color: var(--gold-light); border-top: 1px solid var(--border-subtle); padding-top: var(--space-4); }
+  .choices { border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 7%, var(--surface)); border-radius: var(--radius); padding: var(--space-3) var(--space-4); font-size: var(--fs-sm); color: var(--text-secondary); }
+  .choices h4 { font-size: var(--fs-xs); font-variant: small-caps; letter-spacing: 0.08em; color: var(--gold-light); margin-bottom: var(--space-1); }
+  .choices ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: var(--space-1); }
+  .choices b { color: var(--text); font-weight: 600; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border-faint); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+  .panel h3 { font-size: var(--fs-md); letter-spacing: 0.06em; }
+  .hint { font-size: var(--fs-sm); color: var(--text-muted); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+  .btn svg.lucide, .btn [data-lucide] { width: 15px; height: 15px; }
+  .btn[disabled], .icon-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+  .icon-btn svg.lucide, .icon-btn [data-lucide] { width: 16px; height: 16px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .cap { font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .input, select.input { width: 100%; min-width: 0; background: var(--surface-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text); font: inherit; font-size: var(--fs-sm); padding: 6px var(--space-2); }
+  .input.mono { font-family: var(--font-num); font-size: var(--fs-xs); }
+  .input.invalid { border-color: var(--danger); }
+  .err { display: flex; align-items: center; gap: var(--space-1); color: var(--danger); font-size: var(--fs-xs); margin-top: 3px; }
+  .err svg.lucide, .err [data-lucide] { width: 12px; height: 12px; }
+
+  /* Rows: same as the Conditions editor */
+  .glist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+  .grow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); padding: var(--space-3); }
+  .grow .field { flex: 1; min-width: 160px; }
+  .grow .moves { display: flex; align-items: center; }
+  .swatches { margin: 0; border: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .swatches legend { padding: 0; margin-bottom: var(--space-1); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); color: var(--text-muted); }
+  .swatches label { cursor: pointer; }
+  .swatches input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .swatches span { display: block; width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; background: var(--sw); }
+  .swatches input:checked + span { border-color: var(--text); }
+  .swatches input:focus-visible + span { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+  .empty { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border: 1px dashed var(--border-subtle); border-radius: var(--radius); background: var(--surface-inset); color: var(--text-secondary); font-style: italic; }
+  .empty svg.lucide, .empty [data-lucide] { color: var(--text-muted); width: 20px; height: 20px; }
+  .editor-foot { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .count-err { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--danger); font-size: var(--fs-sm); }
+  .count-err svg.lucide { width: 14px; height: 14px; }
+  .sys-chip { align-self: flex-start; display: inline-flex; gap: var(--space-2); align-items: center; border: 1px dashed var(--border-subtle); border-radius: 999px; padding: 2px var(--space-3); font-family: var(--font-num); font-size: var(--fs-xs); color: var(--text-secondary); }
+  .sys-chip svg.lucide { color: var(--gold); width: 13px; height: 13px; }
+
+  /* Chip: same as SheetParts Chip. Orphan is the neutral look. */
+  .rchip { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 2px var(--space-3); font-family: var(--font-display); font-size: var(--fs-xs); color: var(--text-secondary); white-space: nowrap; }
+  .rchip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sw); }
+  .rchip.orphan { color: var(--text-muted); border-style: dashed; font-family: var(--font-num); }
+  .tipwrap { position: relative; display: inline-block; }
+  .tip { position: absolute; left: 0; bottom: calc(100% + 6px); width: 250px; padding: var(--space-2) var(--space-3); background: var(--surface-modal); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-family: var(--font-body); font-size: var(--fs-sm); line-height: 1.3; color: var(--text-secondary); white-space: normal; visibility: hidden; opacity: 0; transition: opacity 0.15s; pointer-events: none; z-index: 3; }
+  .tipwrap:hover .tip, .tipwrap:focus-within .tip, .tipwrap.open .tip { visibility: visible; opacity: 1; }
+  .tipwrap.open { padding-top: 76px; }
+  .chiprow { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
+  /* Form */
+  .backdrop { background: var(--overlay); border-radius: var(--radius); padding: var(--space-5) var(--space-4); display: grid; place-items: center; }
+  .form-modal { width: min(460px, 100%); background: var(--surface-modal); border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+  .form-modal h3 { font-size: var(--fs-lg); color: var(--gold-light); }
+  .row-actions { display: flex; gap: var(--space-3); justify-content: flex-end; }
+
+  /* Table + catalog */
+  .twrap { overflow-x: auto; border: 1px solid var(--border-faint); border-radius: var(--radius); }
+  table.items { width: 100%; min-width: 560px; border-collapse: collapse; }
+  .items th { text-align: left; padding: var(--space-2); font-family: var(--font-display); font-variant: small-caps; letter-spacing: 0.08em; font-size: var(--fs-xs); font-weight: 500; color: var(--text-muted); background: var(--surface-inset); border-bottom: 1px solid var(--border-faint); }
+  .items td { padding: var(--space-2); border-top: 1px solid var(--border-faint); }
+  .items th.r, .items td.r { text-align: right; }
+  .items tr:first-child td { border-top: 0; }
+  .items .nm { font-family: var(--font-display); font-size: var(--fs-sm); color: var(--text); }
+  .items .sortcol { color: var(--gold-light); }
+  .band { font-family: var(--font-num); font-size: 0.625rem; color: var(--gold); margin-left: var(--space-2); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .toolbar select { width: auto; }
+  .catalog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+  .catalog .card { --cat: var(--cat-item); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--fs-sm); color: var(--text-secondary); }
+
+  @media (max-width: 760px) { .two, .catalog { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="mock-note">Mockup · Rules builder S4 · rarities · sample data</div>
+
+<div class="wrap">
+  <header>
+    <span class="label">Rules builder · slice S4 · for approval</span>
+    <h1 class="page-title">Rarities from the game system</h1>
+    <p class="page-lead">A system now defines its own rarities, with the same row design as Conditions. Item chips, the item form and sorting follow the system. Colors are the 8 existing box colors; the old rarity colors go away. Every state is on this page, one section each.</p>
+  </header>
+
+  <h2 class="group-title">1. System editor: Rarities</h2>
+
+  <section class="state" aria-labelledby="s1a">
+    <div class="state-cap"><span class="tag">STATE 1a</span><h2 id="s1a">Rarities: normal</h2><p>New section after Conditions. A system that does not declare rarities starts with the six defaults below. Move up and down set the order (lowest first). The first row cannot move up, the last cannot move down. Row 4 shows the default for a new row (amber, key follows the label until you edit the key).</p></div>
+    <section class="panel" aria-labelledby="r-title">
+      <h3 id="r-title">Rarities</h3>
+      <p class="hint">How rare an item is, lowest first. The order here is the sort order. Labels only, no rules.</p>
+      <ul class="glist" data-rows='[["Common","common","sage"],["Uncommon","uncommon","green"],["Rare","rare","blue"],["Very rare","very_rare","violet"],["Legendary","legendary","amber"],["Artifact","artifact","rose"]]'></ul>
+      <button class="btn btn-ghost" style="align-self:flex-start"><i data-lucide="plus"></i>Add rarity</button>
+    </section>
+  </section>
+
+  <section class="state" aria-labelledby="s1b">
+    <div class="state-cap"><span class="tag">STATE 1b</span><h2 id="s1b">Rarities: errors and blocked Save</h2><p>Row 2 has a blank label. Row 3 repeats the key of row 1. Same messages as Conditions. Save stays disabled and the footer counts the errors across the whole editor (Fields, Groups, Conditions, Rarities).</p></div>
+    <section class="panel" aria-labelledby="r2-title">
+      <h3 id="r2-title">Rarities</h3>
+      <p class="hint">How rare an item is, lowest first. The order here is the sort order. Labels only, no rules.</p>
+      <ul class="glist" data-rows='[["Junk","junk","sage"],["","","amber","emptyLabel"],["Trash","junk","rose","duplicateKey"],["Relic","relic","violet"]]'></ul>
+      <button class="btn btn-ghost" style="align-self:flex-start"><i data-lucide="plus"></i>Add rarity</button>
+      <div class="editor-foot">
+        <span class="count-err" role="status"><i data-lucide="circle-alert"></i>2 errors to fix before saving</span>
+        <button class="btn btn-gold" style="margin-left:auto" disabled><i data-lucide="save"></i>Save</button>
+      </div>
+    </section>
+  </section>
+
+  <section class="state" aria-labelledby="s1c">
+    <div class="state-cap"><span class="tag">STATE 1c</span><h2 id="s1c">Rarities: empty</h2><p>An empty list is valid and saves as an explicit empty list (different from "not declared", which gives the defaults). Items of this system then have no rarity choice.</p></div>
+    <section class="panel" aria-labelledby="r3-title">
+      <h3 id="r3-title">Rarities</h3>
+      <p class="hint">How rare an item is, lowest first. The order here is the sort order. Labels only, no rules.</p>
+      <div class="empty"><i data-lucide="gem"></i><span>No rarities. Items in this system have no rarity choice.</span></div>
+      <button class="btn btn-ghost" style="align-self:flex-start"><i data-lucide="plus"></i>Add rarity</button>
+    </section>
+  </section>
+
+  <aside class="choices" aria-label="Choices for section 1">
+    <h4>Choices to approve (section 1)</h4>
+    <ol>
+      <li><b>Position and design.</b> Rarities sit right after Conditions with the identical row (label, key, color radiogroup, move up/down, remove). New rows default to amber, as conditions do.</li>
+      <li><b>Empty text.</b> "No rarities. Items in this system have no rarity choice." Alternative: a shorter "No rarities."</li>
+      <li><b>Removing a rarity in use.</b> No confirm dialog: items keep the key and show it as an orphan (D4). The hint does not warn about this. Alternative: add "Items already using a removed rarity keep it." to the hint.</li>
+      <li><b>Default labels in the editor.</b> The six defaults appear in English, verbatim, for every system you edit (labels are translated only for built-in systems, see section 2).</li>
+    </ol>
+  </aside>
+
+  <h2 class="group-title">2. Item chips</h2>
+
+  <section class="state" aria-labelledby="s2a">
+    <div class="state-cap"><span class="tag">STATE 2a</span><h2 id="s2a">Built-in system (Italian UI)</h2><p>The six default labels are translated, only for built-in systems. The dot color comes from the system's BoxColor: sage, green, blue, violet, amber, rose.</p></div>
+    <div class="panel">
+      <div class="chiprow" data-chips='[["Comune","sage"],["Non comune","green"],["Raro","blue"],["Molto raro","violet"],["Leggendario","amber"],["Artefatto","rose"]]'></div>
+    </div>
+  </section>
+
+  <section class="state" aria-labelledby="s2b">
+    <div class="state-cap"><span class="tag">STATE 2b</span><h2 id="s2b">User system: labels verbatim</h2><p>Sample user system "Seventh Tide 2e" with custom labels. They are never translated.</p></div>
+    <div class="panel">
+      <div class="chiprow" data-chips='[["Junk","sage"],["Common","green"],["Relic","violet"],["Heirloom","amber"]]'></div>
+    </div>
+  </section>
+
+  <section class="state" aria-labelledby="s2c">
+    <div class="state-cap"><span class="tag">STATE 2c</span><h2 id="s2c">Orphan key and loading</h2><p>An item keeps a key the system no longer has (here the system was switched and has no "very_rare"). The chip shows the raw key, muted, dashed border, no dot. The tooltip opens on hover and focus (open here for review). Screen readers get the same sentence. While the system loads, no chip is shown (nothing, not even a placeholder).</p></div>
+    <div class="two">
+      <div class="panel">
+        <h3>Orphan</h3>
+        <div class="chiprow">
+          <span class="tipwrap open">
+            <span class="rchip orphan" tabindex="0" aria-describedby="orph-tip">very_rare
+              <span class="sr">, not in this game system</span></span>
+            <span class="tip" role="tooltip" id="orph-tip">"very_rare" is not in this game system. The item keeps it until you pick another rarity.</span>
+          </span>
+          <span class="rchip"><span class="dot" style="--sw:var(--bc-violet)"></span>Relic</span>
+        </div>
+        <p class="hint">Orphan on the left, a known chip on the right for comparison.</p>
+      </div>
+      <div class="panel">
+        <h3>Loading</h3>
+        <div class="meta"><span class="num">120 gp · 3.5</span></div>
+        <p class="hint">Meta line of an item card while the system loads: the rarity chip is simply absent, then appears.</p>
+      </div>
+    </div>
+  </section>
+
+  <aside class="choices" aria-label="Choices for section 2">
+    <h4>Choices to approve (section 2)</h4>
+    <ol start="5">
+      <li><b>Orphan wording.</b> Tooltip: "\"very_rare\" is not in this game system. The item keeps it until you pick another rarity." Screen reader suffix: ", not in this game system". Alternative: "Unknown rarity".</li>
+      <li><b>Orphan look.</b> Muted text, dashed border, monospace raw key, no dot (matches the neutral look of an unknown condition). Alternative: solid border like known chips.</li>
+      <li><b>Loading.</b> No chip while loading, to avoid flashing a raw key. Alternative: a muted skeleton pill.</li>
+    </ol>
+  </aside>
+
+  <h2 class="group-title">3. Item form: rarity select</h2>
+
+  <section class="state" aria-labelledby="s3a">
+    <div class="state-cap"><span class="tag">STATE 3a</span><h2 id="s3a">Options in system order</h2><p>"No rarity" first (existing string), then the system rarities in order. The select shows labels only, no dots (native select). Left: user system. Right: system with no rarities, where the select is disabled.</p></div>
+    <div class="two">
+      <div class="backdrop"><form class="form-modal" onsubmit="return false">
+        <h3>Edit item · Tideglass Compass</h3>
+        <div class="field"><label class="cap" for="rar-a">Rarity</label>
+          <select id="rar-a" class="input"><option value="">No rarity</option><option>Junk</option><option>Common</option><option selected>Relic</option><option>Heirloom</option></select></div>
+        <div class="row-actions"><button type="button" class="btn btn-ghost">Cancel</button><button class="btn btn-gold"><i data-lucide="save"></i>Save</button></div>
+      </form></div>
+      <div class="backdrop"><form class="form-modal" onsubmit="return false">
+        <h3>New item</h3>
+        <div class="field"><label class="cap" for="rar-b">Rarity</label>
+          <select id="rar-b" class="input" disabled aria-describedby="rar-b-h"><option>No rarity</option></select>
+          <p class="hint" id="rar-b-h">This game system has no rarities.</p></div>
+        <div class="row-actions"><button type="button" class="btn btn-ghost">Cancel</button><button class="btn btn-gold"><i data-lucide="save"></i>Create</button></div>
+      </form></div>
+    </div>
+  </section>
+
+  <section class="state" aria-labelledby="s3b">
+    <div class="state-cap"><span class="tag">STATE 3b</span><h2 id="s3b">Orphan current value</h2><p>The item holds "very_rare", which the system lacks. It appears as an extra last option, selected. Saving without touching it sends the same key, so the item saves unchanged. Picking another option removes the extra option from the list on the next open.</p></div>
+    <div class="backdrop"><form class="form-modal" onsubmit="return false">
+      <h3>Edit item · Sunblade</h3>
+      <div class="field"><label class="cap" for="rar-c">Rarity</label>
+        <select id="rar-c" class="input"><option value="">No rarity</option><option>Junk</option><option>Common</option><option>Relic</option><option>Heirloom</option><option selected>very_rare (not in this system)</option></select></div>
+      <div class="row-actions"><button type="button" class="btn btn-ghost">Cancel</button><button class="btn btn-gold"><i data-lucide="save"></i>Save</button></div>
+    </form></div>
+  </section>
+
+  <aside class="choices" aria-label="Choices for section 3">
+    <h4>Choices to approve (section 3)</h4>
+    <ol start="8">
+      <li><b>Orphan option label.</b> "very_rare (not in this system)", placed last. Alternative: first, right after "No rarity".</li>
+      <li><b>No-rarities system.</b> Select disabled with the hint "This game system has no rarities." Alternative: hide the field.</li>
+    </ol>
+  </aside>
+
+  <h2 class="group-title">4. Items list and catalog: sort order</h2>
+
+  <section class="state" aria-labelledby="s4a">
+    <div class="state-cap"><span class="tag">STATE 4a</span><h2 id="s4a">Items table sorted by rarity</h2><p>Order: system order (Junk, Common, Relic), then orphans (alphabetical by key, then name), then no rarity (—). The gold bands label the groups for this review only, they are not in the app. Within a band, items sort by name.</p></div>
+    <div class="twrap" role="region" aria-label="Items sorted by rarity" tabindex="0">
+      <table class="items">
+        <thead><tr><th>Name</th><th class="sortcol">Rarity <i data-lucide="arrow-down-a-z" style="width:12px;height:12px;vertical-align:-2px"></i></th><th class="r">Value</th><th class="r">Weight</th></tr></thead>
+        <tbody id="items-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="state" aria-labelledby="s4b">
+    <div class="state-cap"><span class="tag">STATE 4b</span><h2 id="s4b">Trade catalog sorted by rarity</h2><p>Same rule in the catalog. The sort select keeps its three options: Name, Value, Rarity.</p></div>
+    <div class="panel">
+      <div class="toolbar"><label class="cap" for="sortsel">Sort by</label>
+        <select id="sortsel" class="input" style="width:auto"><option>Name</option><option>Value</option><option selected>Rarity</option></select></div>
+      <ul class="catalog" id="catalog"></ul>
+    </div>
+  </section>
+
+  <aside class="choices" aria-label="Choices for section 4">
+    <h4>Choices to approve (section 4)</h4>
+    <ol start="10">
+      <li><b>Orphan position.</b> Orphans sort after known rarities and before items with no rarity, ordered by raw key. Alternative: orphans last, with the no-rarity items.</li>
+      <li><b>Rarity is lowest-first.</b> The sort follows the editor order, so reversing a system's list reverses the sort. No separate "descending" control.</li>
+    </ol>
+  </aside>
+</div>
+
+<script>
+  const COLORS = ['blue','sage','teal','magenta','rose','amber','violet','green'];
+  const NAMES = {blue:'Blue',sage:'Sage',teal:'Teal',magenta:'Magenta',rose:'Rose',amber:'Amber',violet:'Violet',green:'Green'};
+  const ERR = {emptyLabel:'Label is required.', duplicateKey:'Key already used.'};
+  let uid = 0;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+  function row(i, n, [label, key, color, problem]) {
+    const id = ++uid, name = esc(label || key || 'rarity');
+    const lp = problem === 'emptyLabel', kp = problem === 'duplicateKey';
+    const sw = COLORS.map(c => `<label><input type="radio" name="rc-${id}" aria-label="${NAMES[c]}" ${c===color?'checked':''}><span style="--sw:var(--bc-${c})"></span></label>`).join('');
+    const err = `<div class="err" id="e-${id}" role="alert"><i data-lucide="circle-alert"></i>${ERR[problem]||''}</div>`;
+    return `<li class="grow">
+      <div class="field"><input class="input ${lp?'invalid':''}" aria-label="Rarity label" value="${esc(label)}" ${lp?`aria-invalid="true" aria-describedby="e-${id}"`:''}>${lp?err:''}</div>
+      <div class="field"><input class="input mono ${kp?'invalid':''}" aria-label="Rarity key" value="${esc(key)}" ${kp?`aria-invalid="true" aria-describedby="e-${id}"`:''}>${kp?err:''}</div>
+      <fieldset class="swatches"><legend>Color</legend>${sw}</fieldset>
+      <div class="moves">
+        <button class="icon-btn" aria-label="Move ${name} up" ${i===0?'disabled':''}><i data-lucide="arrow-up"></i></button>
+        <button class="icon-btn" aria-label="Move ${name} down" ${i===n-1?'disabled':''}><i data-lucide="arrow-down"></i></button>
+        <button class="icon-btn" aria-label="Remove rarity ${name}"><i data-lucide="x"></i></button>
+      </div></li>`;
+  }
+  document.querySelectorAll('[data-rows]').forEach(ul => {
+    const rows = JSON.parse(ul.dataset.rows);
+    ul.innerHTML = rows.map((r, i) => row(i, rows.length, r)).join('');
+  });
+
+  const chip = (label, color) => `<span class="rchip"><span class="dot" style="--sw:var(--bc-${color})"></span>${label}</span>`;
+  const orphan = key => `<span class="rchip orphan">${key}<span class="sr">, not in this game system</span></span>`;
+  document.querySelectorAll('[data-chips]').forEach(el => {
+    el.innerHTML = JSON.parse(el.dataset.chips).map(([l, c]) => chip(l, c)).join('');
+  });
+
+  // Sort sample: Junk(sage) Common(green) Relic(violet); orphans; none.
+  const sys = { Junk: 'sage', Common: 'green', Relic: 'violet' };
+  const items = [
+    ['Rusty Cutlass', 'Junk', '2 gp', '2'], ['Cracked Lantern', 'Junk', '1 gp', '1.5'],
+    ['Rope of Knots', 'Common', '5 gp', '3'], ['Salt-stained Map', 'Common', '12 gp', '0.1'],
+    ['Tideglass Compass', 'Relic', '480 gp', '0.5'],
+    ['Sunblade', 'very_rare', '2400 gp', '3'], ['Admiral\'s Seal', 'legendary', '5000 gp', '0.1'],
+    ['Coil of Rope', null, '1 gp', '5'], ['Driftwood Flute', null, '3 gp', '0.5'],
+  ];
+  const band = it => it[1] ? (sys[it[1]] ? 'system' : 'orphan') : 'none';
+  const rc = it => it[1] ? (sys[it[1]] ? chip(it[1], sys[it[1]]) : orphan(it[1])) : '—';
+  const bandLabel = { system: 'system order', orphan: 'orphans', none: 'no rarity' };
+  let last = '';
+  document.getElementById('items-body').innerHTML = items.map(it => {
+    const b = band(it), tag = b !== last ? `<span class="band" aria-hidden="true">${bandLabel[b]}</span>` : '';
+    last = b;
+    return `<tr><td class="nm">${it[0]}${tag}</td><td>${rc(it)}</td><td class="r num">${it[2]}</td><td class="r num">${it[3]}</td></tr>`;
+  }).join('');
+  document.getElementById('catalog').innerHTML = items.slice(0, 9).map(it =>
+    `<li class="card"><span class="card-title">${it[0]}</span><div class="meta">${rc(it)}<span class="num">${it[2]}</span></div></li>`).join('');
+
+  lucide.createIcons();
+</script>
+</body>
+</html>
