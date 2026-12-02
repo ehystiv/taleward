@@ -9,6 +9,7 @@ pub mod event;
 pub mod export;
 pub mod fog;
 pub mod folder;
+pub mod formula;
 pub mod guided;
 pub mod map;
 pub mod ordering;

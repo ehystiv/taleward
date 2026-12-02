@@ -67,7 +67,8 @@ export function useNpcForm(entity: Entity | null): TypeForm | null {
   let valid = true;
   for (const field of system.fields) {
     const edit = edits[field.key];
-    if (edit === undefined) continue;
+    // The core computes formula fields on save; they are never edited.
+    if (field.formula || edit === undefined) continue;
     if (typeof edit === 'boolean') {
       stats[field.key] = edit;
       continue;
@@ -109,6 +110,7 @@ export function useNpcForm(entity: Entity | null): TypeForm | null {
       <NpcStatFields
         system={system}
         stats={stored.stats}
+        current={stats}
         edits={edits}
         onEdit={(key, value) => patch({ edits: { ...draft.edits, [key]: value } })}
         others={others}

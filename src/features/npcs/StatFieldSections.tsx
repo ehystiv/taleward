@@ -3,6 +3,7 @@ import { AlertCircle, Info } from 'lucide-react';
 import { Tooltip } from 'radix-ui';
 import type { StatField, StatValue } from '../../bindings';
 import { label, textInput } from '../../components/styles';
+import { ComputedStat } from './ComputedStat';
 import { ErrorMark } from './ErrorMark';
 import { parseStatInput, statInputText, type FieldGroup, type StatError } from './stats';
 
@@ -15,6 +16,8 @@ interface StatFieldSectionsProps {
   onEdit: (key: string, value: string | boolean) => void;
   /** Keys of fields flagged as having an error elsewhere (the system editor). */
   flagged?: ReadonlySet<string>;
+  /** The core is still computing, so computed values may be stale. */
+  checking?: boolean;
 }
 
 const typeHint = 'font-num text-[0.625rem] normal-case tracking-normal text-text-muted';
@@ -77,7 +80,8 @@ function StatInput({
   edits,
   onEdit,
   flagged,
-}: { field: StatField; flagged: boolean } & Pick<
+  checking,
+}: { field: StatField; flagged: boolean; checking: boolean } & Pick<
   StatFieldSectionsProps,
   'stats' | 'edits' | 'onEdit'
 >) {
@@ -85,6 +89,9 @@ function StatInput({
   const errorText = useErrorText();
   const id = `stat-${field.key}`;
   const stored = stats[field.key];
+
+  if (field.formula)
+    return <ComputedStat field={field} value={stored} flagged={flagged} checking={checking} />;
 
   if (field.type === 'bool') {
     const checked = field.key in edits ? edits[field.key] === true : stored === true;
@@ -145,6 +152,7 @@ export function StatFieldSections({
   edits,
   onEdit,
   flagged,
+  checking = false,
 }: StatFieldSectionsProps) {
   const { t } = useLingui();
   return sections.map(({ id, group: groupLabel, fields }) => (
@@ -161,6 +169,7 @@ export function StatFieldSections({
             edits={edits}
             onEdit={onEdit}
             flagged={flagged?.has(field.key) ?? false}
+            checking={checking}
           />
         ))}
       </div>

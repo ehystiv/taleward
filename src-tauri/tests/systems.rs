@@ -191,6 +191,19 @@ fn built_in_systems_export_their_conditions(lab: Lab, #[case] id: &str, #[case] 
 }
 
 #[rstest]
+fn a_system_file_with_an_overlong_formula_is_an_error_not_a_crash(lab: Lab) {
+    let deep = format!("{}1{}", "(".repeat(1000), ")".repeat(1000));
+    let mut system = find(Path::new("."), "generic").unwrap();
+    system.fields[0].formula = Some(deep);
+    let file = lab.file("deep.taleward-system.json");
+    library::write_file(&file, &system).unwrap();
+
+    let err = library::read_file(&file).unwrap_err();
+
+    assert!(matches!(err, AppError::InvalidSystem(_)), "{err:?}");
+}
+
+#[rstest]
 fn import_rejects_a_file_that_is_not_json(lab: Lab) {
     let file = lab.file("bad.json");
     std::fs::write(&file, "garbage").unwrap();
@@ -401,4 +414,40 @@ fn switch_to_an_unknown_system_changes_nothing(world: World, lab: Lab) {
 
     assert_eq!(result.unwrap_err(), AppError::UnknownSystem);
     assert_eq!(campaign_system(&world.state).unwrap(), before);
+}
+
+fn formula_system() -> GameSystem {
+    let mut system = custom("calc", &["str"]);
+    system.fields.push(
+        serde_json::from_value(serde_json::json!({
+            "key": "str_mod", "label": "Mod", "type": "modifier",
+            "formula": "floor((str - 10) / 2)"
+        }))
+        .unwrap(),
+    );
+    system
+}
+
+#[rstest]
+fn switching_to_a_system_with_a_formula_recomputes_existing_npcs(world: World, lab: Lab) {
+    save(&lab.lib(), &formula_system()).unwrap();
+    let id = npc_with_stats(&world, &[("str", StatValue::Number(16.0))]);
+
+    switch(&world.state, &lab.lib(), "calc").unwrap();
+
+    assert_eq!(
+        stats_of(&world, &id),
+        serde_json::json!({ "str": 16.0, "str_mod": 3.0 })
+    );
+}
+
+#[rstest]
+fn switching_leaves_deleted_npcs_untouched(world: World, lab: Lab) {
+    save(&lab.lib(), &formula_system()).unwrap();
+    let id = npc_with_stats(&world, &[("str", StatValue::Number(16.0))]);
+    taleward_lib::commands::trash::trash(&world.state, &id).unwrap();
+
+    switch(&world.state, &lab.lib(), "calc").unwrap();
+
+    assert_eq!(stats_of(&world, &id), serde_json::json!({ "str": 16.0 }));
 }

@@ -25,6 +25,7 @@ fn main() {
             "remove_system",
             "get_campaign_system",
             "preview_system_switch",
+            "preview_stats",
             "switch_campaign_system",
             "list_entities",
             "get_entity",

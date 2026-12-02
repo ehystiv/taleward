@@ -26,7 +26,8 @@ Current format: version 3. File name: `<id>.taleward-system.json`.
 ```
 
 - Groups: `[{ id, label }]`. Array order is display order. Ids are unique; labels are unique after trim and case-insensitive.
-- Field: `key`, `label`, `type`, optional `role`, optional `group` (a group id), optional `default`, `min`, `max`, `help`.
+- Field: `key`, `label`, `type`, optional `role`, optional `group` (a group id), optional `default`, `min`, `max`, `help`, `formula`.
+- `formula` (number and modifier fields only): numbers, field keys, `+ - * /`, unary minus, parentheses and `floor ceil round abs min max` (`min` and `max` take 1 or more arguments, the others exactly 1; `round` is half away from zero). A name followed by `(` is a function, otherwise a field key. The result is truncated toward zero, so users write `floor` for anything else. The core evaluates it on every NPC save and on a system switch and stores the value in `data.stats`. A missing input or a division by zero leaves the value unset. A computed field has no `default`, `min` or `max`, may read only number and modifier fields (computed ones included), and cycles are rejected; fields that read a cycle are flagged with the cycle keys too. A formula is at most 256 characters, which also bounds nesting. `validate` reports the first problem.
 - Field keys match `[A-Za-z0-9_]`.
 - Types: `number`, `modifier`, `text`, `dice`, `bool`.
 - Roles: `hp`, `initiative`. At most one field per role. Map Mode uses them.
@@ -41,7 +42,6 @@ Current format: version 3. File name: `<id>.taleward-system.json`.
 
 ### Planned (v3)
 Approved 2026-12-01. Slices land one by one; this section changes as each one lands. Later additions are optional keys under v3.
-- `formula` on `number` and `modifier` fields, evaluated in the core and stored in NPC stats.
 - `rarities`: `[{ key, label, color }]`.
 - `currencies`: `[string]`.
 - `rules`: `[{ key, title, text }]`. Optional condition `description`. Installed as rule entities on request.

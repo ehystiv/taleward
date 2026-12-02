@@ -14,6 +14,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { Trans, useLingui } from '@lingui/react/macro';
+import type { FormulaProblem } from '../../bindings';
 import { FieldRow } from './FieldRow';
 import type { DraftField, DraftGroup, Validation } from './validation';
 
@@ -21,10 +22,21 @@ interface FieldsTableProps {
   fields: DraftField[];
   groups: DraftGroup[];
   validation: Validation;
+  /** Formula problems found by the core, by field uid. */
+  formulaProblems: ReadonlyMap<string, FormulaProblem>;
+  /** The core is still checking the formulas. */
+  checking: boolean;
   onChange: (fields: DraftField[]) => void;
 }
 
-export function FieldsTable({ fields, groups, validation, onChange }: FieldsTableProps) {
+export function FieldsTable({
+  fields,
+  groups,
+  validation,
+  formulaProblems,
+  checking,
+  onChange,
+}: FieldsTableProps) {
   const { t } = useLingui();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -100,7 +112,11 @@ export function FieldsTable({ fields, groups, validation, onChange }: FieldsTabl
                   key={field.uid}
                   field={field}
                   groups={groups}
-                  problem={validation.fields.get(field.uid)}
+                  problems={{
+                    field: validation.fields.get(field.uid),
+                    formula: formulaProblems.get(field.uid),
+                    checking,
+                  }}
                   onChange={(changes) => update(field.uid, changes)}
                   onRemove={() => onChange(fields.filter((f) => f.uid !== field.uid))}
                 />

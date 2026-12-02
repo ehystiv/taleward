@@ -144,3 +144,22 @@ describe('validateFields: structure of format v3', () => {
     expect(result.blocked).toBe(flagged);
   });
 });
+
+describe('validateFields: formulas', () => {
+  it.each([
+    ['a formula on a number', { formula: 'a + 1' }, false],
+    ['a formula on a modifier', { type: 'modifier', formula: 'a + 1' }, false],
+    ['a formula on text', { type: 'text', formula: 'a + 1' }, true],
+    ['a formula on dice', { type: 'dice', formula: 'a + 1' }, true],
+    ['a formula on a bool', { type: 'bool', formula: 'a + 1' }, true],
+    ['a formula with a default', { formula: 'a + 1', default: '3' }, true],
+    ['a formula with a min', { formula: 'a + 1', min: '1' }, true],
+    ['a formula with a max', { formula: 'a + 1', max: '9' }, true],
+    ['an empty formula with a default', { formula: '', default: '3' }, false],
+  ] as [string, Partial<DraftField>, boolean][])('%s', (_name, changes, flagged) => {
+    const result = validateFields([structured(changes)]);
+
+    expect(result.fields.has('f1')).toBe(flagged);
+    expect(result.blocked).toBe(flagged);
+  });
+});

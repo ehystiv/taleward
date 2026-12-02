@@ -1,10 +1,12 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { CircleAlert } from 'lucide-react';
 import { hint, label, textInput } from '../../components/styles';
-import type { DraftField, FieldProblem } from './validation';
+import { formulaChanges } from './draftSystem';
+import { computedHintId, FormulaField, FormulaProblemMessage, ProblemLine } from './FormulaField';
+import type { DraftField, FieldProblem, RowProblems } from './validation';
 
 /** Problems shown under the group, bounds or default, not in the row itself. */
 const DETAIL_PROBLEMS: FieldProblem[] = [
+  'formulaNotAllowed',
   'boundsNotAllowed',
   'badBound',
   'minAboveMax',
@@ -13,9 +15,11 @@ const DETAIL_PROBLEMS: FieldProblem[] = [
 ];
 
 export function FieldProblemMessage({ id, problem }: { id: string; problem: FieldProblem }) {
+  if (problem === 'formulaNotAllowed') {
+    return <FormulaProblemMessage id={id} problem={{ kind: 'NotAllowed' }} />;
+  }
   return (
-    <p id={id} role="alert" className="mt-1 flex items-center gap-1 text-xs text-danger">
-      <CircleAlert aria-hidden="true" size={12} />
+    <ProblemLine id={id}>
       {problem === 'emptyKey' && <Trans>Key is required.</Trans>}
       {problem === 'badKey' && <Trans>Use only letters, digits and _.</Trans>}
       {problem === 'duplicateKey' && <Trans>Key already used.</Trans>}
@@ -26,27 +30,35 @@ export function FieldProblemMessage({ id, problem }: { id: string; problem: Fiel
       {problem === 'minAboveMax' && <Trans>Min must not exceed max.</Trans>}
       {problem === 'badDefault' && <Trans>The default does not fit the type.</Trans>}
       {problem === 'defaultOutOfRange' && <Trans>The default must be between min and max.</Trans>}
-    </p>
+    </ProblemLine>
   );
 }
 
 interface FieldDetailsProps {
   field: DraftField;
-  problem: FieldProblem | undefined;
+  problems: RowProblems;
   onChange: (changes: Partial<DraftField>) => void;
 }
 
+const ids = (...list: (string | false | undefined)[]) =>
+  list.filter(Boolean).join(' ') || undefined;
+
 /** Default, bounds and help text of one field. */
-export function FieldDetails({ field, problem, onChange }: FieldDetailsProps) {
+export function FieldDetails({ field, problems, onChange }: FieldDetailsProps) {
   const { t } = useLingui();
   const numeric = field.type === 'number' || field.type === 'modifier';
+  const { field: problem, formula: formulaProblem, checking } = problems;
   const detailProblem = problem && DETAIL_PROBLEMS.includes(problem) ? problem : undefined;
+  const computed = numeric && !!field.formula?.trim();
   const errorId = `error-details-${field.uid}`;
   const onDefault = detailProblem === 'badDefault' || detailProblem === 'defaultOutOfRange';
-  const onBounds = detailProblem !== undefined && !onDefault;
-  const invalid = onDefault ? true : undefined;
-  const described = onDefault ? errorId : undefined;
-  const bounds = onBounds ? { invalid: true as const, describedBy: errorId } : undefined;
+  const onFormula = detailProblem === 'formulaNotAllowed';
+  const onBounds = detailProblem !== undefined && !onDefault && !onFormula;
+  const hintId = computed && computedHintId(field.uid);
+  const defaultInvalid = onDefault ? true : undefined;
+  const defaultDescribedBy = ids(hintId, onDefault && errorId);
+  const boundsInvalid = onBounds ? true : undefined;
+  const boundsDescribedBy = ids(hintId, onBounds && errorId);
 
   return (
     <div className="grid gap-3 min-[760px]:grid-cols-[140px_110px_110px_minmax(0,1fr)]">
@@ -61,8 +73,9 @@ export function FieldDetails({ field, problem, onChange }: FieldDetailsProps) {
               type="checkbox"
               className="size-4 accent-gold"
               checked={field.default === 'true'}
-              aria-invalid={invalid}
-              aria-describedby={described}
+              disabled={computed}
+              aria-invalid={defaultInvalid}
+              aria-describedby={defaultDescribedBy}
               onChange={(e) => onChange({ default: e.target.checked ? 'true' : '' })}
             />
             <Trans>Checked for new NPCs</Trans>
@@ -72,15 +85,32 @@ export function FieldDetails({ field, problem, onChange }: FieldDetailsProps) {
             id={`default-${field.uid}`}
             className={`${textInput} font-num`}
             value={field.default ?? ''}
+            disabled={computed}
             placeholder={field.type === 'dice' ? t`2d6+3` : undefined}
-            aria-invalid={invalid}
-            aria-describedby={described}
+            aria-invalid={defaultInvalid}
+            aria-describedby={defaultDescribedBy}
             onChange={(e) => onChange({ default: e.target.value })}
           />
         )}
       </div>
-      <Bound field={field} name="min" numeric={numeric} error={bounds} onChange={onChange} />
-      <Bound field={field} name="max" numeric={numeric} error={bounds} onChange={onChange} />
+      <Bound
+        field={field}
+        name="min"
+        numeric={numeric}
+        computed={computed}
+        invalid={boundsInvalid}
+        describedBy={boundsDescribedBy}
+        onChange={onChange}
+      />
+      <Bound
+        field={field}
+        name="max"
+        numeric={numeric}
+        computed={computed}
+        invalid={boundsInvalid}
+        describedBy={boundsDescribedBy}
+        onChange={onChange}
+      />
       <div className="grid content-start gap-1">
         <label className={label} htmlFor={`help-${field.uid}`}>
           <Trans>Help text</Trans>
@@ -94,6 +124,15 @@ export function FieldDetails({ field, problem, onChange }: FieldDetailsProps) {
           onChange={(e) => onChange({ help: e.target.value })}
         />
       </div>
+      {numeric && (
+        <FormulaField
+          uid={field.uid}
+          value={field.formula ?? ''}
+          problem={onFormula ? undefined : formulaProblem}
+          checking={!!checking}
+          onChange={(formula) => onChange(formulaChanges(formula))}
+        />
+      )}
       {detailProblem && (
         <div className="min-[760px]:col-span-4">
           <FieldProblemMessage id={errorId} problem={detailProblem} />
@@ -107,11 +146,13 @@ interface BoundProps {
   field: DraftField;
   name: 'min' | 'max';
   numeric: boolean;
-  error: { invalid: true; describedBy: string } | undefined;
+  computed: boolean;
+  invalid: true | undefined;
+  describedBy: string | undefined;
   onChange: (changes: Partial<DraftField>) => void;
 }
 
-function Bound({ field, name, numeric, error, onChange }: BoundProps) {
+function Bound({ field, name, numeric, computed, invalid, describedBy, onChange }: BoundProps) {
   const id = `${name}-${field.uid}`;
   const text = name === 'min' ? <Trans>Min</Trans> : <Trans>Max</Trans>;
   if (!numeric) {
@@ -133,8 +174,9 @@ function Bound({ field, name, numeric, error, onChange }: BoundProps) {
         id={id}
         className={`${textInput} font-num`}
         value={field[name] ?? ''}
-        aria-invalid={error?.invalid}
-        aria-describedby={error?.describedBy}
+        disabled={computed}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
         onChange={(e) => onChange({ [name]: e.target.value })}
       />
     </div>
