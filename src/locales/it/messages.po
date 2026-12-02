@@ -52,7 +52,7 @@ msgid "{0, plural, one {# field uses this group: {list}. It is kept and shows un
 msgstr "{0, plural, one {# campo usa questo gruppo: {list}. Viene conservato e appare senza gruppo.} other {# campi usano questo gruppo: {list}. Vengono conservati e appaiono senza gruppo.}}"
 
 #. placeholder {0}: invalid.size
-#: src/features/settings/SystemPreview.tsx:104
+#: src/features/settings/SystemPreview.tsx:110
 msgid "{0, plural, one {# field with an error in the editor} other {# fields with an error in the editor}}"
 msgstr "{0, plural, one {# campo con un errore nell'editor} other {# campi con un errore nell'editor}}"
 
@@ -144,7 +144,7 @@ msgstr "{0} è stato rilasciato."
 msgid "{0} XP"
 msgstr "{0} PE"
 
-#: src/features/settings/EditorActions.tsx:34
+#: src/features/settings/EditorActions.tsx:37
 msgid "{conditionCount} conditions"
 msgstr "{conditionCount} condizioni"
 
@@ -156,11 +156,19 @@ msgstr "{count, plural, one {# campo} other {# campi}}"
 msgid "{done}/{total} objectives"
 msgstr "{done}/{total} obiettivi"
 
-#: src/features/settings/EditorActions.tsx:32
+#: src/features/settings/EditorActions.tsx:35
 msgid "{fieldCount} fields"
 msgstr "{fieldCount} campi"
 
-#: src/features/settings/EditorActions.tsx:38
+#: src/features/settings/FormulaField.tsx:50
+msgid "{name} is not a number or modifier field."
+msgstr "{name} non è un campo numero o modificatore."
+
+#: src/features/npcs/ComputedStat.tsx:30
+msgid "{name}, computed"
+msgstr "{name}, calcolato"
+
+#: src/features/settings/EditorActions.tsx:41
 msgid "{problemCount} to fix before saving"
 msgstr "{problemCount} da correggere prima di salvare"
 
@@ -201,8 +209,8 @@ msgstr "1 ora"
 msgid "1 to 12 characters."
 msgstr "Da 1 a 12 caratteri."
 
-#: src/features/npcs/StatFieldSections.tsx:128
-#: src/features/settings/FieldDetails.tsx:75
+#: src/features/npcs/StatFieldSections.tsx:135
+#: src/features/settings/FieldDetails.tsx:89
 msgid "2d6+3"
 msgstr "2d6+3"
 
@@ -262,6 +270,10 @@ msgstr "Qui esiste già una cartella con questo nome e non è vuota. Scegli un a
 msgid "A former teacher leaves a final request"
 msgstr "Un ex maestro lascia un'ultima richiesta"
 
+#: src/features/settings/FormulaField.tsx:52
+msgid "A formula needs a number or modifier field without default, min or max."
+msgstr "Una formula richiede un campo numero o modificatore senza valore predefinito, minimo o massimo."
+
 #: src/features/idea/stepContent.ts:115
 msgid "A founder who left the city in disgrace"
 msgstr "Un fondatore che lasciò la città in disgrazia"
@@ -318,7 +330,7 @@ msgstr "Un ponte di corda sopra una scalinata sommersa"
 msgid "A stranger arrives carrying a dead noble's seal"
 msgstr "Uno straniero arriva con il sigillo di un nobile defunto"
 
-#: src/features/settings/SystemEditor.tsx:160
+#: src/features/settings/SystemEditor.tsx:136
 msgid "A system needs at least one field."
 msgstr "Un sistema richiede almeno un campo."
 
@@ -338,7 +350,7 @@ msgstr "Una guerra che ora tutti chiamano un malinteso"
 msgid "Ability"
 msgstr "Abilità"
 
-#: src/features/npcs/StatFieldSections.tsx:59
+#: src/features/npcs/StatFieldSections.tsx:62
 msgid "About {fieldLabel}"
 msgstr "Informazioni su {fieldLabel}"
 
@@ -374,7 +386,7 @@ msgstr "Aggiungi {0} all'offerta dei giocatori"
 msgid "Add {0} to the received offer"
 msgstr "Aggiungi {0} all'offerta ricevuta"
 
-#: src/features/settings/SystemPreview.tsx:38
+#: src/features/settings/SystemPreview.tsx:43
 msgid "Add a field to see the preview."
 msgstr "Aggiungi un campo per vedere l'anteprima."
 
@@ -398,7 +410,7 @@ msgstr "Aggiungi condizione a {name}"
 msgid "Add existing NPCs"
 msgstr "Aggiungi PNG esistenti"
 
-#: src/features/settings/EditorActions.tsx:29
+#: src/features/settings/EditorActions.tsx:32
 msgid "Add field"
 msgstr "Aggiungi campo"
 
@@ -565,7 +577,7 @@ msgstr "Un vecchio rivale si presenta chiedendo aiuto"
 msgid "An orchard kingdom where the trees whisper at night"
 msgstr "Un regno di frutteti dove gli alberi sussurrano di notte"
 
-#: src/features/settings/FieldDetails.tsx:22
+#: src/features/settings/FieldDetails.tsx:26
 msgid "Another field already has this role."
 msgstr "Un altro campo ha già questo ruolo."
 
@@ -624,7 +636,7 @@ msgid "Attack bonus"
 msgstr "Bonus di attacco"
 
 #: src/features/npcs/NpcSheet.tsx:114
-#: src/features/npcs/useNpcForm.tsx:123
+#: src/features/npcs/useNpcForm.tsx:125
 msgid "Attacks"
 msgstr "Attacchi"
 
@@ -652,7 +664,7 @@ msgstr "Sistemi disponibili"
 msgid "Average {0} fps, 1% low {1} fps"
 msgstr "Media {0} fps, 1% più basso {1} fps"
 
-#: src/features/settings/SystemEditor.tsx:127
+#: src/features/settings/SystemEditor.tsx:101
 msgid "Back to game systems"
 msgstr "Torna ai sistemi di gioco"
 
@@ -894,7 +906,7 @@ msgstr "Vista catene"
 msgid "Change date, time and weather"
 msgstr "Cambia data, ora e meteo"
 
-#: src/features/npcs/NpcStatFields.tsx:49
+#: src/features/npcs/NpcStatFields.tsx:61
 msgid "Change in Settings"
 msgstr "Cambia nelle Impostazioni"
 
@@ -914,9 +926,17 @@ msgstr "Le modifiche si vedono subito e si salvano alla chiusura."
 msgid "Character hooks"
 msgstr "Spunti per i personaggi"
 
-#: src/features/settings/FieldDetails.tsx:68
+#: src/features/settings/FormulaField.tsx:44
+msgid "Check the formula near character {at}."
+msgstr "Controlla la formula vicino al carattere {at}."
+
+#: src/features/settings/FieldDetails.tsx:81
 msgid "Checked for new NPCs"
 msgstr "Selezionato per i nuovi PNG"
+
+#: src/features/settings/EditorActions.tsx:47
+msgid "Checking formulas…"
+msgstr "Controllo delle formule…"
 
 #: src/features/start/OpenCampaignPanel.tsx:17
 msgid "Choose a campaign folder"
@@ -1084,6 +1104,10 @@ msgstr "Completate"
 #: src/features/help/topics.ts:57
 msgid "Completing a quest lets you finish the story or continue with the next quest of the chain. Sub-quests hang under a parent, and the chains view shows the whole tree."
 msgstr "Completando una missione puoi chiudere la storia o proseguire con la missione successiva della catena. Le sotto-missioni dipendono da una missione madre e la vista catene mostra l'intero albero."
+
+#: src/features/settings/FormulaField.tsx:89
+msgid "Computed fields have no default or range"
+msgstr "I campi calcolati non hanno valore predefinito né intervallo"
 
 #: src/features/spells/KindChip.tsx:25
 #: src/features/spells/SpellsPage.tsx:47
@@ -1278,7 +1302,7 @@ msgstr "Scadenza"
 msgid "December"
 msgstr "Dicembre"
 
-#: src/features/settings/FieldDetails.tsx:55
+#: src/features/settings/FieldDetails.tsx:67
 msgid "Default"
 msgstr "Predefinito"
 
@@ -1379,7 +1403,7 @@ msgstr "Descrizione"
 msgid "Destination folder"
 msgstr "Cartella di destinazione"
 
-#: src/features/settings/FieldsTable.tsx:72
+#: src/features/settings/FieldsTable.tsx:84
 msgid "Details"
 msgstr "Dettagli"
 
@@ -1393,7 +1417,7 @@ msgstr "Dettagli di {name}, contiene un errore"
 
 #: src/components/section/EntityForm.tsx:246
 #: src/components/section/EntityForm.tsx:255
-#: src/features/settings/SystemEditor.tsx:182
+#: src/features/settings/SystemEditor.tsx:164
 msgid "Discard"
 msgstr "Scarta"
 
@@ -1402,7 +1426,7 @@ msgid "Discard changes?"
 msgstr "Scartare le modifiche?"
 
 #: src/components/section/EntityForm.tsx:253
-#: src/features/settings/SystemEditor.tsx:180
+#: src/features/settings/SystemEditor.tsx:162
 msgid "Discard unsaved changes?"
 msgstr "Scartare le modifiche non salvate?"
 
@@ -1422,7 +1446,7 @@ msgstr "Porta"
 msgid "Double-click the link on the map to open the other map."
 msgstr "Doppio clic sul collegamento per aprire l'altra mappa."
 
-#: src/features/settings/SystemPreview.tsx:110
+#: src/features/settings/SystemPreview.tsx:116
 msgid "Draft preview with default values. Nothing here is saved."
 msgstr "Anteprima della bozza con i valori predefiniti. Nulla qui viene salvato."
 
@@ -1512,7 +1536,7 @@ msgstr "es. una pioggerellina fredda"
 msgid "e.g. CC-BY-4.0"
 msgstr "es. CC-BY-4.0"
 
-#: src/features/npcs/useNpcForm.tsx:130
+#: src/features/npcs/useNpcForm.tsx:132
 msgid "e.g. Dagger +4, 1d4+2"
 msgstr "es. Pugnale +4, 1d4+2"
 
@@ -1520,15 +1544,15 @@ msgstr "es. Pugnale +4, 1d4+2"
 msgid "e.g. Hasted"
 msgstr "es. Velocizzato"
 
-#: src/features/npcs/useNpcForm.tsx:144
+#: src/features/npcs/useNpcForm.tsx:146
 msgid "e.g. Light, at will"
 msgstr "es. Luce, a volontà"
 
-#: src/features/npcs/useNpcForm.tsx:158
+#: src/features/npcs/useNpcForm.tsx:160
 msgid "e.g. Rope, 50 ft"
 msgstr "es. Corda, 15 m"
 
-#: src/features/settings/SystemEditor.tsx:139
+#: src/features/settings/SystemEditor.tsx:113
 msgid "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
 msgstr "Ogni ruolo (PF, Iniziativa) può essere usato da un solo campo. I campi senza ruolo appaiono nel loro gruppo nella scheda PNG."
 
@@ -1592,15 +1616,15 @@ msgstr "Nemico"
 msgid "Enter a number of 0 or more."
 msgstr "Inserisci un numero uguale o maggiore di 0."
 
-#: src/features/npcs/StatFieldSections.tsx:39
+#: src/features/npcs/StatFieldSections.tsx:42
 msgid "Enter a value between {min} and {max}."
 msgstr "Inserisci un valore tra {min} e {max}."
 
-#: src/features/npcs/StatFieldSections.tsx:41
+#: src/features/npcs/StatFieldSections.tsx:44
 msgid "Enter a value of at least {min}."
 msgstr "Inserisci un valore di almeno {min}."
 
-#: src/features/npcs/StatFieldSections.tsx:42
+#: src/features/npcs/StatFieldSections.tsx:45
 msgid "Enter a value of at most {max}."
 msgstr "Inserisci un valore di al massimo {max}."
 
@@ -1612,11 +1636,11 @@ msgstr "Inserisci un numero intero pari o superiore a 0."
 msgid "Enter a whole number with a sign, like +2."
 msgstr "Inserisci un numero intero con segno, come +2."
 
-#: src/features/npcs/StatFieldSections.tsx:37
+#: src/features/npcs/StatFieldSections.tsx:40
 msgid "Enter a whole number, like +2 or -1."
 msgstr "Inserisci un numero intero, come +2 o -1."
 
-#: src/features/npcs/StatFieldSections.tsx:44
+#: src/features/npcs/StatFieldSections.tsx:47
 msgid "Enter a whole number."
 msgstr "Inserisci un numero intero."
 
@@ -1669,7 +1693,7 @@ msgstr "Luogo esistente"
 msgid "Expand {name}"
 msgstr "Espandi {name}"
 
-#: src/features/settings/EditorActions.tsx:53
+#: src/features/settings/EditorActions.tsx:62
 #: src/features/settings/SystemsList.tsx:62
 msgid "Export"
 msgstr "Esporta"
@@ -1760,7 +1784,7 @@ msgstr "Febbraio"
 msgid "Fields kept"
 msgstr "Campi mantenuti"
 
-#: src/features/settings/SystemPreview.tsx:39
+#: src/features/settings/SystemPreview.tsx:44
 msgid "Fields you add appear here as you type."
 msgstr "I campi che aggiungi compaiono qui mentre scrivi."
 
@@ -1804,6 +1828,10 @@ msgstr "Adatta la mappa per i giocatori"
 #: src/features/idea/stepContent.ts:190
 msgid "Five-room dungeon"
 msgstr "Dungeon a cinque stanze"
+
+#: src/features/settings/FormulaField.tsx:80
+msgid "floor((str - 10) / 2)"
+msgstr "floor((str - 10) / 2)"
 
 #: src/features/campaign/weather.ts:30
 msgid "Fog"
@@ -1867,7 +1895,7 @@ msgstr "Le cartelle tengono in ordine un elenco lungo. Trascina le schede da una
 msgid "Fork in the story"
 msgstr "Bivio della storia"
 
-#: src/features/settings/SystemPreview.tsx:78
+#: src/features/settings/SystemPreview.tsx:84
 msgid "Form"
 msgstr "Modulo"
 
@@ -1882,6 +1910,14 @@ msgstr "Formato versione 3 · <0>.taleward-system.json</0> · i file nelle versi
 #: src/editor/Toolbar.tsx:84
 msgid "Formatting"
 msgstr "Formattazione"
+
+#: src/features/settings/FormulaField.tsx:74
+msgid "Formula"
+msgstr "Formula"
+
+#: src/features/settings/SystemEditor.tsx:141
+msgid "Formulas could not be checked."
+msgstr "Impossibile controllare le formule."
 
 #: src/features/dashboard/useTileCopy.ts:35
 msgid "Found the first faction"
@@ -1912,7 +1948,7 @@ msgstr "Sistema di gioco"
 
 #. placeholder {0}: system.name
 #: src/features/npcs/NpcSheet.tsx:108
-#: src/features/npcs/NpcStatFields.tsx:42
+#: src/features/npcs/NpcStatFields.tsx:54
 msgid "Game system: {0}"
 msgstr "Sistema di gioco: {0}"
 
@@ -1926,7 +1962,7 @@ msgid "gear"
 msgstr "equipaggiamento"
 
 #: src/features/npcs/NpcSheet.tsx:128
-#: src/features/npcs/useNpcForm.tsx:151
+#: src/features/npcs/useNpcForm.tsx:153
 msgid "Gear"
 msgstr "Equipaggiamento"
 
@@ -1979,8 +2015,8 @@ msgstr "Forma griglia"
 msgid "Grid view"
 msgstr "Vista a griglia"
 
-#: src/features/settings/FieldRow.tsx:144
-#: src/features/settings/FieldsTable.tsx:88
+#: src/features/settings/FieldRow.tsx:127
+#: src/features/settings/FieldsTable.tsx:100
 msgid "Group"
 msgstr "Gruppo"
 
@@ -2018,7 +2054,7 @@ msgstr "Cura {name}"
 msgid "Help"
 msgstr "Aiuto"
 
-#: src/features/settings/FieldDetails.tsx:86
+#: src/features/settings/FieldDetails.tsx:116
 msgid "Help text"
 msgstr "Testo di aiuto"
 
@@ -2048,7 +2084,7 @@ msgstr "Nascondi {label}"
 msgid "Hide from players"
 msgstr "Nascondi ai giocatori"
 
-#: src/features/settings/SystemPreview.tsx:56
+#: src/features/settings/SystemPreview.tsx:61
 msgid "Hide preview"
 msgstr "Nascondi anteprima"
 
@@ -2073,7 +2109,7 @@ msgid "Hour"
 msgstr "Ora"
 
 #: src/features/npcs/NpcsPage.tsx:50
-#: src/features/settings/FieldRow.tsx:137
+#: src/features/settings/FieldRow.tsx:120
 msgid "HP"
 msgstr "PF"
 
@@ -2194,7 +2230,7 @@ msgstr "Iniz. {init}"
 #: src/features/maps/combat/InitiativePanel.tsx:68
 #: src/features/maps/combat/InitiativePanel.tsx:74
 #: src/features/npcs/NpcsPage.tsx:53
-#: src/features/settings/FieldRow.tsx:138
+#: src/features/settings/FieldRow.tsx:121
 msgid "Initiative"
 msgstr "Iniziativa"
 
@@ -2290,17 +2326,17 @@ msgstr "Mantienili"
 
 #: src/features/maps/mapIcons.tsx:45
 #: src/features/settings/FieldRow.tsx:90
-#: src/features/settings/FieldsTable.tsx:76
+#: src/features/settings/FieldsTable.tsx:88
 msgid "Key"
 msgstr "Chiave"
 
 #: src/features/settings/ConditionsEditor.tsx:173
-#: src/features/settings/FieldDetails.tsx:21
+#: src/features/settings/FieldDetails.tsx:25
 msgid "Key already used."
 msgstr "Chiave già in uso."
 
 #: src/features/settings/ConditionsEditor.tsx:171
-#: src/features/settings/FieldDetails.tsx:19
+#: src/features/settings/FieldDetails.tsx:23
 msgid "Key is required."
 msgstr "La chiave è obbligatoria."
 
@@ -2315,7 +2351,7 @@ msgstr "Tipo"
 #: src/features/maps/PinPopover.tsx:138
 #: src/features/maps/TokenPopover.tsx:79
 #: src/features/settings/FieldRow.tsx:101
-#: src/features/settings/FieldsTable.tsx:79
+#: src/features/settings/FieldsTable.tsx:91
 msgid "Label"
 msgstr "Etichetta"
 
@@ -2366,11 +2402,11 @@ msgstr "Identificatore della licenza"
 msgid "link"
 msgstr "collegamento"
 
-#: src/features/npcs/useNpcForm.tsx:142
+#: src/features/npcs/useNpcForm.tsx:144
 msgid "Link a spell"
 msgstr "Collega un incantesimo"
 
-#: src/features/npcs/useNpcForm.tsx:128
+#: src/features/npcs/useNpcForm.tsx:130
 msgid "Link a weapon"
 msgstr "Collega un'arma"
 
@@ -2379,7 +2415,7 @@ msgstr "Collega un'arma"
 msgid "Link an entity"
 msgstr "Collega un elemento"
 
-#: src/features/npcs/useNpcForm.tsx:156
+#: src/features/npcs/useNpcForm.tsx:158
 msgid "Link an item"
 msgstr "Collega un oggetto"
 
@@ -2402,7 +2438,7 @@ msgstr "Collega a"
 msgid "List view"
 msgstr "Vista elenco"
 
-#: src/features/settings/SystemPreview.tsx:59
+#: src/features/settings/SystemPreview.tsx:64
 msgid "Live from your unsaved draft"
 msgstr "Dalla bozza non ancora salvata"
 
@@ -2493,7 +2529,7 @@ msgstr "Markdown"
 msgid "Matches open the folders that hold them."
 msgstr "I risultati aprono le cartelle che li contengono."
 
-#: src/features/settings/FieldDetails.tsx:116
+#: src/features/settings/FieldDetails.tsx:157
 msgid "Max"
 msgstr "Max"
 
@@ -2522,19 +2558,19 @@ msgstr "menzione"
 msgid "Message"
 msgstr "Messaggio"
 
-#: src/features/settings/FieldDetails.tsx:116
+#: src/features/settings/FieldDetails.tsx:157
 msgid "Min"
 msgstr "Min"
 
-#: src/features/settings/FieldDetails.tsx:24
+#: src/features/settings/FieldDetails.tsx:28
 msgid "Min and Max are for number types only."
 msgstr "Min e Max valgono solo per i tipi numerici."
 
-#: src/features/settings/FieldDetails.tsx:25
+#: src/features/settings/FieldDetails.tsx:29
 msgid "Min and Max must be whole numbers."
 msgstr "Min e Max devono essere numeri interi."
 
-#: src/features/settings/FieldDetails.tsx:26
+#: src/features/settings/FieldDetails.tsx:30
 msgid "Min must not exceed max."
 msgstr "Min non può superare Max."
 
@@ -2803,7 +2839,7 @@ msgstr "Nessuna fazione per ora."
 msgid "No folder"
 msgstr "Nessuna cartella"
 
-#: src/features/settings/FieldRow.tsx:151
+#: src/features/settings/FieldRow.tsx:134
 msgid "No group"
 msgstr "Nessun gruppo"
 
@@ -3014,7 +3050,7 @@ msgstr "PNG"
 msgid "NPCs"
 msgstr "PNG"
 
-#: src/features/settings/FieldDetails.tsx:122
+#: src/features/settings/FieldDetails.tsx:163
 msgid "Number types only"
 msgstr "Solo tipi numerici"
 
@@ -3053,7 +3089,7 @@ msgstr "Scostamento Y"
 msgid "On a map"
 msgstr "Su una mappa"
 
-#: src/features/settings/FieldDetails.tsx:93
+#: src/features/settings/FieldDetails.tsx:123
 msgid "One short line shown next to the field"
 msgstr "Una breve riga mostrata accanto al campo"
 
@@ -3127,12 +3163,12 @@ msgstr "Altro"
 
 #. placeholder {0}: others.length
 #: src/features/npcs/NpcSheet.tsx:25
-#: src/features/npcs/NpcStatFields.tsx:61
+#: src/features/npcs/NpcStatFields.tsx:79
 msgid "Other fields ({0})"
 msgstr "Altri campi ({0})"
 
 #: src/features/npcs/StatBlocks.tsx:130
-#: src/features/npcs/StatFieldSections.tsx:153
+#: src/features/npcs/StatFieldSections.tsx:161
 msgid "Other stats"
 msgstr "Altre statistiche"
 
@@ -3251,11 +3287,11 @@ msgstr "Portale"
 msgid "Potion"
 msgstr "Pozione"
 
-#: src/features/settings/SystemPreview.tsx:71
+#: src/features/settings/SystemPreview.tsx:77
 msgid "Preview"
 msgstr "Anteprima"
 
-#: src/features/settings/SystemPreview.tsx:73
+#: src/features/settings/SystemPreview.tsx:79
 msgid "Preview mode"
 msgstr "Modalità anteprima"
 
@@ -3404,8 +3440,8 @@ msgstr "Relazioni"
 #: src/components/section/ImageField.tsx:61
 #: src/features/items/trade/OfferColumn.tsx:91
 #: src/features/maps/TokenPopover.tsx:77
-#: src/features/npcs/NpcStatFields.tsx:73
-#: src/features/settings/FieldsTable.tsx:92
+#: src/features/npcs/NpcStatFields.tsx:91
+#: src/features/settings/FieldsTable.tsx:104
 #: src/features/settings/SystemsList.tsx:91
 #: src/features/settings/SystemsList.tsx:127
 msgid "Remove"
@@ -3430,7 +3466,7 @@ msgstr "Rimuovi {0} dall'elenco"
 msgid "Remove {0}?"
 msgstr "Rimuovere {0}?"
 
-#: src/features/npcs/NpcStatFields.tsx:69
+#: src/features/npcs/NpcStatFields.tsx:87
 msgid "Remove {key}"
 msgstr "Rimuovi {key}"
 
@@ -3451,7 +3487,7 @@ msgstr "Rimuovi il riquadro {name}"
 msgid "Remove condition {name}"
 msgstr "Rimuovi la condizione {name}"
 
-#: src/features/settings/FieldRow.tsx:167
+#: src/features/settings/FieldRow.tsx:150
 msgid "Remove field {name}"
 msgstr "Rimuovi il campo {name}"
 
@@ -3513,7 +3549,7 @@ msgstr "Rinomina la cartella {0}"
 msgid "Renaming the campaign does not rename its folder."
 msgstr "Rinominare la campagna non ne rinomina la cartella."
 
-#: src/features/settings/FieldsTable.tsx:67
+#: src/features/settings/FieldsTable.tsx:79
 msgid "Reorder"
 msgstr "Riordina"
 
@@ -3608,8 +3644,8 @@ msgid "Reward: {0}"
 msgstr "Ricompensa: {0}"
 
 #: src/features/factions/MembersPanel.tsx:62
-#: src/features/settings/FieldRow.tsx:129
-#: src/features/settings/FieldsTable.tsx:85
+#: src/features/settings/FieldRow.tsx:112
+#: src/features/settings/FieldsTable.tsx:97
 msgid "Role"
 msgstr "Ruolo"
 
@@ -3703,7 +3739,7 @@ msgstr "Sabato"
 #: src/features/settings/CalendarPage.tsx:147
 #: src/features/settings/CampaignPage.tsx:72
 #: src/features/settings/CurrencyPage.tsx:57
-#: src/features/settings/EditorActions.tsx:49
+#: src/features/settings/EditorActions.tsx:58
 msgid "Save"
 msgstr "Salva"
 
@@ -3712,7 +3748,7 @@ msgid "Saved"
 msgstr "Salvato"
 
 #. placeholder {0}: meta.name
-#: src/features/settings/SystemEditor.tsx:93
+#: src/features/settings/SystemEditor.tsx:78
 msgid "Saved {0}"
 msgstr "Salvato {0}"
 
@@ -3868,7 +3904,7 @@ msgstr "SHA-256 del contenuto del file"
 msgid "Share part of the campaign: an adventure, a town, a set of items."
 msgstr "Condividi una parte della campagna: un'avventura, una città, un insieme di oggetti."
 
-#: src/features/settings/SystemPreview.tsx:75
+#: src/features/settings/SystemPreview.tsx:81
 msgid "Sheet"
 msgstr "Scheda"
 
@@ -3888,7 +3924,7 @@ msgstr "Scorciatoie"
 msgid "Show {label}"
 msgstr "Mostra {label}"
 
-#: src/features/settings/SystemPreview.tsx:56
+#: src/features/settings/SystemPreview.tsx:61
 msgid "Show preview"
 msgstr "Mostra anteprima"
 
@@ -3967,7 +4003,7 @@ msgid "Spell"
 msgstr "Incantesimo"
 
 #: src/features/npcs/NpcSheet.tsx:121
-#: src/features/npcs/useNpcForm.tsx:137
+#: src/features/npcs/useNpcForm.tsx:139
 msgid "Spells"
 msgstr "Incantesimi"
 
@@ -3996,11 +4032,11 @@ msgid "Start with a place the party can picture in a single sentence, then add o
 msgstr "Parti da un luogo che il gruppo riesce a immaginare in una sola frase, poi aggiungi qualcosa che non quadra."
 
 #. placeholder {0}: system.name
-#: src/features/npcs/NpcStatFields.tsx:55
+#: src/features/npcs/NpcStatFields.tsx:67
 msgid "Starting values come from the defaults of {0}. Change any you like."
 msgstr "I valori iniziali arrivano dai valori predefiniti di {0}. Modifica quelli che vuoi."
 
-#: src/features/npcs/NpcStatFields.tsx:38
+#: src/features/npcs/NpcStatFields.tsx:50
 msgid "Stats"
 msgstr "Statistiche"
 
@@ -4074,11 +4110,11 @@ msgid "Switched to {0}"
 msgstr "Passato a {0}"
 
 #. placeholder {0}: system.name
-#: src/features/settings/SystemEditor.tsx:131
+#: src/features/settings/SystemEditor.tsx:105
 msgid "System editor · {0}"
 msgstr "Editor del sistema · {0}"
 
-#: src/features/settings/FieldsTable.tsx:47
+#: src/features/settings/FieldsTable.tsx:59
 msgid "System fields"
 msgstr "Campi del sistema"
 
@@ -4144,11 +4180,11 @@ msgstr "Il backup automatico fatto all'apertura di questa campagna non è riusci
 msgid "The big picture of your setting."
 msgstr "Il quadro generale della tua ambientazione."
 
-#: src/features/settings/FieldDetails.tsx:27
+#: src/features/settings/FieldDetails.tsx:31
 msgid "The default does not fit the type."
 msgstr "Il valore predefinito non è adatto al tipo."
 
-#: src/features/settings/FieldDetails.tsx:28
+#: src/features/settings/FieldDetails.tsx:32
 msgid "The default must be between min and max."
 msgstr "Il valore predefinito deve essere tra Min e Max."
 
@@ -4156,6 +4192,10 @@ msgstr "Il valore predefinito deve essere tra Min e Max."
 #: src/components/section/FolderTree.tsx:170
 msgid "The folder \"{0}\" will be deleted. Folders that still hold entries cannot be deleted."
 msgstr "La cartella «{0}» verrà eliminata. Le cartelle che contengono ancora voci non possono essere eliminate."
+
+#: src/features/settings/FormulaField.tsx:45
+msgid "The formula is longer than {max} characters."
+msgstr "La formula supera i {max} caratteri."
 
 #: src/features/help/topics.ts:65
 msgid "The header shows the game date and time. Advance it by an hour or a day, or set the date, time and weather by hand. The calendar itself is set in the campaign settings."
@@ -4237,6 +4277,10 @@ msgstr "La mappa del mondo è nel Cestino. Ripristinala prima."
 msgid "The world map is in the Trash. Restore it to bring it back."
 msgstr "La mappa del mondo è nel Cestino. Ripristinala per riaverla."
 
+#: src/features/settings/FormulaField.tsx:46
+msgid "These fields depend on each other: {keys}."
+msgstr "Questi campi dipendono l'uno dall'altro: {keys}."
+
 #: src/features/help/topics.ts:112
 msgid "These keys are fixed. Apart from F1, search, Esc and the sheet arrows, they do nothing while you type or while a dialog is open."
 msgstr "Questi tasti sono fissi. Tranne F1, la ricerca, Esc e le frecce delle schede, non fanno nulla mentre scrivi o quando c'è una finestra aperta."
@@ -4279,7 +4323,7 @@ msgstr "Questa cartella contiene ancora voci o sottocartelle. Spostale o elimina
 msgid "This game system is not available."
 msgstr "Questo sistema di gioco non è disponibile."
 
-#: src/features/settings/FieldDetails.tsx:23
+#: src/features/settings/FieldDetails.tsx:27
 msgid "This group no longer exists."
 msgstr "Questo gruppo non esiste più."
 
@@ -4317,7 +4361,7 @@ msgstr "Titolo"
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "Per sollevare una scheda premi spazio o invio. Usa le frecce per spostarla, spazio o invio per rilasciarla, esc per annullare."
 
-#: src/features/settings/FieldsTable.tsx:57
+#: src/features/settings/FieldsTable.tsx:69
 msgid "To pick up a field, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "Per prendere un campo premi spazio o invio. Usa le frecce per spostarlo, spazio o invio per rilasciarlo, esc per annullare."
 
@@ -4385,8 +4429,8 @@ msgid "Tuesday"
 msgstr "Martedì"
 
 #: src/features/maps/AddUnitDialog.tsx:66
-#: src/features/settings/FieldRow.tsx:109
-#: src/features/settings/FieldsTable.tsx:82
+#: src/features/settings/FieldsTable.tsx:94
+#: src/features/settings/FieldTypeSelect.tsx:19
 msgid "Type"
 msgstr "Tipo"
 
@@ -4421,6 +4465,14 @@ msgstr "Rimuovi {name} dai preferiti"
 #: src/editor/MentionChip.tsx:18
 msgid "Unknown entity"
 msgstr "Elemento sconosciuto"
+
+#: src/features/settings/FormulaField.tsx:49
+msgid "Unknown field {name}."
+msgstr "Campo sconosciuto {name}."
+
+#: src/features/settings/FormulaField.tsx:47
+msgid "Unknown function {name}."
+msgstr "Funzione sconosciuta {name}."
 
 #. placeholder {0}: entity.name
 #: src/features/npcs/LinkedListEditor.tsx:117
@@ -4468,7 +4520,7 @@ msgstr "Aggiornato {0} {1}"
 msgid "Upload image"
 msgstr "Carica immagine"
 
-#: src/features/npcs/StatFieldSections.tsx:35
+#: src/features/npcs/StatFieldSections.tsx:38
 msgid "Use dice notation like 2d6+3."
 msgstr "Usa la notazione dei dadi, come 2d6+3."
 
@@ -4476,7 +4528,7 @@ msgstr "Usa la notazione dei dadi, come 2d6+3."
 msgid "Use image"
 msgstr "Usa immagine"
 
-#: src/features/settings/FieldDetails.tsx:20
+#: src/features/settings/FieldDetails.tsx:24
 msgid "Use only letters, digits and _."
 msgstr "Usa solo lettere, cifre e _."
 
@@ -4619,15 +4671,15 @@ msgstr "Vento"
 msgid "World map"
 msgstr "Mappa del mondo"
 
-#: src/features/npcs/useNpcForm.tsx:157
+#: src/features/npcs/useNpcForm.tsx:159
 msgid "Write a gear entry as free text"
 msgstr "Scrivi un elemento di equipaggiamento come testo libero"
 
-#: src/features/npcs/useNpcForm.tsx:143
+#: src/features/npcs/useNpcForm.tsx:145
 msgid "Write a spell as free text"
 msgstr "Scrivi un incantesimo come testo libero"
 
-#: src/features/npcs/useNpcForm.tsx:129
+#: src/features/npcs/useNpcForm.tsx:131
 msgid "Write an attack as free text"
 msgstr "Scrivi un attacco come testo libero"
 
@@ -4642,6 +4694,10 @@ msgstr "Scrivi la prima voce"
 #: src/features/dashboard/useTileCopy.ts:60
 msgid "Write the first rule"
 msgstr "Scrivi la prima regola"
+
+#: src/features/settings/FormulaField.tsx:48
+msgid "Wrong number of arguments for {name}."
+msgstr "Numero di argomenti errato per {name}."
 
 #: src/features/quests/QuestsPage.tsx:87
 #: src/features/quests/useQuestForm.tsx:84
@@ -4675,7 +4731,7 @@ msgstr "La tua campagna, tutta in un posto."
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Le modifiche a questa {singular} non sono state salvate."
 
-#: src/features/settings/SystemEditor.tsx:181
+#: src/features/settings/SystemEditor.tsx:163
 msgid "Your edits to this system have not been saved."
 msgstr "Le tue modifiche a questo sistema non sono state salvate."
 

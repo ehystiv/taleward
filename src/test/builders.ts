@@ -108,6 +108,13 @@ export const fieldBuilder = (
   overrides: Partial<StatField_Serialize> = {},
 ): StatField_Serialize => ({ key, label: key.toUpperCase(), type: 'number', ...overrides });
 
+/** A number field computed from `formula`. */
+export const computedField = (
+  key: string,
+  formula: string,
+  overrides: Partial<StatField_Serialize> = {},
+): StatField_Serialize => ({ ...fieldBuilder(key, overrides), formula });
+
 /** A format v3 system: ordered groups, with fields pointing at group ids. */
 export const groupedSystemBuilder = (
   groups: SystemGroup[],

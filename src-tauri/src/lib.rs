@@ -63,7 +63,8 @@ use commands::settings::{
 };
 use commands::systems::{
     duplicate_system, export_system, get_campaign_system, get_system, import_system, list_systems,
-    preview_system_switch, remove_system, save_system, switch_campaign_system, LibraryDir,
+    preview_stats, preview_system_switch, remove_system, save_system, switch_campaign_system,
+    LibraryDir,
 };
 use commands::time::{advance_time, set_calendar, set_game_time, set_weather};
 use commands::transfer::{export_campaign_zip, export_markdown, import_campaign_zip};
@@ -106,6 +107,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             remove_system,
             get_campaign_system,
             preview_system_switch,
+            preview_stats,
             switch_campaign_system,
             list_entities,
             get_entity,

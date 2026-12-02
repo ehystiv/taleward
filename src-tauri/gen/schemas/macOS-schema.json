@@ -723,6 +723,12 @@
           "markdownDescription": "Enables the preview_pack_import command without any pre-configured scope."
         },
         {
+          "description": "Enables the preview_stats command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-preview-stats",
+          "markdownDescription": "Enables the preview_stats command without any pre-configured scope."
+        },
+        {
           "description": "Enables the preview_system_switch command without any pre-configured scope.",
           "type": "string",
           "const": "allow-preview-system-switch",
@@ -1591,6 +1597,12 @@
           "type": "string",
           "const": "deny-preview-pack-import",
           "markdownDescription": "Denies the preview_pack_import command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the preview_stats command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-preview-stats",
+          "markdownDescription": "Denies the preview_stats command without any pre-configured scope."
         },
         {
           "description": "Denies the preview_system_switch command without any pre-configured scope.",

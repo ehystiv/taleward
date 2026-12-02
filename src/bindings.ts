@@ -47,6 +47,8 @@ export const commands = {
 	getCampaignSystem: (options?: InvokeOptions) => __TAURI_INVOKE<GameSystem_Serialize>("get_campaign_system", undefined, options),
 	/**  Shows how switching the open campaign to another system would treat its fields. */
 	previewSystemSwitch: (systemId: string, options?: InvokeOptions) => __TAURI_INVOKE<SwitchPreview>("preview_system_switch", { systemId }, options),
+	/**  Computes the formula fields of a system being edited; needs no campaign. */
+	previewStats: (fields: StatField_Deserialize[], values: { [key in string]: StatValue }, options?: InvokeOptions) => __TAURI_INVOKE<StatPreview>("preview_stats", { fields, values }, options),
 	/**  Switches the open campaign to another game system. */
 	switchCampaignSystem: (systemId: string, options?: InvokeOptions) => __TAURI_INVOKE<Campaign_Serialize>("switch_campaign_system", { systemId }, options),
 	/**  Lists the entities of a section, optionally within a folder. */
@@ -1023,6 +1025,19 @@ export type Fork_Serialize = {
 	outcomes: [StepText_Serialize, StepText_Serialize],
 };
 
+/**  Why the formula of a field cannot be used; `kind`-tagged so the UI can translate it. */
+export type FormulaProblem = 
+/**  Char offset of the first bad token. */
+{ kind: "Syntax"; at: number } | { kind: "UnknownFunction"; name: string } | { kind: "WrongArgCount"; name: string } | 
+/**  The formula is longer than `max` chars. */
+{ kind: "TooLong"; max: number } | { kind: "UnknownField"; name: string } | 
+/**  The formula reads a text, dice or bool field. */
+{ kind: "NotNumeric"; name: string } | 
+/**  Keys of the fields that depend on each other, in order. */
+{ kind: "Cycle"; keys: string[] } | 
+/**  The field is not a number or modifier, or also has a default, min or max. */
+{ kind: "NotAllowed" };
+
 /**  A game system file (`*.taleward-system.json`), format version 3. */
 export type GameSystem = GameSystem_Serialize | GameSystem_Deserialize;
 
@@ -1988,6 +2003,8 @@ export type StatField_Deserialize = {
 	max?: number | null,
 	/**  One-line hint shown in the NPC form. */
 	help?: string | null,
+	/**  Arithmetic over other number and modifier fields; computed on NPC save, never edited. */
+	formula?: string | null,
 };
 
 /**  One NPC stat field of a game system. */
@@ -2006,6 +2023,14 @@ export type StatField_Serialize = {
 	max?: number,
 	/**  One-line hint shown in the NPC form. */
 	help?: string,
+	/**  Arithmetic over other number and modifier fields; computed on NPC save, never edited. */
+	formula?: string,
+};
+
+/**  Computed values and formula problems of a system being edited. */
+export type StatPreview = {
+	values: { [key in string]: StatValue },
+	problems: { [key in string]: FormulaProblem },
 };
 
 /**  Value of one NPC stat; the stat template says which kind each key holds. */

@@ -6,6 +6,8 @@ interface EditorActionsProps {
   fieldCount: number;
   conditionCount: number;
   problemCount: number;
+  /** The core is still checking the formulas. */
+  checking: boolean;
   saveDisabled: boolean;
   onAddField: () => void;
   onSave: () => void;
@@ -17,6 +19,7 @@ export function EditorActions({
   fieldCount,
   conditionCount,
   problemCount,
+  checking,
   saveDisabled,
   onAddField,
   onSave,
@@ -28,7 +31,7 @@ export function EditorActions({
         <Plus aria-hidden="true" size={15} />
         <Trans>Add field</Trans>
       </button>
-      <span className={hint}>
+      <span className={hint} aria-live="polite">
         <Trans>{fieldCount} fields</Trans>
         {' · '}
         <Trans>{conditionCount} conditions</Trans>
@@ -36,6 +39,12 @@ export function EditorActions({
           <>
             {' · '}
             <Trans>{problemCount} to fix before saving</Trans>
+          </>
+        )}
+        {checking && (
+          <>
+            {' · '}
+            <Trans>Checking formulas…</Trans>
           </>
         )}
       </span>

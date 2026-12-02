@@ -1,4 +1,5 @@
 use crate::commands::campaign::{with_open, AppState};
+use crate::commands::systems;
 use crate::db::entities::{self, EntityRow};
 use crate::db::links::{self, LinkRow};
 use crate::db::{self, assets, folders};
@@ -145,12 +146,27 @@ fn save_links(conn: &Connection, id: &str, input: &EntityInput) -> Result<(), Ap
     links::replace(conn, id, &rows)
 }
 
+/// Recomputes the formula fields of an NPC with the campaign's game system. A campaign without
+/// a system copy leaves the stats as sent.
+fn compute_npc_stats(conn: &Connection, data: &mut EntityData) -> Result<(), AppError> {
+    let EntityData::Npc(npc) = data else {
+        return Ok(());
+    };
+    match systems::system_in(conn) {
+        Ok(system) => system.compute_stats(&mut npc.stats),
+        Err(AppError::UnknownSystem) => {}
+        Err(e) => return Err(e),
+    }
+    Ok(())
+}
+
 pub(crate) fn create_in(
     conn: &Connection,
     rec: &mut Recorder,
-    input: EntityInput,
+    mut input: EntityInput,
 ) -> Result<Entity, AppError> {
     let name = validate(conn, &input)?;
+    compute_npc_stats(conn, &mut input.data)?;
     let id = db::new_id();
     let now = db::now(conn)?;
     rec.track_entity(conn, &id)?;
@@ -182,13 +198,14 @@ pub(crate) fn update_in(
     conn: &Connection,
     rec: &mut Recorder,
     id: &str,
-    input: EntityInput,
+    mut input: EntityInput,
 ) -> Result<Entity, AppError> {
     let existing = live_row(conn, id)?;
     if existing.parsed_type()? != input.entity_type {
         return Err(invalid("the type of an entity cannot change"));
     }
     let name = validate(conn, &input)?;
+    compute_npc_stats(conn, &mut input.data)?;
     rec.track_entity(conn, id)?;
     rec.track_links(conn, id)?;
     // A different folder puts the entity at the end of it.

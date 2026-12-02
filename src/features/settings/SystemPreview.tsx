@@ -14,6 +14,10 @@ interface SystemPreviewProps {
   groups: DraftGroup[];
   /** Uids of the fields with a validation problem in the editor. */
   invalid: ReadonlySet<string>;
+  /** Values the core computed for formula fields, by uid. */
+  computed: Stats;
+  /** The core is still computing, so the computed values may be stale. */
+  checking: boolean;
 }
 
 const tab =
@@ -21,7 +25,7 @@ const tab =
 const body = 'max-h-[360px] overflow-auto p-3 @[1100px]:max-h-[calc(100vh-14rem)]';
 
 /** A live NPC built from the unsaved draft; wide editors show it as a side column, narrow ones behind a disclosure. */
-export function SystemPreview({ fields, groups, invalid }: SystemPreviewProps) {
+export function SystemPreview({ fields, groups, invalid, computed, checking }: SystemPreviewProps) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const paneId = useId();
@@ -31,6 +35,7 @@ export function SystemPreview({ fields, groups, invalid }: SystemPreviewProps) {
   for (const { key, default: value } of system.fields) {
     if (value != null && hasValue(value)) stats[key] = value;
   }
+  Object.assign(stats, computed);
   const empty = (
     <div className="flex items-start gap-2 text-sm text-text-muted">
       <EyeOff aria-hidden="true" size={15} className="mt-0.5 shrink-0" />
@@ -62,6 +67,7 @@ export function SystemPreview({ fields, groups, invalid }: SystemPreviewProps) {
       <section
         id={paneId}
         aria-labelledby={titleId}
+        aria-busy={checking}
         className={`${open ? '' : 'hidden'} order-2 min-w-0 rounded-md border border-border-subtle bg-surface @[1100px]:order-none @[1100px]:sticky @[1100px]:top-4 @[1100px]:col-start-2 @[1100px]:row-start-1 @[1100px]:block @[1100px]:self-start`}
       >
         <Tabs.Root defaultValue="sheet">

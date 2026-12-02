@@ -2,35 +2,24 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useFlusher } from '../entities/autosave';
 import { Link, useBlocker, useParams } from '@tanstack/react-router';
 import { ChevronLeft, Info } from 'lucide-react';
-import { useState } from 'react';
 import type { GameSystem_Serialize } from '../../bindings';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { toast } from '../../components/toast-store';
 import { hint, panel } from '../../components/styles';
-import { newUid, toDraft, toField } from './draftSystem';
+import { toField } from './draftSystem';
 import { useSaveSystem, useSystem } from './api';
-import { ConditionsEditor, newCondition } from './ConditionsEditor';
+import { ConditionsEditor } from './ConditionsEditor';
 import { EditorActions } from './EditorActions';
 import { FieldsTable } from './FieldsTable';
-import { GroupsEditor, newGroup, type NewDraftGroup } from './GroupsEditor';
+import { GroupsEditor } from './GroupsEditor';
 import { OriginChip } from './SystemChips';
-import { SystemMetaFields, type Meta } from './SystemMetaFields';
+import { SystemMetaFields } from './SystemMetaFields';
 import { SystemPreview } from './SystemPreview';
+import { useDraftFormulas } from './useDraftFormulas';
 import { useExportFlow } from './useExportFlow';
-import {
-  validateConditions,
-  validateFields,
-  validateGroups,
-  type DraftCondition,
-  type DraftField,
-} from './validation';
-
-const toDraftGroups = (system: GameSystem_Serialize): NewDraftGroup[] =>
-  system.groups.map((g) => newGroup(g));
-
-const toDraftConditions = (system: GameSystem_Serialize): DraftCondition[] =>
-  system.conditions.map((c) => newCondition(c));
+import { useSystemDraft } from './useSystemDraft';
+import { validateConditions, validateFields, validateGroups } from './validation';
 
 export function SystemEditorPage() {
   const { systemId } = useParams({ from: '/campaign/settings/systems/$systemId' });
@@ -43,29 +32,27 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
   const { t } = useLingui();
   const save = useSaveSystem();
   const { exportSystem, error: exportError } = useExportFlow();
-  const [meta, setMeta] = useState<Meta>({
-    name: system.name,
-    version: system.version,
-    author: system.author,
-    license: system.license,
-  });
-  const [fields, setFields] = useState(() => toDraft(system));
-  const [groups, setGroups] = useState(() => toDraftGroups(system));
-  const [conditions, setConditions] = useState(() => toDraftConditions(system));
-  const snapshot = (m: Meta, f: DraftField[], g: NewDraftGroup[], c: DraftCondition[]) =>
-    JSON.stringify([
-      m,
-      g.map(({ id, label }) => [id, label]),
-      f.map(toField),
-      c.map(({ key, label, color }) => [key, label, color]),
-    ]);
-  const [saved, setSaved] = useState(() => snapshot(meta, fields, groups, conditions));
-  const dirty = snapshot(meta, fields, groups, conditions) !== saved;
+  const {
+    meta,
+    setMetaField,
+    fields,
+    setFields,
+    groups,
+    setGroups,
+    conditions,
+    setConditions,
+    dirty,
+    markSaved,
+    addField,
+    removeGroup,
+  } = useSystemDraft(system);
   const groupProblems = validateGroups(groups);
   const validation = validateFields(fields, groups);
   const conditionProblems = validateConditions(conditions);
-  const problemCount = validation.fields.size + groupProblems.size + conditionProblems.size;
-  const blocked = validation.blocked || groupProblems.size > 0 || conditionProblems.size > 0;
+  const formulas = useDraftFormulas(fields, validation.fields);
+  const problemCount =
+    validation.fields.size + formulas.problems.size + groupProblems.size + conditionProblems.size;
+  const blocked = validation.blocked || formulas.pending || problemCount > 0;
 
   useFlusher(() => !dirty);
   const blocker = useBlocker({
@@ -73,8 +60,6 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
     enableBeforeUnload: () => dirty,
     withResolver: true,
   });
-
-  const setMetaField = (changes: Partial<Meta>) => setMeta((m) => ({ ...m, ...changes }));
 
   function submit() {
     if (blocked) return;
@@ -89,7 +74,7 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
       },
       {
         onSuccess: () => {
-          setSaved(snapshot(meta, fields, groups, conditions));
+          markSaved();
           toast.info(t`Saved ${meta.name}`);
         },
       },
@@ -100,17 +85,6 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
   for (const f of fields) {
     groupFieldNames.set(f.group, [...(groupFieldNames.get(f.group) ?? []), f.label || f.key]);
   }
-
-  function removeGroup(removed: NewDraftGroup) {
-    setGroups(groups.filter((g) => g.uid !== removed.uid));
-    setFields(fields.map((f) => (f.group === removed.id ? { ...f, group: '' } : f)));
-  }
-
-  const addField = () =>
-    setFields([
-      ...fields,
-      { uid: newUid(), key: '', label: '', type: 'number', role: '', group: '' },
-    ]);
 
   return (
     <div className="@container">
@@ -153,11 +127,18 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
             fields={fields}
             groups={groups}
             validation={validation}
+            formulaProblems={formulas.problems}
+            checking={formulas.pending}
             onChange={setFields}
           />
           {validation.noFields && (
             <p role="alert" className="text-sm text-danger">
               <Trans>A system needs at least one field.</Trans>
+            </p>
+          )}
+          {formulas.failed && (
+            <p role="alert" className="text-sm text-danger">
+              <Trans>Formulas could not be checked.</Trans>
             </p>
           )}
           <ConditionsEditor
@@ -170,6 +151,7 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
             fieldCount={fields.length}
             conditionCount={conditions.length}
             problemCount={problemCount}
+            checking={formulas.pending}
             saveDisabled={blocked || save.isPending}
             onAddField={addField}
             onSave={submit}
@@ -188,7 +170,9 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
         <SystemPreview
           fields={fields}
           groups={groups}
-          invalid={new Set(validation.fields.keys())}
+          invalid={new Set([...validation.fields.keys(), ...formulas.problems.keys()])}
+          computed={formulas.computed}
+          checking={formulas.pending}
         />
       </div>
     </div>

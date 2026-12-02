@@ -33,6 +33,7 @@
     "allow-remove-system",
     "allow-get-campaign-system",
     "allow-preview-system-switch",
+    "allow-preview-stats",
     "allow-switch-campaign-system",
     "allow-list-entities",
     "allow-get-entity",

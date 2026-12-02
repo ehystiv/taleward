@@ -1,10 +1,13 @@
 import type {
+  FieldType,
   GameSystem,
   GameSystem_Serialize,
   StatField_Deserialize,
   StatValue,
 } from '../../bindings';
-import type { DraftField, DraftGroup } from './validation';
+import { newCondition } from './ConditionsEditor';
+import { newGroup, type NewDraftGroup } from './GroupsEditor';
+import type { DraftCondition, DraftField, DraftGroup } from './validation';
 
 let nextUid = 0;
 export const newUid = () => `field-${++nextUid}`;
@@ -22,7 +25,22 @@ export const toDraft = (system: GameSystem_Serialize): DraftField[] =>
     min: f.min === undefined ? '' : String(f.min),
     max: f.max === undefined ? '' : String(f.max),
     help: f.help ?? '',
+    formula: f.formula ?? '',
   }));
+
+export const toDraftGroups = (system: GameSystem_Serialize): NewDraftGroup[] =>
+  system.groups.map((g) => newGroup(g));
+
+export const toDraftConditions = (system: GameSystem_Serialize): DraftCondition[] =>
+  system.conditions.map((c) => newCondition(c));
+
+/** Bounds and formulas only exist on number types; stale ones would block Save behind hidden inputs. */
+export const typeChanges = (type: FieldType): Partial<DraftField> =>
+  type === 'number' || type === 'modifier' ? { type } : { type, min: '', max: '', formula: '' };
+
+/** A computed field has no default or range; stale ones would block Save behind disabled inputs. */
+export const formulaChanges = (formula: string): Partial<DraftField> =>
+  formula.trim() ? { formula, default: '', min: '', max: '' } : { formula };
 
 /** The validated draft text as the typed default of its field. */
 function toDefault({ type, default: raw = '' }: DraftField): StatValue | undefined {
@@ -42,6 +60,7 @@ export const toField = (f: DraftField): StatField_Deserialize => ({
   min: f.min ? Number(f.min) : undefined,
   max: f.max ? Number(f.max) : undefined,
   help: f.help?.trim() || undefined,
+  formula: f.formula?.trim() || undefined,
 });
 
 /**

@@ -1,8 +1,9 @@
 use crate::domain::entity::{BoxColor, StatValue};
+use crate::domain::formula::{self, Expr, FormulaError};
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 
 pub const FORMAT: &str = "taleward-system";
 /// Version written by this app; versions 1 and 2 are still read.
@@ -53,6 +54,9 @@ pub struct StatField {
     /// One-line hint shown in the NPC form.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub help: Option<String>,
+    /// Arithmetic over other number and modifier fields; computed on NPC save, never edited.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub formula: Option<String>,
 }
 
 /// A named section of stat fields; array order is display order.
@@ -152,6 +156,77 @@ pub struct SwitchPreview {
     pub added: Vec<FieldRef>,
 }
 
+/// Why the formula of a field cannot be used; `kind`-tagged so the UI can translate it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(tag = "kind")]
+pub enum FormulaProblem {
+    /// Char offset of the first bad token.
+    Syntax {
+        at: u32,
+    },
+    UnknownFunction {
+        name: String,
+    },
+    WrongArgCount {
+        name: String,
+    },
+    /// The formula is longer than `max` chars.
+    TooLong {
+        max: u32,
+    },
+    UnknownField {
+        name: String,
+    },
+    /// The formula reads a text, dice or bool field.
+    NotNumeric {
+        name: String,
+    },
+    /// Keys of the fields that depend on each other, in order.
+    Cycle {
+        keys: Vec<String>,
+    },
+    /// The field is not a number or modifier, or also has a default, min or max.
+    NotAllowed,
+}
+
+impl From<FormulaError> for FormulaProblem {
+    fn from(e: FormulaError) -> Self {
+        match e {
+            FormulaError::Syntax { at } => Self::Syntax { at },
+            FormulaError::UnknownFunction { name } => Self::UnknownFunction { name },
+            FormulaError::WrongArgCount { name } => Self::WrongArgCount { name },
+            FormulaError::TooLong { max } => Self::TooLong { max },
+        }
+    }
+}
+
+/// Computed values and formula problems of a system being edited.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
+pub struct StatPreview {
+    pub values: BTreeMap<String, StatValue>,
+    pub problems: BTreeMap<String, FormulaProblem>,
+}
+
+/// Evaluates the formulas of `fields` over `values`, without any other validation.
+pub fn preview_stats(fields: Vec<StatField>, values: BTreeMap<String, StatValue>) -> StatPreview {
+    let system = GameSystem {
+        format: FORMAT.into(),
+        format_version: FORMAT_VERSION,
+        id: "preview".into(),
+        name: String::new(),
+        version: String::new(),
+        author: String::new(),
+        license: String::new(),
+        fields,
+        conditions: vec![],
+        groups: vec![],
+    };
+    let (ordered, problems) = system.analyze_formulas();
+    let mut values = values;
+    system.apply_formulas(ordered, &mut values);
+    StatPreview { values, problems }
+}
+
 impl GameSystem {
     /// Checks the format header and the field list.
     pub fn validate(&self) -> Result<(), AppError> {
@@ -196,7 +271,97 @@ impl GameSystem {
         self.validate_groups()?;
         self.fields
             .iter()
-            .try_for_each(StatField::validate_constraints)
+            .try_for_each(StatField::validate_constraints)?;
+        match self.formula_problems().into_keys().next() {
+            Some(key) => invalid(format!("field \"{key}\" has an invalid formula")),
+            None => Ok(()),
+        }
+    }
+
+    /// The first problem of every field whose formula cannot be used, by field key.
+    pub fn formula_problems(&self) -> BTreeMap<String, FormulaProblem> {
+        self.analyze_formulas().1
+    }
+
+    /// Recomputes every formula field in `stats`, dependencies first. A field whose inputs are
+    /// missing loses its value; fields with problems are left alone.
+    pub fn compute_stats(&self, stats: &mut BTreeMap<String, StatValue>) {
+        self.apply_formulas(self.analyze_formulas().0, stats);
+    }
+
+    fn apply_formulas(&self, ordered: Ordered, stats: &mut BTreeMap<String, StatValue>) {
+        let numeric: HashSet<&str> = self
+            .fields
+            .iter()
+            .filter(|f| f.field_type.is_numeric())
+            .map(|f| f.key.as_str())
+            .collect();
+        let mut inputs: HashMap<String, f64> = stats
+            .iter()
+            .filter(|(k, _)| numeric.contains(k.as_str()))
+            .filter_map(|(k, v)| match v {
+                StatValue::Number(n) => Some((k.clone(), *n)),
+                _ => None,
+            })
+            .collect();
+        for (key, expr) in ordered {
+            // Truncation toward zero: users write floor() or round() when they want it.
+            match expr.eval(&inputs) {
+                Some(result) => {
+                    let value = result.trunc();
+                    inputs.insert(key.clone(), value);
+                    stats.insert(key, StatValue::Number(value));
+                }
+                None => {
+                    inputs.remove(&key);
+                    stats.remove(&key);
+                }
+            }
+        }
+    }
+
+    /// Usable formulas in evaluation order, and the problem of every other formula field.
+    fn analyze_formulas(&self) -> (Ordered, BTreeMap<String, FormulaProblem>) {
+        let mut problems = BTreeMap::new();
+        let mut exprs = BTreeMap::new();
+        for field in &self.fields {
+            if let Some(src) = &field.formula {
+                match self.check_formula(field, src) {
+                    Ok(expr) => {
+                        exprs.insert(field.key.clone(), expr);
+                    }
+                    Err(problem) => {
+                        problems.insert(field.key.clone(), problem);
+                    }
+                }
+            }
+        }
+        let (ordered, cycles) = dependency_order(exprs);
+        for (key, keys) in cycles {
+            problems.insert(key, FormulaProblem::Cycle { keys });
+        }
+        (ordered, problems)
+    }
+
+    fn check_formula(&self, field: &StatField, src: &str) -> Result<Expr, FormulaProblem> {
+        let computable = field.field_type.is_numeric()
+            && field.default.is_none()
+            && field.min.is_none()
+            && field.max.is_none();
+        if !computable {
+            return Err(FormulaProblem::NotAllowed);
+        }
+        let expr = formula::parse(src)?;
+        for name in expr.refs() {
+            match self.fields.iter().find(|f| f.key == name) {
+                None => return Err(FormulaProblem::UnknownField { name }),
+                Some(f) if !f.field_type.is_numeric() => {
+                    return Err(FormulaProblem::NotNumeric { name })
+                }
+                Some(_) => {}
+            }
+        }
+        Ok(expr)
     }
 
     fn validate_field_keys(&self) -> Result<(), AppError> {
@@ -334,6 +499,12 @@ impl GameSystem {
     }
 }
 
+impl FieldType {
+    fn is_numeric(self) -> bool {
+        matches!(self, Self::Number | Self::Modifier)
+    }
+}
+
 impl StatField {
     fn validate_constraints(&self) -> Result<(), AppError> {
         let invalid = |msg: &str| {
@@ -372,6 +543,97 @@ impl StatField {
             _ => invalid("default does not match the field type"),
         }
     }
+}
+
+/// Formulas in evaluation order.
+type Ordered = Vec<(String, Expr)>;
+
+/// Splits formulas into an order where each one comes after the formulas it reads, and the ones
+/// that never get there. Those map to the cycle they reach (or sit in), in order.
+fn dependency_order(
+    mut pending: BTreeMap<String, Expr>,
+) -> (Ordered, BTreeMap<String, Vec<String>>) {
+    let deps: BTreeMap<String, Vec<String>> = pending
+        .iter()
+        .map(|(key, expr)| {
+            let own = expr.refs().into_iter().filter(|r| pending.contains_key(r));
+            (key.clone(), own.collect())
+        })
+        .collect();
+    let mut unmet: HashMap<&str, usize> = deps.iter().map(|(k, d)| (k.as_str(), d.len())).collect();
+    let mut dependents: HashMap<&str, Vec<&str>> = HashMap::new();
+    for (key, own) in &deps {
+        for dep in own {
+            dependents.entry(dep).or_default().push(key);
+        }
+    }
+    // Kahn's algorithm: a formula is ready once everything it reads has been placed.
+    let mut queue: VecDeque<&str> = deps
+        .keys()
+        .map(String::as_str)
+        .filter(|k| unmet[k] == 0)
+        .collect();
+    let mut ordered = Ordered::new();
+    while let Some(key) = queue.pop_front() {
+        if let Some(entry) = pending.remove_entry(key) {
+            ordered.push(entry);
+        }
+        for &next in dependents.get(key).into_iter().flatten() {
+            let left = unmet.entry(next).or_default();
+            *left -= 1;
+            if *left == 0 {
+                queue.push_back(next);
+            }
+        }
+    }
+    (ordered, find_cycles(&deps, &pending))
+}
+
+/// Maps every stuck formula to the one cycle it sits in or reaches; each cycle is found once.
+fn find_cycles(
+    deps: &BTreeMap<String, Vec<String>>,
+    stuck: &BTreeMap<String, Expr>,
+) -> BTreeMap<String, Vec<String>> {
+    let mut cycles: Vec<Vec<&str>> = Vec::new();
+    let mut cycle_of: HashMap<&str, usize> = HashMap::new();
+    for start in stuck.keys().map(String::as_str) {
+        if cycle_of.contains_key(start) {
+            continue;
+        }
+        let mut path = vec![start];
+        let mut position = HashMap::from([(start, 0)]);
+        let found = loop {
+            // A stuck formula reads another stuck one, so the walk repeats or merges.
+            let current = path[path.len() - 1];
+            let next = deps[current]
+                .iter()
+                .map(String::as_str)
+                .find(|d| stuck.contains_key(*d));
+            let Some(next) = next else {
+                cycles.push(vec![current]);
+                break cycles.len() - 1;
+            };
+            if let Some(&found) = cycle_of.get(next) {
+                break found;
+            }
+            if let Some(&at) = position.get(next) {
+                cycles.push(path[at..].to_vec());
+                break cycles.len() - 1;
+            }
+            position.insert(next, path.len());
+            path.push(next);
+        };
+        for key in path {
+            cycle_of.insert(key, found);
+        }
+    }
+    cycle_of
+        .into_iter()
+        .map(|(key, at)| {
+            let keys = cycles[at].iter().map(|k| (*k).to_string()).collect();
+            (key.to_string(), keys)
+        })
+        .collect()
 }
 
 /// Dice terms joined by "+" or "-", each `NdM`, `dM` or a plain number; spaces are ignored.
@@ -458,6 +720,7 @@ mod tests {
             min: None,
             max: None,
             help: None,
+            formula: None,
         }
     }
 
@@ -784,5 +1047,300 @@ mod tests {
             (Some(1), Some(9))
         );
         assert_eq!(json["help"], "h");
+    }
+
+    use std::collections::BTreeMap;
+
+    fn num(key: &str) -> serde_json::Value {
+        serde_json::json!({ "key": key, "label": key, "type": "number" })
+    }
+
+    fn calc(key: &str, formula: &str) -> serde_json::Value {
+        serde_json::json!({ "key": key, "label": key, "type": "modifier", "formula": formula })
+    }
+
+    fn typed(key: &str, field_type: &str) -> serde_json::Value {
+        serde_json::json!({ "key": key, "label": key, "type": field_type })
+    }
+
+    fn with_formulas(fields: Vec<serde_json::Value>) -> GameSystem {
+        parsed(serde_json::json!([]), serde_json::Value::Array(fields))
+    }
+
+    fn problem_of(s: &GameSystem, key: &str) -> Option<FormulaProblem> {
+        s.formula_problems().get(key).cloned()
+    }
+
+    fn stats(pairs: &[(&str, f64)]) -> BTreeMap<String, StatValue> {
+        pairs
+            .iter()
+            .map(|(k, v)| ((*k).into(), StatValue::Number(*v)))
+            .collect()
+    }
+
+    #[test]
+    fn a_valid_system_has_no_formula_problems() {
+        let s = with_formulas(vec![num("str"), calc("str_mod", "floor((str - 10) / 2)")]);
+
+        assert!(s.formula_problems().is_empty());
+    }
+
+    #[rstest]
+    #[case::syntax("2+", FormulaProblem::Syntax { at: 2 })]
+    #[case::empty("", FormulaProblem::Syntax { at: 0 })]
+    #[case::too_long(&"1".repeat(257), FormulaProblem::TooLong { max: 256 })]
+    #[case::unknown_function("sqrt(4)", FormulaProblem::UnknownFunction { name: "sqrt".into() })]
+    #[case::wrong_arg_count("floor(1, 2)", FormulaProblem::WrongArgCount { name: "floor".into() })]
+    #[case::unknown_field("ghost + 1", FormulaProblem::UnknownField { name: "ghost".into() })]
+    #[case::text_reference("name + 1", FormulaProblem::NotNumeric { name: "name".into() })]
+    #[case::dice_reference("hit + 1", FormulaProblem::NotNumeric { name: "hit".into() })]
+    #[case::bool_reference("boss + 1", FormulaProblem::NotNumeric { name: "boss".into() })]
+    fn formula_problems_are_reported_per_field(
+        #[case] formula: &str,
+        #[case] expected: FormulaProblem,
+    ) {
+        let s = with_formulas(vec![
+            typed("name", "text"),
+            typed("hit", "dice"),
+            typed("boss", "bool"),
+            calc("c", formula),
+        ]);
+
+        assert_eq!(problem_of(&s, "c"), Some(expected));
+        assert_eq!(s.formula_problems().len(), 1);
+    }
+
+    #[test]
+    fn a_cycle_flags_every_field_in_it_and_lists_the_keys() {
+        let s = with_formulas(vec![calc("a", "b + 1"), calc("b", "a + 1"), calc("c", "1")]);
+
+        let problems = s.formula_problems();
+
+        for key in ["a", "b"] {
+            let Some(FormulaProblem::Cycle { keys }) = problems.get(key) else {
+                panic!("{key} should be in a cycle, got {problems:?}");
+            };
+            let mut sorted = keys.clone();
+            sorted.sort();
+            assert_eq!(sorted, ["a", "b"]);
+        }
+        assert!(!problems.contains_key("c"));
+    }
+
+    #[test]
+    fn a_dependent_of_a_cycle_is_flagged_with_the_cycle_keys() {
+        let s = with_formulas(vec![
+            calc("a", "b + 1"),
+            calc("b", "a + 1"),
+            calc("d", "a + 1"),
+            calc("e", "d + 1"),
+        ]);
+
+        let problems = s.formula_problems();
+
+        for key in ["a", "b", "d", "e"] {
+            let Some(FormulaProblem::Cycle { keys }) = problems.get(key) else {
+                panic!("{key} should be flagged, got {problems:?}");
+            };
+            let mut sorted = keys.clone();
+            sorted.sort();
+            assert_eq!(sorted, ["a", "b"], "cycle keys of {key}");
+        }
+    }
+
+    #[test]
+    fn a_long_cycle_is_analyzed_once_and_flags_every_field() {
+        const N: usize = 2000;
+        let fields = (0..N)
+            .map(|i| calc(&format!("f{i}"), &format!("f{} + 1", (i + 1) % N)))
+            .collect();
+
+        let problems = with_formulas(fields).formula_problems();
+
+        assert_eq!(problems.len(), N);
+        assert!(problems
+            .values()
+            .all(|p| matches!(p, FormulaProblem::Cycle { keys } if keys.len() == N)));
+    }
+
+    #[test]
+    fn an_invalid_system_error_names_the_field_only() {
+        let err = with_formulas(vec![calc("c", "2+")]).validate().unwrap_err();
+
+        assert_eq!(
+            err.to_string(),
+            AppError::InvalidSystem("field \"c\" has an invalid formula".into()).to_string()
+        );
+    }
+
+    #[test]
+    fn a_self_reference_is_a_cycle() {
+        let s = with_formulas(vec![calc("a", "a + 1")]);
+
+        assert_eq!(
+            problem_of(&s, "a"),
+            Some(FormulaProblem::Cycle {
+                keys: vec!["a".into()]
+            })
+        );
+    }
+
+    #[rstest]
+    #[case::on_text(serde_json::json!({ "key": "t", "label": "t", "type": "text", "formula": "1" }))]
+    #[case::on_dice(serde_json::json!({ "key": "t", "label": "t", "type": "dice", "formula": "1" }))]
+    #[case::on_bool(serde_json::json!({ "key": "t", "label": "t", "type": "bool", "formula": "1" }))]
+    #[case::with_default(serde_json::json!({ "key": "t", "label": "t", "type": "number", "formula": "1", "default": 2 }))]
+    #[case::with_min(serde_json::json!({ "key": "t", "label": "t", "type": "number", "formula": "1", "min": 0 }))]
+    #[case::with_max(serde_json::json!({ "key": "t", "label": "t", "type": "modifier", "formula": "1", "max": 5 }))]
+    fn a_formula_is_not_allowed_where_the_field_cannot_be_computed(
+        #[case] field: serde_json::Value,
+    ) {
+        let s = with_formulas(vec![field]);
+
+        assert_eq!(problem_of(&s, "t"), Some(FormulaProblem::NotAllowed));
+    }
+
+    #[rstest]
+    #[case::syntax(vec![num("a"), calc("c", "2+")])]
+    #[case::unknown_field(vec![calc("c", "ghost")])]
+    #[case::cycle(vec![calc("c", "d"), calc("d", "c")])]
+    fn validate_rejects_a_system_with_a_formula_problem(#[case] fields: Vec<serde_json::Value>) {
+        let err = with_formulas(fields).validate().unwrap_err();
+
+        let AppError::InvalidSystem(message) = err else {
+            panic!("expected InvalidSystem, got {err:?}");
+        };
+        assert!(
+            message.contains('c'),
+            "the message names the field: {message}"
+        );
+    }
+
+    #[test]
+    fn validate_accepts_a_chain_of_computed_fields() {
+        let s = with_formulas(vec![
+            num("str"),
+            calc("str_mod", "floor((str - 10) / 2)"),
+            calc("attack", "str_mod + 2"),
+        ]);
+
+        s.validate().unwrap();
+    }
+
+    #[test]
+    fn compute_stats_follows_dependency_order_whatever_the_field_order() {
+        let s = with_formulas(vec![
+            calc("attack", "str_mod + 2"),
+            calc("str_mod", "floor((str - 10) / 2)"),
+            num("str"),
+        ]);
+        let mut values = stats(&[("str", 16.0)]);
+
+        s.compute_stats(&mut values);
+
+        assert_eq!(
+            values,
+            stats(&[("str", 16.0), ("str_mod", 3.0), ("attack", 5.0)])
+        );
+    }
+
+    #[rstest]
+    #[case::positive("7/2", 3.0)]
+    #[case::negative("-7/2", -3.0)]
+    #[case::floor_is_explicit("floor(-7/2)", -4.0)]
+    fn compute_stats_truncates_toward_zero(#[case] formula: &str, #[case] expected: f64) {
+        let s = with_formulas(vec![calc("c", formula)]);
+        let mut values = BTreeMap::new();
+
+        s.compute_stats(&mut values);
+
+        assert_eq!(values, stats(&[("c", expected)]));
+    }
+
+    #[test]
+    fn compute_stats_removes_the_key_when_an_input_is_missing() {
+        let s = with_formulas(vec![num("str"), calc("c", "str + 1")]);
+        let mut values = stats(&[("c", 99.0)]);
+
+        s.compute_stats(&mut values);
+
+        assert!(values.is_empty());
+    }
+
+    #[test]
+    fn compute_stats_removes_the_key_on_division_by_zero() {
+        let s = with_formulas(vec![num("a"), calc("c", "10 / a")]);
+        let mut values = stats(&[("a", 0.0), ("c", 5.0)]);
+
+        s.compute_stats(&mut values);
+
+        assert_eq!(values, stats(&[("a", 0.0)]));
+    }
+
+    #[test]
+    fn compute_stats_ignores_inputs_that_are_not_numbers() {
+        let s = with_formulas(vec![num("a"), calc("c", "a + 1")]);
+        let mut values = BTreeMap::from([
+            ("a".to_string(), StatValue::Text("12".into())),
+            ("c".to_string(), StatValue::Number(9.0)),
+        ]);
+
+        s.compute_stats(&mut values);
+
+        assert_eq!(
+            values,
+            BTreeMap::from([("a".to_string(), StatValue::Text("12".into()))])
+        );
+    }
+
+    #[test]
+    fn compute_stats_skips_fields_with_problems() {
+        let s = with_formulas(vec![num("a"), calc("bad", "a +"), calc("ok", "a + 1")]);
+        let mut values = stats(&[("a", 1.0), ("bad", 7.0)]);
+
+        s.compute_stats(&mut values);
+
+        assert_eq!(values, stats(&[("a", 1.0), ("bad", 7.0), ("ok", 2.0)]));
+    }
+
+    #[test]
+    fn a_v3_file_with_formulas_round_trips() {
+        let s = with_formulas(vec![num("str"), calc("str_mod", "floor((str - 10) / 2)")]);
+
+        let json = serde_json::to_string(&s).unwrap();
+        let back: GameSystem = serde_json::from_str(&json).unwrap();
+
+        assert_eq!(back, s);
+        assert_eq!(
+            back.fields[1].formula.as_deref(),
+            Some("floor((str - 10) / 2)")
+        );
+        assert!(!json.contains("\"formula\":null"));
+    }
+
+    #[test]
+    fn preview_stats_merges_computed_values_and_reports_problems() {
+        let fields: Vec<StatField> = [
+            num("str"),
+            calc("str_mod", "floor((str - 10) / 2)"),
+            calc("broken", "ghost + 1"),
+        ]
+        .into_iter()
+        .map(|f| serde_json::from_value(f).unwrap())
+        .collect();
+        let given = stats(&[("str", 16.0)]);
+
+        let preview = preview_stats(fields, given);
+
+        assert_eq!(preview.values, stats(&[("str", 16.0), ("str_mod", 3.0)]));
+        assert_eq!(
+            preview.problems,
+            BTreeMap::from([(
+                "broken".to_string(),
+                FormulaProblem::UnknownField {
+                    name: "ghost".into()
+                }
+            )])
+        );
     }
 }

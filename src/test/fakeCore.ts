@@ -17,6 +17,9 @@ import type {
   HistoryStatus,
   RecentCampaign,
   PlaceTree_Serialize,
+  StatField_Deserialize,
+  StatPreview,
+  StatValue,
 } from '../bindings';
 import {
   assetBuilder,
@@ -28,7 +31,15 @@ import {
 import { campaignFixture, genericSystem } from './fixtures';
 import { compareGameTime } from '../features/journal/journalDate';
 
+/** What the core's `preview_stats` command returns for the given fields and values. */
+export type PreviewStats = (
+  fields: StatField_Deserialize[],
+  values: Record<string, StatValue>,
+) => StatPreview;
+
 export interface FakeCore {
+  /** Stands in for the formula engine: tests decide the computed values and the problems. */
+  previewStats: PreviewStats;
   /** Entities in sort order, trashed ones included. */
   entities: Entity_Serialize[];
   folders: Folder_Serialize[];
@@ -104,6 +115,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     holders: {},
     history: { canUndo: false, canRedo: false },
     recent: [],
+    previewStats: (_fields, values) => ({ values, problems: {} }),
     ...seed,
     system: seed.system ?? seed.builtIn?.[0] ?? genericSystem,
   };
@@ -170,6 +182,7 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
         min: f.min ?? undefined,
         max: f.max ?? undefined,
         help: f.help ?? undefined,
+        formula: f.formula ?? undefined,
       })),
     };
     core.library = core.library.map((s) => (s.id === system.id ? saved : s));
@@ -562,6 +575,9 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
     core.guidedCreated[stepNumber] = [entity.id];
     return commands.getGuidedPath();
   });
+  vi.mocked(commands.previewStats).mockImplementation((fields, values) =>
+    Promise.resolve(core.previewStats(fields, values)),
+  );
   vi.mocked(commands.historyStatus).mockImplementation(() => Promise.resolve(core.history));
   vi.mocked(commands.recentCampaigns).mockImplementation(() => Promise.resolve(core.recent));
   return core;

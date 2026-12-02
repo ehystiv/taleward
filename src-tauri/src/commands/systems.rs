@@ -1,11 +1,15 @@
 use crate::commands::campaign::{with_open, AppState};
-use crate::db;
+use crate::db::{self, entities};
 use crate::domain::campaign::Campaign;
+use crate::domain::entity::{EntityData, EntityType, StatValue};
 use crate::domain::system::{
-    built_in_systems, GameSystem, ImportResult, SwitchPreview, SystemList, SystemOrigin,
+    built_in_systems, preview_stats as compute_preview, GameSystem, ImportResult, StatField,
+    StatPreview, SwitchPreview, SystemList, SystemOrigin,
 };
 use crate::error::AppError;
 use crate::library;
+use rusqlite::Connection;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use tauri::State;
 
@@ -96,11 +100,14 @@ pub fn remove(lib: &Path, id: &str) -> Result<(), AppError> {
 
 /// The campaign's own copy of its game system.
 pub fn campaign_system(state: &AppState) -> Result<GameSystem, AppError> {
-    with_open(state, |open| {
-        let campaign = db::campaign::get(&open.conn)?.ok_or(AppError::NotACampaign)?;
-        let template_id = campaign.stat_template_id.ok_or(AppError::UnknownSystem)?;
-        db::stat_templates::system(&open.conn, &template_id)?.ok_or(AppError::UnknownSystem)
-    })
+    with_open(state, |open| system_in(&open.conn))
+}
+
+/// The campaign's own copy of its game system, read on an open connection.
+pub(crate) fn system_in(conn: &Connection) -> Result<GameSystem, AppError> {
+    let campaign = db::campaign::get(conn)?.ok_or(AppError::NotACampaign)?;
+    let template_id = campaign.stat_template_id.ok_or(AppError::UnknownSystem)?;
+    db::stat_templates::system(conn, &template_id)?.ok_or(AppError::UnknownSystem)
 }
 
 /// Compares the campaign's current fields with another system's, by key.
@@ -113,9 +120,9 @@ pub fn preview_switch(
     Ok(campaign_system(state)?.preview_switch(&target))
 }
 
-/// Replaces the campaign's system copy with another system. NPC stats are left untouched, so
-/// values for keys the new system lacks stay stored. Not on the undo stack: it is a campaign
-/// setting, not an edit of campaign content.
+/// Replaces the campaign's system copy with another system. NPC stats keep their stored values
+/// for keys the new system lacks, and its formula fields are recomputed. Not on the undo stack:
+/// it is a campaign setting, not an edit of campaign content.
 pub fn switch(state: &AppState, lib: &Path, system_id: &str) -> Result<Campaign, AppError> {
     let target = find(lib, system_id)?;
     with_open(state, |open| {
@@ -129,9 +136,27 @@ pub fn switch(state: &AppState, lib: &Path, system_id: &str) -> Result<Campaign,
         if let Some(old_id) = old_id {
             db::stat_templates::delete(&tx, &old_id)?;
         }
+        recompute_npc_stats(&tx, &target)?;
         tx.commit()?;
         db::campaign::get(&open.conn)?.ok_or(AppError::NotACampaign)
     })
+}
+
+/// Rewrites the computed stats of every live NPC; a plain update, like the switch itself.
+fn recompute_npc_stats(conn: &Connection, system: &GameSystem) -> Result<(), AppError> {
+    for mut row in entities::all_live(conn)? {
+        if row.parsed_type()? != EntityType::Npc {
+            continue;
+        }
+        let EntityData::Npc(npc) = EntityData::from_json(EntityType::Npc, &row.data)? else {
+            continue;
+        };
+        let mut npc = npc;
+        system.compute_stats(&mut npc.stats);
+        row.data = EntityData::Npc(npc).to_json()?;
+        entities::upsert(conn, &row)?;
+    }
+    Ok(())
 }
 
 /// Tauri-managed state holding the system library folder.
@@ -222,4 +247,14 @@ pub fn switch_campaign_system(
     system_id: String,
 ) -> Result<Campaign, AppError> {
     switch(&state, &lib.0, &system_id)
+}
+
+/// Computes the formula fields of a system being edited; needs no campaign.
+#[tauri::command]
+#[specta::specta]
+pub fn preview_stats(
+    fields: Vec<StatField>,
+    values: BTreeMap<String, StatValue>,
+) -> Result<StatPreview, AppError> {
+    Ok(compute_preview(fields, values))
 }

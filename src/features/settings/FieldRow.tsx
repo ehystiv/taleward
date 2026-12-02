@@ -3,14 +3,13 @@ import { CSS } from '@dnd-kit/utilities';
 import { useLingui } from '@lingui/react/macro';
 import { ChevronDown, ChevronRight, GripVertical, X } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import type { FieldRole, FieldType } from '../../bindings';
+import type { FieldRole } from '../../bindings';
 import { iconButton } from '../../components/styles';
 import { FieldDetails, FieldProblemMessage } from './FieldDetails';
-import type { DraftField, DraftGroup, FieldProblem } from './validation';
+import { FieldTypeSelect } from './FieldTypeSelect';
+import type { DraftField, DraftGroup, FieldProblem, RowProblems } from './validation';
 
 const KEY_PROBLEMS: FieldProblem[] = ['emptyKey', 'badKey', 'duplicateKey'];
-
-const FIELD_TYPES: FieldType[] = ['number', 'modifier', 'text', 'dice', 'bool'];
 
 const input =
   'w-full min-w-0 rounded-sm border border-border-subtle bg-surface-inset px-2 py-1.5 text-sm text-text focus:border-gold focus:outline-none aria-invalid:border-danger';
@@ -18,12 +17,13 @@ const input =
 interface FieldRowProps {
   field: DraftField;
   groups: DraftGroup[];
-  problem: FieldProblem | undefined;
+  problems: RowProblems;
   onChange: (changes: Partial<DraftField>) => void;
   onRemove: () => void;
 }
 
-export function FieldRow({ field, groups, problem, onChange, onRemove }: FieldRowProps) {
+export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldRowProps) {
+  const problem = problems.field;
   const { t } = useLingui();
   const {
     setNodeRef,
@@ -41,7 +41,7 @@ export function FieldRow({ field, groups, problem, onChange, onRemove }: FieldRo
   const groupProblem = problem === 'unknownGroup';
   const [open, setOpen] = useState(false);
   const detailsId = `details-${field.uid}`;
-  const flagged = problem !== undefined && !open;
+  const flagged = (problem !== undefined || problems.formula !== undefined) && !open;
   const toggleLabel = flagged ? t`Details for ${name}, has an error` : t`Details for ${name}`;
 
   return (
@@ -105,24 +105,7 @@ export function FieldRow({ field, groups, problem, onChange, onRemove }: FieldRo
           />
         </td>
         <td className="p-2">
-          <select
-            aria-label={t`Type`}
-            className={input}
-            value={field.type}
-            onChange={(e) => {
-              const type = e.target.value as FieldType;
-              // Bounds only exist on number types; stale ones would block Save with hidden inputs.
-              onChange(
-                type === 'number' || type === 'modifier' ? { type } : { type, min: '', max: '' },
-              );
-            }}
-          >
-            {FIELD_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
+          <FieldTypeSelect value={field.type} className={input} onChange={onChange} />
         </td>
         <td className="p-2">
           <select
@@ -175,7 +158,7 @@ export function FieldRow({ field, groups, problem, onChange, onRemove }: FieldRo
       {open && !isDragging && (
         <tr id={detailsId} className="bg-surface-inset/40">
           <td colSpan={8} className="py-3 pl-[68px] pr-4">
-            <FieldDetails field={field} problem={problem} onChange={onChange} />
+            <FieldDetails field={field} problems={problems} onChange={onChange} />
           </td>
         </tr>
       )}

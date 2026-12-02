@@ -1,4 +1,4 @@
-import type { BoxColor, FieldRole, FieldType } from '../../bindings';
+import type { BoxColor, FieldRole, FieldType, FormulaProblem } from '../../bindings';
 import { isValidDice } from '../../lib/dice';
 
 export interface DraftField {
@@ -15,6 +15,8 @@ export interface DraftField {
   min?: string;
   max?: string;
   help?: string;
+  /** Arithmetic over other fields; '' (or missing) means unset. */
+  formula?: string;
 }
 
 export interface DraftGroup {
@@ -30,11 +32,21 @@ export type FieldProblem =
   | 'duplicateKey'
   | 'duplicateRole'
   | 'unknownGroup'
+  | 'formulaNotAllowed'
   | 'boundsNotAllowed'
   | 'badBound'
   | 'minAboveMax'
   | 'badDefault'
   | 'defaultOutOfRange';
+
+/** Everything the editor knows about one field row. */
+export interface RowProblems {
+  field?: FieldProblem;
+  /** The problem the core found in the formula. */
+  formula?: FormulaProblem;
+  /** The core is still checking the formulas, so `formula` may be stale. */
+  checking?: boolean;
+}
 
 export interface Validation {
   /** First problem of each field, by uid. */
@@ -56,6 +68,7 @@ function detailProblem(f: DraftField, groups: DraftGroup[]): FieldProblem | unde
   const { min = '', max = '' } = f;
   const value = f.type === 'dice' ? (f.default ?? '').trim() : (f.default ?? '');
   const numeric = f.type === 'number' || f.type === 'modifier';
+  if (f.formula?.trim() && (!numeric || value || min || max)) return 'formulaNotAllowed';
   if (!numeric && (min || max)) return 'boundsNotAllowed';
   if ((min && !INTEGER.test(min)) || (max && !INTEGER.test(max))) return 'badBound';
   if ((min && !fitsI32(min)) || (max && !fitsI32(max))) return 'badBound';
