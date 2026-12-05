@@ -19,6 +19,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { CircleAlert, GripVertical, X } from 'lucide-react';
 import type { FieldRole, FieldType } from '../../bindings';
 import { iconButton } from '../../components/styles';
+import { Select } from '../../components/Select';
 import type { DraftField, FieldProblem, Validation } from './validation';
 
 const FIELD_TYPES: FieldType[] = ['number', 'modifier', 'text', 'dice', 'bool'];
@@ -169,32 +170,26 @@ function FieldRow({ field, problem, onChange, onRemove }: FieldRowProps) {
         />
       </td>
       <td className="p-2">
-        <select
+        <Select
           aria-label={t`Type`}
-          className={input}
           value={field.type}
-          onChange={(e) => onChange({ type: e.target.value as FieldType })}
-        >
-          {FIELD_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {type}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => onChange({ type: v as FieldType })}
+          options={FIELD_TYPES.map((type) => ({ value: type, label: type }))}
+        />
       </td>
       <td className="p-2">
-        <select
+        <Select
           aria-label={t`Role`}
-          className={input}
           value={field.role}
           aria-invalid={roleProblem || undefined}
           aria-describedby={roleProblem ? errorId : undefined}
-          onChange={(e) => onChange({ role: e.target.value as FieldRole | '' })}
-        >
-          <option value="">—</option>
-          <option value="hp">{t`HP`}</option>
-          <option value="initiative">{t`Initiative`}</option>
-        </select>
+          onChange={(v) => onChange({ role: v as FieldRole | '' })}
+          options={[
+            { value: '', label: '—' },
+            { value: 'hp', label: t`HP` },
+            { value: 'initiative', label: t`Initiative` },
+          ]}
+        />
         {roleProblem && <Problem id={errorId} problem={problem} />}
       </td>
       <td className="p-2">

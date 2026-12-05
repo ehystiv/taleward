@@ -3,6 +3,7 @@ import { commands, type GameTime } from '../../bindings';
 import { eventBuilder, journalBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
 import { campaignFixture } from '../../test/fixtures';
+import { chooseOption } from '../../test/chooseOption';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 vi.mock('../../bindings');
@@ -123,7 +124,7 @@ describe('event dialog', () => {
     await renderTimeline();
     click('New event');
     type('Title', 'The tide festival ends');
-    type('Kind', 'deadline');
+    await chooseOption(screen.getByLabelText('Kind'), 'Deadline');
     type('Notes', 'Ships may leave again.');
 
     click('Save');

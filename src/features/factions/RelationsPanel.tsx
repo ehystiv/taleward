@@ -3,7 +3,8 @@ import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import type { RelationKind } from '../../bindings';
 import { SheetTitle } from '../../components/section/SheetParts';
-import { ghostButton, goldButton, iconButton, textInput } from '../../components/styles';
+import { ghostButton, goldButton, iconButton } from '../../components/styles';
+import { Select } from '../../components/Select';
 import { useEntities } from '../entities/api';
 import { useOpenEntity } from '../entities/useOpenEntity';
 import { useFactionRelations, useSetRelation } from './api';
@@ -31,18 +32,13 @@ function KindSelect({
 }) {
   const labels = useKindLabels();
   return (
-    <select
+    <Select
       aria-label={label}
-      className={`${textInput} !w-auto !py-1`}
+      className="!w-auto !py-1"
       value={value}
-      onChange={(e) => onChange(e.target.value as RelationKind)}
-    >
-      {KINDS.map((kind) => (
-        <option key={kind} value={kind}>
-          {labels[kind]}
-        </option>
-      ))}
-    </select>
+      onChange={(v) => onChange(v as RelationKind)}
+      options={KINDS.map((kind) => ({ value: kind, label: labels[kind] }))}
+    />
   );
 }
 
@@ -63,18 +59,13 @@ function AddRelation({
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <select
+      <Select
         aria-label={t`Faction`}
-        className={`${textInput} !w-auto !py-1`}
+        className="!w-auto !py-1"
         value={otherId}
-        onChange={(e) => setOtherId(e.target.value)}
-      >
-        {candidates.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
+        onChange={setOtherId}
+        options={candidates.map((c) => ({ value: c.id, label: c.name }))}
+      />
       <KindSelect value={kind} label={t`Relation`} onChange={setKind} />
       <button
         type="button"

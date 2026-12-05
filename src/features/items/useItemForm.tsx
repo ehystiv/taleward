@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Rarity } from '../../bindings';
 import type { TypeForm } from '../../components/section/EntityForm';
 import { label, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import type { Entity } from '../entities/types';
 import {
   amountText,
@@ -108,19 +109,15 @@ export function useItemForm(entity: Entity | null): TypeForm {
       <>
         <div className="flex flex-col gap-1">
           <label htmlFor="item-rarity" className={label}>{t`Rarity`}</label>
-          <select
+          <Select
             id="item-rarity"
-            className={textInput}
             value={draft.rarity ?? ''}
-            onChange={(e) => patch({ rarity: (e.target.value || null) as Rarity | null })}
-          >
-            <option value="">{t`No rarity`}</option>
-            {rarities.map((r) => (
-              <option key={r} value={r}>
-                {rarityLabels[r]}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => patch({ rarity: (v || null) as Rarity | null })}
+            options={[
+              { value: '', label: t`No rarity` },
+              ...rarities.map((r) => ({ value: r, label: rarityLabels[r] })),
+            ]}
+          />
         </div>
         {textField('item-value', t`Value (${currency})`, 'value', value.ok, amountError)}
         {textField('item-weight', t`Weight`, 'weight', weight.ok, amountError)}

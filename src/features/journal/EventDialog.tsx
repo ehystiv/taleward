@@ -5,6 +5,7 @@ import type { Calendar, Event, EventInput_Deserialize, EventKind, GameTime } fro
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Modal } from '../../components/Modal';
 import { dangerButton, ghostButton, goldButton, label, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import { GameDateFields } from '../campaign/GameDateFields';
 import { useCreateEvent, useDeleteEvent, useUpdateEvent } from './api';
 import { eventKinds, useEventKindLabels } from './eventKinds';
@@ -105,18 +106,12 @@ export function EventDialog({ event, calendar, now, onClose }: EventDialogProps)
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="event-kind" className={label}>{t`Kind`}</label>
-            <select
+            <Select
               id="event-kind"
-              className={textInput}
               value={kind}
-              onChange={(e) => setKind(e.target.value as EventKind)}
-            >
-              {eventKinds.map((k) => (
-                <option key={k} value={k}>
-                  {kindLabels[k]}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setKind(v as EventKind)}
+              options={eventKinds.map((k) => ({ value: k, label: kindLabels[k] }))}
+            />
           </div>
         </div>
         <GameDateFields

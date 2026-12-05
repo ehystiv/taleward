@@ -4,6 +4,7 @@ import { useLocaleStore } from '../../app/locale-store';
 import type { Locale } from '../../app/i18n';
 import { ImageField } from '../../components/section/ImageField';
 import { goldButton, hint, label, panel, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import { useCampaign, useRenameCampaign, useSetBackground } from '../campaign/api';
 import { useChangeLocale } from './locale';
 
@@ -84,18 +85,12 @@ function LanguageField() {
       <label htmlFor="campaign-language" className={label}>
         <Trans>Language</Trans>
       </label>
-      <select
+      <Select
         id="campaign-language"
-        className={textInput}
         value={locale}
-        onChange={(e) => changeLocale(e.target.value as Locale)}
-      >
-        {languages.map((l) => (
-          <option key={l.locale} value={l.locale} lang={l.locale} className="bg-surface-modal">
-            {l.name}
-          </option>
-        ))}
-      </select>
+        onChange={(v) => changeLocale(v as Locale)}
+        options={languages.map((l) => ({ value: l.locale, label: l.name }))}
+      />
     </div>
   );
 }
