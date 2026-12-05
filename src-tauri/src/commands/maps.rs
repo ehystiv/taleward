@@ -373,7 +373,7 @@ pub fn get_map(state: State<'_, AppState>, id: String) -> Result<MapDetail, AppE
 }
 
 /// Creates a map.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn create_map<R: Runtime>(
     app: AppHandle<R>,
