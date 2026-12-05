@@ -336,7 +336,7 @@ pub fn list(state: &AppState, filter: AssetFilter) -> Result<Vec<Asset>, AppErro
 }
 
 /// Imports image files into the Collection.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn import_images(
     state: State<'_, AppState>,
