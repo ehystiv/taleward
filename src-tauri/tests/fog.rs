@@ -272,18 +272,44 @@ fn saving_again_updates_the_same_asset_and_equal_masks_of_two_maps_coexist(world
     assert_eq!(rows, 2);
 }
 
+fn fog_file(w: &World, map_id: &str) -> std::path::PathBuf {
+    w.dir.path().join(format!("Saga/assets/fog/{map_id}.png"))
+}
+
 #[rstest]
-fn the_background_save_waits_for_the_mask_to_be_quiet(world: World) {
+#[case::rectangle("rect")]
+#[case::fill("fill")]
+#[case::stroke("stroke")]
+fn a_finished_operation_is_saved_at_once(world: World, #[case] op: &str) {
     let map = make_map(&world, "Crypt");
-    paint_all(&world.state, &map.id, FogMode::Cover).unwrap();
-    let file = world
-        .dir
-        .path()
-        .join(format!("Saga/assets/fog/{}.png", map.id));
+
+    match op {
+        "rect" => {
+            paint_rect(
+                &world.state,
+                &map.id,
+                rect(0.0, 0.0, 10.0, 10.0, FogMode::Cover),
+            )
+            .unwrap();
+        }
+        "fill" => {
+            paint_all(&world.state, &map.id, FogMode::Cover).unwrap();
+        }
+        _ => draw(&world, &map.id, vec![pt(20.0, 20.0)], FogMode::Cover),
+    }
+
+    assert!(fog_file(&world, &map.id).is_file());
+}
+
+#[rstest]
+fn the_background_save_waits_for_a_stroke_in_progress_to_be_quiet(world: World) {
+    let map = make_map(&world, "Crypt");
+    let id = begin_stroke(&world.state, &map.id, FogMode::Cover).unwrap();
+    add_to_stroke(&world.state, &id, vec![pt(20.0, 20.0)], 5.0).unwrap();
 
     flush_due(&world.state).unwrap();
 
-    assert!(!file.exists());
+    assert!(!fog_file(&world, &map.id).exists());
 }
 
 #[rstest]

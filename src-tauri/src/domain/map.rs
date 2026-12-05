@@ -292,8 +292,8 @@ impl PinInput {
                 return Err(invalid("the icon must be a lowercase slug"));
             }
         }
+        // A new link has no target yet: the GM picks it in the link popover right after placing it.
         match (self.kind, &self.target_entity_id, &self.target_map_id) {
-            (PinKind::Link, _, None) => Err(invalid("a map link needs a target map")),
             (PinKind::Link, Some(_), _) | (PinKind::Pin, Some(_), Some(_)) => {
                 Err(invalid("a pin targets an entity or a map, not both"))
             }
@@ -513,7 +513,7 @@ mod tests {
     #[case::map_target(pin(|p| p.target_map_id = Some("m".into())), true)]
     #[case::both_targets(pin(|p| { p.target_entity_id = Some("e".into()); p.target_map_id = Some("m".into()); }), false)]
     #[case::link_with_map(link(|_| {}), true)]
-    #[case::link_without_map(pin(|p| p.kind = PinKind::Link), false)]
+    #[case::link_without_map_yet(pin(|p| p.kind = PinKind::Link), true)]
     #[case::link_with_entity(link(|p| p.target_entity_id = Some("e".into())), false)]
     #[case::zero_scale(pin(|p| p.scale = 0.0), false)]
     #[case::huge_scale(pin(|p| p.scale = 1e9), false)]
