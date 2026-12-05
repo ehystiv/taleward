@@ -207,8 +207,9 @@ describe('new map dialog', () => {
 
     click('Existing place');
     const picker = screen.getByRole('combobox', { name: 'Existing place' });
-    expect(within(picker).queryByRole('option', { name: 'Crypt' })).not.toBeInTheDocument();
-    fireEvent.change(picker, { target: { value: free.id } });
+    fireEvent.keyDown(picker, { key: 'Enter' });
+    expect(screen.queryByRole('option', { name: 'Crypt' })).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('option', { name: 'Harbor' }));
     expect(screen.getByLabelText('Name')).toHaveValue('Harbor');
     click('Create map');
 

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { DoorOpen } from 'lucide-react';
 import type { RefObject } from 'react';
-import { textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import { useMaps, useRemovePin, useUpdatePin } from './api';
 import type { MapCanvasHandle } from './canvas/MapCanvas';
 import type { Pin } from './canvas/types';
@@ -72,19 +72,15 @@ export function LinkPopover({ link, canvas, onClose }: LinkPopoverProps) {
       }}
     >
       <Field id="link-target" title={t`Leads to`}>
-        <select
+        <Select
           id="link-target"
-          className={textInput}
           value={draft.targetMapId ?? ''}
-          onChange={(e) => patch({ targetMapId: e.target.value || null })}
-        >
-          <option value="">{t`Choose a map`}</option>
-          {otherMaps.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => patch({ targetMapId: v || null })}
+          options={[
+            { value: '', label: t`Choose a map` },
+            ...otherMaps.map((m) => ({ value: m.id, label: m.name })),
+          ]}
+        />
       </Field>
       <Field title={t`Icon`}>
         <IconPicker value={draft.icon} onChange={(icon) => patch({ icon: icon ?? DEFAULT_ICON })} />

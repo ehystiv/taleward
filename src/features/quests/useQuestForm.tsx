@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Objective, QuestCategory } from '../../bindings';
 import type { TypeForm } from '../../components/section/EntityForm';
 import { ghostButton, iconButton, label, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import type { Entity } from '../entities/types';
 import { categories, emptyQuestData, parseXp, questDataOf } from './questData';
 import { useCategoryLabels } from './useQuestLabels';
@@ -57,18 +58,12 @@ export function useQuestForm(entity: Entity | null): TypeForm {
       <>
         <div className="flex flex-col gap-1">
           <label htmlFor="quest-category" className={label}>{t`Category`}</label>
-          <select
+          <Select
             id="quest-category"
-            className={textInput}
             value={draft.category}
-            onChange={(e) => patch({ category: e.target.value as QuestCategory })}
-          >
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {categoryLabels[c]}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => patch({ category: v as QuestCategory })}
+            options={categories.map((c) => ({ value: c, label: categoryLabels[c] }))}
+          />
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="quest-reward" className={label}>{t`Reward`}</label>

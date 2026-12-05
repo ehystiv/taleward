@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../../bindings';
 import { factionBuilder, npcBuilder } from '../../test/builders';
+import { chooseOption } from '../../test/chooseOption';
 import { installFakeCore, type FakeCore } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
@@ -274,18 +275,20 @@ describe('faction relations', () => {
     const sheet = await openSheet('Lantern Wardens');
 
     click('Add relation', within(sheet));
-    fireEvent.change(region(sheet).getByLabelText('Faction'), { target: { value: 'guild' } });
-    fireEvent.change(region(sheet).getByLabelText('Relation'), { target: { value: 'allied' } });
+    await chooseOption(region(sheet).getByLabelText('Faction'), 'Harbor Guild');
+    await chooseOption(region(sheet).getByLabelText('Relation'), 'Allied');
     click('Add', region(sheet));
 
-    expect(await region(sheet).findByLabelText('Relation with Harbor Guild')).toHaveValue('allied');
+    expect(await region(sheet).findByLabelText('Relation with Harbor Guild')).toHaveTextContent(
+      'Allied',
+    );
     expect(commands.setFactionRelation).toHaveBeenCalledWith('wardens', 'guild', 'allied');
 
     fireEvent.keyDown(sheet, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     const other = await openSheet('Harbor Guild');
-    expect(await region(other).findByLabelText('Relation with Lantern Wardens')).toHaveValue(
-      'allied',
+    expect(await region(other).findByLabelText('Relation with Lantern Wardens')).toHaveTextContent(
+      'Allied',
     );
   });
 
@@ -293,9 +296,10 @@ describe('faction relations', () => {
     await renderFactions({ relations: [{ a: 'wardens', b: 'guild', kind: 'neutral' }] });
     const sheet = await openSheet('Lantern Wardens');
 
-    fireEvent.change(await region(sheet).findByLabelText('Relation with Harbor Guild'), {
-      target: { value: 'hostile' },
-    });
+    await chooseOption(
+      await region(sheet).findByLabelText('Relation with Harbor Guild'),
+      'Hostile',
+    );
     await waitFor(() =>
       expect(commands.setFactionRelation).toHaveBeenCalledWith('wardens', 'guild', 'hostile'),
     );

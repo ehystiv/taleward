@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands, type Rarity } from '../../bindings';
 import { itemBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
+import { chooseOption } from '../../test/chooseOption';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 vi.mock('../../bindings');
@@ -116,7 +117,7 @@ describe('item lifecycle', () => {
 
     click('New item');
     type(/^Name/, 'Tide key');
-    type('Rarity', 'very_rare');
+    await chooseOption(screen.getByLabelText('Rarity'), 'Very rare');
     type(/^Value/, '250');
     type('Weight', '0.5');
     type('Attack', '1d4 piercing');

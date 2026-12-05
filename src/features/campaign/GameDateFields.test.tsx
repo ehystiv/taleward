@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { useState } from 'react';
 import type { GameTime } from '../../bindings';
+import { chooseOption } from '../../test/chooseOption';
 import { campaignFixture } from '../../test/fixtures';
 import { renderWithQuery } from '../../test/renderWithQuery';
 import { GameDateFields } from './GameDateFields';
@@ -24,11 +25,11 @@ function Harness({ withTime, onChange }: { withTime?: boolean; onChange: (v: Gam
 }
 
 describe('GameDateFields', () => {
-  it('clamps the day to the new month length', () => {
+  it('clamps the day to the new month length', async () => {
     const onChange = vi.fn();
     renderWithQuery(<Harness onChange={onChange} />);
 
-    fireEvent.change(screen.getByLabelText('Month'), { target: { value: '2' } });
+    await chooseOption(screen.getByLabelText('Month'), 'February');
 
     expect(onChange).toHaveBeenLastCalledWith({ ...start, month: 2, day: 28 });
   });

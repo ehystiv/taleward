@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { toast } from '../../components/toast-store';
 import { ghostButton, goldButton, hint, label, panel, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import { useSaveSystem, useSystem } from './api';
 import { ConditionsEditor, newCondition } from './ConditionsEditor';
 import { FieldsTable } from './FieldsTable';
@@ -164,19 +165,15 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
           />
         </Labelled>
         <Labelled id="system-license" text={t`License`}>
-          <select
+          <Select
             id="system-license"
-            className={textInput}
             value={otherLicense ? OTHER : meta.license}
-            onChange={(e) => chooseLicense(e.target.value)}
-          >
-            {LICENSES.map((id) => (
-              <option key={id} value={id}>
-                {id}
-              </option>
-            ))}
-            <option value={OTHER}>{t`Other…`}</option>
-          </select>
+            onChange={chooseLicense}
+            options={[
+              ...LICENSES.map((id) => ({ value: id, label: id })),
+              { value: OTHER, label: t`Other…` },
+            ]}
+          />
           {otherLicense && (
             <input
               aria-label={t`License identifier`}

@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { Calendar, GameTime } from '../../bindings';
 import { NumberField } from '../../components/NumberField';
 import { label, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 
 interface Props {
   value: GameTime;
@@ -46,18 +47,12 @@ export function GameDateFields({ value, onChange, calendar, withTime = false, id
       {labelled(
         'month',
         t`Month`,
-        <select
+        <Select
           id={`${idPrefix}-month`}
-          value={value.month}
-          onChange={(e) => setMonth(Number(e.target.value))}
-          className={textInput}
-        >
-          {calendar.months.map((month, i) => (
-            <option key={i} value={i + 1}>
-              {month.name}
-            </option>
-          ))}
-        </select>,
+          value={String(value.month)}
+          onChange={(v) => setMonth(Number(v))}
+          options={calendar.months.map((month, i) => ({ value: String(i + 1), label: month.name }))}
+        />,
       )}
       {labelled(
         'year',
