@@ -266,14 +266,21 @@ pub fn get(state: &AppState, id: &str) -> Result<MapDetail, AppError> {
 }
 
 /// Creates a map (and its Place unless `place_id` is given) and cuts its image into tiles first.
+/// Tiling runs without the campaign lock, so other commands are not held up by a large image.
 pub fn create(state: &AppState, input: MapInput) -> Result<Map, AppError> {
-    with_open(state, |open| {
+    let (root, asset) = with_open(state, |open| {
         let asset = assets::get(&open.conn, &input.image_asset_id)?
             .ok_or_else(|| not_found(&input.image_asset_id))?;
-        let (Some(width), Some(height)) = (asset.width, asset.height) else {
-            return Err(invalid("the image has no dimensions"));
-        };
-        ensure_tiles(&open.root, &asset, width, height)?;
+        Ok((open.root.clone(), asset))
+    })?;
+    let (Some(width), Some(height)) = (asset.width, asset.height) else {
+        return Err(invalid("the image has no dimensions"));
+    };
+    ensure_tiles(&root, &asset, width, height)?;
+    with_open(state, |open| {
+        if open.root != root {
+            return Err(AppError::NoCampaignOpen);
+        }
         open.write(|tx, rec| create_in(tx, rec, input, (width, height)))
     })
 }
