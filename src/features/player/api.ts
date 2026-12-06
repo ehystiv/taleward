@@ -46,7 +46,10 @@ export function usePlayerChanges(onFog: (op: FogOp) => void) {
       }
     });
     return () => {
-      void unlisten.then((stop) => stop());
+      void unlisten.then(
+        (stop) => stop(),
+        () => {},
+      );
     };
   }, [queryClient]);
 }

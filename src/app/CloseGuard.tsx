@@ -15,6 +15,7 @@ export function CloseGuard() {
   const [answer, setAnswer] = useState<((close: boolean) => void) | null>(null);
   const [stillWorking, setStillWorking] = useState(false);
   const busy = useRef(false);
+  const pending = useRef<((close: boolean) => void) | null>(null);
 
   useEffect(() => {
     const listening = getCurrentWindow().onCloseRequested(async (event) => {
@@ -35,14 +36,24 @@ export function CloseGuard() {
         const win = getCurrentWindow();
         await win.unminimize().catch(() => {});
         await win.setFocus().catch(() => {});
-        const closeAnyway = await new Promise<boolean>((resolve) => setAnswer(() => resolve));
+        const closeAnyway = await new Promise<boolean>((resolve) => {
+          pending.current = resolve;
+          setAnswer(() => resolve);
+        });
         if (!closeAnyway) event.preventDefault();
       } finally {
         window.clearTimeout(timer);
         busy.current = false;
       }
     });
-    return () => void listening.then((unlisten) => unlisten());
+    return () => {
+      // The dialog goes with the component: keep the window open instead of waiting forever.
+      pending.current?.(false);
+      void listening.then(
+        (unlisten) => unlisten(),
+        () => {},
+      );
+    };
   }, [queryClient]);
 
   const reply = (close: boolean) => {
