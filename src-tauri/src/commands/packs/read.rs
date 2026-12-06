@@ -2,7 +2,7 @@
 
 use super::validate::{bad, validate};
 use crate::archive::{Archive, PACK_LIMITS};
-use crate::commands::assets::{sha256_hex, FORMATS};
+use crate::commands::assets::{sha256_hex, within_limits, FORMATS};
 use crate::domain::pack::{Manifest, PackEntities, PackMap, PACK_FORMAT, PACK_FORMAT_VERSION};
 use crate::error::AppError;
 use image::{ImageFormat, ImageReader};
@@ -14,10 +14,6 @@ use std::path::{Path, PathBuf};
 const MAX_JSON_BYTES: u64 = 64 << 20;
 /// Total of all JSON entries, much smaller than what a pack of images may weigh.
 const MAX_JSON_TOTAL: u64 = 128 << 20;
-/// Longest side of an image and its largest pixel count: far above the 8000 x 8000 maps of
-/// the spec, yet small enough to decode in memory.
-const MAX_SIDE: u32 = 20_000;
-const MAX_PIXELS: u64 = 200_000_000;
 /// Largest image accepted; images are read whole to be hashed.
 const MAX_IMAGE_BYTES: u64 = 256 << 20;
 const MANIFEST: &str = "manifest.json";
@@ -131,9 +127,7 @@ fn check_image(file: &Path, ext: &str) -> bool {
     else {
         return false;
     };
-    let small = width <= MAX_SIDE
-        && height <= MAX_SIDE
-        && u64::from(width) * u64::from(height) <= MAX_PIXELS;
+    let small = within_limits(width, height);
     // The checks above replace the decoder's own limits, which would refuse the largest image.
     reader.no_limits();
     small && reader.decode().is_ok()
