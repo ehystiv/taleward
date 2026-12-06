@@ -99,7 +99,7 @@ export const topics: Topic[] = [
     id: 'backups',
     title: msg`Backups and sharing`,
     body: [
-      msg`Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them.`,
+      msg`Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10 automatic ones. Images are left out, because the app never changes them.`,
       msg`Restoring saves the current state as a backup first, so you can go back. Find backups and restore in the campaign settings.`,
       msg`A campaign zip holds the database and all the images, to move a campaign to another computer. The Markdown export writes your entries to a new folder to read elsewhere; it cannot be imported again.`,
       msg`A content pack shares a selection of entries and maps. Importing one always adds new copies, in a single step you can undo.`,

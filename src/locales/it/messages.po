@@ -2334,7 +2334,7 @@ msgstr "manuale"
 msgid "Manual order"
 msgstr "Ordine manuale"
 
-#: src/features/maps/canvas/MapCanvas.tsx:238
+#: src/features/maps/canvas/MapCanvas.tsx:257
 #: src/features/maps/MapDialog.tsx:192
 #: src/features/maps/PinPopover.tsx:167
 #: src/features/maps/PinPopover.tsx:179
@@ -3898,8 +3898,12 @@ msgid "Taleward is still working. If you close now, it stops halfway."
 msgstr "Taleward sta ancora lavorando. Se chiudi adesso, si ferma a metà."
 
 #: src/features/help/topics.ts:102
-msgid "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them."
-msgstr "Taleward fa un backup di database e nebbia quando apri una campagna cambiata dall'ultimo backup, e ogni volta che lo chiedi. Conserva gli ultimi 10. Le immagini restano fuori, perché l'app non le modifica mai."
+msgid "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10 automatic ones. Images are left out, because the app never changes them."
+msgstr "Taleward fa un backup di database e nebbia quando apri una campagna cambiata dall'ultimo backup, e ogni volta che lo chiedi. Conserva gli ultimi 10 automatici; quelli manuali restano. Le immagini restano fuori, perché l'app non le modifica mai."
+
+#: src/features/help/topics.ts:102
+#~ msgid "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them."
+#~ msgstr "Taleward fa un backup di database e nebbia quando apri una campagna cambiata dall'ultimo backup, e ogni volta che lo chiedi. Conserva gli ultimi 10. Le immagini restano fuori, perché l'app non le modifica mai."
 
 #: src/features/maps/mapIcons.tsx:62
 msgid "Tavern"
@@ -3963,6 +3967,10 @@ msgstr "Il diario è vuoto"
 #: src/features/settings/CurrencyPage.tsx:17
 msgid "The label shown next to item values, such as gp or crowns."
 msgstr "La sigla mostrata accanto al valore degli oggetti, come mo o corone."
+
+#: src/features/maps/canvas/MapCanvas.tsx:210
+msgid "The map could not be displayed."
+msgstr "Impossibile mostrare la mappa."
 
 #: src/features/dashboard/useTileCopy.ts:39
 msgid "The map has no places yet"

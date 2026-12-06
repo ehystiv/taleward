@@ -2334,7 +2334,7 @@ msgstr "manual"
 msgid "Manual order"
 msgstr "Manual order"
 
-#: src/features/maps/canvas/MapCanvas.tsx:238
+#: src/features/maps/canvas/MapCanvas.tsx:257
 #: src/features/maps/MapDialog.tsx:192
 #: src/features/maps/PinPopover.tsx:167
 #: src/features/maps/PinPopover.tsx:179
@@ -3898,8 +3898,12 @@ msgid "Taleward is still working. If you close now, it stops halfway."
 msgstr "Taleward is still working. If you close now, it stops halfway."
 
 #: src/features/help/topics.ts:102
-msgid "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them."
-msgstr "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them."
+msgid "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10 automatic ones. Images are left out, because the app never changes them."
+msgstr "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10 automatic ones. Images are left out, because the app never changes them."
+
+#: src/features/help/topics.ts:102
+#~ msgid "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them."
+#~ msgstr "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them."
 
 #: src/features/maps/mapIcons.tsx:62
 msgid "Tavern"
@@ -3963,6 +3967,10 @@ msgstr "The journal is blank"
 #: src/features/settings/CurrencyPage.tsx:17
 msgid "The label shown next to item values, such as gp or crowns."
 msgstr "The label shown next to item values, such as gp or crowns."
+
+#: src/features/maps/canvas/MapCanvas.tsx:210
+msgid "The map could not be displayed."
+msgstr "The map could not be displayed."
 
 #: src/features/dashboard/useTileCopy.ts:39
 msgid "The map has no places yet"
