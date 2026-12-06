@@ -38,8 +38,10 @@ pub fn save(
         )?;
         return Ok(());
     }
+    // One transaction: a crash between the two writes must not leave an orphan asset.
+    let tx = conn.unchecked_transaction()?;
     let asset_id = db::new_id();
-    conn.execute(
+    tx.execute(
         "INSERT INTO assets (id, sha256, file_name, mime, width, height, in_collection, created_at)
          VALUES (?1, ?2, ?3, 'image/png', ?4, ?5, 0, ?6)",
         params![
@@ -48,12 +50,12 @@ pub fn save(
             file_name(map_id),
             width,
             height,
-            db::now(conn)?
+            db::now(&tx)?
         ],
     )?;
-    conn.execute(
+    tx.execute(
         "UPDATE maps SET fog_asset_id = ?2 WHERE id = ?1",
         params![map_id, asset_id],
     )?;
-    Ok(())
+    Ok(tx.commit()?)
 }
