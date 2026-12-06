@@ -143,6 +143,18 @@ describe('CloseGuard', () => {
     expect(first.preventDefault).not.toHaveBeenCalled();
   });
 
+  it('keeps the window open when it unmounts while asking', async () => {
+    register(() => Promise.resolve(false));
+    const { unmount } = renderWithQuery(<CloseGuard />);
+
+    const { preventDefault, done } = requestClose();
+    await screen.findByRole('alertdialog', { name: 'Close anyway?' });
+    unmount();
+    await done;
+
+    expect(preventDefault).toHaveBeenCalled();
+  });
+
   it('stops listening when it unmounts', async () => {
     const { unmount } = renderWithQuery(<CloseGuard />);
 

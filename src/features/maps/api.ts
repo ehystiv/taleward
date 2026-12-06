@@ -144,7 +144,10 @@ export function useFogChanges(mapId: string, onOp: (op: FogOp) => void) {
       }
     });
     return () => {
-      void unlisten.then((stop) => stop());
+      void unlisten.then(
+        (stop) => stop(),
+        () => {},
+      );
     };
   }, [mapId]);
 }
@@ -183,7 +186,10 @@ export function useMapChanges() {
       }
     });
     return () => {
-      void unlisten.then((stop) => stop());
+      void unlisten.then(
+        (stop) => stop(),
+        () => {},
+      );
     };
   }, [queryClient]);
 }
