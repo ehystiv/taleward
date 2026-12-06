@@ -5,13 +5,13 @@
 use crate::commands::assets::tile_layout;
 use crate::commands::campaign::{with_open, AppState, OpenCampaign};
 use crate::commands::encounters::system_of;
-use crate::commands::fog::mask_data;
+use crate::commands::fog::{ensure_mask, mask_data};
 use crate::commands::maps::live_map;
 use crate::db::{assets, encounters, entities, map_items};
 use crate::domain::map::{MapChange, Rect, Token};
 use crate::domain::player::{
-    filter_change, pin_view, token_view, ImageOverlay, Known, PlayerChange, PlayerMap, PlayerView,
-    Resolver,
+    filter_change, fog_deltas, pin_view, token_view, ImageOverlay, Known, PlayerChange, PlayerMap,
+    PlayerView, Resolver,
 };
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};
@@ -82,10 +82,14 @@ fn build_view(open: &mut OpenCampaign) -> Result<PlayerView, AppError> {
         .map(|a| a.sha256)
         .unwrap_or_default();
     let system = system_of(&open.conn)?.conditions;
+    ensure_mask(open, &map_id)?;
+    let mask = open.fog.mask(&map_id);
+    let covered = |x, y| mask.is_some_and(|m| m.covered_at(x, y));
     let image_of = |t: &Token| token_image(open, t);
     let resolver = Resolver {
         system: &system,
         image_of: &image_of,
+        covered: &covered,
     };
     let tokens: Vec<_> = map_items::tokens_of(&open.conn, &map_id)?
         .iter()
@@ -93,7 +97,7 @@ fn build_view(open: &mut OpenCampaign) -> Result<PlayerView, AppError> {
         .collect();
     let pins: Vec<_> = map_items::pins_of(&open.conn, &map_id)?
         .iter()
-        .filter_map(pin_view)
+        .filter_map(|p| pin_view(p, &resolver))
         .collect();
     let known: Known = tokens
         .iter()
@@ -252,20 +256,37 @@ pub fn changes_for(
     let Some(shown) = open.player.map_id.clone() else {
         return Ok(vec![]);
     };
-    // Conditions are only needed for tokens; fog strokes take the fast path.
+    // Conditions are only needed for tokens; fog strokes that reveal nothing stay cheap.
     let system = match change {
-        MapChange::TokenUpserted(_) | MapChange::EncounterUpdated(_) => {
+        MapChange::TokenUpserted(_) | MapChange::EncounterUpdated(_) | MapChange::FogChanged(_) => {
             system_of(&open.conn)?.conditions
         }
         _ => vec![],
     };
+    ensure_mask(open, &shown)?;
     let mut known = std::mem::take(&mut open.player.known);
+    let mask = open.fog.mask(&shown);
+    let covered = |x, y| mask.is_some_and(|m| m.covered_at(x, y));
     let image_of = |t: &Token| token_image(open, t);
     let resolver = Resolver {
         system: &system,
         image_of: &image_of,
+        covered: &covered,
     };
-    let out = filter_change(change, &shown, &mut known, &resolver);
+    let mut out = filter_change(change, &shown, &mut known, &resolver);
+    if matches!(change, MapChange::FogChanged(f) if f.map_id == shown) {
+        let tokens = map_items::tokens_of(&open.conn, &shown)?;
+        let pins = map_items::pins_of(&open.conn, &shown)?;
+        let fog = fog_deltas(&tokens, &pins, &mut known, &resolver);
+        if !fog.is_empty() {
+            // The active token may have just been uncovered or covered.
+            let active = encounters::get(&open.conn, &shown)?
+                .and_then(|e| e.active_token_id)
+                .filter(|id| known.contains(id));
+            out.extend(fog);
+            out.push(PlayerChange::ActiveTokenChanged(active));
+        }
+    }
     open.player.known = known;
     Ok(out)
 }

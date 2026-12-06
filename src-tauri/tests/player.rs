@@ -141,8 +141,7 @@ fn nothing_is_shown_until_the_gm_shows_a_map(table: Table) {
 }
 
 #[rstest]
-fn the_view_holds_only_visible_tokens_and_pins_with_fog(table: Table) {
-    paint_all(table.state(), &table.map, FogMode::Cover).unwrap();
+fn the_view_holds_only_visible_tokens_and_pins(table: Table) {
     show_map(table.state(), &table.map).unwrap();
 
     let v = view(table.state()).unwrap();
@@ -153,6 +152,74 @@ fn the_view_holds_only_visible_tokens_and_pins_with_fog(table: Table) {
     assert_eq!(tokens, [table.seen_token.id.as_str()]);
     assert_eq!(pins, [table.seen_pin.as_str()]);
     assert!(v.fog.is_some());
+}
+
+fn ids(v: &taleward_lib::domain::player::PlayerView) -> Vec<String> {
+    let tokens = v.tokens.iter().map(|t| t.id.clone());
+    tokens.chain(v.pins.iter().map(|p| p.id.clone())).collect()
+}
+
+fn changes(table: &Table, change: MapChange) -> Vec<PlayerChange> {
+    with_open(table.state(), |o| changes_for(o, &change)).unwrap()
+}
+
+#[rstest]
+fn tokens_and_pins_under_fog_are_not_in_the_view(table: Table) {
+    paint_all(table.state(), &table.map, FogMode::Cover).unwrap();
+    show_map(table.state(), &table.map).unwrap();
+
+    let v = view(table.state()).unwrap();
+
+    assert!(ids(&v).is_empty());
+    assert!(!table.player_json().contains(&table.seen_token.id));
+}
+
+#[rstest]
+fn revealing_fog_sends_what_it_uncovers_and_covering_again_removes_it(table: Table) {
+    paint_all(table.state(), &table.map, FogMode::Cover).unwrap();
+    show_map(table.state(), &table.map).unwrap();
+    view(table.state()).unwrap();
+
+    let revealed = paint_all(table.state(), &table.map, FogMode::Reveal).unwrap();
+    let uncovered = changes(&table, MapChange::FogChanged(revealed));
+    let covered = paint_all(table.state(), &table.map, FogMode::Cover).unwrap();
+    let recovered = changes(&table, MapChange::FogChanged(covered));
+
+    let upserted: Vec<_> = uncovered
+        .iter()
+        .filter_map(|c| match c {
+            PlayerChange::TokenUpserted(t) => Some(t.id.clone()),
+            PlayerChange::PinUpserted(p) => Some(p.id.clone()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        upserted,
+        [table.seen_token.id.clone(), table.seen_pin.clone()]
+    );
+    assert!(!upserted.contains(&table.hidden_token.id));
+    assert!(recovered.contains(&PlayerChange::TokenRemoved(table.seen_token.id.clone())));
+    assert!(recovered.contains(&PlayerChange::PinRemoved(table.seen_pin.clone())));
+}
+
+#[rstest]
+fn a_token_edit_under_fog_stays_unannounced(table: Table) {
+    paint_all(table.state(), &table.map, FogMode::Cover).unwrap();
+    show_map(table.state(), &table.map).unwrap();
+    view(table.state()).unwrap();
+
+    let out = changes(&table, MapChange::TokenUpserted(table.seen_token.clone()));
+
+    assert!(out.is_empty());
+}
+
+#[rstest]
+fn the_active_token_under_fog_is_not_announced(table: Table) {
+    encounters::advance_turn(table.state(), &table.map).unwrap();
+    paint_all(table.state(), &table.map, FogMode::Cover).unwrap();
+    show_map(table.state(), &table.map).unwrap();
+
+    assert_eq!(view(table.state()).unwrap().active_token_id, None);
 }
 
 #[rstest]
@@ -556,9 +623,15 @@ fn fog_wrappers_tell_both_windows_and_undo_resets_the_fog(table: Table) {
     undo_change(app(), settings(), st()).unwrap();
     redo_change(app(), settings(), st()).unwrap();
 
-    let mut player = vec!["MapShown".to_string()];
-    player.extend(vec!["FogChanged".to_string(); 6]);
+    // Besides the fog, the players hear about tokens and pins the fog uncovered or covered.
+    let fog_only = |seen| {
+        kinds(seen)
+            .into_iter()
+            .filter(|k| k == "FogChanged")
+            .count()
+    };
     assert_eq!(kinds(&w.gm), vec!["FogChanged"; 6]);
-    assert_eq!(kinds(&w.player), player);
+    assert_eq!(fog_only(&w.player), 6);
+    assert_eq!(kinds(&w.player)[0], "MapShown");
     assert!(fog_mask(st(), table.map.clone()).unwrap().width > 0);
 }

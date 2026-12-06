@@ -1,5 +1,5 @@
 # 0018. Milestone 8 fog and Player Window
-Date: 2026-11-23 · Status: accepted
+Date: 2026-11-23 · Status: accepted, partly superseded by 0024 (fog saving) and 0025 (fog hides tokens)
 
 ## Context
 Milestone 8 adds the Player Window, fog of war and fullscreen images. Players must never receive hidden objects, text, HP or notes, so the filter must live in the core (CLAUDE.md rule 8).

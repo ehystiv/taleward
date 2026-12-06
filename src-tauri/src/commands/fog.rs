@@ -60,6 +60,18 @@ impl FogStore {
     }
 }
 
+impl FogStore {
+    /// The loaded mask of a map; see `ensure_mask`.
+    pub fn mask(&self, map_id: &str) -> Option<&FogMask> {
+        self.masks.get(map_id).map(|e| &e.mask)
+    }
+}
+
+/// Loads the mask of a map so `FogStore::mask` can read it through a shared borrow.
+pub fn ensure_mask(open: &mut OpenCampaign, map_id: &str) -> Result<(), AppError> {
+    entry(open, map_id).map(|_| ())
+}
+
 /// Reads the saved mask of a map. A map without one is fully revealed, and so is a map whose
 /// file is missing or no longer fits it: the GM can cover again, which beats an error.
 fn load(conn: &rusqlite::Connection, root: &Path, map: &Map) -> Result<FogMask, AppError> {
