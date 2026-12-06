@@ -14,7 +14,6 @@ use crate::domain::backup::{Backup, BackupKind};
 use crate::error::AppError;
 use crate::files;
 use rusqlite::{Connection, OpenFlags};
-use rusqlite_migration::SchemaVersion;
 use stamp::{fields, iso_of, now_stamp, stamp_of, stamp_secs};
 use std::fs;
 use std::io::ErrorKind;
@@ -22,7 +21,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, UNIX_EPOCH};
 
 pub const BACKUPS_DIR: &str = "backups";
-/// Backups kept, all kinds together.
+/// Automatic backups kept.
 pub const KEEP: usize = 10;
 /// How long a database that another connection holds is waited for.
 const BUSY_WAIT: Duration = Duration::from_millis(500);
@@ -220,11 +219,15 @@ pub fn create(
         .ok_or(AppError::NotFound(name))
 }
 
-/// Removes the oldest backups beyond `KEEP`, never one of `protect`.
+/// Removes the oldest automatic backups beyond `KEEP`, never one of `protect`. Manual and
+/// before-restore backups are the user's and are never removed.
 pub fn rotate(root: &Path, protect: &[Option<&str>]) -> Result<(), AppError> {
-    let all = list(root)?;
-    let mut excess = all.len().saturating_sub(KEEP);
-    for backup in all.iter().rev() {
+    let automatic: Vec<_> = list(root)?
+        .into_iter()
+        .filter(|b| b.kind == BackupKind::Automatic)
+        .collect();
+    let mut excess = automatic.len().saturating_sub(KEEP);
+    for backup in automatic.iter().rev() {
         if excess == 0 {
             break;
         }
@@ -306,8 +309,10 @@ pub fn stage(root: &Path, file: &str) -> Result<Staged, AppError> {
         return Err(AppError::InvalidArchive("not a Taleward backup".into()));
     }
     archive.extract_all(&staged.dir)?;
-    verify(&staged.dir.join(DB_FILE))
-        .map_err(|why| AppError::InvalidArchive(format!("the backup cannot be used: {why}")))?;
+    verify(&staged.dir.join(DB_FILE)).map_err(|e| match e {
+        AppError::InvalidArchive(_) => e,
+        other => AppError::InvalidArchive(format!("the backup cannot be used: {other}")),
+    })?;
     // On disk before the swap starts, so a crash cannot leave a restored database that is not.
     files::sync(&staged.dir.join(DB_FILE))?;
     for path in fog_files(&staged.dir)? {
@@ -316,26 +321,14 @@ pub fn stage(root: &Path, file: &str) -> Result<Staged, AppError> {
     Ok(staged)
 }
 
-fn verify(db_path: &Path) -> Result<(), String> {
-    let conn = Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .map_err(|e| e.to_string())?;
-    let sound: String = conn
-        .query_row("PRAGMA integrity_check", [], |r| r.get(0))
-        .map_err(|e| e.to_string())?;
-    if sound != "ok" {
-        return Err("its database is damaged".into());
+/// Same checks as a campaign import: a backup zip is as untrusted as any other file.
+fn verify(db_path: &Path) -> Result<(), AppError> {
+    db::check::verify_file(db_path)?;
+    let conn = Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    if campaign_rows(&conn)? == 0 {
+        return Err(AppError::InvalidArchive("it holds no campaign".into()));
     }
-    let campaigns: i64 = conn
-        .query_row("SELECT count(*) FROM campaign", [], |r| r.get(0))
-        .map_err(|e| e.to_string())?;
-    if campaigns == 0 {
-        return Err("it holds no campaign".into());
-    }
-    match db::MIGRATIONS.current_version(&conn) {
-        Ok(SchemaVersion::Outside(_)) => Err("it comes from a newer version of Taleward".into()),
-        Ok(_) => Ok(()),
-        Err(e) => Err(e.to_string()),
-    }
+    db::check::check_path_columns(&conn)
 }
 
 /// What the campaign folder held before a restore.

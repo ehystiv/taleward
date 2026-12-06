@@ -51,9 +51,12 @@ describe('useMapChanges', () => {
       keys: [['maps'], ['map', 'm2']],
     },
     {
-      name: 'a token change',
+      name: 'a token change with no cached map',
       change: { kind: 'TokenRemoved', data: { mapId: 'm1', id: 't1' } } as MapChange,
-      keys: [['encounter', 'm1']],
+      keys: [
+        ['encounter', 'm1'],
+        ['map', 'm1'],
+      ],
     },
     {
       name: 'a fog reset after undo',
@@ -69,9 +72,9 @@ describe('useMapChanges', () => {
       keys: [],
     },
     {
-      name: 'a pin change',
+      name: 'a pin change with no cached map',
       change: { kind: 'PinRemoved', data: { mapId: 'm1', id: 'p1' } } as MapChange,
-      keys: [],
+      keys: [['map', 'm1']],
     },
   ])('invalidates $keys on $name', async ({ change, keys }) => {
     const { invalidated } = await mountAndEmit(change);

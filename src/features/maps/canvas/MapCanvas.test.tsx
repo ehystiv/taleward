@@ -4,6 +4,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { i18n } from '../../../app/i18n';
 import { createQueryClient } from '../../../app/queryClient';
+import { useToastStore } from '../../../components/toast-store';
 import { saveAllPending } from '../../entities/autosave';
 import { commands } from '../../../bindings';
 import { renderWithQuery } from '../../../test/renderWithQuery';
@@ -78,6 +79,18 @@ beforeEach(() => {
 });
 
 describe('MapCanvas', () => {
+  it('tells the user when the scene fails to start', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    setup({ createScene: () => Promise.reject(new Error('no webgl')) });
+
+    await waitFor(() =>
+      expect(useToastStore.getState().toasts.map((x) => x.text)).toContain(
+        'The map could not be displayed.',
+      ),
+    );
+    expect(console.error).toHaveBeenCalled();
+  });
+
   it('starts the scene once on an accessible host element', async () => {
     const { createScene, scene } = setup();
 
@@ -271,6 +284,22 @@ describe('MapCanvas', () => {
 
       expect(scene.applyFog).toHaveBeenCalledTimes(1);
       expect(scene.applyFog).toHaveBeenCalledWith(op);
+    });
+
+    it('holds ops that arrive before the scene is ready and paints them after the mask', async () => {
+      let emit: (change: MapChange) => void = () => {};
+      vi.mocked(listen).mockImplementation((_event, handler) => {
+        emit = (payload) => (handler as (e: { payload: MapChange }) => void)({ payload });
+        return Promise.resolve(vi.fn());
+      });
+      const { scene, detail } = setup();
+      await waitFor(() => expect(listen).toHaveBeenCalled());
+      const op = { kind: 'Fill', data: 'cover' } as const;
+
+      act(() => emit({ kind: 'FogChanged', data: { mapId: detail.map.id, op } }));
+      await waitFor(() => expect(scene.setFogMask).toHaveBeenCalled());
+
+      await waitFor(() => expect(scene.applyFog).toHaveBeenCalledWith(op));
     });
 
     it('sends a dragged rectangle and a brush stroke to the core', async () => {

@@ -1,7 +1,5 @@
 use crate::backups::{self, Current, Staged, Swap};
-use crate::commands::campaign::{
-    allow_assets, poisoned, with_open, AppState, OpenCampaign, DB_FILE,
-};
+use crate::commands::campaign::{allow_assets, lock, with_open, AppState, OpenCampaign, DB_FILE};
 use crate::commands::player::close_window;
 use crate::commands::settings::{remember_open, SettingsFile};
 use crate::db;
@@ -87,15 +85,29 @@ fn reopen(root: &Path) -> Result<Connection, AppError> {
 /// The chosen backup is checked first; the current state is saved before anything is replaced,
 /// or kept in a `campaign.damaged-*` folder when it cannot be saved as a backup.
 pub fn restore(state: &AppState, dir: Option<&str>, file: &str) -> Result<Campaign, AppError> {
-    let mut guard = state.0.lock().map_err(poisoned)?;
     let root = match dir {
         Some(dir) => PathBuf::from(dir),
-        None => guard.as_ref().ok_or(AppError::NoCampaignOpen)?.root.clone(),
+        None => lock(state)
+            .as_ref()
+            .ok_or(AppError::NoCampaignOpen)?
+            .root
+            .clone(),
     };
     if !backups::is_campaign_folder(&root) {
         return Err(AppError::NotACampaign);
     }
     backups::recover(&root)?;
+    // Extraction can take long, so the state stays unlocked meanwhile.
+    let staged = backups::stage(&root, file)?;
+    let mut guard = lock(state);
+    // The open campaign may have been closed or replaced while staging.
+    if dir.is_none()
+        && !guard
+            .as_ref()
+            .is_some_and(|open| same_dir(&open.root, &root))
+    {
+        return Err(AppError::NoCampaignOpen);
+    }
     // The campaign being restored may be damaged and unable to save its fog; any other open one must save.
     if let Some(open) = guard.as_mut() {
         let ours = same_dir(&open.root, &root);
@@ -105,7 +117,6 @@ pub fn restore(state: &AppState, dir: Option<&str>, file: &str) -> Result<Campai
             }
         }
     }
-    let staged = backups::stage(&root, file)?;
     let current = backups::save_current(&root, file)?;
     let keep = match current {
         Current::Saved => None,

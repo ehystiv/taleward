@@ -180,9 +180,9 @@ fn get_is_none_after_close(parent: TempDir) {
     assert_eq!(current(&state).unwrap(), None);
 }
 
-#[test]
-fn poisoned_state_reports_an_error() {
-    let state = std::sync::Arc::new(AppState::default());
+#[rstest]
+fn the_app_keeps_working_after_a_panic_while_the_state_is_locked(world: World) {
+    let state = std::sync::Arc::new(world.state);
     let poisoner = state.clone();
     let _ = std::thread::spawn(move || {
         let _guard = poisoner.0.lock().unwrap();
@@ -190,7 +190,7 @@ fn poisoned_state_reports_an_error() {
     })
     .join();
 
-    assert!(matches!(current(&state), Err(AppError::Io(_))));
+    assert!(current(&state).unwrap().is_some());
 }
 
 #[rstest]
