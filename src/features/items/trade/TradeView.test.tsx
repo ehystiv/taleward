@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { itemBuilder } from '../../../test/builders';
+import { chooseOption } from '../../../test/chooseOption';
 import { installFakeCore } from '../../../test/fakeCore';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 import { useTradeStore } from './tradeStore';
@@ -53,9 +54,7 @@ describe('trade catalog', () => {
   ])('sorts by %s', async (sort, expected) => {
     await renderTrade();
 
-    fireEvent.change(within(catalog()).getByLabelText('Sort by'), {
-      target: { value: sort.toLowerCase() },
-    });
+    await chooseOption(within(catalog()).getByLabelText('Sort by'), sort);
 
     expect(catalogNames()).toEqual(expected);
   });

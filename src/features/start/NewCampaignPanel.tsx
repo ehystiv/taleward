@@ -1,12 +1,13 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
 import { documentDir, join } from '@tauri-apps/api/path';
-import { BookPlus, ChevronDown, FolderSearch, Sparkles } from 'lucide-react';
+import { BookPlus, FolderSearch, Sparkles } from 'lucide-react';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { useCampaignChanging, useCreateCampaign, useSystems } from '../campaign/api';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { pickFolder } from './pickFolder';
 import { field, goldButton, hint, label, panel, panelTitle } from '../../components/styles';
+import { Select } from '../../components/Select';
 
 export function NewCampaignPanel() {
   const { t } = useLingui();
@@ -65,25 +66,12 @@ export function NewCampaignPanel() {
           <label htmlFor="system" className={label}>
             <Trans>Game system</Trans>
           </label>
-          <div className={field}>
-            <select
-              id="system"
-              value={systemId}
-              onChange={(e) => setSystemChoice(e.target.value)}
-              className="min-w-0 flex-1 cursor-pointer appearance-none bg-transparent py-2 outline-none"
-            >
-              {systems.data?.map((s) => (
-                <option key={s.id} value={s.id} className="bg-surface-modal text-text">
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              aria-hidden="true"
-              size={16}
-              className="pointer-events-none text-text-muted"
-            />
-          </div>
+          <Select
+            id="system"
+            value={systemId}
+            onChange={setSystemChoice}
+            options={(systems.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
+          />
           <p className={hint}>
             <Trans>Sets the NPC stat fields.</Trans>
           </p>

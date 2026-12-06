@@ -3,6 +3,7 @@ import { documentDir } from '@tauri-apps/api/path';
 import { open } from '@tauri-apps/plugin-dialog';
 import { commands, type AppError } from '../../bindings';
 import { campaignFixture } from '../../test/fixtures';
+import { chooseOption } from '../../test/chooseOption';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 vi.mock('../../bindings');
@@ -34,7 +35,7 @@ beforeEach(() => {
 async function renderStart() {
   const view = await renderWithProviders('/');
   await screen.findByText('/docs/Taleward');
-  await screen.findByRole('option', { name: 'D&D 5e' });
+  await waitFor(() => expect(screen.getByLabelText('Game system')).not.toBeEmptyDOMElement());
   return view;
 }
 
@@ -56,7 +57,7 @@ describe('start page: new campaign', () => {
     const { router } = await renderStart();
 
     fireEvent.change(nameInput(), { target: { value: '  Saga ' } });
-    fireEvent.change(screen.getByLabelText('Game system'), { target: { value: 'dnd5e' } });
+    await chooseOption(screen.getByLabelText('Game system'), 'D&D 5e');
     fireEvent.click(screen.getByRole('button', { name: 'Choose a folder' }));
     await screen.findByText('/games');
     fireEvent.click(createButton());

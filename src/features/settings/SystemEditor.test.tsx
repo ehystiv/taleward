@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../../bindings';
 import { fieldBuilder, systemBuilder } from '../../test/builders';
+import { chooseOption } from '../../test/chooseOption';
 import { installFakeCore } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
@@ -48,13 +49,13 @@ describe('system editor validation', () => {
     ['duplicate key', () => setKey(1, 'wounds'), 'Key already used.'],
     [
       'two HP roles',
-      () => fireEvent.change(screen.getAllByLabelText('Role')[1]!, { target: { value: 'hp' } }),
+      () => chooseOption(screen.getAllByLabelText('Role')[1]!, 'HP'),
       'Another field already has this role.',
     ],
   ])('blocks Save on %s', async (_name, edit, message) => {
     await renderEditor();
 
-    edit();
+    await edit();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     expect(saveButton()).toBeDisabled();
@@ -196,7 +197,7 @@ describe('system editor fields', () => {
     await renderEditor();
     const select = screen.getByLabelText('License');
 
-    fireEvent.change(select, { target: { value: 'other' } });
+    await chooseOption(select, 'Other…');
     fireEvent.change(screen.getByLabelText('License identifier'), {
       target: { value: 'LicenseRef-Mine' },
     });

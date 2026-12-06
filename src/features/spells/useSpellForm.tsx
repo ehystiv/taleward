@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { SpellKind } from '../../bindings';
 import type { TypeForm } from '../../components/section/EntityForm';
 import { label, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import type { Entity } from '../entities/types';
 import { emptySpellData, spellDataOf, spellKinds } from './spellData';
 import { useKindLabels } from './useKindLabels';
@@ -79,18 +80,12 @@ export function useSpellForm(entity: Entity | null): TypeForm {
       <>
         <div className="flex flex-col gap-1">
           <label htmlFor="spell-kind" className={label}>{t`Kind`}</label>
-          <select
+          <Select
             id="spell-kind"
-            className={textInput}
             value={draft.kind}
-            onChange={(e) => patch({ kind: e.target.value as SpellKind })}
-          >
-            {spellKinds.map((kind) => (
-              <option key={kind} value={kind}>
-                {kindLabels[kind]}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => patch({ kind: v as SpellKind })}
+            options={spellKinds.map((kind) => ({ value: kind, label: kindLabels[kind] }))}
+          />
         </div>
         {textField('spell-range', t`Range`, 'range', t`e.g. 60 ft`)}
         {textField('spell-area', t`Area`, 'area', t`e.g. 20 ft radius`)}

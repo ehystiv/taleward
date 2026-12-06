@@ -1,6 +1,7 @@
 //! Fog of war of the open campaign. Masks live in memory, one per touched map; the GM's strokes
-//! are applied and announced immediately. Persistence is debounced: a background thread saves
-//! masks that were quiet for `DEBOUNCE`, and closing the campaign or quitting saves the rest.
+//! are applied and announced immediately. Each finished operation (a rectangle, a fill, the end of
+//! a stroke) is saved at once; a background thread saves masks still changing mid-stroke or after
+//! undo once they were quiet for `DEBOUNCE`, and closing the campaign or quitting saves the rest.
 //! Every operation is one undo step holding PNG snapshots of the mask before and after it.
 use crate::commands::campaign::{with_open, AppState, OpenCampaign};
 use crate::commands::maps::{emit_change, live_map};
@@ -134,6 +135,20 @@ fn flush(open: &mut OpenCampaign, quiet_for: Duration) -> Result<(), AppError> {
     result
 }
 
+/// Saves one mask right after an operation. A failed write leaves it unsaved: the background
+/// save retries it and closing the campaign reports the error.
+fn persist(open: &mut OpenCampaign, map_id: &str) {
+    if open.fog.masks[map_id].dirty_since.is_none() {
+        return;
+    }
+    let saved = save(open, map_id, &open.fog.masks[map_id].mask);
+    if saved.is_ok() {
+        if let Some(entry) = open.fog.masks.get_mut(map_id) {
+            entry.dirty_since = None;
+        }
+    }
+}
+
 impl OpenCampaign {
     /// Saves every unsaved mask now (closing the campaign, quitting).
     pub fn flush_fog(&mut self) -> Result<(), AppError> {
@@ -174,6 +189,7 @@ fn apply_single(state: &AppState, map_id: &str, op: FogOp) -> Result<FogChange, 
         if before != after {
             open.undo.push(fog_change(map_id, before, after));
         }
+        persist(open, map_id);
         Ok(FogChange {
             map_id: map_id.into(),
             op,
@@ -244,6 +260,7 @@ pub fn end_stroke(state: &AppState, stroke_id: &str) -> Result<(), AppError> {
             open.undo
                 .push(fog_change(&stroke.map_id, stroke.before, after));
         }
+        persist(open, &stroke.map_id);
         Ok(())
     })
 }

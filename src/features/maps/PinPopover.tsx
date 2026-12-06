@@ -3,6 +3,7 @@ import { MapPin, X } from 'lucide-react';
 import { useState, type RefObject } from 'react';
 import { ColorSwatches } from '../../components/section/ColorSwatches';
 import { textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import { docFromText, docToText } from '../entities/doc';
 import { useEntity, useSearchEntities } from '../entities/api';
 import { useMaps, useRemovePin, useUpdatePin } from './api';
@@ -174,19 +175,15 @@ export function PinPopover({ pin, canvas, onClose }: PinPopoverProps) {
           />
         )}
         {draft.linkKind === 'map' && (
-          <select
+          <Select
             aria-label={t`Map`}
-            className={textInput}
             value={draft.targetMapId ?? ''}
-            onChange={(e) => patch({ targetMapId: e.target.value || null })}
-          >
-            <option value="">{t`Choose a map`}</option>
-            {otherMaps.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => patch({ targetMapId: v || null })}
+            options={[
+              { value: '', label: t`Choose a map` },
+              ...otherMaps.map((m) => ({ value: m.id, label: m.name })),
+            ]}
+          />
         )}
       </Field>
       <ToggleSwitch

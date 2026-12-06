@@ -8,6 +8,7 @@ import {
   placeBuilder,
   summaryOf,
 } from '../../test/builders';
+import { chooseOption } from '../../test/chooseOption';
 import { installFakeCore, type FakeCore } from '../../test/fakeCore';
 import { mapBuilder, mapSummaryBuilder } from '../../test/mapBuilders';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -384,8 +385,7 @@ describe('pins', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Castle' }));
     type('Description', 'Rubble blocks the way.\nGo around.');
     click('Map');
-    await screen.findByRole('option', { name: 'Port Hallow' });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Map' }), { target: { value: 'm2' } });
+    await chooseOption(screen.getByRole('combobox', { name: 'Map' }), 'Port Hallow');
     fireEvent.click(screen.getByRole('switch', { name: 'Hidden from players' }));
     expect(commands.updatePin).not.toHaveBeenCalled();
     closePopover('Pin');
@@ -465,7 +465,6 @@ describe('map links', () => {
     click('Map link');
     act(() => props().onBackgroundClick({ x: 5, y: 6 }));
     await screen.findByRole('dialog', { name: 'Map link' });
-    await screen.findByRole('option', { name: 'Port Hallow' });
   }
 
   it('adds a door link with the target select ready', async () => {
@@ -500,9 +499,7 @@ describe('map links', () => {
   it('saves the target, icon, size and visibility', async () => {
     await addLink();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Leads to' }), {
-      target: { value: 'm2' },
-    });
+    await chooseOption(screen.getByRole('combobox', { name: 'Leads to' }), 'Port Hallow');
     fireEvent.click(screen.getByRole('radio', { name: 'Stairs' }));
     fireEvent.change(screen.getByLabelText('Size'), { target: { value: '2' } });
     closePopover('Map link');
