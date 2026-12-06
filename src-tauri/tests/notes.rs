@@ -77,7 +77,7 @@ fn saving_or_duplicating_the_note_leaves_its_places_alone(world: World) {
     set_places(&world.state, &note.id, &ids(&[&port])).unwrap();
 
     update(&world.state, &note.id, input(EntityType::Note, "Rumour v2")).unwrap();
-    let copy = duplicate(&world.state, &note.id).unwrap();
+    let copy = duplicate(&world.state, &note.id, "Copy").unwrap();
 
     assert_eq!(linked(&world, &note), ["Port"]);
     assert!(linked(&world, &copy).is_empty());
