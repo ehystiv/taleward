@@ -518,7 +518,7 @@ fn location_links_survive_form_saves_and_are_not_duplicated(world: World) {
     };
 
     update(&world.state, &dungeon.id, form).unwrap();
-    let copy = duplicate(&world.state, &dungeon.id).unwrap();
+    let copy = duplicate(&world.state, &dungeon.id, "Copy").unwrap();
 
     assert_eq!(
         tree(&world.state, &dungeon.id).unwrap().ancestors[0].id,

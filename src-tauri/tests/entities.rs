@@ -315,7 +315,7 @@ fn duplicate_copies_content_and_links_right_after_the_original(world: World) {
     make(&world, EntityType::Npc, "Later");
     favorite(&world.state, &original.id, true).unwrap();
 
-    let copy = duplicate(&world.state, &original.id).unwrap();
+    let copy = duplicate(&world.state, &original.id, "Aria (copy)").unwrap();
 
     assert_eq!(copy.name, "Aria (copy)");
     assert_ne!(copy.id, original.id);
@@ -326,6 +326,23 @@ fn duplicate_copies_content_and_links_right_after_the_original(world: World) {
     assert_eq!(copy.links, original.links);
     assert!(!copy.favorite);
     assert_eq!(names(&npcs(&world, None)), ["Aria", "Aria (copy)", "Later"]);
+}
+
+#[rstest]
+fn duplicate_uses_the_trimmed_given_name(world: World) {
+    let original = make(&world, EntityType::Npc, "Aria");
+
+    let copy = duplicate(&world.state, &original.id, "  Aria (copia) ").unwrap();
+
+    assert_eq!(copy.name, "Aria (copia)");
+}
+
+#[rstest]
+fn duplicate_refuses_an_empty_name(world: World) {
+    let original = make(&world, EntityType::Npc, "Aria");
+
+    assert!(duplicate(&world.state, &original.id, "  ").is_err());
+    assert_eq!(npcs(&world, None).len(), 1);
 }
 
 #[rstest]

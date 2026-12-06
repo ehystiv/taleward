@@ -95,7 +95,7 @@ fn act_update(w: &World, ids: &Ids) {
 }
 
 fn act_duplicate(w: &World, ids: &Ids) {
-    duplicate(&w.state, &ids.npc).unwrap();
+    duplicate(&w.state, &ids.npc, "Copy").unwrap();
 }
 
 fn act_favorite(w: &World, ids: &Ids) {

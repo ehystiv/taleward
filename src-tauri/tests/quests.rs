@@ -336,7 +336,7 @@ fn saving_and_duplicating_keep_the_chain_links_where_they_belong(world: World) {
     add_sub_quest(&world.state, &parent.id, input(EntityType::Quest, "Child")).unwrap();
 
     update(&world.state, &b.id, input(EntityType::Quest, "B renamed")).unwrap();
-    let copy = duplicate(&world.state, &b.id).unwrap();
+    let copy = duplicate(&world.state, &b.id, "Copy").unwrap();
 
     let of_b = chain(&world.state, &b.id).unwrap();
     assert_eq!(names_of(&of_b.previous), ["A"]);

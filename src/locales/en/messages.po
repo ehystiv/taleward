@@ -71,7 +71,9 @@ msgstr "{0, plural, one {Add # member} other {Add # members}}"
 msgid "{0} (continued)"
 msgstr "{0} (continued)"
 
+#. placeholder {0}: e.name
 #. placeholder {0}: source.name
+#: src/components/section/SectionPage.tsx:198
 #: src/features/settings/DuplicateDialog.tsx:21
 msgid "{0} (copy)"
 msgstr "{0} (copy)"

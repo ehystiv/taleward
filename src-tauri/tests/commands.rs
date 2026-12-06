@@ -243,7 +243,7 @@ fn entity_wrappers_create_read_update_favorite_and_duplicate(mock: Mock) {
     )
     .unwrap();
     let starred = set_favorite(mock.st(), aria.id.clone(), true).unwrap();
-    let copy = duplicate_entity(mock.st(), aria.id.clone()).unwrap();
+    let copy = duplicate_entity(mock.st(), aria.id.clone(), "Aria copy".into()).unwrap();
 
     assert_eq!((starred.name.as_str(), starred.favorite), ("Aria II", true));
     assert_ne!(copy.id, aria.id);
@@ -719,7 +719,7 @@ fn campaign_place_note_map_and_dashboard_wrappers_work_through_the_core(mock: Mo
 #[case::get_entity(|m: &Mock| get_entity(m.st(), "x".into()).map(drop))]
 #[case::create_entity(|m: &Mock| create_entity(m.st(), input(EntityType::Npc, "A")).map(drop))]
 #[case::update_entity(|m: &Mock| update_entity(m.st(), "x".into(), input(EntityType::Npc, "A")).map(drop))]
-#[case::duplicate_entity(|m: &Mock| duplicate_entity(m.st(), "x".into()).map(drop))]
+#[case::duplicate_entity(|m: &Mock| duplicate_entity(m.st(), "x".into(), "Y".into()).map(drop))]
 #[case::set_favorite(|m: &Mock| set_favorite(m.st(), "x".into(), true).map(drop))]
 #[case::move_entity(|m: &Mock| move_entity(m.st(), "x".into(), None, None, None).map(drop))]
 #[case::list_folders(|m: &Mock| list_folders(m.st(), "npc".into()).map(drop))]
