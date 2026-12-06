@@ -94,6 +94,17 @@ fn list_skips_and_reports_broken_files(lab: Lab) {
 }
 
 #[rstest]
+fn saving_a_system_leaves_no_temp_file_behind(lab: Lab) {
+    library::save(&lab.lib(), &custom("homebrew", &["a"])).unwrap();
+
+    let names: Vec<_> = std::fs::read_dir(lab.lib())
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(names, ["homebrew.taleward-system.json"]);
+}
+
+#[rstest]
 fn import_adds_a_valid_file_then_replaces_the_same_id(lab: Lab) {
     let file = system_file(&lab, "a.json", &custom("homebrew", &["a"]));
 
