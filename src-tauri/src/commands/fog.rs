@@ -11,6 +11,7 @@ use crate::domain::fog::{
 };
 use crate::domain::map::{Map, MapChange};
 use crate::error::AppError;
+use crate::files;
 use crate::undo::fog_change;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -104,6 +105,8 @@ fn save(open: &OpenCampaign, map_id: &str, mask: &FogMask) -> Result<(), AppErro
     fs::create_dir_all(path.with_file_name(""))?;
     let temp = path.with_extension("png.tmp");
     fs::write(&temp, &png)?;
+    // On disk before the rename, so a crash cannot leave a truncated mask.
+    files::sync(&temp)?;
     fs::rename(&temp, &path)?;
     // Salted with the map id: `assets.sha256` is unique and two maps can have equal masks.
     let mut hasher = Sha256::new();
