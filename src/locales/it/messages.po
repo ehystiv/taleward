@@ -3895,7 +3895,7 @@ msgstr "Taleward sta ancora lavorando. Se chiudi adesso, si ferma a metà."
 
 #: src/features/help/topics.ts:102
 msgid "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10 automatic ones. Images are left out, because the app never changes them."
-msgstr ""
+msgstr "Taleward fa un backup di database e nebbia quando apri una campagna cambiata dall'ultimo backup, e ogni volta che lo chiedi. Conserva gli ultimi 10 automatici; quelli manuali restano. Le immagini restano fuori, perché l'app non le modifica mai."
 
 #: src/features/help/topics.ts:102
 #~ msgid "Taleward makes a backup of your database and fog when you open a campaign that changed since the last one, and whenever you ask. It keeps the last 10. Images are left out, because the app never changes them."
