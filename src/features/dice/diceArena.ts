@@ -10,7 +10,7 @@ export interface DiceArena {
 export async function createDiceArena(containerId: string): Promise<DiceArena> {
   // Loaded on demand: Babylon is large and most sessions never open the tray.
   const { default: DiceBox } = await import('@3d-dice/dice-box');
-  const box = new DiceBox({ container: `#${containerId}`, assetPath: '/assets/dice-box/', scale: 11 });
+  const box = new DiceBox({ container: `#${containerId}`, assetPath: '/assets/dice-box/', scale: 11, themeColor: '#7a1f3d' });
   await box.init();
   // dice-box never settles a roll that is cleared midway, so clearing resolves it with no rolls.
   let abandonRoll = () => {};
