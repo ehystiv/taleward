@@ -29,6 +29,7 @@ use taleward_lib::domain::entity::{
 use taleward_lib::domain::fog::FogMode;
 use taleward_lib::domain::guided::{Antagonist, GuidedStep, StepText};
 use taleward_lib::domain::map::{AreaInput, PinKind, Rect};
+use taleward_lib::domain::settings::Locale;
 use taleward_lib::error::AppError;
 use tauri::test::mock_app;
 use tauri::Manager;
@@ -388,7 +389,7 @@ fn a_successful_import_replaces_the_open_campaign(world: World) {
 
 /// Every file of a Markdown export by relative path.
 fn export_notes(w: &World) -> BTreeMap<String, String> {
-    let out = markdown(&w.state, &text(w.dir.path())).unwrap();
+    let out = markdown(&w.state, &text(w.dir.path()), Locale::En).unwrap();
     files(Path::new(&out.path))
         .into_iter()
         .map(|(name, bytes)| (name, String::from_utf8_lossy(&bytes).into_owned()))
@@ -472,6 +473,21 @@ fn story(w: &World) {
         Some(doc(json!([paragraph(json!([mention(&lanterns.id)]))]))),
     )
     .unwrap();
+}
+
+#[rstest]
+fn markdown_names_section_folders_in_the_app_language(world: World) {
+    story(&world);
+
+    let out = markdown(&world.state, &text(world.dir.path()), Locale::It).unwrap();
+
+    let folders: Vec<_> = files(Path::new(&out.path))
+        .into_keys()
+        .filter_map(|name| name.split_once('/').map(|(folder, _)| folder.to_owned()))
+        .collect();
+    assert!(folders.contains(&"PNG".to_owned()));
+    assert!(folders.contains(&"Luoghi".to_owned()));
+    assert!(!folders.contains(&"NPCs".to_owned()));
 }
 
 #[rstest]
@@ -593,8 +609,8 @@ fn markdown_skips_the_pages_that_would_be_empty(world: World) {
 fn markdown_reports_its_folder_and_file_count(world: World) {
     story(&world);
 
-    let first = markdown(&world.state, &text(world.dir.path())).unwrap();
-    let second = markdown(&world.state, &text(world.dir.path())).unwrap();
+    let first = markdown(&world.state, &text(world.dir.path()), Locale::En).unwrap();
+    let second = markdown(&world.state, &text(world.dir.path()), Locale::En).unwrap();
 
     assert!(first.path.ends_with("Saga (markdown)"));
     assert!(second.path.ends_with("Saga (markdown) (2)"));
@@ -605,7 +621,7 @@ fn markdown_reports_its_folder_and_file_count(world: World) {
 fn markdown_into_a_missing_folder_fails_cleanly(world: World) {
     let missing = world.dir.path().join("nope");
 
-    assert!(markdown(&world.state, &text(&missing)).is_err());
+    assert!(markdown(&world.state, &text(&missing), Locale::En).is_err());
     assert!(!missing.exists());
 }
 
@@ -613,7 +629,7 @@ fn markdown_into_a_missing_folder_fails_cleanly(world: World) {
 fn markdown_needs_an_open_campaign() {
     let dir = parent();
 
-    let result = markdown(&AppState::default(), &text(dir.path()));
+    let result = markdown(&AppState::default(), &text(dir.path()), Locale::En);
 
     assert_eq!(result.unwrap_err(), AppError::NoCampaignOpen);
 }
@@ -850,7 +866,7 @@ fn the_command_wrappers_export_and_import_through_the_app() {
     fs::create_dir(&out).unwrap();
 
     export_campaign_zip(app.state(), zip.clone()).unwrap();
-    let notes = export_markdown(app.state(), text(&out)).unwrap();
+    let notes = export_markdown(app.state(), app.state(), text(&out)).unwrap();
     let imported = import_campaign_zip(
         app.handle().clone(),
         app.state(),
@@ -873,7 +889,7 @@ fn the_command_wrappers_export_and_import_through_the_app() {
 fn markdown_refuses_a_folder_inside_the_campaign(world: World) {
     let inside = world.dir.path().join("Saga/backups");
 
-    let result = markdown(&world.state, &text(&inside));
+    let result = markdown(&world.state, &text(&inside), Locale::En);
 
     assert!(matches!(result, Err(AppError::InvalidInput(_))));
     assert_eq!(names_in(&inside), Vec::<String>::new());

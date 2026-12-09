@@ -38,6 +38,7 @@ impl Home {
             self.dir.path().to_str().unwrap(),
             name,
             "generic",
+            Locale::En,
         )
         .unwrap();
         remember_open(&self.file(), &state);
@@ -179,6 +180,7 @@ fn failing_to_write_the_settings_does_not_stop_a_campaign_from_opening(home: Hom
         home.dir.path().to_str().unwrap(),
         "Saga",
         "generic",
+        Locale::En,
     )
     .unwrap();
     let unwritable = Path::new(&home.path("missing folder")).join("settings.json");

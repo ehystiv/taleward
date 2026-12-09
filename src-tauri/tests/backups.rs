@@ -16,6 +16,7 @@ use taleward_lib::commands::settings::SettingsFile;
 use taleward_lib::db;
 use taleward_lib::domain::backup::BackupKind;
 use taleward_lib::domain::entity::EntityType;
+use taleward_lib::domain::settings::Locale;
 use taleward_lib::error::AppError;
 use taleward_lib::undo::status;
 use tauri::test::mock_app;
@@ -545,6 +546,7 @@ fn restoring_a_folder_replaces_another_open_campaign(world: World) {
         world.dir.path().to_str().unwrap(),
         "Other",
         "generic",
+        Locale::En,
     )
     .unwrap();
 

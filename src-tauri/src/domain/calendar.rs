@@ -1,3 +1,4 @@
+use crate::domain::settings::Locale;
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -64,40 +65,71 @@ impl GameTime {
 }
 
 impl Calendar {
-    /// Gregorian-like calendar used until the GM configures one.
-    pub fn gregorian() -> Self {
-        const MONTHS: [(&str, u32); 12] = [
-            ("January", 31),
-            ("February", 28),
-            ("March", 31),
-            ("April", 30),
-            ("May", 31),
-            ("June", 30),
-            ("July", 31),
-            ("August", 31),
-            ("September", 30),
-            ("October", 31),
-            ("November", 30),
-            ("December", 31),
-        ];
-        const WEEKDAYS: [&str; 7] = [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
-        ];
+    /// Gregorian-like calendar used until the GM configures one, named in the app language.
+    pub fn gregorian(locale: Locale) -> Self {
+        const DAYS: [u32; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        let (months, weekdays): ([&str; 12], [&str; 7]) = match locale {
+            Locale::En => (
+                [
+                    "January",
+                    "February",
+                    "March",
+                    "April",
+                    "May",
+                    "June",
+                    "July",
+                    "August",
+                    "September",
+                    "October",
+                    "November",
+                    "December",
+                ],
+                [
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday",
+                    "Sunday",
+                ],
+            ),
+            Locale::It => (
+                [
+                    "Gennaio",
+                    "Febbraio",
+                    "Marzo",
+                    "Aprile",
+                    "Maggio",
+                    "Giugno",
+                    "Luglio",
+                    "Agosto",
+                    "Settembre",
+                    "Ottobre",
+                    "Novembre",
+                    "Dicembre",
+                ],
+                [
+                    "Lunedì",
+                    "Martedì",
+                    "Mercoledì",
+                    "Giovedì",
+                    "Venerdì",
+                    "Sabato",
+                    "Domenica",
+                ],
+            ),
+        };
         Self {
-            months: MONTHS
+            months: months
                 .iter()
+                .zip(DAYS)
                 .map(|(name, days)| Month {
                     name: (*name).into(),
-                    days: *days,
+                    days,
                 })
                 .collect(),
-            weekdays: WEEKDAYS.iter().map(|d| (*d).into()).collect(),
+            weekdays: weekdays.iter().map(|d| (*d).into()).collect(),
             epoch_year: 1,
         }
     }
@@ -224,6 +256,20 @@ mod tests {
         }
     }
 
+    #[rstest]
+    #[case::english(Locale::En, "January", "Monday")]
+    #[case::italian(Locale::It, "Gennaio", "Lunedì")]
+    fn gregorian_is_named_in_the_app_language(
+        #[case] locale: Locale,
+        #[case] month: &str,
+        #[case] weekday: &str,
+    ) {
+        let calendar = Calendar::gregorian(locale);
+
+        assert_eq!(calendar.months[0].name, month);
+        assert_eq!(calendar.weekdays[0], weekday);
+    }
+
     /// Months of 3, 1 and 2 days, 4 weekdays, epoch year 10.
     #[fixture]
     fn tiny() -> Calendar {
@@ -241,7 +287,9 @@ mod tests {
 
     #[test]
     fn the_default_calendar_is_valid() {
-        assert!(Calendar::gregorian().validate().is_ok());
+        for locale in [Locale::En, Locale::It] {
+            assert!(Calendar::gregorian(locale).validate().is_ok());
+        }
     }
 
     #[rstest]
@@ -296,7 +344,7 @@ mod tests {
 
     #[test]
     fn weekday_of_a_corrupt_empty_calendar_is_zero() {
-        let mut calendar = Calendar::gregorian();
+        let mut calendar = Calendar::gregorian(Locale::En);
         calendar.weekdays.clear();
 
         assert_eq!(calendar.weekday(&GameTime::start()), 0);

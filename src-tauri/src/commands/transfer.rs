@@ -10,7 +10,9 @@ use crate::db::{guided_path, scratchpad, stat_templates};
 use crate::domain::campaign::Campaign;
 use crate::domain::export::{safe_folder_name, MarkdownExport};
 use crate::domain::guided::STEPS;
+use crate::domain::settings::Locale;
 use crate::error::AppError;
+use crate::settings;
 use markdown::Snapshot;
 use rusqlite::Connection;
 use std::fs::{self, File, OpenOptions};
@@ -272,12 +274,16 @@ fn create_new(path: &Path) -> Result<File, AppError> {
 }
 
 /// Writes the open campaign as Markdown files in a new folder under `parent_dir`.
-pub fn markdown(state: &AppState, parent_dir: &str) -> Result<MarkdownExport, AppError> {
+pub fn markdown(
+    state: &AppState,
+    parent_dir: &str,
+    locale: Locale,
+) -> Result<MarkdownExport, AppError> {
     let (root, snapshot) = with_open(state, |open| {
         refuse_inside_campaign(&open.root, Path::new(parent_dir))?;
         Ok((open.root.clone(), snapshot(&open.conn)?))
     })?;
-    let output = markdown::render(&snapshot)?;
+    let output = markdown::render(&snapshot, locale)?;
     let name = format!("{} (markdown)", safe_folder_name(&snapshot.campaign.name));
     let dir = Scratch::create(free_path(Path::new(parent_dir), &name))?;
     for (rel, text) in &output.notes {
@@ -354,9 +360,11 @@ pub fn import_campaign_zip<R: Runtime>(
 #[specta::specta]
 pub fn export_markdown(
     state: State<'_, AppState>,
+    settings: State<'_, SettingsFile>,
     parent_dir: String,
 ) -> Result<MarkdownExport, AppError> {
-    markdown(&state, &parent_dir)
+    let locale = settings::load(&settings.0).locale.unwrap_or(Locale::En);
+    markdown(&state, &parent_dir, locale)
 }
 
 #[cfg(test)]

@@ -6,6 +6,7 @@ use taleward_lib::commands::campaign::current;
 use taleward_lib::commands::time::{advance, set_calendar_to, set_time, set_weather_to};
 use taleward_lib::domain::calendar::{Calendar, GameTime, Month};
 use taleward_lib::domain::campaign::{Weather, WeatherKind};
+use taleward_lib::domain::settings::Locale;
 use taleward_lib::error::AppError;
 use taleward_lib::undo::undo;
 
@@ -163,7 +164,7 @@ fn set_calendar_rejects_invalid_calendars(world: World, #[case] invalid: Calenda
 
 #[rstest]
 fn set_calendar_rejects_blank_weekday_names(world: World) {
-    let mut invalid = Calendar::gregorian();
+    let mut invalid = Calendar::gregorian(Locale::En);
     invalid.weekdays[2] = " ".into();
 
     assert!(set_calendar_to(&world.state, invalid).is_err());

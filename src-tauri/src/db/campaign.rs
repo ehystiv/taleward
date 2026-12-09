@@ -1,19 +1,22 @@
 use crate::domain::calendar::{Calendar, GameTime};
 use crate::domain::campaign::Campaign;
+use crate::domain::settings::Locale;
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
 
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
-/// Inserts the campaign row with the default calendar and time, linked to a stat template.
+/// Inserts the campaign row with the default calendar (named in `locale`) and time, linked to a
+/// stat template.
 pub fn insert(
     conn: &Connection,
     id: &str,
     name: &str,
     stat_template_id: &str,
+    locale: Locale,
 ) -> Result<(), AppError> {
-    let calendar = serde_json::to_string(&Calendar::gregorian())?;
+    let calendar = serde_json::to_string(&Calendar::gregorian(locale))?;
     let game_time = serde_json::to_string(&GameTime::start())?;
     conn.execute(
         &format!(
@@ -137,7 +140,7 @@ mod tests {
     #[test]
     fn get_fails_on_corrupt_json() {
         let conn = open_in_memory().unwrap();
-        insert(&conn, "id", "Saga", "t").unwrap();
+        insert(&conn, "id", "Saga", "t", Locale::En).unwrap();
         conn.execute("UPDATE campaign SET calendar = 'nope'", [])
             .unwrap();
 

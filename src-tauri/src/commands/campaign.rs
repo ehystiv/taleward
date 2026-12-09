@@ -2,10 +2,12 @@ use crate::backups;
 use crate::commands::fog::FogStore;
 use crate::commands::player::{close_window, PlayerState};
 use crate::commands::settings::{remember_open, sync_name, SettingsFile};
-use crate::commands::systems::{find, LibraryDir};
+use crate::commands::systems::{find, is_built_in, LibraryDir};
 use crate::db::{self, assets};
 use crate::domain::campaign::Campaign;
+use crate::domain::settings::Locale;
 use crate::error::AppError;
+use crate::settings;
 use crate::undo::{Recorder, UndoStack};
 use rusqlite::{Connection, Transaction};
 use std::fs;
@@ -151,16 +153,23 @@ pub(crate) fn lock(state: &AppState) -> MutexGuard<'_, Option<OpenCampaign>> {
 }
 
 /// Creates `<parent_dir>/<name>/` with its database and assets/backups folders, and opens it.
-/// The chosen game system is copied into the campaign as its stat template.
+/// The chosen game system is copied into the campaign as its stat template; a built-in system and
+/// the default calendar come in `locale`.
 pub fn create(
     state: &AppState,
     library: &Path,
     parent_dir: &str,
     name: &str,
     system_id: &str,
+    locale: Locale,
 ) -> Result<Campaign, AppError> {
     let name = validate_name(name)?;
     let system = find(library, system_id)?;
+    let system = if is_built_in(system_id) {
+        system.localized(locale)
+    } else {
+        system
+    };
     let root = Path::new(parent_dir).join(name);
     if root.exists() && fs::read_dir(&root)?.next().is_some() {
         return Err(AppError::FolderNotEmpty);
@@ -171,7 +180,13 @@ pub fn create(
     let tx = conn.transaction()?;
     let template_id = uuid::Uuid::now_v7().to_string();
     db::stat_templates::insert(&tx, &template_id, &system)?;
-    db::campaign::insert(&tx, &uuid::Uuid::now_v7().to_string(), name, &template_id)?;
+    db::campaign::insert(
+        &tx,
+        &uuid::Uuid::now_v7().to_string(),
+        name,
+        &template_id,
+        locale,
+    )?;
     tx.commit()?;
     let campaign = db::campaign::get(&conn)?.ok_or(AppError::NotACampaign)?;
     install(state, Some(OpenCampaign::new(root, conn)))?;
@@ -238,7 +253,8 @@ pub fn create_campaign<R: Runtime>(
     name: String,
     system_id: String,
 ) -> Result<Campaign, AppError> {
-    let campaign = create(&state, &lib.0, &parent_dir, &name, &system_id)?;
+    let locale = settings::load(&settings.0).locale.unwrap_or(Locale::En);
+    let campaign = create(&state, &lib.0, &parent_dir, &name, &system_id, locale)?;
     allow_assets(&app, &state)?;
     remember_open(&settings.0, &state);
     Ok(campaign)
