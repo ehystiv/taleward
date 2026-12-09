@@ -458,7 +458,7 @@ fn map_detail_includes_the_entities_that_tokens_and_pins_point_to(world: World) 
 }
 
 #[rstest]
-fn links_need_a_live_target_map_other_than_their_own(world: World) {
+fn a_link_starts_without_a_target_and_targets_only_another_live_map(world: World) {
     let from = make_map(&world, "Crypt");
     let to = make_map(&world, "Hall");
     let link_to = |id: &str| taleward_lib::domain::map::PinInput {
@@ -473,7 +473,7 @@ fn links_need_a_live_target_map_other_than_their_own(world: World) {
         (link.kind, link.icon.as_deref()),
         (PinKind::Link, Some("door-open"))
     );
-    assert!(map_items::insert_pin(&world.state, &from.id, pin_input(PinKind::Link)).is_err());
+    assert!(map_items::insert_pin(&world.state, &from.id, pin_input(PinKind::Link)).is_ok());
     assert!(map_items::insert_pin(&world.state, &from.id, link_to(&from.id)).is_err());
     assert!(map_items::insert_pin(&world.state, &from.id, link_to("ghost")).is_err());
     maps::trash(&world.state, &to.id).unwrap();

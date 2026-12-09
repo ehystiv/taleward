@@ -7,7 +7,7 @@ use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 use taleward_lib::archive::{self, Archive, Entry, CAMPAIGN_LIMITS};
-use taleward_lib::backups::KEEP;
+use taleward_lib::backups::{self, KEEP};
 use taleward_lib::commands::backups::{
     backup_warning, create, create_backup, list, list_backups, restore, restore_backup, warning,
 };
@@ -141,16 +141,31 @@ fn backups_made_in_one_second_keep_their_order(world: World) {
 }
 
 #[rstest]
-fn only_the_last_ten_backups_are_kept(world: World) {
-    let first = create(&world.state).unwrap();
-    for _ in 0..KEEP {
-        create(&world.state).unwrap();
+#[case::manual_only(12, 0, 12, 0)]
+#[case::automatic_over_the_cap(2, 12, 2, KEEP)]
+#[case::automatic_under_the_cap(0, 3, 0, 3)]
+fn only_automatic_backups_are_rotated(
+    world: World,
+    #[case] manual: usize,
+    #[case] automatic: usize,
+    #[case] manual_left: usize,
+    #[case] automatic_left: usize,
+) {
+    let conn = Connection::open(db_path(&world)).unwrap();
+    for (kind, count) in [
+        (BackupKind::Manual, manual),
+        (BackupKind::Automatic, automatic),
+    ] {
+        for _ in 0..count {
+            backups::create(&root(&world), &conn, kind, None).unwrap();
+        }
     }
 
-    let all = list(&world.state, None).unwrap();
+    let left = kinds(&world);
 
-    assert_eq!(all.len(), KEEP);
-    assert!(all.iter().all(|b| b.file != first.file));
+    let count = |kind| left.iter().filter(|k| **k == kind).count();
+    assert_eq!(count(BackupKind::Manual), manual_left);
+    assert_eq!(count(BackupKind::Automatic), automatic_left);
 }
 
 #[rstest]
@@ -364,6 +379,25 @@ fn a_backup_with_a_damaged_database_is_refused(world: World) {
     plant_db(&world, &bad);
 
     assert_refused(&world, restore(&world.state, None, PLANTED));
+}
+
+#[rstest]
+#[case::trigger("CREATE TRIGGER evil AFTER INSERT ON entities BEGIN SELECT 1; END;")]
+#[case::unexpected_table("CREATE TABLE extra (x TEXT);")]
+#[case::asset_outside_the_folder(
+    "INSERT INTO assets (id, sha256, file_name, mime, created_at) VALUES ('a', '{h}', '../x', 'image/png', 'now');"
+)]
+fn a_hostile_backup_database_is_refused(world: World, #[case] sql: &str) {
+    let hostile = world.dir.path().join("hostile.sqlite");
+    db::snapshot(&Connection::open(db_path(&world)).unwrap(), &hostile).unwrap();
+    Connection::open(&hostile)
+        .unwrap()
+        .execute_batch(&sql.replace("{h}", &"a".repeat(64)))
+        .unwrap();
+    plant_db(&world, &hostile);
+
+    assert_refused(&world, restore(&world.state, None, PLANTED));
+    assert_eq!(npc_count(&world), 0);
 }
 
 #[rstest]

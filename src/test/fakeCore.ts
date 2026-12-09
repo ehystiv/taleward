@@ -231,12 +231,12 @@ export function installFakeCore(seed: Partial<FakeCore> = {}): FakeCore {
   vi.mocked(commands.updateEntity).mockImplementation((id, input) =>
     replace(id, fromInput(input, { id })),
   );
-  vi.mocked(commands.duplicateEntity).mockImplementation((id) => {
+  vi.mocked(commands.duplicateEntity).mockImplementation((id, name) => {
     const original = find(id)!;
     const copy = noteBuilder({
       ...original,
       id: `${original.id}-copy`,
-      name: `${original.name} (copy)`,
+      name,
     });
     core.entities.splice(core.entities.indexOf(original) + 1, 0, copy);
     return Promise.resolve(copy);

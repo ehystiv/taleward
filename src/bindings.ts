@@ -60,7 +60,7 @@ export const commands = {
 	/**  Updates an entity. */
 	updateEntity: (id: string, input: EntityInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("update_entity", { id, input }, options),
 	/**  Duplicates an entity. */
-	duplicateEntity: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("duplicate_entity", { id }, options),
+	duplicateEntity: (id: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("duplicate_entity", { id, name }, options),
 	/**  Stars or unstars an entity. */
 	setFavorite: (id: string, favorite: boolean, options?: InvokeOptions) => __TAURI_INVOKE<Entity_Serialize>("set_favorite", { id, favorite }, options),
 	/**  Moves an entity to a folder and position. */

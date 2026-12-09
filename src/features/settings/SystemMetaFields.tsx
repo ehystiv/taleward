@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { label, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 
 const LICENSES = ['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'MIT', 'OGL-1.0a'];
 const OTHER = 'other';
@@ -55,19 +56,15 @@ export function SystemMetaFields({ meta, onChange }: SystemMetaFieldsProps) {
         />
       </Labelled>
       <Labelled id="system-license" text={t`License`}>
-        <select
+        <Select
           id="system-license"
-          className={textInput}
           value={otherLicense ? OTHER : meta.license}
-          onChange={(e) => chooseLicense(e.target.value)}
-        >
-          {LICENSES.map((id) => (
-            <option key={id} value={id}>
-              {id}
-            </option>
-          ))}
-          <option value={OTHER}>{t`Other…`}</option>
-        </select>
+          onChange={chooseLicense}
+          options={[
+            ...LICENSES.map((id) => ({ value: id, label: id })),
+            { value: OTHER, label: t`Other…` },
+          ]}
+        />
         {otherLicense && (
           <input
             aria-label={t`License identifier`}

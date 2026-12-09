@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import type { TypeForm } from '../../components/section/EntityForm';
 import { label, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import type { Entity } from '../entities/types';
 import {
   amountText,
@@ -109,22 +110,18 @@ export function useItemForm(entity: Entity | null): TypeForm {
       <>
         <div className="flex flex-col gap-1">
           <label htmlFor="item-rarity" className={label}>{t`Rarity`}</label>
-          <select
+          <Select
             id="item-rarity"
             disabled={rarities === undefined || (noRarities && !orphan)}
             aria-describedby={noRarities ? 'item-rarity-hint' : undefined}
-            className={textInput}
             value={draft.rarity ?? ''}
-            onChange={(e) => patch({ rarity: e.target.value || null })}
-          >
-            <option value="">{t`No rarity`}</option>
-            {(rarities ?? []).map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.label}
-              </option>
-            ))}
-            {orphan && <option value={orphan}>{t`${orphan} (not in this system)`}</option>}
-          </select>
+            onChange={(v) => patch({ rarity: v || null })}
+            options={[
+              { value: '', label: t`No rarity` },
+              ...(rarities ?? []).map((r) => ({ value: r.key, label: r.label })),
+              ...(orphan ? [{ value: orphan, label: t`${orphan} (not in this system)` }] : []),
+            ]}
+          />
           {noRarities && (
             <p id="item-rarity-hint" className="text-sm text-text-secondary">
               {t`This game system has no rarities.`}

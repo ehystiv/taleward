@@ -154,7 +154,7 @@ describe('notes: form', () => {
     fireEvent.click(screen.getByRole('treeitem', { name: /Rumours/ }));
     click('New note');
 
-    expect(screen.getByLabelText('Folder')).toHaveValue(folder.id);
+    expect(screen.getByLabelText('Folder')).toHaveTextContent('Rumours');
   });
 });
 

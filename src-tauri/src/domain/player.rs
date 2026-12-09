@@ -108,10 +108,12 @@ pub enum PlayerChange {
 /// reach them.
 pub type Known = HashSet<String>;
 
-/// Looks up what a token view needs beyond the token itself.
+/// Looks up what a view needs beyond the item itself.
 pub struct Resolver<'a> {
     pub system: &'a [SystemCondition],
     pub image_of: &'a dyn Fn(&Token) -> Option<String>,
+    /// Whether the fog covers a map point; covered items are withheld like hidden ones.
+    pub covered: &'a dyn Fn(f64, f64) -> bool,
 }
 
 fn condition_view(c: &TokenCondition, system: &[SystemCondition]) -> PlayerCondition {
@@ -125,9 +127,9 @@ fn condition_view(c: &TokenCondition, system: &[SystemCondition]) -> PlayerCondi
     }
 }
 
-/// The players' view of a token; `None` when it is hidden.
+/// The players' view of a token; `None` when it is hidden or under fog.
 pub fn token_view(token: &Token, resolver: &Resolver) -> Option<PlayerToken> {
-    if token.hidden {
+    if token.hidden || (resolver.covered)(token.x, token.y) {
         return None;
     }
     Some(PlayerToken {
@@ -146,9 +148,9 @@ pub fn token_view(token: &Token, resolver: &Resolver) -> Option<PlayerToken> {
     })
 }
 
-/// The players' view of a pin or link; `None` when it is hidden.
-pub fn pin_view(pin: &Pin) -> Option<PlayerPin> {
-    if pin.hidden {
+/// The players' view of a pin or link; `None` when it is hidden or under fog.
+pub fn pin_view(pin: &Pin, resolver: &Resolver) -> Option<PlayerPin> {
+    if pin.hidden || (resolver.covered)(pin.x, pin.y) {
         return None;
     }
     Some(PlayerPin {
@@ -177,8 +179,8 @@ fn token_delta(token: &Token, known: &mut Known, resolver: &Resolver) -> Option<
     }
 }
 
-fn pin_delta(pin: &Pin, known: &mut Known) -> Option<PlayerChange> {
-    match pin_view(pin) {
+fn pin_delta(pin: &Pin, known: &mut Known, resolver: &Resolver) -> Option<PlayerChange> {
+    match pin_view(pin, resolver) {
         Some(view) => {
             known.insert(view.id.clone());
             Some(PlayerChange::PinUpserted(view))
@@ -191,6 +193,28 @@ fn pin_delta(pin: &Pin, known: &mut Known) -> Option<PlayerChange> {
 
 fn removal(map_id: &str, id: &str, shown: &str, known: &mut Known) -> Option<String> {
     (map_id == shown && known.remove(id)).then(|| id.to_string())
+}
+
+/// After a fog change: upserts what the fog just uncovered and removes what it just covered.
+/// Items whose visibility did not change produce nothing, so strokes stay cheap.
+pub fn fog_deltas(
+    tokens: &[Token],
+    pins: &[Pin],
+    known: &mut Known,
+    resolver: &Resolver,
+) -> Vec<PlayerChange> {
+    let mut out = vec![];
+    for t in tokens {
+        if known.contains(&t.id) != token_view(t, resolver).is_some() {
+            out.extend(token_delta(t, known, resolver));
+        }
+    }
+    for p in pins {
+        if known.contains(&p.id) != pin_view(p, resolver).is_some() {
+            out.extend(pin_delta(p, known, resolver));
+        }
+    }
+    out
 }
 
 /// Turns a GM map change into what the players must be told about the shown map.
@@ -210,7 +234,9 @@ pub fn filter_change(
             .map(PlayerChange::TokenRemoved)
             .into_iter()
             .collect(),
-        MapChange::PinUpserted(p) if p.map_id == shown => pin_delta(p, known).into_iter().collect(),
+        MapChange::PinUpserted(p) if p.map_id == shown => {
+            pin_delta(p, known, resolver).into_iter().collect()
+        }
         MapChange::PinRemoved(r) => removal(&r.map_id, &r.id, shown, known)
             .map(PlayerChange::PinRemoved)
             .into_iter()
@@ -244,6 +270,8 @@ mod tests {
     use rstest::{fixture, rstest};
 
     const SHOWN: &str = "shown";
+    /// Items at or beyond this x are under fog in these tests.
+    const FOG_X: f64 = 100.0;
 
     fn token(id: &str, hidden: bool) -> Token {
         Token {
@@ -326,6 +354,7 @@ mod tests {
         let resolver = Resolver {
             system: &system,
             image_of: &image,
+            covered: &|x, _| x >= FOG_X,
         };
         filter_change(change, SHOWN, known, &resolver)
     }
@@ -438,6 +467,70 @@ mod tests {
             Some(&PlayerChange::ActiveTokenChanged(Some("seen".into())))
         );
         assert_eq!(secret.last(), Some(&PlayerChange::ActiveTokenChanged(None)));
+    }
+
+    #[rstest]
+    fn items_under_fog_are_withheld_like_hidden_ones(mut known: Known) {
+        let (mut token, mut pin) = (token("t1", false), pin("p1", false));
+        (token.x, pin.x) = (FOG_X, FOG_X);
+
+        let out = [MapChange::TokenUpserted(token), MapChange::PinUpserted(pin)]
+            .map(|c| run(&c, &mut known));
+
+        assert!(out.iter().all(Vec::is_empty) && known.is_empty());
+    }
+
+    #[rstest]
+    fn fog_deltas_upsert_what_was_uncovered_and_remove_what_was_covered(mut known: Known) {
+        let at = |x: f64| {
+            (
+                Token {
+                    x,
+                    ..token("t-a", false)
+                },
+                Pin {
+                    x,
+                    ..pin("p-a", false)
+                },
+            )
+        };
+        let (uncovered_t, uncovered_p) = at(1.0);
+        let covered_t = Token {
+            id: "t-b".into(),
+            ..at(FOG_X).0
+        };
+        let covered_p = Pin {
+            id: "p-b".into(),
+            ..at(FOG_X).1
+        };
+        known.extend(["t-b".to_string(), "p-b".to_string()]);
+        let system = system();
+        let resolver = Resolver {
+            system: &system,
+            image_of: &image,
+            covered: &|x, _| x >= FOG_X,
+        };
+
+        let out = fog_deltas(
+            &[uncovered_t, covered_t],
+            &[uncovered_p, covered_p],
+            &mut known,
+            &resolver,
+        );
+
+        let ids: Vec<_> = out
+            .iter()
+            .map(|c| match c {
+                PlayerChange::TokenUpserted(t) => format!("+{}", t.id),
+                PlayerChange::PinUpserted(p) => format!("+{}", p.id),
+                PlayerChange::TokenRemoved(id) | PlayerChange::PinRemoved(id) => format!("-{id}"),
+                other => panic!("unexpected {other:?}"),
+            })
+            .collect();
+        assert_eq!(ids, ["+t-a", "-t-b", "+p-a", "-p-b"]);
+        assert_eq!(known, Known::from(["t-a".to_string(), "p-a".to_string()]));
+        let again = fog_deltas(&[], &[], &mut known, &resolver);
+        assert!(again.is_empty());
     }
 
     #[rstest]

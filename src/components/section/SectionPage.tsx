@@ -195,7 +195,7 @@ export function SectionPage(props: SectionPageProps) {
       setSheetId(null);
       setMoving(e);
     },
-    duplicate: (e) => duplicate.mutate(e.id),
+    duplicate: (e) => duplicate.mutate({ id: e.id, name: t`${e.name} (copy)` }),
     remove: async (e) => {
       setSheetId(null);
       await trash.mutateAsync(e.id).then(

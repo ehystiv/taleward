@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands, type SpellKind } from '../../bindings';
 import { spellBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
+import { chooseOption } from '../../test/chooseOption';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 vi.mock('../../bindings');
@@ -88,7 +89,7 @@ describe('spell lifecycle', () => {
 
     click('New weapon or spell');
     type(/^Name/, 'Undertow');
-    type('Kind', 'spell');
+    await chooseOption(screen.getByLabelText('Kind'), 'Spell');
     type('Range', '60 ft');
     type('Area', '20 ft');
     type('Duration', '1 minute');
@@ -111,7 +112,7 @@ describe('spell lifecycle', () => {
     click('Edit Undertow');
     await screen.findByRole('dialog', { name: 'Edit weapon or spell' });
     expect(screen.getByLabelText('Concentration')).toBeChecked();
-    type('Kind', 'ability');
+    await chooseOption(screen.getByLabelText('Kind'), 'Ability');
     type('Damage', '');
     click('Save');
     await waitFor(() => expect(commands.updateEntity).toHaveBeenCalled());

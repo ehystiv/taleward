@@ -3,6 +3,7 @@ import { commands } from '../../bindings';
 import { useLocaleStore } from '../../app/locale-store';
 import { assetBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
+import { chooseOption } from '../../test/chooseOption';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 vi.mock('../../bindings');
@@ -52,9 +53,7 @@ describe('Settings: Campaign page', () => {
   it('switches the language at once and remembers it', async () => {
     await renderPage();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), {
-      target: { value: 'it' },
-    });
+    await chooseOption(screen.getByRole('combobox', { name: 'Language' }), 'Italiano');
 
     expect(useLocaleStore.getState().locale).toBe('it');
     await waitFor(() => expect(commands.setLocale).toHaveBeenCalledWith('it'));

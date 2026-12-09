@@ -42,14 +42,13 @@ function Progress({ quest }: { quest: EntitySummary }) {
   );
 }
 
-const xpText = (xp: number | null) => (xp === null ? '—' : `${xp} XP`);
-
 export function QuestsPage() {
   const { t, i18n } = useLingui();
   const statusLabels = useStatusLabels();
   const [completing, setCompleting] = useState<{ id: string; name: string } | null>(null);
   if (!section) return null;
   const updated = (iso: string) => formatRelative(iso, i18n.locale);
+  const xpText = (xp: number | null) => (xp === null ? '—' : t`${xp} XP`);
 
   function cardMeta(quest: EntitySummary) {
     const data = questDataOf(quest.data);

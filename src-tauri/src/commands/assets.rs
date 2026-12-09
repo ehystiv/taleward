@@ -69,6 +69,16 @@ pub(crate) fn sha256_hex(path: &Path) -> Result<String, AppError> {
         .collect())
 }
 
+/// Longest side of an image and its largest pixel count: far above the 8000 x 8000 maps of
+/// the spec, yet small enough to decode in memory.
+const MAX_SIDE: u32 = 20_000;
+const MAX_PIXELS: u64 = 200_000_000;
+
+/// Whether an image of this size is small enough to decode in memory.
+pub(crate) fn within_limits(width: u32, height: u32) -> bool {
+    width <= MAX_SIDE && height <= MAX_SIDE && u64::from(width) * u64::from(height) <= MAX_PIXELS
+}
+
 fn bad_image(e: impl std::fmt::Display) -> AppError {
     AppError::InvalidInput(format!("unreadable image: {e}"))
 }
@@ -203,6 +213,16 @@ fn copy_in(
     let file_name = format!("assets/{sha256}.{ext}");
     let dest = root.join(&file_name);
     fs::create_dir_all(root.join("assets").join("thumbs"))?;
+    // Read the header first: decoding a huge image can exhaust the memory.
+    let (source_width, source_height) = ImageReader::open(source)?
+        .with_guessed_format()?
+        .into_dimensions()
+        .map_err(bad_image)?;
+    if !within_limits(source_width, source_height) {
+        return Err(AppError::InvalidInput(
+            "the image is too large: at most 20000 px per side and 200 megapixels".into(),
+        ));
+    }
     if !dest.exists() || sha256_hex(&dest)? != sha256 {
         let existed = dest.exists();
         // Not `fs::copy`, which would copy a read-only flag too.
@@ -336,7 +356,7 @@ pub fn list(state: &AppState, filter: AssetFilter) -> Result<Vec<Asset>, AppErro
 }
 
 /// Imports image files into the Collection.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn import_images(
     state: State<'_, AppState>,

@@ -36,14 +36,20 @@ export function usePlayerChanges(onFog: (op: FogOp) => void) {
         if (payload.data.op.kind === 'Reset') void refetch();
         else fog.current(payload.data.op);
       } else {
-        queryClient.setQueryData(
-          playerViewQuery.queryKey,
-          (view) => view && applyPlayerChange(view, payload),
-        );
+        // Nothing cached to patch: refetch instead of dropping the delta.
+        if (queryClient.getQueryData(playerViewQuery.queryKey))
+          queryClient.setQueryData(
+            playerViewQuery.queryKey,
+            (view) => view && applyPlayerChange(view, payload),
+          );
+        else void refetch();
       }
     });
     return () => {
-      void unlisten.then((stop) => stop());
+      void unlisten.then(
+        (stop) => stop(),
+        () => {},
+      );
     };
   }, [queryClient]);
 }

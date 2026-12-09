@@ -3,6 +3,7 @@ import { commands, type FormulaProblem } from '../../bindings';
 import { computedField, fieldBuilder, groupedSystemBuilder } from '../../test/builders';
 import { installFakeCore, type PreviewStats } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import { chooseOption } from '../../test/chooseOption';
 
 vi.mock('../../bindings');
 vi.mock('@tauri-apps/api/webview', () => ({
@@ -125,7 +126,7 @@ describe('system editor: formula input', () => {
     await renderEditor();
     fireEvent.click(details('Details for Bonus'));
 
-    fireEvent.change(screen.getAllByLabelText('Type')[1]!, { target: { value: 'text' } });
+    await chooseOption(screen.getAllByLabelText('Type')[1]!, 'text');
 
     expect(screen.queryByLabelText('Formula')).not.toBeInTheDocument();
     await waitFor(() => expect(saveButton()).toBeEnabled());

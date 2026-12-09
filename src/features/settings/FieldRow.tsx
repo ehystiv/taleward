@@ -6,6 +6,7 @@ import { Fragment, useState } from 'react';
 import type { FieldRole } from '../../bindings';
 import { iconButton } from '../../components/styles';
 import { FieldDetails, FieldProblemMessage } from './FieldDetails';
+import { Select } from '../../components/Select';
 import { FieldTypeSelect } from './FieldTypeSelect';
 import type { DraftField, DraftGroup, FieldProblem, RowProblems } from './validation';
 
@@ -105,42 +106,36 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
           />
         </td>
         <td className="p-2">
-          <FieldTypeSelect value={field.type} className={input} onChange={onChange} />
+          <FieldTypeSelect value={field.type} onChange={onChange} />
         </td>
         <td className="p-2">
-          <select
+          <Select
             aria-label={t`Role`}
-            className={input}
             value={field.role}
             aria-invalid={roleProblem || undefined}
             aria-describedby={roleProblem ? errorId : undefined}
-            onChange={(e) => onChange({ role: e.target.value as FieldRole | '' })}
-          >
-            <option value="">—</option>
-            <option value="hp">{t`HP`}</option>
-            <option value="initiative">{t`Initiative`}</option>
-          </select>
+            onChange={(v) => onChange({ role: v as FieldRole | '' })}
+            options={[
+              { value: '', label: '—' },
+              { value: 'hp', label: t`HP` },
+              { value: 'initiative', label: t`Initiative` },
+            ]}
+          />
           {roleProblem && <FieldProblemMessage id={errorId} problem={problem} />}
         </td>
         <td className="p-2">
-          <select
+          <Select
             aria-label={t`Group`}
-            className={input}
             value={field.group}
             aria-invalid={groupProblem || undefined}
             aria-describedby={groupProblem ? errorId : undefined}
-            onChange={(e) => onChange({ group: e.target.value })}
-          >
-            <option value="">{t`No group`}</option>
-            {/* A group has no id until it is labeled; it cannot be chosen yet. */}
-            {groups
-              .filter((g) => g.id)
-              .map((g) => (
-                <option key={g.uid} value={g.id}>
-                  {g.label || g.id}
-                </option>
-              ))}
-          </select>
+            onChange={(v) => onChange({ group: v })}
+            options={[
+              { value: '', label: t`No group` },
+              // A group has no id until it is labeled; it cannot be chosen yet.
+              ...groups.filter((g) => g.id).map((g) => ({ value: g.id, label: g.label || g.id })),
+            ]}
+          />
           {groupProblem && <FieldProblemMessage id={errorId} problem={problem} />}
         </td>
         <td className="p-2">

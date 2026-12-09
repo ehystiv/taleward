@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../../bindings';
 import { fieldBuilder, groupedSystemBuilder, systemBuilder } from '../../test/builders';
+import { chooseOption, optionLabels } from '../../test/chooseOption';
 import { installFakeCore } from '../../test/fakeCore';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
@@ -27,7 +28,7 @@ describe('system editor validation', () => {
   it('starts valid and saves the edited system', async () => {
     await renderEditor(groupedSystemBuilder([{ id: 'traits', label: 'Traits' }], system.fields));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Seventh Tide 3e' } });
-    fireEvent.change(screen.getAllByLabelText('Group')[1]!, { target: { value: 'traits' } });
+    await chooseOption(screen.getAllByLabelText('Group')[1]!, 'Traits');
 
     expect(saveButton()).toBeEnabled();
     fireEvent.click(saveButton());
@@ -48,13 +49,13 @@ describe('system editor validation', () => {
     ['duplicate key', () => setKey(1, 'wounds'), 'Key already used.'],
     [
       'two HP roles',
-      () => fireEvent.change(screen.getAllByLabelText('Role')[1]!, { target: { value: 'hp' } }),
+      () => chooseOption(screen.getAllByLabelText('Role')[1]!, 'HP'),
       'Another field already has this role.',
     ],
   ])('blocks Save on %s', async (_name, edit, message) => {
     await renderEditor();
 
-    edit();
+    await edit();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     expect(saveButton()).toBeDisabled();
@@ -196,7 +197,7 @@ describe('system editor fields', () => {
     await renderEditor();
     const select = screen.getByLabelText('License');
 
-    fireEvent.change(select, { target: { value: 'other' } });
+    await chooseOption(select, 'Other…');
     fireEvent.change(screen.getByLabelText('License identifier'), {
       target: { value: 'LicenseRef-Mine' },
     });
@@ -273,21 +274,17 @@ describe('system editor: group column', () => {
   it('offers No group and the groups in order, and shows the current one', async () => {
     await renderEditor(structured());
 
-    const [first, second] = screen.getAllByLabelText('Group') as HTMLSelectElement[];
+    const [first, second] = screen.getAllByLabelText('Group');
 
-    expect([...first!.options].map((o) => o.textContent)).toEqual([
-      'No group',
-      'Abilities',
-      'Saves',
-    ]);
-    expect(first!.selectedOptions[0]!.textContent).toBe('Abilities');
-    expect(second!.selectedOptions[0]!.textContent).toBe('No group');
+    expect(await optionLabels(first!)).toEqual(['No group', 'Abilities', 'Saves']);
+    expect(first).toHaveTextContent('Abilities');
+    expect(second).toHaveTextContent('No group');
   });
 
   it('saves the id of the chosen group', async () => {
     await renderEditor(structured());
 
-    fireEvent.change(screen.getAllByLabelText('Group')[1]!, { target: { value: 'saves' } });
+    await chooseOption(screen.getAllByLabelText('Group')[1]!, 'Saves');
     fireEvent.click(saveButton());
 
     await waitFor(() => expect(commands.saveSystem).toHaveBeenCalled());
@@ -349,7 +346,7 @@ describe('system editor: field details', () => {
     await renderEditor(structured());
     fireEvent.click(disclosure('Details for Brawn'));
 
-    fireEvent.change(screen.getAllByLabelText('Type')[0]!, { target: { value: 'text' } });
+    await chooseOption(screen.getAllByLabelText('Type')[0]!, 'text');
     fireEvent.change(screen.getByLabelText('Default'), { target: { value: '' } });
 
     expect(saveButton()).toBeEnabled();
@@ -440,8 +437,8 @@ describe('system editor: field details accessibility', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Add group' }));
 
-    const [select] = screen.getAllByLabelText('Group') as HTMLSelectElement[];
-    expect([...select!.options].map((o) => o.value)).toEqual(['', 'abilities', 'saves']);
+    const [select] = screen.getAllByLabelText('Group');
+    expect(await optionLabels(select!)).toEqual(['No group', 'Abilities', 'Saves']);
   });
 
   it.each([

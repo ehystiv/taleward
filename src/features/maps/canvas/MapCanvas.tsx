@@ -13,13 +13,16 @@
 // fetched once and painted into a canvas; ops from the core (useFogChanges) are painted in place, and
 // strokes are painted locally at once and sent to the core in per-frame batches.
 // Ref handle (MapCanvasHandle): centerOn, fit, zoomBy, select, screenToWorld, worldToScreen (client coordinates), visibleRect.
+import { t as translate } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { thumbUrl, useAssets } from '../../entities/assets';
+import { toast } from '../../../components/toast-store';
 import { registerFlusher } from '../../entities/autosave';
 import { fogMaskQuery, fogStrokeSink, useFogChanges, useFogRect } from '../api';
 import { saveViewport, useMoveObject } from './mapDetail';
+import type { FogOp } from '../../../bindings';
 import type {
   CameraState,
   MapDetail,
@@ -97,6 +100,8 @@ export function MapCanvas({
   const { t } = useLingui();
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<MapSceneApi | null>(null);
+  // Fog ops that arrive before the scene and its mask are ready.
+  const early = useRef<FogOp[]>([]);
   const assets = useAssets();
   const images = useMemo(
     () => new Map((assets.data ?? []).map((a) => [a.id, thumbUrl(a)])),
@@ -195,11 +200,18 @@ export function MapCanvas({
         created.setConditionColors(latest.current.conditionColors);
         created.setActiveToken(latest.current.activeTokenId);
         created.setFogBrush(latest.current.fogBrush);
-        if (latest.current.fogMask) created.setFogMask(latest.current.fogMask);
+        if (latest.current.fogMask) {
+          created.setFogMask(latest.current.fogMask);
+          for (const op of early.current.splice(0)) created.applyFog(op);
+        }
       })
-      .catch(() => {});
+      .catch((error: unknown) => {
+        console.error('Could not start the map canvas', error);
+        if (!cancelled) toast.error(translate`The map could not be displayed.`);
+      });
     return () => {
       cancelled = true;
+      early.current = [];
       unregister();
       void flush();
       sceneRef.current = null;
@@ -213,9 +225,16 @@ export function MapCanvas({
   useEffect(() => sceneRef.current?.setActiveToken(activeTokenId), [activeTokenId]);
   useEffect(() => sceneRef.current?.setFogBrush(fogBrush), [fogBrush]);
   useEffect(() => {
-    if (fogMask) sceneRef.current?.setFogMask(fogMask);
+    const scene = sceneRef.current;
+    if (!fogMask || !scene) return;
+    scene.setFogMask(fogMask);
+    for (const op of early.current.splice(0)) scene.applyFog(op);
   }, [fogMask]);
-  useFogChanges(mapId, (op) => sceneRef.current?.applyFog(op));
+  useFogChanges(mapId, (op) =>
+    sceneRef.current && latest.current.fogMask
+      ? sceneRef.current.applyFog(op)
+      : early.current.push(op),
+  );
 
   useImperativeHandle(
     ref,

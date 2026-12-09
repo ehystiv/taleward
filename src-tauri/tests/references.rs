@@ -92,7 +92,7 @@ fn duplicate_copies_mentions(world: World) {
     )
     .unwrap();
 
-    let copy = duplicate(&world.state, &note.id).unwrap();
+    let copy = duplicate(&world.state, &note.id, "Copy").unwrap();
 
     assert_eq!(mention_targets(&world, &copy.id), [aria.id]);
 }

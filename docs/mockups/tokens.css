@@ -18,6 +18,11 @@
   --link-item: #d77d7f;
   --link-place: #3fa7a3;
   --link-npc: #9e8fe0;
+  --link-quest: var(--cat-quest);
+  --link-faction: var(--cat-faction);
+  --link-journal: var(--cat-journal);
+  --link-note: var(--cat-note);
+  --link-rule: var(--cat-rule);
   --cat-npc: #788de0;
   --cat-quest: #94997b;
   --cat-place: #3fa7a3;
@@ -38,6 +43,13 @@
   --sec-attacks: #d94c4d;
   --sec-spells: #68a0e9;
   --sec-gear: #2fbc64;
+  --rel-allied: var(--sec-gear);
+  --rel-hostile: var(--danger);
+  --rel-neutral: var(--text-muted);
+  --ev-history: var(--cat-journal);
+  --ev-deadline: var(--danger);
+  --ev-session: var(--cat-npc);
+  --ev-other: var(--text-muted);
   --font-display: 'Cinzel', serif;
   --font-body: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
   --font-num: 'IBM Plex Mono', ui-monospace, Menlo, monospace;

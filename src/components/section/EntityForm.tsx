@@ -13,6 +13,7 @@ import { RichTextEditor } from '../../editor/RichTextEditor';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { Modal } from '../Modal';
 import { ghostButton, goldButton, label, textInput } from '../styles';
+import { Select } from '../Select';
 import { ImageField } from './ImageField';
 
 interface EntityFormProps {
@@ -190,19 +191,18 @@ function FormBody({
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="entity-folder" className={label}>{t`Folder`}</label>
-            <select
+            <Select
               id="entity-folder"
-              className={textInput}
               value={draft.folderId ?? ''}
-              onChange={(e) => patch({ folderId: e.target.value || null })}
-            >
-              <option value="">{t`No folder`}</option>
-              {flattenFolders(folders).map(({ folder, path }) => (
-                <option key={folder.id} value={folder.id}>
-                  {path.join(' › ')}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => patch({ folderId: v || null })}
+              options={[
+                { value: '', label: t`No folder` },
+                ...flattenFolders(folders).map(({ folder, path }) => ({
+                  value: folder.id,
+                  label: path.join(' › '),
+                })),
+              ]}
+            />
           </div>
           <div className="flex items-center gap-3">
             <Switch.Root

@@ -8,4 +8,4 @@ The GM must see what lies under the fog to run the scene. Players must not.
 The GM window draws fog at 80% opacity; the Player Window draws it fully opaque. Filtering stays in the core (CLAUDE.md rule 8); only rendering opacity differs.
 
 ## Consequences
-The GM can edit and plan under fog. The Player Window e2e test in milestone 8 must assert that fog is opaque.
+The GM can edit and plan under fog. No test asserts that the Player Window fog is opaque; `playerScene.ts` sets the alpha to 1.

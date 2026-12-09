@@ -135,7 +135,7 @@ fn duplicating_an_npc_keeps_the_stored_values(world: World) {
     with_formula_system(&world);
     let created = create(&world.state, npc_input("Aria", &[("str", 16.0)])).unwrap();
 
-    let copy = duplicate(&world.state, &created.id).unwrap();
+    let copy = duplicate(&world.state, &created.id, "Copy").unwrap();
 
     assert_eq!(
         stats_of(&world, &copy.id),

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Instructions for Claude Code in this repository. Design decisions live in `docs/decisions/` (ADRs); read the ones that touch your area before starting a feature. The game system file format is in ADR 0022.
+Instructions for Claude Code in this repository. Design decisions live in `docs/decisions/` (ADRs); read the ones that touch your area before starting a feature. The game system file format is in ADR 0022. References to `PROJECT.md` in older ADRs and migrations are historical: that file no longer exists.
 
 ## Project
 

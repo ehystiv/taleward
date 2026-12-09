@@ -35,7 +35,8 @@ export function ImportPanel() {
         setDragging(payload.type === 'enter' || payload.type === 'over');
         if (payload.type === 'drop' && payload.paths[0]) importPath(payload.paths[0]);
       })
-      .then((stop) => (disposed ? stop() : (unlisten = stop)));
+      .then((stop) => (disposed ? stop() : (unlisten = stop)))
+      .catch(() => {});
     return () => {
       disposed = true;
       unlisten?.();

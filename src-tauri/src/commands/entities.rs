@@ -288,7 +288,16 @@ pub(crate) fn update_in(
     fetch(conn, id)
 }
 
-fn duplicate_in(conn: &Connection, rec: &mut Recorder, id: &str) -> Result<Entity, AppError> {
+fn duplicate_in(
+    conn: &Connection,
+    rec: &mut Recorder,
+    id: &str,
+    name: &str,
+) -> Result<Entity, AppError> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(invalid("the name is empty"));
+    }
     let original = live_row(conn, id)?;
     let new_id = db::new_id();
     let now = db::now(conn)?;
@@ -311,7 +320,7 @@ fn duplicate_in(conn: &Connection, rec: &mut Recorder, id: &str) -> Result<Entit
         .collect();
     let row = EntityRow {
         id: new_id.clone(),
-        name: format!("{} (copy)", original.name),
+        name: name.to_string(),
         favorite: false,
         sort,
         created_at: now.clone(),
@@ -400,10 +409,10 @@ pub fn update(state: &AppState, id: &str, input: EntityInput) -> Result<Entity, 
     })
 }
 
-/// Copies an entity right after the original, with its spell and item links.
-pub fn duplicate(state: &AppState, id: &str) -> Result<Entity, AppError> {
+/// Copies an entity under the given name right after the original, with its spell and item links.
+pub fn duplicate(state: &AppState, id: &str, name: &str) -> Result<Entity, AppError> {
     with_open(state, |open| {
-        open.write(|tx, rec| duplicate_in(tx, rec, id))
+        open.write(|tx, rec| duplicate_in(tx, rec, id, name))
     })
 }
 
@@ -473,8 +482,12 @@ pub fn update_entity(
 /// Duplicates an entity.
 #[tauri::command]
 #[specta::specta]
-pub fn duplicate_entity(state: State<'_, AppState>, id: String) -> Result<Entity, AppError> {
-    duplicate(&state, &id)
+pub fn duplicate_entity(
+    state: State<'_, AppState>,
+    id: String,
+    name: String,
+) -> Result<Entity, AppError> {
+    duplicate(&state, &id, &name)
 }
 
 /// Stars or unstars an entity.

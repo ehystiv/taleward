@@ -10,7 +10,7 @@ use crate::undo::{Recorder, UndoStack};
 use rusqlite::{Connection, Transaction};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use tauri::{AppHandle, Manager, Runtime, State};
 
 pub(crate) const DB_FILE: &str = "campaign.sqlite";
@@ -60,7 +60,7 @@ pub fn with_open<T>(
     state: &AppState,
     f: impl FnOnce(&mut OpenCampaign) -> Result<T, AppError>,
 ) -> Result<T, AppError> {
-    let mut guard = state.0.lock().map_err(poisoned)?;
+    let mut guard = lock(state);
     f(guard.as_mut().ok_or(AppError::NoCampaignOpen)?)
 }
 
@@ -97,7 +97,7 @@ pub(crate) fn edit(
 
 /// Returns the open campaign, or `None` when none is open.
 pub fn current(state: &AppState) -> Result<Option<Campaign>, AppError> {
-    match state.0.lock().map_err(poisoned)?.as_ref() {
+    match lock(state).as_ref() {
         Some(open) => db::campaign::get(&open.conn),
         None => Ok(None),
     }
@@ -145,8 +145,9 @@ pub fn set_background_to(state: &AppState, asset_id: Option<String>) -> Result<C
     })
 }
 
-pub(crate) fn poisoned<T>(_: T) -> AppError {
-    AppError::Io("application state is poisoned".into())
+/// Locks the state. A panic in one command must not brick the app, so a poisoned lock is reused.
+pub(crate) fn lock(state: &AppState) -> MutexGuard<'_, Option<OpenCampaign>> {
+    state.0.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Creates `<parent_dir>/<name>/` with its database and assets/backups folders, and opens it.
@@ -200,7 +201,7 @@ pub fn open(state: &AppState, dir: &str) -> Result<Campaign, AppError> {
 
 /// Makes `next` the open campaign, saving the fog of the one it replaces first.
 fn install(state: &AppState, next: Option<OpenCampaign>) -> Result<(), AppError> {
-    let mut guard = state.0.lock().map_err(poisoned)?;
+    let mut guard = lock(state);
     // A failed save keeps the current campaign open: swapping would lose its unsaved fog.
     if let Some(current) = guard.as_mut() {
         current.flush_fog()?;

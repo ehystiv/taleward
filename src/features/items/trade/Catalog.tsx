@@ -3,7 +3,8 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowLeftToLine, ArrowRightFromLine, Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { VIRTUALIZE_OVER } from '../../../components/section/GridList';
-import { iconButton, textInput } from '../../../components/styles';
+import { iconButton } from '../../../components/styles';
+import { Select } from '../../../components/Select';
 import { useEntities } from '../../entities/api';
 import type { EntitySummary } from '../../entities/types';
 import { itemDataOf } from '../itemData';
@@ -102,16 +103,17 @@ export function Catalog() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-        <select
+        <Select
           aria-label={t`Sort by`}
-          className={`${textInput} !w-auto !py-1`}
+          className="!w-auto !py-1"
           value={sort}
-          onChange={(e) => setSort(e.target.value as CatalogSort)}
-        >
-          <option value="name">{t`Name`}</option>
-          <option value="value">{t`Value`}</option>
-          <option value="rarity">{t`Rarity`}</option>
-        </select>
+          onChange={(v) => setSort(v as CatalogSort)}
+          options={[
+            { value: 'name', label: t`Name` },
+            { value: 'value', label: t`Value` },
+            { value: 'rarity', label: t`Rarity` },
+          ]}
+        />
       </div>
       {shown.length === 0 ? (
         <p className="italic text-text-secondary">{t`No items match your search.`}</p>

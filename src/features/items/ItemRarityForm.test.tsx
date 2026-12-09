@@ -1,8 +1,9 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { commands, type BoxColor } from '../../bindings';
 import { defaultRarities } from '../../test/fixtures';
 import { itemBuilder, systemBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
+import { chooseOption, optionLabels } from '../../test/chooseOption';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 vi.mock('../../bindings');
@@ -21,20 +22,18 @@ async function renderWith(system = junkSystem(), entities: Seed[] = []) {
 }
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-const select = () => screen.getByLabelText('Rarity') as HTMLSelectElement;
-const optionTexts = () =>
-  within(select())
-    .getAllByRole('option')
-    .map((o) => o.textContent);
+const select = () => screen.getByLabelText('Rarity');
+const ready = () => waitFor(() => expect(select()).toBeEnabled());
+const optionTexts = () => optionLabels(select());
 
 describe('item form rarity select', () => {
   it('lists "No rarity" first, then the rarities in system order', async () => {
     await renderWith();
 
     click('New item');
-    await screen.findByRole('option', { name: 'Junk' });
+    await ready();
 
-    expect(optionTexts()).toEqual(['No rarity', 'Junk', 'Common']);
+    expect(await optionTexts()).toEqual(['No rarity', 'Junk', 'Common']);
   });
 
   it('is disabled with a hint when the system has no rarities', async () => {
@@ -44,7 +43,7 @@ describe('item form rarity select', () => {
 
     expect(await screen.findByText('This game system has no rarities.')).toBeInTheDocument();
     expect(select()).toBeDisabled();
-    expect(optionTexts()).toEqual(['No rarity']);
+    expect(select()).toHaveTextContent('No rarity');
   });
 
   it('offers an orphan current value last and saves it unchanged', async () => {
@@ -53,15 +52,15 @@ describe('item form rarity select', () => {
     await renderWith(junkSystem(), [orphan]);
 
     click('Edit Sunblade');
-    await screen.findByRole('option', { name: 'Junk' });
+    await ready();
 
-    expect(optionTexts()).toEqual([
+    expect(await optionTexts()).toEqual([
       'No rarity',
       'Junk',
       'Common',
       'very_rare (not in this system)',
     ]);
-    expect(select()).toHaveValue('very_rare');
+    expect(select()).toHaveTextContent('very_rare (not in this system)');
     fireEvent.change(screen.getByLabelText(/^Value/), { target: { value: '5' } });
     click('Save');
     await waitFor(() => expect(commands.updateEntity).toHaveBeenCalled());
@@ -76,9 +75,9 @@ describe('item form rarity select', () => {
     await renderWith(junkSystem([]), [orphan]);
 
     click('Edit Sunblade');
-    await screen.findByRole('option', { name: 'very_rare (not in this system)' });
-    expect(select()).toBeEnabled();
-    fireEvent.change(select(), { target: { value: '' } });
+    await ready();
+    expect(select()).toHaveTextContent('very_rare (not in this system)');
+    await chooseOption(select(), 'No rarity');
     click('Save');
 
     await waitFor(() => expect(commands.updateEntity).toHaveBeenCalled());
@@ -107,7 +106,7 @@ describe('item form rarity select', () => {
     click('Edit Sunblade');
 
     await screen.findByLabelText('Rarity');
-    expect(optionTexts()).toEqual(['No rarity']);
+    expect(select()).toBeDisabled();
     expect(screen.queryByText('This game system has no rarities.')).not.toBeInTheDocument();
   });
 
@@ -119,7 +118,7 @@ describe('item form rarity select', () => {
 
     click('New item');
 
-    await screen.findByRole('option', { name: 'Common' });
-    expect(optionTexts()).toEqual(['No rarity', ...defaultRarities.map((r) => r.label)]);
+    await ready();
+    expect(await optionTexts()).toEqual(['No rarity', ...defaultRarities.map((r) => r.label)]);
   });
 });

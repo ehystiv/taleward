@@ -1,6 +1,7 @@
 //! Fog of war of the open campaign. Masks live in memory, one per touched map; the GM's strokes
-//! are applied and announced immediately. Persistence is debounced: a background thread saves
-//! masks that were quiet for `DEBOUNCE`, and closing the campaign or quitting saves the rest.
+//! are applied and announced immediately. Each finished operation (a rectangle, a fill, the end of
+//! a stroke) is saved at once; a background thread saves masks still changing mid-stroke or after
+//! undo once they were quiet for `DEBOUNCE`, and closing the campaign or quitting saves the rest.
 //! Every operation is one undo step holding PNG snapshots of the mask before and after it.
 use crate::commands::campaign::{with_open, AppState, OpenCampaign};
 use crate::commands::maps::{emit_change, live_map};
@@ -10,6 +11,7 @@ use crate::domain::fog::{
 };
 use crate::domain::map::{Map, MapChange};
 use crate::error::AppError;
+use crate::files;
 use crate::undo::fog_change;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -59,6 +61,18 @@ impl FogStore {
     }
 }
 
+impl FogStore {
+    /// The loaded mask of a map; see `ensure_mask`.
+    pub fn mask(&self, map_id: &str) -> Option<&FogMask> {
+        self.masks.get(map_id).map(|e| &e.mask)
+    }
+}
+
+/// Loads the mask of a map so `FogStore::mask` can read it through a shared borrow.
+pub fn ensure_mask(open: &mut OpenCampaign, map_id: &str) -> Result<(), AppError> {
+    entry(open, map_id).map(|_| ())
+}
+
 /// Reads the saved mask of a map. A map without one is fully revealed, and so is a map whose
 /// file is missing or no longer fits it: the GM can cover again, which beats an error.
 fn load(conn: &rusqlite::Connection, root: &Path, map: &Map) -> Result<FogMask, AppError> {
@@ -91,6 +105,8 @@ fn save(open: &OpenCampaign, map_id: &str, mask: &FogMask) -> Result<(), AppErro
     fs::create_dir_all(path.with_file_name(""))?;
     let temp = path.with_extension("png.tmp");
     fs::write(&temp, &png)?;
+    // On disk before the rename, so a crash cannot leave a truncated mask.
+    files::sync(&temp)?;
     fs::rename(&temp, &path)?;
     // Salted with the map id: `assets.sha256` is unique and two maps can have equal masks.
     let mut hasher = Sha256::new();
@@ -134,6 +150,20 @@ fn flush(open: &mut OpenCampaign, quiet_for: Duration) -> Result<(), AppError> {
     result
 }
 
+/// Saves one mask right after an operation. A failed write leaves it unsaved: the background
+/// save retries it and closing the campaign reports the error.
+fn persist(open: &mut OpenCampaign, map_id: &str) {
+    if open.fog.masks[map_id].dirty_since.is_none() {
+        return;
+    }
+    let saved = save(open, map_id, &open.fog.masks[map_id].mask);
+    if saved.is_ok() {
+        if let Some(entry) = open.fog.masks.get_mut(map_id) {
+            entry.dirty_since = None;
+        }
+    }
+}
+
 impl OpenCampaign {
     /// Saves every unsaved mask now (closing the campaign, quitting).
     pub fn flush_fog(&mut self) -> Result<(), AppError> {
@@ -174,6 +204,7 @@ fn apply_single(state: &AppState, map_id: &str, op: FogOp) -> Result<FogChange, 
         if before != after {
             open.undo.push(fog_change(map_id, before, after));
         }
+        persist(open, map_id);
         Ok(FogChange {
             map_id: map_id.into(),
             op,
@@ -244,6 +275,7 @@ pub fn end_stroke(state: &AppState, stroke_id: &str) -> Result<(), AppError> {
             open.undo
                 .push(fog_change(&stroke.map_id, stroke.before, after));
         }
+        persist(open, &stroke.map_id);
         Ok(())
     })
 }

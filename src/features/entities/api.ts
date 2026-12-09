@@ -85,7 +85,10 @@ export const useUpdateEntity = () =>
   );
 
 export const useDuplicateEntity = () =>
-  useCoreMutation((id: string) => commands.duplicateEntity(id), entityKeys);
+  useCoreMutation(
+    ({ id, name }: { id: string; name: string }) => commands.duplicateEntity(id, name),
+    entityKeys,
+  );
 
 export const useSetFavorite = () =>
   useCoreMutation(

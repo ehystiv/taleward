@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands, type QuestData_Serialize } from '../../bindings';
 import { questBuilder } from '../../test/builders';
 import { installFakeCore, type FakeCore } from '../../test/fakeCore';
+import { chooseOption } from '../../test/chooseOption';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 vi.mock('../../bindings');
@@ -259,7 +260,7 @@ describe('quest form', () => {
     await renderQuests();
     click('New quest');
     type(/^Name/, 'The Drowned Bell');
-    type('Category', 'side');
+    await chooseOption(screen.getByLabelText('Category'), 'Side');
     type('Reward', ' A bell ');
     type('XP', '120');
     click('Add objective');

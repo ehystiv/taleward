@@ -1,3 +1,4 @@
+import 'pixi.js/unsafe-eval';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { Application, Container } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';

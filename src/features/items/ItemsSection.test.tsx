@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../../bindings';
 import { itemBuilder } from '../../test/builders';
 import { installFakeCore } from '../../test/fakeCore';
+import { chooseOption } from '../../test/chooseOption';
 import { renderWithProviders } from '../../test/renderWithProviders';
 
 vi.mock('../../bindings');
@@ -97,8 +98,8 @@ describe('item lifecycle', () => {
 
     click('New item');
     type(/^Name/, 'Tide key');
-    await screen.findByRole('option', { name: 'Very rare' });
-    type('Rarity', 'very_rare');
+    await waitFor(() => expect(screen.getByLabelText('Rarity')).toBeEnabled());
+    await chooseOption(screen.getByLabelText('Rarity'), 'Very rare');
     type(/^Value/, '250');
     type('Weight', '0.5');
     type('Attack', '1d4 piercing');

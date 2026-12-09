@@ -8,7 +8,7 @@ Creating or opening a campaign needs a native folder picker, but the frontend mu
 
 ## Decision
 
-Add the official tauri-plugin-dialog, with only the `dialog:allow-open` permission.
+Add the official tauri-plugin-dialog, with only the `dialog:allow-open` and `dialog:allow-save` permissions (save is used to export files).
 
 ## Consequences
 

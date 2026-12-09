@@ -7,6 +7,7 @@ import { Modal } from '../../components/Modal';
 import { CollectionDialog } from '../../components/section/CollectionDialog';
 import { useReuseNotice } from '../../components/section/useReuseNotice';
 import { ghostButton, goldButton, textInput } from '../../components/styles';
+import { Select } from '../../components/Select';
 import { thumbUrl, useImportImages } from '../entities/assets';
 import { useEntities } from '../entities/api';
 import { useFolders } from '../entities/folders';
@@ -242,39 +243,35 @@ export function MapDialog({
               </button>
             </div>
             {existing && (
-              <select
+              <Select
                 aria-label={t`Existing place`}
-                className={textInput}
                 value={placeId}
-                onChange={(e) => setPlaceId(e.target.value)}
-              >
-                <option value="">
-                  {freePlaces.length === 0 ? t`No places without a map` : t`Choose a place`}
-                </option>
-                {freePlaces.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setPlaceId}
+                options={[
+                  {
+                    value: '',
+                    label: freePlaces.length === 0 ? t`No places without a map` : t`Choose a place`,
+                  },
+                  ...freePlaces.map((p) => ({ value: p.id, label: p.name })),
+                ]}
+              />
             )}
           </Field>
         )}
         {kind === 'interactive' && (
           <Field id="map-folder" title={t`Folder`}>
-            <select
+            <Select
               id="map-folder"
-              className={textInput}
               value={folder ?? ''}
-              onChange={(e) => setFolder(e.target.value || null)}
-            >
-              <option value="">{t`No folder`}</option>
-              {flattenFolders(folders).map(({ folder: f, path }) => (
-                <option key={f.id} value={f.id}>
-                  {path.join(' › ')}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setFolder(v || null)}
+              options={[
+                { value: '', label: t`No folder` },
+                ...flattenFolders(folders).map(({ folder: f, path }) => ({
+                  value: f.id,
+                  label: path.join(' › '),
+                })),
+              ]}
+            />
           </Field>
         )}
       </div>

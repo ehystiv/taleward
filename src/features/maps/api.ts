@@ -144,7 +144,10 @@ export function useFogChanges(mapId: string, onOp: (op: FogOp) => void) {
       }
     });
     return () => {
-      void unlisten.then((stop) => stop());
+      void unlisten.then(
+        (stop) => stop(),
+        () => {},
+      );
     };
   }, [mapId]);
 }
@@ -173,14 +176,20 @@ export function useMapChanges() {
         // The roster shows token labels and alignment, so token edits refresh it too.
         if (payload.kind.startsWith('Token') || payload.kind === 'EncounterUpdated')
           void invalidate(['encounter', payload.data.mapId]);
-        queryClient.setQueryData<MapDetail>(
-          key,
-          (detail) => detail && applyMapChange(detail, payload),
-        );
+        // Nothing cached to patch: refetch instead of dropping the delta.
+        if (queryClient.getQueryData<MapDetail>(key))
+          queryClient.setQueryData<MapDetail>(
+            key,
+            (detail) => detail && applyMapChange(detail, payload),
+          );
+        else void invalidate(key);
       }
     });
     return () => {
-      void unlisten.then((stop) => stop());
+      void unlisten.then(
+        (stop) => stop(),
+        () => {},
+      );
     };
   }, [queryClient]);
 }

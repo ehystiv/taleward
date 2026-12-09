@@ -118,6 +118,17 @@ fn failed_import_leaves_no_files_or_rows(world: World) {
 }
 
 #[rstest]
+fn an_image_over_the_size_limit_is_refused_before_it_is_stored(world: World) {
+    let src = tempfile::tempdir().unwrap();
+    let path = picture(src.path(), "wide.png", 20_001, 1, 1);
+
+    let err = import(&world.state, &[path]).unwrap_err();
+
+    assert!(matches!(err, AppError::InvalidInput(m) if m.contains("too large")));
+    assert!(asset_files(&world).is_empty());
+}
+
+#[rstest]
 fn missing_source_file_is_an_io_error(world: World) {
     let err = import(&world.state, &["/nonexistent/x.png".into()]).unwrap_err();
 

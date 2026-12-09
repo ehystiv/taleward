@@ -913,11 +913,11 @@ fn a_failed_fog_save_stops_the_import_and_keeps_the_open_campaign(world: World) 
     let zip = world.dir.path().join("saga.zip");
     export_zip(&world.state, &text(&zip)).unwrap();
     let map = make_map(&world, "Harbor");
-    fog::paint_all(&world.state, &map.id, FogMode::Cover).unwrap();
-    // The mask cannot be written once its folder is a file.
+    // The mask cannot be written once its folder is a file, so the cover stays unsaved.
     let assets = world.dir.path().join("Saga/assets");
     fs::remove_dir_all(&assets).unwrap();
     fs::write(&assets, b"not a folder").unwrap();
+    fog::paint_all(&world.state, &map.id, FogMode::Cover).unwrap();
     let target = parent();
 
     let result = import_zip(&world.state, &text(&zip), &text(target.path()));

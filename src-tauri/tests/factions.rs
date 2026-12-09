@@ -222,7 +222,7 @@ fn saving_forms_keeps_memberships(world: World) {
         input(EntityType::Faction, "Guild II"),
     )
     .unwrap();
-    let copy = duplicate(&world.state, &aria.id).unwrap();
+    let copy = duplicate(&world.state, &aria.id, "Copy").unwrap();
 
     assert_eq!(
         member_roles(&world, &guild.id),

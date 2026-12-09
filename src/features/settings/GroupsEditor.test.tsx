@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { commands } from '../../bindings';
 import { fieldBuilder, groupedSystemBuilder } from '../../test/builders';
 import { renderSystemEditorFor } from '../../test/systemEditorPage';
+import { optionLabels } from '../../test/chooseOption';
 
 vi.mock('../../bindings');
 vi.mock('@tauri-apps/api/webview', () => ({
@@ -197,19 +198,18 @@ describe('groups editor', () => {
     await renderSystemEditorFor(groupedSystemBuilder([], [fieldBuilder('hp')]));
 
     click('Add group');
-    const options = () =>
-      [...(screen.getByLabelText('Group') as HTMLSelectElement).options].map((o) => o.value);
-    expect(options()).toEqual(['']);
+    const options = () => optionLabels(screen.getByLabelText('Group'));
+    expect(await options()).toEqual(['No group']);
 
     const label = screen.getByLabelText('Group label');
     fireEvent.change(label, { target: { value: 'S' } });
     fireEvent.change(label, { target: { value: '  ' } });
-    expect(options()).toEqual(['']);
+    expect(await options()).toEqual(['No group']);
     fireEvent.change(label, { target: { value: 'Saves' } });
     fireEvent.blur(label);
     fireEvent.change(label, { target: { value: 'Saving throws' } });
 
-    expect(options()).toEqual(['', 'saves']);
+    expect(await options()).toEqual(['No group', 'Saving throws']);
   });
 
   it('moves focus to Add group after removing a group at once', async () => {
