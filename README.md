@@ -14,7 +14,7 @@ Taleward is under active development and has no published release yet. Milestone
 
 ## Features
 
-- **Campaigns.** Create and open campaigns with a game system (Generic or D&D 5e).
+- **Campaigns.** Create and open campaigns with a game system (Generic, D&D 5e, Pathfinder 2e, Fate, Forged in the Dark, Basic Roleplaying or Cypher System).
 - **Cards.** Quests, factions, NPCs, places, items, weapons and spells, notes and rules, with folders, search and Trash.
 - **Links.** Text can link to any entity, and every entity shows what references it.
 - **Game system editor.** Build your own system as a file: field groups with defaults, ranges and help text, a live NPC preview, computed stats with formulas, conditions and item rarities. Import and export systems as `.taleward-system.json` files ([format](docs/decisions/0022-game-system-file-format.md)).

@@ -1,0 +1,162 @@
+{
+  "format": "taleward-system",
+  "formatVersion": 3,
+  "id": "fate-accelerated",
+  "name": "Fate Accelerated",
+  "version": "1.0.0",
+  "author": "Taleward, based on Fate Core System by Evil Hat Productions",
+  "license": "CC-BY-3.0",
+  "groups": [
+    {
+      "id": "aspects",
+      "label": "Aspects"
+    },
+    {
+      "id": "approaches",
+      "label": "Approaches"
+    }
+  ],
+  "fields": [
+    {
+      "key": "high_concept",
+      "label": "High Concept",
+      "type": "text",
+      "group": "aspects"
+    },
+    {
+      "key": "trouble",
+      "label": "Trouble",
+      "type": "text",
+      "group": "aspects"
+    },
+    {
+      "key": "aspects",
+      "label": "Other aspects",
+      "type": "text",
+      "group": "aspects"
+    },
+    {
+      "key": "careful",
+      "label": "Careful",
+      "type": "modifier",
+      "group": "approaches",
+      "default": 0,
+      "min": -2,
+      "max": 6
+    },
+    {
+      "key": "clever",
+      "label": "Clever",
+      "type": "modifier",
+      "group": "approaches",
+      "default": 0,
+      "min": -2,
+      "max": 6
+    },
+    {
+      "key": "flashy",
+      "label": "Flashy",
+      "type": "modifier",
+      "group": "approaches",
+      "default": 0,
+      "min": -2,
+      "max": 6
+    },
+    {
+      "key": "forceful",
+      "label": "Forceful",
+      "type": "modifier",
+      "group": "approaches",
+      "default": 0,
+      "min": -2,
+      "max": 6
+    },
+    {
+      "key": "quick",
+      "label": "Quick",
+      "type": "modifier",
+      "group": "approaches",
+      "default": 0,
+      "min": -2,
+      "max": 6
+    },
+    {
+      "key": "sneaky",
+      "label": "Sneaky",
+      "type": "modifier",
+      "group": "approaches",
+      "default": 0,
+      "min": -2,
+      "max": 6
+    },
+    {
+      "key": "stunts",
+      "label": "Stunts",
+      "type": "text"
+    },
+    {
+      "key": "stress",
+      "label": "Stress",
+      "type": "number",
+      "role": "hp",
+      "default": 3,
+      "min": 0
+    },
+    {
+      "key": "mild",
+      "label": "Mild consequence",
+      "type": "text"
+    },
+    {
+      "key": "moderate",
+      "label": "Moderate consequence",
+      "type": "text"
+    },
+    {
+      "key": "severe",
+      "label": "Severe consequence",
+      "type": "text"
+    },
+    {
+      "key": "refresh",
+      "label": "Refresh",
+      "type": "number",
+      "default": 3,
+      "min": 0
+    },
+    {
+      "key": "fate_points",
+      "label": "Fate points",
+      "type": "number",
+      "default": 0,
+      "min": 0
+    }
+  ],
+  "conditions": [
+    {
+      "key": "boost",
+      "label": "Boost",
+      "color": "sage"
+    },
+    {
+      "key": "mild",
+      "label": "Mild consequence",
+      "color": "amber"
+    },
+    {
+      "key": "moderate",
+      "label": "Moderate consequence",
+      "color": "rose"
+    },
+    {
+      "key": "severe",
+      "label": "Severe consequence",
+      "color": "magenta"
+    },
+    {
+      "key": "taken_out",
+      "label": "Taken out",
+      "color": "violet"
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "format": "taleward-system",
+  "formatVersion": 3,
+  "id": "pf2e",
+  "name": "Pathfinder 2e (ORC)",
+  "version": "1.0.0",
+  "author": "Taleward, based on Pathfinder Player Core by Paizo Inc.",
+  "license": "ORC",
+  "groups": [
+    {
+      "id": "abilities",
+      "label": "Ability modifiers"
+    },
+    {
+      "id": "defenses",
+      "label": "Defenses"
+    }
+  ],
+  "fields": [
+    {
+      "key": "level",
+      "label": "Level",
+      "type": "number",
+      "min": -1,
+      "max": 25
+    },
+    {
+      "key": "hp_max",
+      "label": "HP max",
+      "type": "number",
+      "role": "hp",
+      "min": 1
+    },
+    {
+      "key": "init",
+      "label": "Initiative",
+      "type": "modifier",
+      "role": "initiative"
+    },
+    {
+      "key": "speed",
+      "label": "Speed",
+      "type": "text"
+    },
+    {
+      "key": "str",
+      "label": "STR",
+      "type": "modifier",
+      "group": "abilities"
+    },
+    {
+      "key": "dex",
+      "label": "DEX",
+      "type": "modifier",
+      "group": "abilities"
+    },
+    {
+      "key": "con",
+      "label": "CON",
+      "type": "modifier",
+      "group": "abilities"
+    },
+    {
+      "key": "int",
+      "label": "INT",
+      "type": "modifier",
+      "group": "abilities"
+    },
+    {
+      "key": "wis",
+      "label": "WIS",
+      "type": "modifier",
+      "group": "abilities"
+    },
+    {
+      "key": "cha",
+      "label": "CHA",
+      "type": "modifier",
+      "group": "abilities"
+    },
+    {
+      "key": "ac",
+      "label": "AC",
+      "type": "number",
+      "group": "defenses"
+    },
+    {
+      "key": "fortitude",
+      "label": "Fortitude",
+      "type": "modifier",
+      "group": "defenses"
+    },
+    {
+      "key": "reflex",
+      "label": "Reflex",
+      "type": "modifier",
+      "group": "defenses"
+    },
+    {
+      "key": "will",
+      "label": "Will",
+      "type": "modifier",
+      "group": "defenses"
+    },
+    {
+      "key": "perception",
+      "label": "Perception",
+      "type": "modifier",
+      "group": "defenses"
+    }
+  ],
+  "conditions": [
+    {
+      "key": "blinded",
+      "label": "Blinded",
+      "color": "violet"
+    },
+    {
+      "key": "clumsy",
+      "label": "Clumsy",
+      "color": "amber"
+    },
+    {
+      "key": "concealed",
+      "label": "Concealed",
+      "color": "sage"
+    },
+    {
+      "key": "confused",
+      "label": "Confused",
+      "color": "magenta"
+    },
+    {
+      "key": "dazzled",
+      "label": "Dazzled",
+      "color": "amber"
+    },
+    {
+      "key": "deafened",
+      "label": "Deafened",
+      "color": "violet"
+    },
+    {
+      "key": "doomed",
+      "label": "Doomed",
+      "color": "rose"
+    },
+    {
+      "key": "drained",
+      "label": "Drained",
+      "color": "rose"
+    },
+    {
+      "key": "dying",
+      "label": "Dying",
+      "color": "rose"
+    },
+    {
+      "key": "enfeebled",
+      "label": "Enfeebled",
+      "color": "amber"
+    },
+    {
+      "key": "fatigued",
+      "label": "Fatigued",
+      "color": "teal"
+    },
+    {
+      "key": "fleeing",
+      "label": "Fleeing",
+      "color": "teal"
+    },
+    {
+      "key": "frightened",
+      "label": "Frightened",
+      "color": "magenta"
+    },
+    {
+      "key": "grabbed",
+      "label": "Grabbed",
+      "color": "teal"
+    },
+    {
+      "key": "immobilized",
+      "label": "Immobilized",
+      "color": "teal"
+    },
+    {
+      "key": "invisible",
+      "label": "Invisible",
+      "color": "violet"
+    },
+    {
+      "key": "off_guard",
+      "label": "Off-guard",
+      "color": "amber"
+    },
+    {
+      "key": "paralyzed",
+      "label": "Paralyzed",
+      "color": "rose"
+    },
+    {
+      "key": "petrified",
+      "label": "Petrified",
+      "color": "sage"
+    },
+    {
+      "key": "prone",
+      "label": "Prone",
+      "color": "teal"
+    },
+    {
+      "key": "restrained",
+      "label": "Restrained",
+      "color": "teal"
+    },
+    {
+      "key": "sickened",
+      "label": "Sickened",
+      "color": "green"
+    },
+    {
+      "key": "slowed",
+      "label": "Slowed",
+      "color": "blue"
+    },
+    {
+      "key": "stunned",
+      "label": "Stunned",
+      "color": "rose"
+    },
+    {
+      "key": "stupefied",
+      "label": "Stupefied",
+      "color": "magenta"
+    },
+    {
+      "key": "unconscious",
+      "label": "Unconscious",
+      "color": "rose"
+    },
+    {
+      "key": "wounded",
+      "label": "Wounded",
+      "color": "rose"
+    }
+  ]
+}

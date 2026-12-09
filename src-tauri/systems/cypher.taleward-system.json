@@ -1,0 +1,114 @@
+{
+  "format": "taleward-system",
+  "formatVersion": 3,
+  "id": "cypher",
+  "name": "Cypher System",
+  "version": "1.0.0",
+  "author": "Taleward, based on the Cypher System Rules Document by Monte Cook Games",
+  "license": "CSOL",
+  "groups": [
+    {
+      "id": "pools",
+      "label": "Stat pools"
+    }
+  ],
+  "fields": [
+    {
+      "key": "tier",
+      "label": "Tier",
+      "type": "number",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "key": "level",
+      "label": "Level",
+      "type": "number",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "key": "target_number",
+      "label": "Target number",
+      "type": "number",
+      "formula": "level * 3"
+    },
+    {
+      "key": "health",
+      "label": "Health",
+      "type": "number",
+      "role": "hp",
+      "min": 1
+    },
+    {
+      "key": "armor",
+      "label": "Armor",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "key": "damage",
+      "label": "Damage inflicted",
+      "type": "number"
+    },
+    {
+      "key": "movement",
+      "label": "Movement",
+      "type": "text"
+    },
+    {
+      "key": "might",
+      "label": "Might pool",
+      "type": "number",
+      "group": "pools",
+      "min": 0
+    },
+    {
+      "key": "speed",
+      "label": "Speed pool",
+      "type": "number",
+      "group": "pools",
+      "min": 0
+    },
+    {
+      "key": "intellect",
+      "label": "Intellect pool",
+      "type": "number",
+      "group": "pools",
+      "min": 0
+    },
+    {
+      "key": "effort",
+      "label": "Effort",
+      "type": "number",
+      "min": 1
+    },
+    {
+      "key": "modifications",
+      "label": "Modifications",
+      "type": "text"
+    },
+    {
+      "key": "combat",
+      "label": "Combat notes",
+      "type": "text"
+    }
+  ],
+  "conditions": [
+    {
+      "key": "impaired",
+      "label": "Impaired",
+      "color": "amber"
+    },
+    {
+      "key": "debilitated",
+      "label": "Debilitated",
+      "color": "rose"
+    },
+    {
+      "key": "dead",
+      "label": "Dead",
+      "color": "violet"
+    }
+  ]
+}

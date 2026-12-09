@@ -38,6 +38,26 @@ fn lab() -> Lab {
     }
 }
 
+const BUILT_IN_IDS: [&str; 8] = [
+    "generic",
+    "dnd5e",
+    "pf2e",
+    "fate-core",
+    "fate-accelerated",
+    "forged-in-the-dark",
+    "brp",
+    "cypher",
+];
+
+/// The built-in ids followed by `extra`, the order `list` returns.
+fn with_built_ins(extra: &[&str]) -> Vec<String> {
+    BUILT_IN_IDS
+        .iter()
+        .chain(extra)
+        .map(|s| s.to_string())
+        .collect()
+}
+
 fn field(key: &str) -> StatField {
     serde_json::from_value(serde_json::json!({ "key": key, "label": key, "type": "number" }))
         .unwrap()
@@ -75,9 +95,12 @@ fn list_shows_built_ins_first_then_library_by_name(lab: Lab) {
 
     let listed = list(&lab.lib());
 
-    assert_eq!(ids(&lab.lib()), ["generic", "dnd5e", "alpha", "zeta"]);
+    assert_eq!(ids(&lab.lib()), with_built_ins(&["alpha", "zeta"]));
     assert_eq!(listed.systems[0].origin, SystemOrigin::BuiltIn);
-    assert_eq!(listed.systems[2].origin, SystemOrigin::Library);
+    assert_eq!(
+        listed.systems[BUILT_IN_IDS.len()].origin,
+        SystemOrigin::Library
+    );
     assert!(listed.broken.is_empty());
 }
 
@@ -89,7 +112,7 @@ fn list_skips_and_reports_broken_files(lab: Lab) {
 
     let listed = list(&lab.lib());
 
-    assert_eq!(ids(&lab.lib()), ["generic", "dnd5e", "ok"]);
+    assert_eq!(ids(&lab.lib()), with_built_ins(&["ok"]));
     assert_eq!(listed.broken.len(), 1);
     assert_eq!(listed.broken[0].file, "bad.taleward-system.json");
 }
@@ -155,7 +178,7 @@ fn import_rejects_bad_files(
     std::fs::write(&file, json.to_string()).unwrap();
 
     assert_eq!(import(&lab.lib(), &file).unwrap_err(), expected);
-    assert_eq!(ids(&lab.lib()), ["generic", "dnd5e"]);
+    assert_eq!(ids(&lab.lib()), with_built_ins(&[]));
 }
 
 #[rstest]
@@ -182,7 +205,7 @@ fn import_rejects_a_rarity_with_a_color_outside_the_swatches(lab: Lab) {
         import(&lab.lib(), &file),
         Err(AppError::InvalidSystem(_))
     ));
-    assert_eq!(ids(&lab.lib()), ["generic", "dnd5e"]);
+    assert_eq!(ids(&lab.lib()), with_built_ins(&[]));
 }
 
 #[rstest]
@@ -336,7 +359,7 @@ fn remove_deletes_library_systems_only(lab: Lab) {
 
     remove(&lab.lib(), "a").unwrap();
 
-    assert_eq!(ids(&lab.lib()), ["generic", "dnd5e"]);
+    assert_eq!(ids(&lab.lib()), with_built_ins(&[]));
     assert_eq!(
         remove(&lab.lib(), "a").unwrap_err(),
         AppError::UnknownSystem

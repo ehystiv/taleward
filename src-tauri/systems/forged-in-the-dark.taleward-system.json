@@ -1,0 +1,211 @@
+{
+  "format": "taleward-system",
+  "formatVersion": 3,
+  "id": "forged-in-the-dark",
+  "name": "Forged in the Dark",
+  "version": "1.0.0",
+  "author": "Taleward, based on the Blades in the Dark SRD by John Harper (One Seven Design)",
+  "license": "CC-BY-3.0",
+  "groups": [
+    {
+      "id": "insight",
+      "label": "Insight"
+    },
+    {
+      "id": "prowess",
+      "label": "Prowess"
+    },
+    {
+      "id": "resolve",
+      "label": "Resolve"
+    },
+    {
+      "id": "status",
+      "label": "Status"
+    }
+  ],
+  "fields": [
+    {
+      "key": "hunt",
+      "label": "Hunt",
+      "type": "number",
+      "group": "insight",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "study",
+      "label": "Study",
+      "type": "number",
+      "group": "insight",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "survey",
+      "label": "Survey",
+      "type": "number",
+      "group": "insight",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "tinker",
+      "label": "Tinker",
+      "type": "number",
+      "group": "insight",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "finesse",
+      "label": "Finesse",
+      "type": "number",
+      "group": "prowess",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "prowl",
+      "label": "Prowl",
+      "type": "number",
+      "group": "prowess",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "skirmish",
+      "label": "Skirmish",
+      "type": "number",
+      "group": "prowess",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "wreck",
+      "label": "Wreck",
+      "type": "number",
+      "group": "prowess",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "attune",
+      "label": "Attune",
+      "type": "number",
+      "group": "resolve",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "command",
+      "label": "Command",
+      "type": "number",
+      "group": "resolve",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "consort",
+      "label": "Consort",
+      "type": "number",
+      "group": "resolve",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "sway",
+      "label": "Sway",
+      "type": "number",
+      "group": "resolve",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "stress",
+      "label": "Stress",
+      "type": "number",
+      "group": "status",
+      "default": 0,
+      "min": 0,
+      "max": 9
+    },
+    {
+      "key": "trauma",
+      "label": "Trauma",
+      "type": "number",
+      "group": "status",
+      "default": 0,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "key": "tier",
+      "label": "Tier",
+      "type": "number",
+      "group": "status",
+      "default": 0,
+      "min": 0
+    },
+    {
+      "key": "harm",
+      "label": "Harm",
+      "type": "text",
+      "group": "status"
+    }
+  ],
+  "conditions": [
+    {
+      "key": "cold",
+      "label": "Cold",
+      "color": "blue"
+    },
+    {
+      "key": "haunted",
+      "label": "Haunted",
+      "color": "violet"
+    },
+    {
+      "key": "obsessed",
+      "label": "Obsessed",
+      "color": "magenta"
+    },
+    {
+      "key": "paranoid",
+      "label": "Paranoid",
+      "color": "amber"
+    },
+    {
+      "key": "reckless",
+      "label": "Reckless",
+      "color": "rose"
+    },
+    {
+      "key": "soft",
+      "label": "Soft",
+      "color": "sage"
+    },
+    {
+      "key": "unstable",
+      "label": "Unstable",
+      "color": "teal"
+    },
+    {
+      "key": "vicious",
+      "label": "Vicious",
+      "color": "green"
+    }
+  ]
+}
