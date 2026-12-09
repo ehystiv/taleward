@@ -179,11 +179,7 @@ fn system_library_wrappers_import_duplicate_export_save_and_remove(mock: Mock) {
     let listed = list_systems(mock.lib()).unwrap().systems;
     assert_eq!(
         listed.iter().map(|s| s.origin).collect::<Vec<_>>(),
-        [
-            SystemOrigin::BuiltIn,
-            SystemOrigin::BuiltIn,
-            SystemOrigin::Library
-        ]
+        [vec![SystemOrigin::BuiltIn; 8], vec![SystemOrigin::Library]].concat()
     );
 
     let copy = duplicate_system(mock.lib(), "dnd5e".into(), "copy".into(), "Copy".into()).unwrap();

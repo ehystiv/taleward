@@ -755,6 +755,12 @@ pub fn built_in_systems() -> Vec<GameSystem> {
     [
         include_str!("../../systems/generic.taleward-system.json"),
         include_str!("../../systems/dnd5e.taleward-system.json"),
+        include_str!("../../systems/pf2e.taleward-system.json"),
+        include_str!("../../systems/fate-core.taleward-system.json"),
+        include_str!("../../systems/fate-accelerated.taleward-system.json"),
+        include_str!("../../systems/forged-in-the-dark.taleward-system.json"),
+        include_str!("../../systems/brp.taleward-system.json"),
+        include_str!("../../systems/cypher.taleward-system.json"),
     ]
     .iter()
     // Built-ins are shipped with the app; a parse failure is a build-time bug caught by tests.
@@ -902,7 +908,7 @@ mod tests {
     #[test]
     fn every_built_in_system_is_valid() {
         let systems = built_in_systems();
-        assert_eq!(systems.len(), 2);
+        assert_eq!(systems.len(), 8);
         for s in systems {
             s.validate().unwrap();
         }
@@ -986,6 +992,7 @@ mod tests {
         assert!(systems.iter().all(|s| s.format_version == FORMAT_VERSION));
         assert_eq!(systems[0].conditions.len(), 5);
         assert_eq!(systems[1].conditions.len(), 15);
+        assert!(systems.iter().all(|s| !s.conditions.is_empty()));
     }
 
     #[test]
