@@ -17,6 +17,7 @@ use taleward_lib::domain::folder::Folder;
 use taleward_lib::domain::map::{
     Alignment, Map, MapInput, MapKind, MapUpdate, PinInput, PinKind, Token, TokenInput,
 };
+use taleward_lib::domain::settings::Locale;
 use taleward_lib::undo::{redo, undo};
 use tempfile::TempDir;
 
@@ -36,6 +37,7 @@ pub fn world() -> World {
         dir.path().to_str().unwrap(),
         "Saga",
         "generic",
+        Locale::En,
     )
     .unwrap();
     World { state, dir }

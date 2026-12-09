@@ -4,10 +4,12 @@ use common::{image_asset, snapshot, world, World};
 use rstest::{fixture, rstest};
 use taleward_lib::commands::assets;
 use taleward_lib::commands::campaign::{
-    close, create, current, open, rename_to, set_background_to, set_currency_to, AppState,
+    close, create, current, open, rename_to, set_background_to, set_currency_to, with_open,
+    AppState,
 };
 use taleward_lib::db;
 use taleward_lib::domain::asset::AssetFilter;
+use taleward_lib::domain::settings::Locale;
 use taleward_lib::domain::system::built_in_systems;
 use taleward_lib::error::AppError;
 use taleward_lib::undo::{redo, undo};
@@ -36,6 +38,7 @@ fn create_builds_the_campaign_folder(parent: TempDir) {
         path(&parent),
         "  Lost Mines ",
         "generic",
+        Locale::En,
     )
     .unwrap();
 
@@ -50,6 +53,30 @@ fn create_builds_the_campaign_folder(parent: TempDir) {
 }
 
 #[rstest]
+fn create_in_italian_names_the_calendar_and_built_in_system(parent: TempDir) {
+    let state = AppState::default();
+
+    let campaign = create(
+        &state,
+        &lib(&parent),
+        path(&parent),
+        "Miniere",
+        "dnd5e",
+        Locale::It,
+    )
+    .unwrap();
+
+    assert_eq!(campaign.calendar.months[0].name, "Gennaio");
+    assert_eq!(campaign.calendar.weekdays[0], "Lunedì");
+    let labels = with_open(&state, |open| {
+        let id = campaign.stat_template_id.as_deref().unwrap();
+        Ok(db::stat_templates::fields(&open.conn, id)?.unwrap())
+    })
+    .unwrap();
+    assert_eq!(labels[1].label, "CA");
+}
+
+#[rstest]
 #[case::generic(0)]
 #[case::dnd5e(1)]
 fn create_copies_the_chosen_system_into_a_linked_template(parent: TempDir, #[case] index: usize) {
@@ -61,6 +88,7 @@ fn create_copies_the_chosen_system_into_a_linked_template(parent: TempDir, #[cas
         path(&parent),
         "Saga",
         &system.id,
+        Locale::En,
     )
     .unwrap();
 
@@ -78,6 +106,7 @@ fn create_rejects_an_unknown_system_without_touching_disk(parent: TempDir) {
         path(&parent),
         "Saga",
         "gurps",
+        Locale::En,
     );
 
     assert_eq!(result.unwrap_err(), AppError::UnknownSystem);
@@ -100,6 +129,7 @@ fn create_rejects_invalid_names(parent: TempDir, #[case] name: &str) {
         path(&parent),
         name,
         "generic",
+        Locale::En,
     );
 
     assert_eq!(result.unwrap_err(), AppError::InvalidName);
@@ -117,6 +147,7 @@ fn create_rejects_a_non_empty_folder(parent: TempDir) {
         path(&parent),
         "Taken",
         "generic",
+        Locale::En,
     );
 
     assert_eq!(result.unwrap_err(), AppError::FolderNotEmpty);
@@ -131,7 +162,8 @@ fn create_accepts_an_existing_empty_folder(parent: TempDir) {
         &lib(&parent),
         path(&parent),
         "Empty",
-        "generic"
+        "generic",
+        Locale::En
     )
     .is_ok());
 }
@@ -144,6 +176,7 @@ fn reopening_returns_the_same_campaign(parent: TempDir) {
         path(&parent),
         "Saga",
         "generic",
+        Locale::En,
     )
     .unwrap();
     let dir = parent.path().join("Saga");
@@ -172,7 +205,15 @@ fn open_rejects_a_database_without_campaign_row(parent: TempDir) {
 #[rstest]
 fn get_is_none_after_close(parent: TempDir) {
     let state = AppState::default();
-    let created = create(&state, &lib(&parent), path(&parent), "Saga", "generic").unwrap();
+    let created = create(
+        &state,
+        &lib(&parent),
+        path(&parent),
+        "Saga",
+        "generic",
+        Locale::En,
+    )
+    .unwrap();
     assert_eq!(current(&state).unwrap(), Some(created));
 
     close(&state).unwrap();

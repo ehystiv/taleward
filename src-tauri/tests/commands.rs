@@ -327,7 +327,7 @@ fn time_wrappers_change_the_clock_and_weather(mock: Mock) {
     };
     let foggy = set_weather(mock.st(), Some(weather.clone())).unwrap();
     let moved = set_game_time(mock.st(), GameTime::start()).unwrap();
-    let mut calendar = Calendar::gregorian();
+    let mut calendar = Calendar::gregorian(Locale::En);
     calendar.epoch_year = 5;
     let recalendared = set_calendar(mock.st(), calendar).unwrap();
 
@@ -735,7 +735,7 @@ fn campaign_place_note_map_and_dashboard_wrappers_work_through_the_core(mock: Mo
 #[case::set_game_time(|m: &Mock| set_game_time(m.st(), GameTime::start()).map(drop))]
 #[case::advance_time(|m: &Mock| advance_time(m.st(), 60).map(drop))]
 #[case::set_weather(|m: &Mock| set_weather(m.st(), None).map(drop))]
-#[case::set_calendar(|m: &Mock| set_calendar(m.st(), Calendar::gregorian()).map(drop))]
+#[case::set_calendar(|m: &Mock| set_calendar(m.st(), Calendar::gregorian(Locale::En)).map(drop))]
 #[case::list_events(|m: &Mock| list_events(m.st()).map(drop))]
 #[case::create_event(|m: &Mock| create_event(m.st(), event_input("A")).map(drop))]
 #[case::update_event(|m: &Mock| update_event(m.st(), "x".into(), event_input("A")).map(drop))]

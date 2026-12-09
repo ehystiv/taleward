@@ -17,3 +17,4 @@ pub mod pack;
 pub mod player;
 pub mod settings;
 pub mod system;
+pub mod system_locale;

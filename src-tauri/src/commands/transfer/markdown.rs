@@ -16,6 +16,7 @@ use crate::domain::export::{fold_extension, safe_file_name, safe_folder_name, un
 use crate::domain::folder::Folder;
 use crate::domain::guided::GuidedStep;
 use crate::domain::map::{Area, MapSummary, Pin};
+use crate::domain::settings::Locale;
 use crate::domain::system::StatField;
 use crate::error::AppError;
 use prose::escape_label;
@@ -61,23 +62,34 @@ fn note_name(name: &str) -> String {
     fold_extension(safe_file_name(name))
 }
 
-fn section(entity_type: EntityType) -> &'static str {
-    match entity_type {
-        EntityType::Quest => "Quests",
-        EntityType::Journal => "Journal",
-        EntityType::Npc => "NPCs",
-        EntityType::Faction => "Factions",
-        EntityType::Place => "Places",
-        EntityType::Item => "Items",
-        EntityType::Spell => "Weapons and Spells",
-        EntityType::Note => "Notes",
-        EntityType::Rule => "Rules",
+/// Folder of a section, named in the app language.
+fn section(entity_type: EntityType, locale: Locale) -> &'static str {
+    use EntityType::{Faction, Item, Journal, Note, Npc, Place, Quest, Rule, Spell};
+    match (locale, entity_type) {
+        (Locale::En, Quest) => "Quests",
+        (Locale::En, Journal) => "Journal",
+        (Locale::En, Npc) => "NPCs",
+        (Locale::En, Faction) => "Factions",
+        (Locale::En, Place) => "Places",
+        (Locale::En, Item) => "Items",
+        (Locale::En, Spell) => "Weapons and Spells",
+        (Locale::En, Note) => "Notes",
+        (Locale::En, Rule) => "Rules",
+        (Locale::It, Quest) => "Missioni",
+        (Locale::It, Journal) => "Diario",
+        (Locale::It, Npc) => "PNG",
+        (Locale::It, Faction) => "Fazioni",
+        (Locale::It, Place) => "Luoghi",
+        (Locale::It, Item) => "Oggetti",
+        (Locale::It, Spell) => "Armi e incantesimi",
+        (Locale::It, Note) => "Note",
+        (Locale::It, Rule) => "Regole",
     }
 }
 
 /// Renders the whole export.
-pub fn render(snap: &Snapshot) -> Result<Output, AppError> {
-    let notes = build_notes(snap)?;
+pub fn render(snap: &Snapshot, locale: Locale) -> Result<Output, AppError> {
+    let notes = build_notes(snap, locale)?;
     let ctx = Context::new(snap, &notes);
     let mut attachments = Attachments::new(&snap.assets);
     let mut files: Vec<(String, String)> = notes
@@ -109,7 +121,7 @@ pub fn render(snap: &Snapshot) -> Result<Output, AppError> {
     })
 }
 
-fn build_notes(snap: &Snapshot) -> Result<Vec<Note<'_>>, AppError> {
+fn build_notes(snap: &Snapshot, locale: Locale) -> Result<Vec<Note<'_>>, AppError> {
     let mut folders = FolderPaths::new(&snap.folders);
     // Obsidian resolves links by file name, so every note needs its own, whatever its folder.
     let mut taken: HashSet<String> = ["calendar", "scratchpad", "guided path"]
@@ -121,7 +133,7 @@ fn build_notes(snap: &Snapshot) -> Result<Vec<Note<'_>>, AppError> {
         .map(|row| {
             let entity_type = row.parsed_type()?;
             let stem = unique_in(&mut taken, &note_name(&row.name));
-            let mut path = section(entity_type).to_owned();
+            let mut path = section(entity_type, locale).to_owned();
             if let Some(folder) = row.folder_id.as_deref().map(|id| folders.path(id, 0)) {
                 if !folder.is_empty() {
                     path = format!("{path}/{folder}");

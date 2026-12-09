@@ -10,6 +10,7 @@ use taleward_lib::commands::systems::{
 };
 use taleward_lib::db;
 use taleward_lib::domain::entity::{EntityData, EntityType, NpcData, StatValue};
+use taleward_lib::domain::settings::Locale;
 use taleward_lib::domain::system::{FieldRef, GameSystem, StatField, SystemOrigin};
 use taleward_lib::error::AppError;
 use taleward_lib::library;
@@ -364,6 +365,7 @@ fn create_campaign_accepts_a_library_system(lab: Lab) {
         lab.dir.path().to_str().unwrap(),
         "Saga",
         "homebrew",
+        Locale::En,
     )
     .unwrap();
 

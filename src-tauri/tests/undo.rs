@@ -8,6 +8,7 @@ use taleward_lib::commands::{events, folders, time, trash};
 use taleward_lib::domain::calendar::{Calendar, GameTime};
 use taleward_lib::domain::campaign::{Weather, WeatherKind};
 use taleward_lib::domain::entity::{EntityData, EntityType, LinkKind, NpcData};
+use taleward_lib::domain::settings::Locale;
 use taleward_lib::error::AppError;
 use taleward_lib::undo::{redo, undo};
 
@@ -161,7 +162,7 @@ fn act_weather(w: &World, _: &Ids) {
 }
 
 fn act_calendar_with_clamp(w: &World, _: &Ids) {
-    let mut calendar = Calendar::gregorian();
+    let mut calendar = Calendar::gregorian(Locale::En);
     calendar.months.truncate(1);
     time::set_calendar_to(&w.state, calendar).unwrap();
 }

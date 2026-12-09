@@ -13,6 +13,11 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use tauri::State;
 
+/// Whether `id` names a built-in system.
+pub fn is_built_in(id: &str) -> bool {
+    built_in(id).is_some()
+}
+
 fn built_in(id: &str) -> Option<GameSystem> {
     built_in_systems().into_iter().find(|s| s.id == id)
 }
