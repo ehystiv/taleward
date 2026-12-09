@@ -37,7 +37,7 @@ Current format: version 3. File name: `<id>.taleward-system.json`.
 - Validation: `format` is `taleward-system`; `formatVersion` is 1, 2 or 3; `id` is non-empty, letters, digits, `-` or `_`; at least one field; field keys non-empty and unique; condition keys unique slugs; condition labels not blank.
 - Unknown keys are rejected (`deny_unknown_fields`), not dropped.
 - Versions 1 and 2 upgrade to 3 on read: version 1 files get no conditions, and the free-text field `group` labels become groups with slug ids (labels matched after trim, case-insensitive; first label seen wins). Every file is written back as version 3.
-- Built-ins: `generic` (5 conditions) and `dnd5e` (15 conditions), embedded from `src-tauri/systems/`. They cannot be saved, imported over or removed. Duplicate one to edit it.
+- Built-ins: `generic`, `dnd5e`, and the open-license systems `pf2e` (ORC), `brp` (ORC), `fate-core` and `fate-accelerated` (CC-BY 3.0), `forged-in-the-dark` (CC-BY 3.0) and `cypher` (CSOL). Their notices are in `CREDITS.md` and their `author` and `license` fields. Embedded from `src-tauri/systems/`. They cannot be saved, imported over or removed. Duplicate one to edit it.
 - Library: `<app data dir>/systems/`, one file per system, written only by the core. Importing an id that exists replaces it. Broken files are listed, not fatal.
 - A campaign keeps its own copy in `stat_templates`. Switching systems is explicit: a preview compares fields by key, NPC stats stay stored, and the switch is not on the undo stack.
 - Files hold labels only, never rules text from published books.

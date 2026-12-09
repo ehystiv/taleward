@@ -1,0 +1,145 @@
+{
+  "format": "taleward-system",
+  "formatVersion": 3,
+  "id": "brp",
+  "name": "Basic Roleplaying (ORC)",
+  "version": "1.0.0",
+  "author": "Taleward, based on Basic Roleplaying: Universal Game Engine by Chaosium Inc.",
+  "license": "ORC",
+  "groups": [
+    {
+      "id": "characteristics",
+      "label": "Characteristics"
+    }
+  ],
+  "fields": [
+    {
+      "key": "str",
+      "label": "STR",
+      "type": "number",
+      "group": "characteristics",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "key": "con",
+      "label": "CON",
+      "type": "number",
+      "group": "characteristics",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "key": "siz",
+      "label": "SIZ",
+      "type": "number",
+      "group": "characteristics",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "key": "dex",
+      "label": "DEX",
+      "type": "number",
+      "group": "characteristics",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "key": "int",
+      "label": "INT",
+      "type": "number",
+      "group": "characteristics",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "key": "pow",
+      "label": "POW",
+      "type": "number",
+      "group": "characteristics",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "key": "app",
+      "label": "APP",
+      "type": "number",
+      "group": "characteristics",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "key": "hp_max",
+      "label": "HP max",
+      "type": "number",
+      "role": "hp",
+      "min": 1
+    },
+    {
+      "key": "power_points",
+      "label": "Power points",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "key": "dex_rank",
+      "label": "Initiative",
+      "type": "modifier",
+      "role": "initiative"
+    },
+    {
+      "key": "damage_bonus",
+      "label": "Damage bonus",
+      "type": "text"
+    },
+    {
+      "key": "move",
+      "label": "Move",
+      "type": "number"
+    },
+    {
+      "key": "armor",
+      "label": "Armor",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "key": "skills",
+      "label": "Skills",
+      "type": "text"
+    }
+  ],
+  "conditions": [
+    {
+      "key": "unconscious",
+      "label": "Unconscious",
+      "color": "rose"
+    },
+    {
+      "key": "stunned",
+      "label": "Stunned",
+      "color": "rose"
+    },
+    {
+      "key": "prone",
+      "label": "Prone",
+      "color": "teal"
+    },
+    {
+      "key": "bleeding",
+      "label": "Bleeding",
+      "color": "magenta"
+    },
+    {
+      "key": "fatigued",
+      "label": "Fatigued",
+      "color": "amber"
+    },
+    {
+      "key": "poisoned",
+      "label": "Poisoned",
+      "color": "green"
+    }
+  ]
+}

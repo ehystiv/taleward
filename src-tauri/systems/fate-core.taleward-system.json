@@ -1,0 +1,125 @@
+{
+  "format": "taleward-system",
+  "formatVersion": 3,
+  "id": "fate-core",
+  "name": "Fate Core",
+  "version": "1.0.0",
+  "author": "Taleward, based on Fate Core System by Evil Hat Productions",
+  "license": "CC-BY-3.0",
+  "groups": [
+    {
+      "id": "aspects",
+      "label": "Aspects"
+    },
+    {
+      "id": "stress",
+      "label": "Stress and consequences"
+    }
+  ],
+  "fields": [
+    {
+      "key": "high_concept",
+      "label": "High Concept",
+      "type": "text",
+      "group": "aspects"
+    },
+    {
+      "key": "trouble",
+      "label": "Trouble",
+      "type": "text",
+      "group": "aspects"
+    },
+    {
+      "key": "aspects",
+      "label": "Other aspects",
+      "type": "text",
+      "group": "aspects"
+    },
+    {
+      "key": "skills",
+      "label": "Skills",
+      "type": "text"
+    },
+    {
+      "key": "stunts",
+      "label": "Stunts",
+      "type": "text"
+    },
+    {
+      "key": "physical_stress",
+      "label": "Physical stress",
+      "type": "number",
+      "role": "hp",
+      "group": "stress",
+      "default": 2,
+      "min": 0
+    },
+    {
+      "key": "mental_stress",
+      "label": "Mental stress",
+      "type": "number",
+      "group": "stress",
+      "default": 2,
+      "min": 0
+    },
+    {
+      "key": "mild",
+      "label": "Mild consequence",
+      "type": "text",
+      "group": "stress"
+    },
+    {
+      "key": "moderate",
+      "label": "Moderate consequence",
+      "type": "text",
+      "group": "stress"
+    },
+    {
+      "key": "severe",
+      "label": "Severe consequence",
+      "type": "text",
+      "group": "stress"
+    },
+    {
+      "key": "refresh",
+      "label": "Refresh",
+      "type": "number",
+      "default": 3,
+      "min": 0
+    },
+    {
+      "key": "fate_points",
+      "label": "Fate points",
+      "type": "number",
+      "default": 0,
+      "min": 0
+    }
+  ],
+  "conditions": [
+    {
+      "key": "boost",
+      "label": "Boost",
+      "color": "sage"
+    },
+    {
+      "key": "mild",
+      "label": "Mild consequence",
+      "color": "amber"
+    },
+    {
+      "key": "moderate",
+      "label": "Moderate consequence",
+      "color": "rose"
+    },
+    {
+      "key": "severe",
+      "label": "Severe consequence",
+      "color": "magenta"
+    },
+    {
+      "key": "taken_out",
+      "label": "Taken out",
+      "color": "violet"
+    }
+  ]
+}
