@@ -31,7 +31,7 @@ export function RichTextEditor({ value, onChange, labelledBy, excludeId }: RichT
     },
   });
   return (
-    <div className="rounded-sm border border-border-subtle bg-surface-inset focus-within:border-gold">
+    <div className="rounded-sm border border-border-subtle bg-surface-inset focus-within:border-gold focus-within:ring-1 focus-within:ring-gold">
       <Toolbar editor={editor} />
       <EditorContent
         editor={editor}
