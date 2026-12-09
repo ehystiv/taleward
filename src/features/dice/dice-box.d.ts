@@ -8,6 +8,7 @@ declare module '@3d-dice/dice-box' {
     container: string;
     assetPath: string;
     scale?: number;
+    themeColor?: string;
   }
   export default class DiceBox {
     constructor(config: DiceBoxConfig);
