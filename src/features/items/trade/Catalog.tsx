@@ -92,7 +92,7 @@ export function Catalog() {
         {t`Catalog`}
       </h3>
       <div className="flex gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-2 focus-within:border-gold">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-2 focus-within:border-gold focus-within:ring-1 focus-within:ring-gold">
           <Search aria-hidden="true" size={14} className="text-text-muted" />
           <input
             type="search"

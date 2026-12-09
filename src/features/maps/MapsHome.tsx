@@ -122,7 +122,7 @@ export function MapsHome() {
           <MapIcon aria-hidden="true" size={20} className="text-gold" />
           {t`Map Mode`}
         </h2>
-        <label className="flex min-w-48 flex-1 items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-3 focus-within:border-gold sm:max-w-sm">
+        <label className="flex min-w-48 flex-1 items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-3 focus-within:border-gold focus-within:ring-1 focus-within:ring-gold sm:max-w-sm">
           <Search aria-hidden="true" size={16} className="text-text-muted" />
           <input
             type="search"

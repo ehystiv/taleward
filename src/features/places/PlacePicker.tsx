@@ -55,7 +55,7 @@ function PlaceOptions({
       <label htmlFor={id} className={label}>
         {text}
       </label>
-      <div className="flex items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-3 focus-within:border-gold">
+      <div className="flex items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-3 focus-within:border-gold focus-within:ring-1 focus-within:ring-gold">
         <Search aria-hidden="true" size={14} className="text-text-muted" />
         <input
           id={id}

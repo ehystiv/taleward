@@ -6,7 +6,7 @@ import { ghostButton, hint, iconButton } from '../../components/styles';
 import { slugify, type DraftKeyedRow, type KeyedRowProblem } from './validation';
 
 const input =
-  'w-full min-w-0 rounded-sm border border-border-subtle bg-surface-inset px-2 py-1.5 text-sm text-text focus:border-gold focus:outline-none aria-invalid:border-danger';
+  'w-full min-w-0 rounded-sm border border-border-subtle bg-surface-inset px-2 py-1.5 text-sm text-text focus:border-gold focus:ring-1 focus:ring-gold focus:outline-none aria-invalid:border-danger';
 
 let nextUid = 0;
 

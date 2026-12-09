@@ -13,7 +13,7 @@ import type { DraftField, DraftGroup, FieldProblem, RowProblems } from './valida
 const KEY_PROBLEMS: FieldProblem[] = ['emptyKey', 'badKey', 'duplicateKey'];
 
 const input =
-  'w-full min-w-0 rounded-sm border border-border-subtle bg-surface-inset px-2 py-1.5 text-sm text-text focus:border-gold focus:outline-none aria-invalid:border-danger';
+  'w-full min-w-0 rounded-sm border border-border-subtle bg-surface-inset px-2 py-1.5 text-sm text-text focus:border-gold focus:ring-1 focus:ring-gold focus:outline-none aria-invalid:border-danger';
 
 interface FieldRowProps {
   field: DraftField;

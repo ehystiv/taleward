@@ -49,7 +49,7 @@ export function NpcPicker({ item, holders, onClose }: NpcPickerProps) {
   return (
     <Modal size="md" title={t`Assign ${item.name}`} onClose={onClose}>
       <div className="flex flex-col gap-4">
-        <label className="flex items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-3 focus-within:border-gold">
+        <label className="flex items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-3 focus-within:border-gold focus-within:ring-1 focus-within:ring-gold">
           <Search aria-hidden="true" size={16} className="text-text-muted" />
           <input
             type="search"
