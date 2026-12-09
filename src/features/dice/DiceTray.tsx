@@ -83,7 +83,7 @@ export function DiceTray() {
       aria-label={t`Dice tray`}
       onKeyDown={onKeyDown}
       style={position ? { left: position.x, top: position.y } : undefined}
-      className={`fixed z-30 w-[340px] max-w-[calc(100vw-1rem)] rounded-md border border-gold bg-surface-modal shadow-2xl outline-none ${position ? '' : 'right-12 bottom-16'}`}
+      className={`fixed z-30 w-[380px] max-w-[calc(100vw-1rem)] rounded-md border border-gold bg-surface-modal shadow-2xl outline-none ${position ? '' : 'right-12 bottom-16'}`}
     >
       <div
         className="flex cursor-grab touch-none items-center gap-2 border-b border-border-subtle px-3 py-2 font-display text-gold-light active:cursor-grabbing"
@@ -104,7 +104,7 @@ export function DiceTray() {
       </div>
       <div
         id={ARENA_ID}
-        className="m-3 h-[180px] overflow-hidden rounded-sm border border-border-faint bg-surface-deep [&>canvas]:size-full"
+        className="m-3 h-[240px] overflow-hidden rounded-sm border border-border-faint bg-surface-deep [&>canvas]:size-full"
       />
       <div className="flex flex-wrap gap-2 px-3 pb-3">
         {DICE.map((sides) => (

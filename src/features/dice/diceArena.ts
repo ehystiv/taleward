@@ -10,7 +10,7 @@ export interface DiceArena {
 export async function createDiceArena(containerId: string): Promise<DiceArena> {
   // Loaded on demand: Babylon is large and most sessions never open the tray.
   const { default: DiceBox } = await import('@3d-dice/dice-box');
-  const box = new DiceBox({ container: `#${containerId}`, assetPath: '/assets/dice-box/' });
+  const box = new DiceBox({ container: `#${containerId}`, assetPath: '/assets/dice-box/', scale: 11 });
   await box.init();
   return {
     roll: async (counts) => {
