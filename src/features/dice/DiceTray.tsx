@@ -42,9 +42,10 @@ export function DiceTray() {
     if (!arena.current) return;
     setRolling(true);
     const rolls = await arena.current.roll(counts);
+    setRolling(false);
+    if (rolls.length === 0) return; // cleared while the dice were still rolling
     setValues(rolls);
     setResult(formatResult(counts, rolls));
-    setRolling(false);
   }
 
   function clear() {

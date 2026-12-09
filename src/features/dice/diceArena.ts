@@ -12,11 +12,17 @@ export async function createDiceArena(containerId: string): Promise<DiceArena> {
   const { default: DiceBox } = await import('@3d-dice/dice-box');
   const box = new DiceBox({ container: `#${containerId}`, assetPath: '/assets/dice-box/', scale: 11 });
   await box.init();
+  // dice-box never settles a roll that is cleared midway, so clearing resolves it with no rolls.
+  let abandonRoll = () => {};
   return {
     roll: async (counts) => {
-      const rolls = await box.roll(toNotations(counts));
+      const abandoned = new Promise<never[]>((resolve) => (abandonRoll = () => resolve([])));
+      const rolls = await Promise.race([box.roll(toNotations(counts)), abandoned]);
       return rolls.map(({ sides, value }) => ({ sides: Number(sides), value }));
     },
-    clear: () => void box.clear(),
+    clear: () => {
+      abandonRoll();
+      box.clear();
+    },
   };
 }
