@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Taleward">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0a16"/><stop offset="1" stop-color="#1e0e12"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7ce92"/><stop offset="1" stop-color="#d0ab6c"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M256 64 400 112v126c0 94-60 160-144 210C172 398 112 332 112 238V112z" fill="#160a12" stroke="url(#gold)" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M256 104 360 140v98c0 70-42 120-104 162-62-42-104-92-104-162V140z" fill="none" stroke="#d0ab6c" stroke-opacity=".35" stroke-width="4"/>
+  <path d="M160 164h192v44h-74v116l-22 34-22-34V208h-74z" fill="url(#gold)"/>
+  <path d="M256 366v-84" stroke="#160a12" stroke-width="6" stroke-linecap="round"/>
+</svg>
