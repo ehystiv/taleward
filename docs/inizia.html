@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Provalo · Taleward</title><meta name="description" content="Taleward è in sviluppo aperto. Per ora si prova compilandolo dal codice.">
+<title>Provalo · Taleward</title><meta name="description" content="Scarica l’installer di Taleward per Windows, macOS o Linux, oppure compilalo dal codice.">
 <link rel="stylesheet" href="assets/site.css"></head><body>
 <a class="skip" href="#main">Vai al contenuto</a>
 <div class="bar"><a class="brand" href="index.html">Taleward</a><button class="burger" aria-label="Apri il menu" aria-expanded="false" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button><nav id="nav" aria-label="Pagine"><a href="index.html">Home</a><a href="schede.html">Schede</a><a href="mondo.html">Il tuo mondo</a><a href="tempo.html">Tempo e Diario</a><a href="mappe.html">Mappe</a><a href="combattimento.html">Combattimento</a><a href="giocatori.html">Giocatori</a><a href="idee.html">Idee</a><a href="dati.html">Dati al sicuro</a><a href="inizia.html" aria-current="page">Provalo</a></nav></div>
-<main id="main"><header class="hero page-hero"><p class="eyebrow"></p><h1>Provalo</h1><p class="lead">Taleward è in sviluppo aperto. Per ora si prova compilandolo dal codice.</p></header><section class="block solo"><div class="copy"><p class="eyebrow">Stato</p><h2>Una versione in costruzione</h2>
-<p>Le funzioni descritte in questo sito esistono già. Non c’è ancora un installer pronto: lo scarichi dal codice e lo avvii.</p>
-<p class="note">Servono Node.js 26.12 o successivo, pnpm, Rust stable e i prerequisiti di Tauri 2 per il tuo sistema.</p></div></section>
-<section class="band"><h2>Avvialo in quattro passi</h2><ol class="steps">
+<main id="main"><header class="hero page-hero"><p class="eyebrow"></p><h1>Provalo</h1><p class="lead">Scarica l’installer per il tuo sistema, oppure compila Taleward dal codice.</p></header><section class="block solo"><div class="copy"><p class="eyebrow">Download</p><h2>Scarica l’ultima versione</h2>
+<p>Gli installer per Windows, macOS e Linux sono nella pagina dell’ultima release. Scegli il file per il tuo sistema.</p>
+<div class="cta"><a class="btn primary" href="https://github.com/ehystiv/taleward/releases/latest">Scarica l’ultima versione</a></div>
+<p class="note">Gli installer non sono firmati: al primo avvio il tuo sistema può mostrare un avviso.</p></div></section>
+<section class="band"><h2>Oppure compilalo dal codice</h2>
+<p class="note">Servono Node.js 26.12 o successivo, pnpm, Rust stable e i prerequisiti di Tauri 2 per il tuo sistema.</p><ol class="steps">
 <li><strong>Scarica il codice.</strong><pre>git clone https://github.com/ehystiv/taleward.git
 cd taleward</pre></li>
 <li><strong>Installa le dipendenze.</strong><pre>pnpm install</pre></li>
 <li><strong>Su Linux, installa i pacchetti di sistema.</strong><pre>sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev</pre></li>
 <li><strong>Avvia l’app.</strong><pre>pnpm tauri dev</pre></li></ol>
-<div class="cta"><a class="btn primary" href="https://github.com/ehystiv/taleward">Apri su GitHub</a></div></section>
+<div class="cta"><a class="btn" href="https://github.com/ehystiv/taleward">Apri su GitHub</a></div></section>
 <section class="block"><div class="copy"><p class="eyebrow ">Dopo l’avvio</p><h2>Poi crea la tua prima campagna</h2><p>Scegli un nome, il sistema di gioco e una cartella. Premi "Crea campagna". La Panoramica ti suggerisce il primo passo: presenta il tuo primo PNG.</p></div><figure class="shot"><img src="assets/shots/01-start.jpg" alt="La schermata iniziale di Taleward." loading="lazy" width="1280" height="800"><figcaption>La schermata iniziale di Taleward.</figcaption></figure></section><div class="pn"><a class="prev" href="dati.html">← Dati al sicuro</a></div></main>
 <footer><p class="brand">Taleward</p><p>Un gestore di campagne per master, che vive sul tuo computer.</p>
 <p><a href="https://github.com/ehystiv/taleward">Codice su GitHub</a> · <a href="https://github.com/ehystiv/taleward/blob/main/LICENSE">Licenza AGPL-3.0</a> · <a href="https://github.com/ehystiv/taleward/blob/main/CREDITS.md">Crediti</a></p>
