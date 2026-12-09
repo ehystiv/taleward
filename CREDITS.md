@@ -50,3 +50,7 @@ The map pin and map link icons in `src/assets/map-icons/` come from [game-icons.
 ### Icons made by Skoll
 
 - `treasure-chest.svg`: [open-treasure-chest](https://game-icons.net/1x1/skoll/open-treasure-chest.html)
+
+## Dice tray
+
+- [@3d-dice/dice-box](https://github.com/3d-dice/dice-box) (MIT): 3D dice built on Babylon.js (Apache-2.0) and ammo.js (zlib). Its default theme and physics WASM are served from `public/assets/dice-box/`.

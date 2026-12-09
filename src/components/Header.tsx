@@ -5,6 +5,7 @@ import { FolderOpen, Settings } from 'lucide-react';
 import { useLayoutEffect, useRef } from 'react';
 import { useCampaign, useCloseCampaign } from '../features/campaign/api';
 import { saveAllPending, watchAutosaves } from '../features/entities/autosave';
+import { DiceButton } from '../features/dice/DiceButton';
 import { TimeControls } from '../features/campaign/TimeControls';
 import { HelpButton } from '../features/help/HelpButton';
 import { PlayerWindowButton } from '../features/player/gm/PlayerWindowButton';
@@ -56,6 +57,7 @@ export function Header() {
       </div>
       <div className="flex items-center justify-end gap-2 max-[760px]:row-start-2">
         <PlayerWindowButton />
+        <DiceButton />
         <HistoryButtons />
         <SearchButton />
         <LanguageSwitch />
