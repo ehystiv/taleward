@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Taleward Dice tray</title>
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  body { min-height: 100vh; font-family: var(--font-body); color: var(--text); background: linear-gradient(var(--bg-top), var(--bg-bottom)); padding: var(--space-6); }
+  .hint { color: var(--text-muted); max-width: 560px; }
+  .tray { position: fixed; right: 48px; bottom: 64px; width: 340px; background: var(--surface-modal); border: 1px solid var(--gold); border-radius: var(--radius); box-shadow: 0 12px 32px #000a; }
+  .bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-subtle); cursor: grab; font-family: var(--font-display); color: var(--gold-light); }
+  .bar span { margin-right: auto; }
+  .bar button { background: none; border: 0; color: var(--text-muted); cursor: pointer; }
+  .arena { height: 180px; margin: var(--space-3); background: var(--surface-deep); border: 1px solid var(--border-faint); border-radius: var(--radius-sm); display: grid; place-items: center; color: var(--text-muted); font-style: italic; }
+  .dice, .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+  .die { border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); font-family: var(--font-num); cursor: pointer; }
+  .die b { color: var(--gold-light); margin-left: var(--space-1); }
+  .btn { border: 1px solid var(--gold); background: var(--active-bg); color: var(--gold-light); padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); font-family: var(--font-display); cursor: pointer; }
+  .result { margin-left: auto; font-family: var(--font-num); align-self: center; }
+  .result b { font-size: var(--fs-lg); color: var(--gold-light); }
+</style>
+</head>
+<body>
+  <h1>Mockup: vassoio dadi</h1>
+  <p class="hint">Un pulsante nell'intestazione (icona dado, scorciatoia D) apre il vassoio. Il pannello si trascina dalla barra del titolo, resta sopra l'app e si chiude con Esc o con la X.</p>
+  <section class="tray" aria-label="Vassoio dadi">
+    <div class="bar"><span>Vassoio dadi</span><button aria-label="Chiudi">✕</button></div>
+    <div class="arena">Il lancio 3D appare qui</div>
+    <div class="dice">
+      <button class="die">d4</button><button class="die">d6 <b>×2</b></button><button class="die">d8</button><button class="die">d10</button>
+      <button class="die">d12</button><button class="die">d20 <b>×1</b></button><button class="die">d100</button>
+    </div>
+    <div class="actions">
+      <button class="btn">Lancia</button><button class="die">Svuota</button>
+      <div class="result">2d6 + 1d20 = <b>17</b></div>
+    </div>
+  </section>
+</body>
+</html>

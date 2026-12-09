@@ -472,7 +472,7 @@ msgstr "Aggiungi la prima arma o il primo incantesimo"
 msgid "Add to initiative"
 msgstr "Aggiungi all'iniziativa"
 
-#: src/features/help/shortcuts.ts:31
+#: src/features/help/shortcuts.ts:32
 #: src/features/maps/AddUnitDialog.tsx:50
 #: src/features/maps/MapToolbar.tsx:69
 #: src/features/maps/MapToolbar.tsx:72
@@ -690,7 +690,7 @@ msgstr "Media {0} fps, 1% più basso {1} fps"
 msgid "Back to game systems"
 msgstr "Torna ai sistemi di gioco"
 
-#: src/features/help/shortcuts.ts:35
+#: src/features/help/shortcuts.ts:36
 msgid "Back to select"
 msgstr "Torna a Seleziona"
 
@@ -1022,6 +1022,11 @@ msgstr "Luoghi scelti"
 msgid "Clear"
 msgstr "Sereno"
 
+#: src/features/dice/DiceTray.tsx:132
+msgctxt "dice tray"
+msgid "Clear"
+msgstr "Svuota"
+
 #: src/features/maps/combat/EndEncounterDialog.tsx:44
 msgid "Clear the initiative and the round counter. What about HP and conditions?"
 msgstr "Azzera iniziativa e contatore dei round. Cosa fare di PF e condizioni?"
@@ -1043,6 +1048,7 @@ msgid "Click two opposite corners of one cell on the map."
 msgstr "Clicca due angoli opposti di una cella sulla mappa."
 
 #: src/components/Modal.tsx:60
+#: src/features/dice/DiceTray.tsx:99
 #: src/features/maps/AddUnitDialog.tsx:58
 msgid "Close"
 msgstr "Chiudi"
@@ -1059,7 +1065,7 @@ msgstr "Chiudere comunque?"
 msgid "Close Player Window"
 msgstr "Chiudi la Finestra giocatori"
 
-#: src/features/help/shortcuts.ts:26
+#: src/features/help/shortcuts.ts:27
 msgid "Close the top dialog"
 msgstr "Chiudi la finestra in primo piano"
 
@@ -1440,6 +1446,13 @@ msgstr "Dettagli di {name}"
 #: src/features/settings/FieldRow.tsx:46
 msgid "Details for {name}, has an error"
 msgstr "Dettagli di {name}, contiene un errore"
+
+#: src/features/dice/DiceButton.tsx:28
+#: src/features/dice/DiceTray.tsx:83
+#: src/features/dice/DiceTray.tsx:95
+#: src/features/help/shortcuts.ts:23
+msgid "Dice tray"
+msgstr "Vassoio dadi"
 
 #: src/components/section/EntityForm.tsx:246
 #: src/components/section/EntityForm.tsx:255
@@ -1868,7 +1881,7 @@ msgstr "Nebbia"
 msgid "Fog brush"
 msgstr "Pennello nebbia"
 
-#: src/features/help/shortcuts.ts:33
+#: src/features/help/shortcuts.ts:34
 msgid "Fog brush, fog rectangle"
 msgstr "Pennello nebbia, rettangolo di nebbia"
 
@@ -2728,7 +2741,7 @@ msgstr "Nuova {singular}"
 msgid "New campaign"
 msgstr "Nuova campagna"
 
-#: src/features/help/shortcuts.ts:23
+#: src/features/help/shortcuts.ts:24
 msgid "New entry in this section"
 msgstr "Nuova voce in questa sezione"
 
@@ -2814,7 +2827,7 @@ msgstr "{singular} successiva"
 msgid "Next turn"
 msgstr "Turno successivo"
 
-#: src/features/help/shortcuts.ts:34
+#: src/features/help/shortcuts.ts:35
 msgid "Next turn (combat)"
 msgstr "Turno successivo (combattimento)"
 
@@ -3159,7 +3172,7 @@ msgstr "Apri una sola cartella per riordinare a mano."
 msgid "Open an entry to read its sheet and use the arrows to move to the previous or next one. Edit, duplicate, favorite, move to a folder or send to the Trash from the entry's actions."
 msgstr "Apri una voce per leggerne la scheda e usa le frecce per passare alla precedente o alla successiva. Dalle azioni della voce puoi modificarla, duplicarla, metterla tra i preferiti, spostarla in una cartella o mandarla nel Cestino."
 
-#: src/components/Header.tsx:66
+#: src/components/Header.tsx:68
 msgid "Open campaign"
 msgstr "Apri campagna"
 
@@ -3216,7 +3229,7 @@ msgstr "Scaduta"
 msgid "Pan and zoom"
 msgstr "Sposta e zoom"
 
-#: src/features/help/shortcuts.ts:30
+#: src/features/help/shortcuts.ts:31
 msgid "Pan, select"
 msgstr "Sposta, seleziona"
 
@@ -3259,7 +3272,7 @@ msgstr "{0} sollevato."
 msgid "Pin"
 msgstr "Segnaposto"
 
-#: src/features/help/shortcuts.ts:32
+#: src/features/help/shortcuts.ts:33
 msgid "Pin, map link, text area"
 msgstr "Segnaposto, collegamento mappa, area di testo"
 
@@ -3335,7 +3348,7 @@ msgstr "Precedente"
 msgid "Previous {singular}"
 msgstr "{singular} precedente"
 
-#: src/features/help/shortcuts.ts:25
+#: src/features/help/shortcuts.ts:26
 msgid "Previous, next sheet"
 msgstr "Scheda precedente, successiva"
 
@@ -3707,6 +3720,11 @@ msgstr "Ruolo di {0}"
 msgid "Roll"
 msgstr "Tira"
 
+#: src/features/dice/DiceTray.tsx:129
+msgctxt "dice tray"
+msgid "Roll"
+msgstr "Lancia"
+
 #: src/features/maps/combat/RollInitiativeDialog.tsx:32
 msgid "Roll initiative"
 msgstr "Tira iniziativa"
@@ -3875,7 +3893,7 @@ msgstr "Cerca luoghi"
 msgid "Search the catalog"
 msgstr "Cerca nel catalogo"
 
-#: src/features/help/shortcuts.ts:24
+#: src/features/help/shortcuts.ts:25
 msgid "Search this section"
 msgstr "Cerca in questa sezione"
 
@@ -3935,7 +3953,7 @@ msgstr "Imposta i campi delle statistiche degli PNG."
 msgid "Setting"
 msgstr "Ambientazione"
 
-#: src/components/Header.tsx:74
+#: src/components/Header.tsx:76
 #: src/features/settings/SettingsLayout.tsx:30
 msgid "Settings"
 msgstr "Impostazioni"

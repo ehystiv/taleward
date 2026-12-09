@@ -20,6 +20,7 @@ export const globalShortcuts: ShortcutRow[] = [
     ],
   },
   { label: msg`Dashboard to Rules, in sidebar order`, keys: [['Mod', '1', '…', '0']] },
+  { label: msg`Dice tray`, keys: [['D']] },
   { label: msg`New entry in this section`, keys: [['N']] },
   { label: msg`Search this section`, keys: [['/']] },
   { label: msg`Previous, next sheet`, keys: [['←'], ['→']] },

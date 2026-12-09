@@ -1,5 +1,6 @@
-# Build scripts we skip: drivers come from tauri-driver/msedgedriver-tool, esbuild ships prebuilt binaries.
+# Build scripts we skip: drivers come from tauri-driver/msedgedriver-tool, esbuild ships prebuilt binaries, dice-box assets are committed in public/.
 allowBuilds:
   edgedriver: false
   esbuild: false
   geckodriver: false
+  '@3d-dice/dice-box': false

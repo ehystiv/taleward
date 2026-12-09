@@ -477,7 +477,7 @@ msgstr "Add the first weapon or spell"
 msgid "Add to initiative"
 msgstr "Add to initiative"
 
-#: src/features/help/shortcuts.ts:31
+#: src/features/help/shortcuts.ts:32
 #: src/features/maps/AddUnitDialog.tsx:50
 #: src/features/maps/MapToolbar.tsx:69
 #: src/features/maps/MapToolbar.tsx:72
@@ -695,7 +695,7 @@ msgstr "Average {0} fps, 1% low {1} fps"
 msgid "Back to game systems"
 msgstr "Back to game systems"
 
-#: src/features/help/shortcuts.ts:35
+#: src/features/help/shortcuts.ts:36
 msgid "Back to select"
 msgstr "Back to select"
 
@@ -1032,6 +1032,11 @@ msgstr "Chosen places"
 msgid "Clear"
 msgstr "Clear"
 
+#: src/features/dice/DiceTray.tsx:132
+msgctxt "dice tray"
+msgid "Clear"
+msgstr "Clear"
+
 #: src/features/maps/combat/EndEncounterDialog.tsx:44
 msgid "Clear the initiative and the round counter. What about HP and conditions?"
 msgstr "Clear the initiative and the round counter. What about HP and conditions?"
@@ -1053,6 +1058,7 @@ msgid "Click two opposite corners of one cell on the map."
 msgstr "Click two opposite corners of one cell on the map."
 
 #: src/components/Modal.tsx:60
+#: src/features/dice/DiceTray.tsx:99
 #: src/features/maps/AddUnitDialog.tsx:58
 msgid "Close"
 msgstr "Close"
@@ -1069,7 +1075,7 @@ msgstr "Close anyway?"
 msgid "Close Player Window"
 msgstr "Close Player Window"
 
-#: src/features/help/shortcuts.ts:26
+#: src/features/help/shortcuts.ts:27
 msgid "Close the top dialog"
 msgstr "Close the top dialog"
 
@@ -1450,6 +1456,13 @@ msgstr "Details for {name}"
 #: src/features/settings/FieldRow.tsx:46
 msgid "Details for {name}, has an error"
 msgstr "Details for {name}, has an error"
+
+#: src/features/dice/DiceButton.tsx:28
+#: src/features/dice/DiceTray.tsx:83
+#: src/features/dice/DiceTray.tsx:95
+#: src/features/help/shortcuts.ts:23
+msgid "Dice tray"
+msgstr "Dice tray"
 
 #: src/components/section/EntityForm.tsx:246
 #: src/components/section/EntityForm.tsx:255
@@ -1878,7 +1891,7 @@ msgstr "Fog"
 msgid "Fog brush"
 msgstr "Fog brush"
 
-#: src/features/help/shortcuts.ts:33
+#: src/features/help/shortcuts.ts:34
 msgid "Fog brush, fog rectangle"
 msgstr "Fog brush, fog rectangle"
 
@@ -2738,7 +2751,7 @@ msgstr "New {singular}"
 msgid "New campaign"
 msgstr "New campaign"
 
-#: src/features/help/shortcuts.ts:23
+#: src/features/help/shortcuts.ts:24
 msgid "New entry in this section"
 msgstr "New entry in this section"
 
@@ -2824,7 +2837,7 @@ msgstr "Next {singular}"
 msgid "Next turn"
 msgstr "Next turn"
 
-#: src/features/help/shortcuts.ts:34
+#: src/features/help/shortcuts.ts:35
 msgid "Next turn (combat)"
 msgstr "Next turn (combat)"
 
@@ -3169,7 +3182,7 @@ msgstr "Open a single folder to reorder by hand."
 msgid "Open an entry to read its sheet and use the arrows to move to the previous or next one. Edit, duplicate, favorite, move to a folder or send to the Trash from the entry's actions."
 msgstr "Open an entry to read its sheet and use the arrows to move to the previous or next one. Edit, duplicate, favorite, move to a folder or send to the Trash from the entry's actions."
 
-#: src/components/Header.tsx:66
+#: src/components/Header.tsx:68
 msgid "Open campaign"
 msgstr "Open campaign"
 
@@ -3226,7 +3239,7 @@ msgstr "Overdue"
 msgid "Pan and zoom"
 msgstr "Pan and zoom"
 
-#: src/features/help/shortcuts.ts:30
+#: src/features/help/shortcuts.ts:31
 msgid "Pan, select"
 msgstr "Pan, select"
 
@@ -3269,7 +3282,7 @@ msgstr "Picked up {0}."
 msgid "Pin"
 msgstr "Pin"
 
-#: src/features/help/shortcuts.ts:32
+#: src/features/help/shortcuts.ts:33
 msgid "Pin, map link, text area"
 msgstr "Pin, map link, text area"
 
@@ -3345,7 +3358,7 @@ msgstr "Previous"
 msgid "Previous {singular}"
 msgstr "Previous {singular}"
 
-#: src/features/help/shortcuts.ts:25
+#: src/features/help/shortcuts.ts:26
 msgid "Previous, next sheet"
 msgstr "Previous, next sheet"
 
@@ -3717,6 +3730,11 @@ msgstr "Role of {0}"
 msgid "Roll"
 msgstr "Roll"
 
+#: src/features/dice/DiceTray.tsx:129
+msgctxt "dice tray"
+msgid "Roll"
+msgstr "Roll"
+
 #: src/features/maps/combat/RollInitiativeDialog.tsx:32
 msgid "Roll initiative"
 msgstr "Roll initiative"
@@ -3885,7 +3903,7 @@ msgstr "Search places"
 msgid "Search the catalog"
 msgstr "Search the catalog"
 
-#: src/features/help/shortcuts.ts:24
+#: src/features/help/shortcuts.ts:25
 msgid "Search this section"
 msgstr "Search this section"
 
@@ -3945,7 +3963,7 @@ msgstr "Sets the NPC stat fields."
 msgid "Setting"
 msgstr "Setting"
 
-#: src/components/Header.tsx:74
+#: src/components/Header.tsx:76
 #: src/features/settings/SettingsLayout.tsx:30
 msgid "Settings"
 msgstr "Settings"
