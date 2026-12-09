@@ -1,12 +1,28 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="Taleward logo" width="128">
+</p>
+
 # Taleward
 
 Taleward is an offline desktop campaign manager for tabletop RPG game masters. It runs on Windows, macOS and Linux.
 
+Website (in Italian): <https://taleward.ehystiv.dev>
+
 ## Status
 
-Milestones 1 to 11 are built, including backups with restore, campaign zip, markdown export, content packs, keyboard shortcuts and built-in help. Work now continues one feature at a time; decisions are recorded in [docs/decisions](docs/decisions).
+Taleward is under active development and has no published release yet. Milestones 1 to 11 are built, and the game system editor (slices S1 to S4) has landed. Work continues one feature at a time; decisions are recorded in [docs/decisions](docs/decisions).
 
-Taleward creates and opens campaigns with a game system (Generic or D&D 5e). It stores quests, factions, NPCs, places, items, weapons and spells, notes and rules as linked cards with folders, search and Trash. Text can link to any entity, and the campaign has a calendar, a journal with a timeline, a trade calculator, a scratchpad and a guided path for ideas. Map Mode shows maps with grid, tokens, pins, fog, initiative and combat, and a second Player Window shows only what the GM reveals.
+## Features
+
+- **Campaigns.** Create and open campaigns with a game system (Generic or D&D 5e).
+- **Cards.** Quests, factions, NPCs, places, items, weapons and spells, notes and rules, with folders, search and Trash.
+- **Links.** Text can link to any entity, and every entity shows what references it.
+- **Game system editor.** Build your own system as a file: field groups with defaults, ranges and help text, a live NPC preview, computed stats with formulas, conditions and item rarities. Import and export systems as `.taleward-system.json` files ([format](docs/decisions/0022-game-system-file-format.md)).
+- **Campaign tools.** Calendar, journal with timeline, trade calculator, scratchpad and a guided path for ideas.
+- **Map Mode.** Maps with grid, tokens, pins, fog, initiative and combat.
+- **Player Window.** A second window that shows only what the GM reveals.
+- **Data safety.** Backups with restore, campaign zip, markdown export and content packs.
+- **Everyday use.** Keyboard shortcuts, built-in help, and English and Italian interfaces.
 
 ## Principles
 
@@ -15,7 +31,13 @@ Taleward creates and opens campaigns with a game system (Generic or D&D 5e). It 
 - **Everything links.** Any text can reference other entities, and every entity shows what references it.
 - **Two screens.** One window for the GM and one for the players, showing only what the GM reveals.
 
-## Requirements
+## Download
+
+No release is published yet. When one is, installers will appear on the [Releases page](https://github.com/ehystiv/taleward/releases). They are unsigned, so your system may warn you on first launch.
+
+## Build from source
+
+### Requirements
 
 - Node.js 26.12 or later (ADR 0004)
 - pnpm 12 (the version pinned in `package.json`)
@@ -27,12 +49,14 @@ Taleward creates and opens campaigns with a game system (Generic or D&D 5e). It 
   sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
   ```
 
-## Getting started
+### Run
 
 ```bash
 pnpm install
 pnpm tauri dev
 ```
+
+To build an installer for your system, run `pnpm tauri build`.
 
 ## Commands
 
@@ -69,10 +93,19 @@ pnpm tauri dev
 └─ e2e/              End-to-end tests
 ```
 
+## Releases
+
+Pushing a tag that starts with `v` (for example `v0.2.0`) runs the [release workflow](.github/workflows/release.yml). It builds installers for Windows, macOS (Apple silicon and Intel) and Linux, and attaches them to a draft GitHub Release. A maintainer reviews the draft and publishes it. See [ADR 0027](docs/decisions/0027-release-workflow.md).
+
+## Roadmap
+
+Planned work is tracked as [GitHub issues](https://github.com/ehystiv/taleward/issues), for example visible undo, readable translated errors, search filters, a guided first run, an accessibility audit, drag-to-reorder initiative, token conditions, encounter templates, automatic updates, Markdown folder import and game system packs.
+
 ## Documentation
 
 - [CLAUDE.md](CLAUDE.md): rules for contributors and coding agents
 - [docs/decisions](docs/decisions): architecture decision records
+- [Website](https://taleward.ehystiv.dev): presentation site (Italian), sources in `docs/`
 - [docs/mockups](docs/mockups): approved screen mockups
 
 ## Provenance
