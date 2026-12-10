@@ -103,6 +103,18 @@ describe('rolling', () => {
     expect(die('d8')).not.toHaveTextContent('×');
     expect(arena.clear).toHaveBeenCalled();
   });
+
+  it('can roll again after Clear interrupts a roll', async () => {
+    const arena = await openTray([{ sides: 6, value: 4 }]);
+    vi.mocked(arena.roll).mockResolvedValueOnce([]);
+
+    fireEvent.click(die('d6'));
+    fireEvent.click(screen.getByRole('button', { name: 'Roll' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.click(die('d6'));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Roll' })).toBeEnabled());
+  });
 });
 
 describe('dragging', () => {
