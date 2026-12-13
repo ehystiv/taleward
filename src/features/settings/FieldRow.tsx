@@ -2,7 +2,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useLingui } from '@lingui/react/macro';
 import { ChevronDown, ChevronRight, GripVertical, X } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import type { FieldRole } from '../../bindings';
 import { iconButton } from '../../components/styles';
 import { FieldDetails, FieldProblemMessage } from './FieldDetails';
@@ -19,6 +19,11 @@ interface FieldRowProps {
   problems: RowProblems;
   onChange: (changes: Partial<DraftField>) => void;
   onRemove: () => void;
+}
+
+/** Column titles are in the table head; the head is hidden in narrow layouts. */
+function NarrowLabel({ children }: { children: ReactNode }) {
+  return <span className="mb-1 block text-xs text-text-muted @[640px]:hidden">{children}</span>;
 }
 
 export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldRowProps) {
@@ -47,7 +52,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
       <tr
         ref={setNodeRef}
         style={{ transform: CSS.Translate.toString(transform), transition }}
-        className="border-t border-border-faint align-top"
+        className="border-t border-border-faint align-top @max-[640px]:grid @max-[640px]:grid-cols-[2rem_2.5rem_repeat(3,minmax(0,1fr))_2.5rem]"
       >
         <td className="p-2 pt-3">
           <button
@@ -84,7 +89,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             )}
           </button>
         </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-span-3">
           <input
             aria-label={t`Label`}
             className={input}
@@ -92,10 +97,12 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             onChange={(e) => onChange({ label: e.target.value })}
           />
         </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-start-3">
+          <NarrowLabel>{t`Type`}</NarrowLabel>
           <FieldTypeSelect value={field.type} onChange={onChange} />
         </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-start-4">
+          <NarrowLabel>{t`Role`}</NarrowLabel>
           <Select
             aria-label={t`Role`}
             value={field.role}
@@ -110,7 +117,8 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
           />
           {roleProblem && <FieldProblemMessage id={errorId} problem={problem} />}
         </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-start-5">
+          <NarrowLabel>{t`Group`}</NarrowLabel>
           <Select
             aria-label={t`Group`}
             value={field.group}
@@ -125,7 +133,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
           />
           {groupProblem && <FieldProblemMessage id={errorId} problem={problem} />}
         </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-start-6 @max-[640px]:row-start-1">
           <button
             type="button"
             className={iconButton}
@@ -138,8 +146,8 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
       </tr>
       {/* Collapsed while dragging so the details do not stay behind their field. */}
       {open && !isDragging && (
-        <tr id={detailsId} className="bg-surface-inset/40">
-          <td colSpan={7} className="p-3">
+        <tr id={detailsId} className="bg-surface-inset/40 @max-[640px]:block">
+          <td colSpan={7} className="p-3 @max-[640px]:block">
             <FieldDetails field={field} problems={problems} onChange={onChange} />
           </td>
         </tr>

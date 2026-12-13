@@ -83,8 +83,8 @@ export function FieldsTable({
         }}
       >
         <SortableContext items={fields.map((f) => f.uid)} strategy={verticalListSortingStrategy}>
-          <table className="w-full table-fixed border-collapse">
-            <thead>
+          <table className="w-full table-fixed border-collapse @max-[640px]:block">
+            <thead className="@max-[640px]:hidden">
               <tr className="bg-surface-inset text-left font-display text-xs tracking-[0.08em] text-text-muted [font-variant:small-caps]">
                 <th className="w-8 p-2">
                   <span className="sr-only">
@@ -115,7 +115,7 @@ export function FieldsTable({
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="@max-[640px]:block">
               {fields.map((field) => (
                 <FieldRow
                   key={field.uid}
