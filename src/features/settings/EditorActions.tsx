@@ -1,4 +1,4 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { Download, Plus, Save } from 'lucide-react';
 import { ghostButton, goldButton, hint } from '../../components/styles';
 
@@ -21,6 +21,7 @@ export function EditorActions({
   onSave,
   onExport,
 }: EditorActionsProps) {
+  const { t } = useLingui();
   return (
     <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border-subtle bg-surface py-3">
       <button type="button" className={ghostButton} onClick={onAddField}>
@@ -45,9 +46,15 @@ export function EditorActions({
         <Save aria-hidden="true" size={15} />
         <Trans>Save</Trans>
       </button>
-      <button type="button" className={ghostButton} onClick={onExport}>
+      <button
+        type="button"
+        className={ghostButton}
+        aria-label={t`Export saved version`}
+        title={t`Export saved version`}
+        onClick={onExport}
+      >
         <Download aria-hidden="true" size={15} />
-        <Trans>Export saved version</Trans>
+        <Trans>Export</Trans>
       </button>
     </div>
   );

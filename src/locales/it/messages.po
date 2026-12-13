@@ -92,7 +92,7 @@ msgstr "{0} (continua)"
 #. placeholder {0}: e.name
 #. placeholder {0}: source.name
 #: src/components/section/SectionPage.tsx:197
-#: src/features/settings/DuplicateDialog.tsx:21
+#: src/features/settings/DuplicateDialog.tsx:31
 msgid "{0} (copy)"
 msgstr "{0} (copia)"
 
@@ -182,7 +182,7 @@ msgstr "{name}, calcolato"
 msgid "{orphan} (not in this system)"
 msgstr "{orphan} (non presente in questo sistema)"
 
-#: src/features/settings/EditorActions.tsx:33
+#: src/features/settings/EditorActions.tsx:34
 msgid "{problemCount} to fix"
 msgstr "{problemCount} da correggere"
 
@@ -447,7 +447,7 @@ msgstr "Aggiungi condizione a {name}"
 msgid "Add existing NPCs"
 msgstr "Aggiungi PNG esistenti"
 
-#: src/features/settings/EditorActions.tsx:28
+#: src/features/settings/EditorActions.tsx:29
 msgid "Add field"
 msgstr "Aggiungi campo"
 
@@ -787,7 +787,7 @@ msgstr "Crede che il vecchio ordine debba cadere per salvare il nuovo"
 msgid "Blank"
 msgstr "Schermo oscurato"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:119
+#: src/features/player/gm/PlayerWindowButton.tsx:120
 msgid "Blank the screen"
 msgstr "Oscura lo schermo"
 
@@ -911,7 +911,7 @@ msgstr "Falò"
 #: src/features/maps/MapDialog.tsx:128
 #: src/features/quests/CompleteDialog.tsx:38
 #: src/features/settings/CampaignSystemPanel.tsx:134
-#: src/features/settings/DuplicateDialog.tsx:50
+#: src/features/settings/DuplicateDialog.tsx:60
 #: src/features/settings/packs/ExportPackDialog.tsx:107
 #: src/features/settings/packs/ImportPackDialog.tsx:45
 msgid "Cancel"
@@ -1005,7 +1005,7 @@ msgstr "Controlla la formula vicino al carattere {at}."
 msgid "Checked for new NPCs"
 msgstr "Selezionato per i nuovi PNG"
 
-#: src/features/settings/EditorActions.tsx:37
+#: src/features/settings/EditorActions.tsx:38
 msgid "Checking formulas…"
 msgstr "Controllo delle formule…"
 
@@ -1115,7 +1115,7 @@ msgstr "Chiudi comunque"
 msgid "Close anyway?"
 msgstr "Chiudere comunque?"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:83
+#: src/features/player/gm/PlayerWindowButton.tsx:84
 msgid "Close Player Window"
 msgstr "Chiudi la Finestra giocatori"
 
@@ -1298,7 +1298,7 @@ msgid "Create world map"
 msgstr "Crea mappa del mondo"
 
 #. placeholder {0}: copy.name
-#: src/features/settings/DuplicateDialog.tsx:32
+#: src/features/settings/DuplicateDialog.tsx:42
 msgid "Created {0}"
 msgstr "Creato {0}"
 
@@ -1522,11 +1522,11 @@ msgstr "Cartella di destinazione"
 msgid "Details"
 msgstr "Dettagli"
 
-#: src/features/settings/FieldRow.tsx:43
+#: src/features/settings/FieldRow.tsx:48
 msgid "Details for {name}"
 msgstr "Dettagli di {name}"
 
-#: src/features/settings/FieldRow.tsx:43
+#: src/features/settings/FieldRow.tsx:48
 msgid "Details for {name}, has an error"
 msgstr "Dettagli di {name}, contiene un errore"
 
@@ -1577,7 +1577,7 @@ msgstr "Doppio clic sul collegamento per aprire l'altra mappa."
 msgid "Draft preview with default values. Nothing here is saved."
 msgstr "Anteprima della bozza con i valori predefiniti. Nulla qui viene salvato."
 
-#: src/components/section/SectionToolbar.tsx:151
+#: src/components/section/SectionToolbar.tsx:146
 msgid "Drag cards to reorder"
 msgstr "Trascina le schede per riordinarle"
 
@@ -1607,7 +1607,7 @@ msgstr "Nome del dungeon"
 
 #: src/components/section/EntityActionsBar.tsx:48
 #: src/components/section/EntityModal.tsx:114
-#: src/features/settings/DuplicateDialog.tsx:47
+#: src/features/settings/DuplicateDialog.tsx:57
 #: src/features/settings/SystemsList.tsx:72
 msgid "Duplicate"
 msgstr "Duplica"
@@ -1615,7 +1615,7 @@ msgstr "Duplica"
 #. placeholder {0}: entity.name
 #. placeholder {0}: source.name
 #: src/components/section/EntityActionsBar.tsx:44
-#: src/features/settings/DuplicateDialog.tsx:42
+#: src/features/settings/DuplicateDialog.tsx:52
 msgid "Duplicate {0}"
 msgstr "Duplica {0}"
 
@@ -1833,6 +1833,7 @@ msgstr "Luogo esistente"
 msgid "Expand {name}"
 msgstr "Espandi {name}"
 
+#: src/features/settings/EditorActions.tsx:57
 #: src/features/settings/SystemsList.tsx:62
 msgid "Export"
 msgstr "Esporta"
@@ -1846,7 +1847,8 @@ msgstr "Esporta un pacchetto di contenuti"
 msgid "Export markdown…"
 msgstr "Esporta Markdown…"
 
-#: src/features/settings/EditorActions.tsx:50
+#: src/features/settings/EditorActions.tsx:52
+#: src/features/settings/EditorActions.tsx:53
 msgid "Export saved version"
 msgstr "Esporta la versione salvata"
 
@@ -1976,7 +1978,7 @@ msgstr "Primi passi"
 msgid "Fit map to screen"
 msgstr "Adatta la mappa allo schermo"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:105
+#: src/features/player/gm/PlayerWindowButton.tsx:106
 msgid "Fit the map for players"
 msgstr "Adatta la mappa per i giocatori"
 
@@ -2178,12 +2180,13 @@ msgstr "Impostazioni griglia"
 msgid "Grid shape"
 msgstr "Forma griglia"
 
-#: src/components/section/SectionToolbar.tsx:110
-#: src/components/section/SectionToolbar.tsx:111
+#: src/components/section/SectionToolbar.tsx:105
+#: src/components/section/SectionToolbar.tsx:106
 msgid "Grid view"
 msgstr "Vista a griglia"
 
-#: src/features/settings/FieldRow.tsx:115
+#: src/features/settings/FieldRow.tsx:121
+#: src/features/settings/FieldRow.tsx:123
 #: src/features/settings/FieldsTable.tsx:109
 msgid "Group"
 msgstr "Gruppo"
@@ -2258,7 +2261,7 @@ msgstr "Nascondi ai giocatori"
 msgid "Hide preview"
 msgstr "Nascondi anteprima"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:112
+#: src/features/player/gm/PlayerWindowButton.tsx:113
 msgid "Hide the shown image"
 msgstr "Nascondi l'immagine mostrata"
 
@@ -2282,7 +2285,7 @@ msgstr "Ora"
 msgid "HP"
 msgstr "PF"
 
-#: src/features/settings/FieldRow.tsx:107
+#: src/features/settings/FieldRow.tsx:114
 msgid "HP (hit points)"
 msgstr "PF (punti ferita)"
 
@@ -2296,7 +2299,7 @@ msgstr "PF {hp}"
 msgid "Icon"
 msgstr "Icona"
 
-#: src/features/settings/DuplicateDialog.tsx:69
+#: src/features/settings/DuplicateDialog.tsx:86
 msgid "Id"
 msgstr "Id"
 
@@ -2304,6 +2307,10 @@ msgstr "Id"
 #: src/features/idea/IdeaPage.tsx:23
 msgid "Idea"
 msgstr "Idee"
+
+#: src/features/settings/DuplicateDialog.tsx:82
+msgid "Identifier (advanced)"
+msgstr "Identificatore (avanzato)"
 
 #: src/features/settings/FieldDetails.tsx:82
 msgid "Identifier used in formulas."
@@ -2415,7 +2422,7 @@ msgstr "Evento scatenante"
 #: src/features/maps/combat/InitiativePanel.tsx:68
 #: src/features/maps/combat/InitiativePanel.tsx:74
 #: src/features/npcs/NpcsPage.tsx:54
-#: src/features/settings/FieldRow.tsx:108
+#: src/features/settings/FieldRow.tsx:115
 msgid "Initiative"
 msgstr "Iniziativa"
 
@@ -2541,7 +2548,7 @@ msgstr "Tipo"
 
 #: src/features/maps/PinPopover.tsx:142
 #: src/features/maps/TokenPopover.tsx:79
-#: src/features/settings/FieldRow.tsx:89
+#: src/features/settings/FieldRow.tsx:94
 #: src/features/settings/FieldsTable.tsx:100
 msgid "Label"
 msgstr "Etichetta"
@@ -2625,8 +2632,8 @@ msgstr "Collegamenti nel testo"
 msgid "Links to"
 msgstr "Apre"
 
-#: src/components/section/SectionToolbar.tsx:98
-#: src/components/section/SectionToolbar.tsx:99
+#: src/components/section/SectionToolbar.tsx:93
+#: src/components/section/SectionToolbar.tsx:94
 msgid "List view"
 msgstr "Vista elenco"
 
@@ -2676,7 +2683,7 @@ msgstr "Principale"
 msgid "manual"
 msgstr "manuale"
 
-#: src/components/section/SectionToolbar.tsx:154
+#: src/components/section/SectionToolbar.tsx:149
 msgid "Manual order"
 msgstr "Ordine manuale"
 
@@ -2886,7 +2893,7 @@ msgstr "Lo spostamento di {0} è stato annullato."
 #: src/features/idea/stepContent.ts:38
 #: src/features/items/trade/Catalog.tsx:114
 #: src/features/maps/MapDialog.tsx:172
-#: src/features/settings/DuplicateDialog.tsx:58
+#: src/features/settings/DuplicateDialog.tsx:68
 #: src/features/settings/packs/ExportPackDialog.tsx:117
 #: src/features/settings/SystemMetaFields.tsx:35
 msgid "Name"
@@ -2898,11 +2905,11 @@ msgid "Neutral"
 msgstr "Neutrale"
 
 #: src/components/section/EntityForm.tsx:150
-#: src/components/section/SectionToolbar.tsx:87
+#: src/components/section/SectionToolbar.tsx:82
 msgid "New {singular}"
 msgstr "Nuova {singular}"
 
-#: src/components/section/SectionToolbar.tsx:82
+#: src/components/section/SectionToolbar.tsx:80
 msgid "New {singular} (N)"
 msgstr "Nuovo {singular} (N)"
 
@@ -3055,7 +3062,7 @@ msgstr "Nessuna fazione per ora."
 msgid "No folder"
 msgstr "Nessuna cartella"
 
-#: src/features/settings/FieldRow.tsx:121
+#: src/features/settings/FieldRow.tsx:129
 msgid "No group"
 msgstr "Nessun gruppo"
 
@@ -3196,7 +3203,7 @@ msgstr "Nessuna mappa del mondo. Aggiungi il quadro generale della tua ambientaz
 
 #: src/features/campaign/weather.ts:25
 #: src/features/settings/CampaignSystemPanel.tsx:169
-#: src/features/settings/FieldRow.tsx:106
+#: src/features/settings/FieldRow.tsx:113
 msgid "None"
 msgstr "Nessuno"
 
@@ -3370,7 +3377,7 @@ msgstr "Apri {0}"
 msgid "Open a campaign"
 msgstr "Apri una campagna"
 
-#: src/components/section/SectionToolbar.tsx:145
+#: src/components/section/SectionToolbar.tsx:140
 msgid "Open a single folder to reorder by hand."
 msgstr "Apri una sola cartella per riordinare a mano."
 
@@ -3386,7 +3393,7 @@ msgstr "Apri una voce per leggerne la scheda e usa le frecce per passare alla pr
 msgid "Open door"
 msgstr "Porta aperta"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:83
+#: src/features/player/gm/PlayerWindowButton.tsx:84
 msgid "Open Player Window"
 msgstr "Apri la Finestra giocatori"
 
@@ -3522,11 +3529,12 @@ msgid "Player offer"
 msgstr "Offerta dei giocatori"
 
 #: src/features/help/topics.ts:91
-#: src/features/player/gm/PlayerWindowButton.tsx:65
+#: src/features/player/gm/PlayerWindowButton.tsx:66
 msgid "Player Window"
 msgstr "Finestra giocatori"
 
 #: src/features/player/gm/PlayerWindowButton.tsx:61
+#: src/features/player/gm/PlayerWindowButton.tsx:62
 msgid "Player Window: {label}"
 msgstr "Finestra giocatori: {label}"
 
@@ -3771,7 +3779,7 @@ msgstr "Rimuovi il riquadro {name}"
 msgid "Remove condition {name}"
 msgstr "Rimuovi la condizione {name}"
 
-#: src/features/settings/FieldRow.tsx:132
+#: src/features/settings/FieldRow.tsx:140
 msgid "Remove field {name}"
 msgstr "Rimuovi il campo {name}"
 
@@ -3846,7 +3854,7 @@ msgstr "Riordina"
 msgid "Reorder {0}"
 msgstr "Riordina {0}"
 
-#: src/features/settings/FieldRow.tsx:58
+#: src/features/settings/FieldRow.tsx:63
 msgid "Reorder {name}"
 msgstr "Riordina {name}"
 
@@ -3936,7 +3944,8 @@ msgid "Reward: {0}"
 msgstr "Ricompensa: {0}"
 
 #: src/features/factions/MembersPanel.tsx:64
-#: src/features/settings/FieldRow.tsx:100
+#: src/features/settings/FieldRow.tsx:105
+#: src/features/settings/FieldRow.tsx:107
 #: src/features/settings/FieldsTable.tsx:106
 msgid "Role"
 msgstr "Ruolo"
@@ -4044,7 +4053,7 @@ msgstr "Sabato"
 #: src/features/settings/CalendarPage.tsx:150
 #: src/features/settings/CampaignPage.tsx:73
 #: src/features/settings/CurrencyPage.tsx:57
-#: src/features/settings/EditorActions.tsx:46
+#: src/features/settings/EditorActions.tsx:47
 msgid "Save"
 msgstr "Salva"
 
@@ -4100,7 +4109,7 @@ msgstr "Cerca per nome del file"
 msgid "Search by name"
 msgstr "Cerca per nome"
 
-#: src/components/section/SectionToolbar.tsx:161
+#: src/components/section/SectionToolbar.tsx:156
 msgid "Search covers all folders."
 msgstr "La ricerca copre tutte le cartelle."
 
@@ -4181,7 +4190,7 @@ msgstr "Seleziona un'immagine."
 msgid "Selected image"
 msgstr "Immagine selezionata"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:98
+#: src/features/player/gm/PlayerWindowButton.tsx:99
 msgid "Send my view"
 msgstr "Invia la mia vista"
 
@@ -4247,7 +4256,7 @@ msgstr "Mostra {label}"
 msgid "Show preview"
 msgstr "Mostra anteprima"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:91
+#: src/features/player/gm/PlayerWindowButton.tsx:92
 msgid "Show this map to players"
 msgstr "Mostra questa mappa ai giocatori"
 
@@ -4461,8 +4470,8 @@ msgstr "Editor del sistema · {0}"
 msgid "System fields"
 msgstr "Campi del sistema"
 
-#: src/components/section/SectionToolbar.tsx:120
-#: src/components/section/SectionToolbar.tsx:121
+#: src/components/section/SectionToolbar.tsx:115
+#: src/components/section/SectionToolbar.tsx:116
 msgid "Table view"
 msgstr "Vista a tabella"
 
@@ -4794,6 +4803,7 @@ msgid "Tuesday"
 msgstr "Martedì"
 
 #: src/features/maps/AddUnitDialog.tsx:66
+#: src/features/settings/FieldRow.tsx:101
 #: src/features/settings/FieldsTable.tsx:103
 #: src/features/settings/FieldTypeSelect.tsx:26
 msgid "Type"
@@ -4803,7 +4813,7 @@ msgstr "Tipo"
 msgid "type @ to link"
 msgstr "scrivi @ per collegare"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:119
+#: src/features/player/gm/PlayerWindowButton.tsx:120
 msgid "Unblank the screen"
 msgstr "Ripristina lo schermo"
 
@@ -4902,7 +4912,7 @@ msgstr "Usa immagine"
 msgid "Use only letters, digits and _."
 msgstr "Usa solo lettere, cifre e _."
 
-#: src/features/settings/DuplicateDialog.tsx:81
+#: src/features/settings/DuplicateDialog.tsx:101
 msgid "Use only letters, digits, - and _."
 msgstr "Usa solo lettere, cifre, - e _."
 
@@ -4948,7 +4958,7 @@ msgstr "Versione <0>{0}</0>"
 msgid "Very rare"
 msgstr "Molto raro"
 
-#: src/components/section/SectionToolbar.tsx:91
+#: src/components/section/SectionToolbar.tsx:86
 msgid "View"
 msgstr "Vista"
 

@@ -52,7 +52,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
       <tr
         ref={setNodeRef}
         style={{ transform: CSS.Translate.toString(transform), transition }}
-        className="border-t border-border-faint align-top @max-[640px]:grid @max-[640px]:grid-cols-[2rem_2.5rem_repeat(3,minmax(0,1fr))_2.5rem]"
+        className="border-t border-border-faint align-top @max-[640px]:grid @max-[640px]:grid-cols-6"
       >
         <td className="p-2 pt-3">
           <button
@@ -97,11 +97,11 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             onChange={(e) => onChange({ label: e.target.value })}
           />
         </td>
-        <td className="p-2 @max-[640px]:col-span-3 @max-[640px]:col-start-1">
+        <td className="p-2 @max-[640px]:col-span-2 @max-[640px]:col-start-1">
           <NarrowLabel>{t`Type`}</NarrowLabel>
           <FieldTypeSelect value={field.type} onChange={onChange} />
         </td>
-        <td className="p-2 @max-[640px]:col-start-4">
+        <td className="p-2 @max-[640px]:col-span-2">
           <NarrowLabel>{t`Role`}</NarrowLabel>
           <Select
             aria-label={t`Role`}
@@ -117,7 +117,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
           />
           {roleProblem && <FieldProblemMessage id={errorId} problem={problem} />}
         </td>
-        <td className="p-2 @max-[640px]:col-start-5">
+        <td className="p-2 @max-[640px]:col-span-2">
           <NarrowLabel>{t`Group`}</NarrowLabel>
           <Select
             aria-label={t`Group`}
@@ -133,7 +133,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
           />
           {groupProblem && <FieldProblemMessage id={errorId} problem={problem} />}
         </td>
-        <td className="p-2 @max-[640px]:col-start-6 @max-[640px]:row-start-1">
+        <td className="p-2 @max-[640px]:col-start-6 @max-[640px]:row-start-1 @max-[640px]:text-right">
           <button
             type="button"
             className={iconButton}
