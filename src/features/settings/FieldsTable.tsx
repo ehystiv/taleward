@@ -99,13 +99,13 @@ export function FieldsTable({
                 <th className="p-2">
                   <Trans>Label</Trans>
                 </th>
-                <th className="w-28 p-2">
+                <th className="w-36 p-2">
                   <Trans>Type</Trans>
                 </th>
-                <th className="w-28 p-2">
+                <th className="w-36 p-2">
                   <Trans>Role</Trans>
                 </th>
-                <th className="w-28 p-2">
+                <th className="w-36 p-2">
                   <Trans>Group</Trans>
                 </th>
                 <th className="w-10 p-2">

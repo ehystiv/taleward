@@ -97,7 +97,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             onChange={(e) => onChange({ label: e.target.value })}
           />
         </td>
-        <td className="p-2 @max-[640px]:col-start-3">
+        <td className="p-2 @max-[640px]:col-span-3 @max-[640px]:col-start-1">
           <NarrowLabel>{t`Type`}</NarrowLabel>
           <FieldTypeSelect value={field.type} onChange={onChange} />
         </td>
