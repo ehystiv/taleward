@@ -13,7 +13,6 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { useLingui } from '@lingui/react/macro';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { EntityData, EntityInput, EntityType } from '../../bindings';
 import type { EntitySummary } from '../../features/entities/types';
@@ -291,6 +290,8 @@ export function SectionPage(props: SectionPageProps) {
       <section aria-labelledby="section-title" className="flex flex-col gap-4">
         <SectionToolbar
           title={title}
+          singular={singular}
+          onNew={startNew}
           Icon={Icon}
           color={color}
           total={entities.length}
@@ -329,7 +330,7 @@ export function SectionPage(props: SectionPageProps) {
                 revealed={revealed}
                 searching={searching}
               />
-              <div aria-label={title} className="min-w-0 pb-24">
+              <div aria-label={title} className="min-w-0">
                 {tabs && <SectionTabs tabs={tabs} counts={inScope} value={tab} onChange={setTab} />}
                 {tabs && props.renderTabHeader?.(tab)}
                 {list.length === 0 ? (
@@ -360,15 +361,6 @@ export function SectionPage(props: SectionPageProps) {
             </div>
           </DndContext>
         )}
-        <button
-          type="button"
-          aria-label={t`New ${singular}`}
-          title={t`New ${singular} (N)`}
-          onClick={startNew}
-          className="fixed bottom-14 right-6 z-30 grid size-14 place-items-center rounded-full bg-gold-solid text-surface-deep shadow-xl hover:brightness-110"
-        >
-          <Plus aria-hidden="true" size={26} />
-        </button>
         {sheetId && (
           <EntityModal
             entities={list}

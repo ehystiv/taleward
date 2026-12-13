@@ -109,9 +109,9 @@ describe('trash page', () => {
     expect(await screen.findByText('The Trash is empty.')).toBeInTheDocument();
   });
 
-  it('is reached from the footer link, with the count', async () => {
+  it('is reached from the sidebar link', async () => {
     await renderTrash({ entities: [trashed({ name: 'One' })] });
-    const link = await screen.findByRole('link', { name: /Trash \(1\)/ });
+    const link = await screen.findByRole('link', { name: 'Trash' });
 
     expect(link).toHaveAttribute('href', '/campaign/trash');
   });

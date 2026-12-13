@@ -19,11 +19,13 @@ beforeEach(() => {
 });
 
 describe('campaign shell', () => {
-  it('lists every section in the sidebar and marks the current route', async () => {
+  it('lists every section and the Trash in the sidebar and marks the current route', async () => {
     await renderWithProviders('/campaign/npcs');
     const nav = screen.getByRole('navigation', { name: 'Sections' });
 
-    expect(within(nav).getAllByRole('link')).toHaveLength(sections.length);
+    expect(within(nav).getAllByRole('link')).toHaveLength(sections.length + 1);
+    expect(within(nav).getByRole('link', { name: 'Trash' })).toBeInTheDocument();
+    expect(within(nav).getByText('World')).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'NPCs' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: 'Quests' })).not.toHaveAttribute('aria-current');
   });

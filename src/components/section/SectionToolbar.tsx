@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { ArrowDownUp, Info, LayoutGrid, List, Search, Table } from 'lucide-react';
+import { ArrowDownUp, Info, LayoutGrid, List, Plus, Search, Table } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Ref } from 'react';
+import { goldButton } from '../styles';
 
 /** `list` is a section's own list, which replaces grid and table; `extra` is its extra view. */
 export type SectionView = 'grid' | 'table' | 'list' | 'extra';
@@ -14,6 +15,9 @@ export interface ExtraView {
 
 interface SectionToolbarProps {
   title: string;
+  /** Lower-case name of one entry, for the New button. */
+  singular: string;
+  onNew: () => void;
   Icon: LucideIcon;
   color: string;
   total: number;
@@ -33,6 +37,8 @@ interface SectionToolbarProps {
 
 export function SectionToolbar({
   title,
+  singular,
+  onNew,
   Icon,
   color,
   total,
@@ -71,6 +77,10 @@ export function SectionToolbar({
             className="w-full bg-transparent py-2 placeholder:text-text-muted focus:outline-none"
           />
         </label>
+        <button type="button" title={t`New ${singular} (N)`} onClick={onNew} className={goldButton}>
+          <Plus aria-hidden="true" size={16} />
+          {t`New ${singular}`}
+        </button>
         <div
           role="group"
           aria-label={t`View`}

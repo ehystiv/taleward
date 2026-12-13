@@ -23,7 +23,7 @@ msgstr "\"{0}\" e il suo Luogo verranno spostati nel Cestino."
 
 #. placeholder {0}: e.name
 #. placeholder {0}: map.name
-#: src/components/section/SectionPage.tsx:202
+#: src/components/section/SectionPage.tsx:201
 #: src/features/maps/MapsHome.tsx:112
 msgid "\"{0}\" moved to the Trash."
 msgstr "«{0}» spostata nel Cestino."
@@ -91,7 +91,7 @@ msgstr "{0} (continua)"
 
 #. placeholder {0}: e.name
 #. placeholder {0}: source.name
-#: src/components/section/SectionPage.tsx:198
+#: src/components/section/SectionPage.tsx:197
 #: src/features/settings/DuplicateDialog.tsx:21
 msgid "{0} (copy)"
 msgstr "{0} (copia)"
@@ -113,7 +113,7 @@ msgstr "{0} voci verranno eliminate per sempre. L'operazione non può essere ann
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:274
+#: src/components/section/SectionPage.tsx:273
 msgid "{0} is over {1}."
 msgstr "{0} è sopra {1}."
 
@@ -140,12 +140,12 @@ msgstr "{0} sistemi"
 
 #. placeholder {0}: nameOf(active.id)
 #. placeholder {1}: nameOf(over.id)
-#: src/components/section/SectionPage.tsx:283
+#: src/components/section/SectionPage.tsx:282
 msgid "{0} was dropped on {1}."
 msgstr "{0} è stato rilasciato su {1}."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:284
+#: src/components/section/SectionPage.tsx:283
 msgid "{0} was dropped."
 msgstr "{0} è stato rilasciato."
 
@@ -195,11 +195,11 @@ msgstr "{problemCount} da correggere"
 msgid "{ticked} of {0}"
 msgstr "{ticked} su {0}"
 
-#: src/components/section/SectionPage.tsx:355
+#: src/components/section/SectionPage.tsx:356
 msgid "{title} table"
 msgstr "Tabella: {title}"
 
-#: src/components/section/SectionToolbar.tsx:61
+#: src/components/section/SectionToolbar.tsx:67
 msgid "{total} total"
 msgstr "{total} in totale"
 
@@ -493,8 +493,8 @@ msgstr "Aggiungi all'iniziativa"
 
 #: src/features/help/shortcuts.ts:32
 #: src/features/maps/AddUnitDialog.tsx:50
-#: src/features/maps/MapToolbar.tsx:69
 #: src/features/maps/MapToolbar.tsx:72
+#: src/features/maps/MapToolbar.tsx:75
 msgid "Add unit"
 msgstr "Aggiungi unità"
 
@@ -538,7 +538,7 @@ msgid "Advance time"
 msgstr "Avanza il tempo"
 
 #. placeholder {0}: folderName(key.slice('folder-after:'.length))
-#: src/components/section/SectionPage.tsx:261
+#: src/components/section/SectionPage.tsx:260
 msgid "after {0}"
 msgstr "dopo {0}"
 
@@ -554,7 +554,7 @@ msgstr "Schieramento"
 msgid "All"
 msgstr "Tutti"
 
-#: src/components/section/SectionPage.tsx:186
+#: src/components/section/SectionPage.tsx:185
 msgid "All {title}"
 msgstr "Tutto in {title}"
 
@@ -767,7 +767,7 @@ msgid "Battle notes sit under the map. When the fight is over, end the encounter
 msgstr "Le note di battaglia stanno sotto la mappa. Quando lo scontro finisce, termina l'incontro e scegli se mantenere o ripristinare punti ferita e condizioni."
 
 #. placeholder {0}: folderName(key.slice('folder-before:'.length))
-#: src/components/section/SectionPage.tsx:259
+#: src/components/section/SectionPage.tsx:258
 msgid "before {0}"
 msgstr "prima di {0}"
 
@@ -1375,7 +1375,7 @@ msgstr "Infliggi danni a {name}"
 msgid "Damage or healing for {name}"
 msgstr "Danni o cura per {name}"
 
-#: src/app/sections.ts:38
+#: src/app/sections.ts:40
 #: src/features/dashboard/DashboardPage.tsx:13
 msgid "Dashboard"
 msgstr "Panoramica"
@@ -1577,7 +1577,7 @@ msgstr "Doppio clic sul collegamento per aprire l'altra mappa."
 msgid "Draft preview with default values. Nothing here is saved."
 msgstr "Anteprima della bozza con i valori predefiniti. Nulla qui viene salvato."
 
-#: src/components/section/SectionToolbar.tsx:136
+#: src/components/section/SectionToolbar.tsx:151
 msgid "Drag cards to reorder"
 msgstr "Trascina le schede per riordinarle"
 
@@ -1894,7 +1894,7 @@ msgstr "fazione"
 msgid "Faction"
 msgstr "Fazione"
 
-#: src/app/sections.ts:74
+#: src/app/sections.ts:80
 msgid "Factions"
 msgstr "Fazioni"
 
@@ -1997,7 +1997,7 @@ msgid "Fog"
 msgstr "Nebbia"
 
 #: src/features/maps/FogOptions.tsx:28
-#: src/features/maps/MapToolbar.tsx:81
+#: src/features/maps/MapToolbar.tsx:80
 msgid "Fog brush"
 msgstr "Pennello nebbia"
 
@@ -2014,7 +2014,7 @@ msgid "Fog mode"
 msgstr "Modalità nebbia"
 
 #: src/features/maps/FogOptions.tsx:28
-#: src/features/maps/MapToolbar.tsx:82
+#: src/features/maps/MapToolbar.tsx:81
 msgid "Fog rectangle"
 msgstr "Rettangolo di nebbia"
 
@@ -2178,8 +2178,8 @@ msgstr "Impostazioni griglia"
 msgid "Grid shape"
 msgstr "Forma griglia"
 
-#: src/components/section/SectionToolbar.tsx:95
-#: src/components/section/SectionToolbar.tsx:96
+#: src/components/section/SectionToolbar.tsx:110
+#: src/components/section/SectionToolbar.tsx:111
 msgid "Grid view"
 msgstr "Vista a griglia"
 
@@ -2300,7 +2300,7 @@ msgstr "Icona"
 msgid "Id"
 msgstr "Id"
 
-#: src/app/sections.ts:136
+#: src/app/sections.ts:147
 #: src/features/idea/IdeaPage.tsx:23
 msgid "Idea"
 msgstr "Idee"
@@ -2462,7 +2462,7 @@ msgstr "oggetto"
 msgid "Item"
 msgstr "Oggetto"
 
-#: src/app/sections.ts:92
+#: src/app/sections.ts:100
 #: src/features/items/ItemsPage.tsx:89
 #: src/features/maps/AddUnitDialog.tsx:71
 msgid "Items"
@@ -2480,7 +2480,7 @@ msgstr "Gennaio"
 msgid "Jot down the first note"
 msgstr "Annota la prima nota"
 
-#: src/app/sections.ts:56
+#: src/app/sections.ts:60
 msgid "Journal"
 msgstr "Diario"
 
@@ -2625,8 +2625,8 @@ msgstr "Collegamenti nel testo"
 msgid "Links to"
 msgstr "Apre"
 
-#: src/components/section/SectionToolbar.tsx:83
-#: src/components/section/SectionToolbar.tsx:84
+#: src/components/section/SectionToolbar.tsx:98
+#: src/components/section/SectionToolbar.tsx:99
 msgid "List view"
 msgstr "Vista elenco"
 
@@ -2676,7 +2676,7 @@ msgstr "Principale"
 msgid "manual"
 msgstr "manuale"
 
-#: src/components/section/SectionToolbar.tsx:139
+#: src/components/section/SectionToolbar.tsx:154
 msgid "Manual order"
 msgstr "Ordine manuale"
 
@@ -2688,11 +2688,11 @@ msgid "Map"
 msgstr "Mappa"
 
 #: src/features/maps/LinkPopover.tsx:66
-#: src/features/maps/MapToolbar.tsx:77
+#: src/features/maps/MapToolbar.tsx:69
 msgid "Map link"
 msgstr "Collegamento mappa"
 
-#: src/app/sections.ts:127
+#: src/app/sections.ts:138
 #: src/features/maps/MapScreen.tsx:221
 #: src/features/maps/MapsHome.tsx:123
 msgid "Map Mode"
@@ -2877,7 +2877,7 @@ msgid "Moving {0}"
 msgstr "Spostamento di {0}"
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:286
+#: src/components/section/SectionPage.tsx:285
 msgid "Moving {0} was cancelled."
 msgstr "Lo spostamento di {0} è stato annullato."
 
@@ -2898,11 +2898,11 @@ msgid "Neutral"
 msgstr "Neutrale"
 
 #: src/components/section/EntityForm.tsx:150
-#: src/components/section/SectionPage.tsx:365
+#: src/components/section/SectionToolbar.tsx:87
 msgid "New {singular}"
 msgstr "Nuova {singular}"
 
-#: src/components/section/SectionPage.tsx:366
+#: src/components/section/SectionToolbar.tsx:82
 msgid "New {singular} (N)"
 msgstr "Nuovo {singular} (N)"
 
@@ -3010,7 +3010,7 @@ msgstr "Turno successivo passa al combattente seguente e conta i round. Modifica
 msgid "No"
 msgstr "No"
 
-#: src/components/section/SectionPage.tsx:337
+#: src/components/section/SectionPage.tsx:338
 msgid "No {title} match your search."
 msgstr "Nessun risultato in {title} per la ricerca."
 
@@ -3046,7 +3046,7 @@ msgstr "Nessuna descrizione."
 msgid "No factions yet"
 msgstr "Nessuna fazione per ora"
 
-#: src/app/sections.ts:75
+#: src/app/sections.ts:81
 msgid "No factions yet."
 msgstr "Nessuna fazione per ora."
 
@@ -3067,7 +3067,7 @@ msgstr "Nessun gruppo: i campi appaiono senza gruppo."
 msgid "No house rules yet"
 msgstr "Nessuna regola della casa per ora"
 
-#: src/app/sections.ts:120
+#: src/app/sections.ts:131
 msgid "No house rules yet."
 msgstr "Nessuna regola della casa per ora."
 
@@ -3075,7 +3075,7 @@ msgstr "Nessuna regola della casa per ora."
 msgid "No icon"
 msgstr "Nessuna icona"
 
-#: src/app/sections.ts:137
+#: src/app/sections.ts:148
 msgid "No ideas yet."
 msgstr "Nessuna idea per ora."
 
@@ -3087,11 +3087,11 @@ msgstr "Nessuna immagine trovata."
 msgid "No items match your search."
 msgstr "Nessun oggetto corrisponde alla ricerca."
 
-#: src/app/sections.ts:93
+#: src/app/sections.ts:101
 msgid "No items yet."
 msgstr "Nessun oggetto per ora."
 
-#: src/app/sections.ts:57
+#: src/app/sections.ts:61
 #: src/features/dashboard/LatestJournal.tsx:48
 msgid "No journal entries yet."
 msgstr "Nessuna voce di diario per ora."
@@ -3100,7 +3100,7 @@ msgstr "Nessuna voce di diario per ora."
 msgid "No maps match your search."
 msgstr "Nessuna mappa corrisponde alla ricerca."
 
-#: src/app/sections.ts:128
+#: src/app/sections.ts:139
 #: src/features/maps/MapsHome.tsx:166
 msgid "No maps yet."
 msgstr "Nessuna mappa per ora."
@@ -3121,7 +3121,7 @@ msgstr "Nessun membro."
 msgid "No notes yet"
 msgstr "Nessuna nota per ora"
 
-#: src/app/sections.ts:111
+#: src/app/sections.ts:121
 msgid "No notes yet."
 msgstr "Nessuna nota per ora."
 
@@ -3130,7 +3130,7 @@ msgstr "Nessuna nota per ora."
 msgid "No NPCs match your search."
 msgstr "Nessun PNG corrisponde alla ricerca."
 
-#: src/app/sections.ts:66
+#: src/app/sections.ts:71
 msgid "No NPCs yet."
 msgstr "Nessun PNG per ora."
 
@@ -3150,7 +3150,7 @@ msgstr "Nessun luogo corrisponde alla ricerca."
 msgid "No places without a map"
 msgstr "Nessun luogo senza mappa"
 
-#: src/app/sections.ts:84
+#: src/app/sections.ts:91
 msgid "No places yet."
 msgstr "Nessun luogo per ora."
 
@@ -3158,7 +3158,7 @@ msgstr "Nessun luogo per ora."
 msgid "No quests yet"
 msgstr "Nessuna missione per ora"
 
-#: src/app/sections.ts:48
+#: src/app/sections.ts:51
 msgid "No quests yet."
 msgstr "Nessuna missione per ora."
 
@@ -3186,7 +3186,7 @@ msgstr "Nessuna unità trovata."
 msgid "No weapons or spells yet"
 msgstr "Nessuna arma o incantesimo per ora"
 
-#: src/app/sections.ts:102
+#: src/app/sections.ts:111
 msgid "No weapons or spells yet."
 msgstr "Nessuna arma o incantesimo per ora."
 
@@ -3223,11 +3223,17 @@ msgstr "nota"
 msgid "Note"
 msgstr "Nota"
 
-#: src/app/sections.ts:110
+#: src/app/sections.ts:120
 #: src/features/journal/EventDialog.tsx:128
 #: src/features/maps/MapPanel.tsx:76
 msgid "Notes"
 msgstr "Note"
+
+#: src/app/sections.ts:118
+#: src/app/sections.ts:128
+msgctxt "Sidebar group"
+msgid "Notes"
+msgstr "Appunti"
 
 #: src/features/maps/PinPopover.tsx:168
 msgid "Nothing"
@@ -3254,7 +3260,7 @@ msgstr "Nessun collegamento per ora. Scrivi @ in una descrizione per collegarlo.
 msgid "Nothing to link."
 msgstr "Niente da collegare."
 
-#: src/app/sections.ts:39
+#: src/app/sections.ts:41
 msgid "Nothing to show yet."
 msgstr "Ancora niente da mostrare."
 
@@ -3279,7 +3285,7 @@ msgstr "Ora · {0}"
 msgid "NPC"
 msgstr "PNG"
 
-#: src/app/sections.ts:65
+#: src/app/sections.ts:70
 #: src/features/factions/MemberPicker.tsx:113
 #: src/features/items/NpcPicker.tsx:67
 #: src/features/maps/AddUnitDialog.tsx:70
@@ -3364,7 +3370,7 @@ msgstr "Apri {0}"
 msgid "Open a campaign"
 msgstr "Apri una campagna"
 
-#: src/components/section/SectionToolbar.tsx:130
+#: src/components/section/SectionToolbar.tsx:145
 msgid "Open a single folder to reorder by hand."
 msgstr "Apri una sola cartella per riordinare a mano."
 
@@ -3475,11 +3481,11 @@ msgid "Pick one buried event from before the story began, and decide who still r
 msgstr "Scegli un evento sepolto, precedente all'inizio della storia, e decidi chi se lo ricorda ancora."
 
 #. placeholder {0}: nameOf(active.id)
-#: src/components/section/SectionPage.tsx:267
+#: src/components/section/SectionPage.tsx:266
 msgid "Picked up {0}."
 msgstr "{0} sollevato."
 
-#: src/features/maps/MapToolbar.tsx:76
+#: src/features/maps/MapToolbar.tsx:68
 #: src/features/maps/PinPopover.tsx:134
 msgid "Pin"
 msgstr "Segnaposto"
@@ -3506,7 +3512,7 @@ msgstr "Luogo"
 msgid "Place path"
 msgstr "Percorso del luogo"
 
-#: src/app/sections.ts:83
+#: src/app/sections.ts:90
 #: src/features/places/PlacePicker.tsx:71
 msgid "Places"
 msgstr "Luoghi"
@@ -3603,7 +3609,7 @@ msgstr "Missione"
 msgid "Quest chains"
 msgstr "Catene di missioni"
 
-#: src/app/sections.ts:47
+#: src/app/sections.ts:50
 #: src/features/maps/MapPanel.tsx:72
 msgid "Quests"
 msgstr "Missioni"
@@ -4007,7 +4013,7 @@ msgstr "regola"
 msgid "Rule"
 msgstr "Regola"
 
-#: src/app/sections.ts:119
+#: src/app/sections.ts:130
 msgid "Rules"
 msgstr "Regole"
 
@@ -4076,11 +4082,11 @@ msgstr "Cerca"
 msgid "Search {label}"
 msgstr "Cerca in {label}"
 
-#: src/components/section/SectionToolbar.tsx:70
+#: src/components/section/SectionToolbar.tsx:76
 msgid "Search {title}"
 msgstr "Cerca in {title}"
 
-#: src/components/section/SectionToolbar.tsx:69
+#: src/components/section/SectionToolbar.tsx:75
 msgid "Search {title} (/)"
 msgstr "Cerca {title} (/)"
 
@@ -4094,7 +4100,7 @@ msgstr "Cerca per nome del file"
 msgid "Search by name"
 msgstr "Cerca per nome"
 
-#: src/components/section/SectionToolbar.tsx:146
+#: src/components/section/SectionToolbar.tsx:161
 msgid "Search covers all folders."
 msgstr "La ricerca copre tutte le cartelle."
 
@@ -4155,7 +4161,7 @@ msgstr "Dettagli del secondo esito"
 msgid "Second outcome name"
 msgstr "Nome del secondo esito"
 
-#: src/components/Sidebar.tsx:14
+#: src/components/Sidebar.tsx:15
 msgid "Sections"
 msgstr "Sezioni"
 
@@ -4388,6 +4394,11 @@ msgstr "Passaggi"
 msgid "Storm"
 msgstr "Tempesta"
 
+#: src/app/sections.ts:48
+#: src/app/sections.ts:58
+msgid "Story"
+msgstr "Trama"
+
 #: src/components/section/ReferencedBy.tsx:29
 msgid "sub-quest"
 msgstr "sotto-missione"
@@ -4450,8 +4461,8 @@ msgstr "Editor del sistema · {0}"
 msgid "System fields"
 msgstr "Campi del sistema"
 
-#: src/components/section/SectionToolbar.tsx:105
-#: src/components/section/SectionToolbar.tsx:106
+#: src/components/section/SectionToolbar.tsx:120
+#: src/components/section/SectionToolbar.tsx:121
 msgid "Table view"
 msgstr "Vista a tabella"
 
@@ -4498,7 +4509,7 @@ msgid "Text"
 msgstr "Testo"
 
 #: src/features/maps/AreaPopover.tsx:43
-#: src/features/maps/MapToolbar.tsx:78
+#: src/features/maps/MapToolbar.tsx:70
 msgid "Text area"
 msgstr "Area con nota"
 
@@ -4711,7 +4722,7 @@ msgstr "Vista cronologia"
 msgid "Title"
 msgstr "Titolo"
 
-#: src/components/section/SectionPage.tsx:317
+#: src/components/section/SectionPage.tsx:318
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "Per sollevare una scheda premi spazio o invio. Usa le frecce per spostarla, spazio o invio per rilasciarla, esc per annullare."
 
@@ -4765,7 +4776,7 @@ msgstr "Trappola"
 msgid "Trapdoor"
 msgstr "Botola"
 
-#: src/components/Footer.tsx:16
+#: src/components/Sidebar.tsx:46
 #: src/features/trash/TrashPage.tsx:56
 msgid "Trash"
 msgstr "Cestino"
@@ -4937,7 +4948,7 @@ msgstr "Versione <0>{0}</0>"
 msgid "Very rare"
 msgstr "Molto raro"
 
-#: src/components/section/SectionToolbar.tsx:76
+#: src/components/section/SectionToolbar.tsx:91
 msgid "View"
 msgstr "Vista"
 
@@ -4973,7 +4984,7 @@ msgstr "arma o incantesimo"
 msgid "Weapon or spell"
 msgstr "Arma o incantesimo"
 
-#: src/app/sections.ts:101
+#: src/app/sections.ts:110
 msgid "Weapons & Spells"
 msgstr "Armi e incantesimi"
 
@@ -5028,6 +5039,14 @@ msgstr "Vento"
 #: src/features/maps/LinkPopover.tsx:85
 msgid "Without a destination map the link is removed when you close."
 msgstr "Senza una mappa di destinazione il collegamento viene rimosso alla chiusura."
+
+#: src/app/sections.ts:68
+#: src/app/sections.ts:78
+#: src/app/sections.ts:88
+#: src/app/sections.ts:98
+#: src/app/sections.ts:108
+msgid "World"
+msgstr "Mondo"
 
 #: src/features/maps/MapDialog.tsx:199
 #: src/features/maps/WorldMapBanner.tsx:31

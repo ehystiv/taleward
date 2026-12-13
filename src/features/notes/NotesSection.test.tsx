@@ -199,7 +199,7 @@ describe('notes: move and trash', () => {
       expect(screen.queryByRole('button', { name: 'Rumours' })).not.toBeInTheDocument(),
     );
     expect(await screen.findByText('"Rumours" moved to the Trash.')).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: /Trash \(1\)/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Trash' })).toBeInTheDocument();
   });
 });
 

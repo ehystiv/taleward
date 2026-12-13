@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
+import { Trash2 } from 'lucide-react';
 import { Fragment } from 'react';
 import { sections } from '../app/sections';
 
@@ -19,6 +20,11 @@ export function Sidebar() {
           {s.tool && !sections[i - 1]?.tool && (
             <div role="separator" className="mx-2 my-3 h-px bg-border-faint max-[760px]:hidden" />
           )}
+          {s.group && s.group.message !== sections[i - 1]?.group?.message && (
+            <div className="px-3 pt-3 pb-1 font-display text-xs uppercase tracking-[0.1em] text-text-muted max-[760px]:hidden">
+              {i18n._(s.group)}
+            </div>
+          )}
           <Link
             to={s.to}
             activeOptions={{ exact: s.path === '' }}
@@ -31,6 +37,14 @@ export function Sidebar() {
           </Link>
         </Fragment>
       ))}
+      <Link
+        to="/campaign/trash"
+        className={`${item} mt-auto max-[760px]:ml-auto`}
+        activeProps={{ className: active }}
+      >
+        <Trash2 aria-hidden="true" size={16} />
+        {t`Trash`}
+      </Link>
     </nav>
   );
 }
