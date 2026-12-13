@@ -25,7 +25,11 @@ const grouped = () =>
     ],
   );
 
-const groupsRegion = () => screen.getByRole('region', { name: 'Groups' });
+const groupsRegion = () => {
+  const section = screen.getByRole('group', { name: 'Groups' }) as HTMLDetailsElement;
+  if (!section.open) fireEvent.click(screen.getByText('Groups'));
+  return section;
+};
 const rows = () => within(groupsRegion()).queryAllByRole('listitem');
 const labels = () =>
   within(groupsRegion())

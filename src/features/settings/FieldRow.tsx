@@ -8,9 +8,7 @@ import { iconButton } from '../../components/styles';
 import { FieldDetails, FieldProblemMessage } from './FieldDetails';
 import { Select } from '../../components/Select';
 import { FieldTypeSelect } from './FieldTypeSelect';
-import type { DraftField, DraftGroup, FieldProblem, RowProblems } from './validation';
-
-const KEY_PROBLEMS: FieldProblem[] = ['emptyKey', 'badKey', 'duplicateKey'];
+import type { DraftField, DraftGroup, RowProblems } from './validation';
 
 const input =
   'w-full min-w-0 rounded-sm border border-border-subtle bg-surface-inset px-2 py-1.5 text-sm text-text focus:border-gold focus:ring-1 focus:ring-gold focus:outline-none aria-invalid:border-danger';
@@ -37,7 +35,6 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
   } = useSortable({ id: field.uid });
   const name = field.label || field.key;
   const errorId = `error-${field.uid}`;
-  const keyProblem = problem && KEY_PROBLEMS.includes(problem);
   const roleProblem = problem === 'duplicateRole';
   const groupProblem = problem === 'unknownGroup';
   const [open, setOpen] = useState(false);
@@ -86,17 +83,6 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
               />
             )}
           </button>
-        </td>
-        <td className="p-2">
-          <input
-            aria-label={t`Key`}
-            className={`${input} font-num text-xs`}
-            value={field.key}
-            aria-invalid={keyProblem || undefined}
-            aria-describedby={keyProblem ? errorId : undefined}
-            onChange={(e) => onChange({ key: e.target.value })}
-          />
-          {keyProblem && <FieldProblemMessage id={errorId} problem={problem} />}
         </td>
         <td className="p-2">
           <input
@@ -153,7 +139,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
       {/* Collapsed while dragging so the details do not stay behind their field. */}
       {open && !isDragging && (
         <tr id={detailsId} className="bg-surface-inset/40">
-          <td colSpan={8} className="py-3 pl-[68px] pr-4">
+          <td colSpan={7} className="p-3">
             <FieldDetails field={field} problems={problems} onChange={onChange} />
           </td>
         </tr>

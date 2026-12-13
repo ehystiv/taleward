@@ -55,7 +55,7 @@ msgid "{0, plural, one {# entry} other {# entries}} · {1, plural, one {# map} o
 msgstr "{0, plural, one {# voce} other {# voci}} · {1, plural, one {# mappa} other {# mappe}} · {2, plural, one {# immagine} other {# immagini}}"
 
 #. placeholder {0}: names.length
-#: src/features/settings/GroupsEditor.tsx:90
+#: src/features/settings/GroupsEditor.tsx:91
 msgid "{0, plural, one {# field uses this group: {list}. It is kept and shows ungrouped.} other {# fields use this group: {list}. They are kept and show ungrouped.}}"
 msgstr "{0, plural, one {# campo usa questo gruppo: {list}. Viene conservato e appare senza gruppo.} other {# campi usano questo gruppo: {list}. Vengono conservati e appaiono senza gruppo.}}"
 
@@ -158,7 +158,7 @@ msgstr "{0} PE"
 #~ msgid "{conditionCount} conditions"
 #~ msgstr "{conditionCount} condizioni"
 
-#: src/features/settings/GroupsEditor.tsx:150
+#: src/features/settings/GroupsEditor.tsx:148
 msgid "{count, plural, one {# field} other {# fields}}"
 msgstr "{count, plural, one {# campo} other {# campi}}"
 
@@ -240,7 +240,7 @@ msgstr "1 ora"
 #~ msgstr "Da 1 a 12 caratteri."
 
 #: src/features/npcs/StatFieldSections.tsx:141
-#: src/features/settings/FieldDetails.tsx:89
+#: src/features/settings/FieldDetails.tsx:110
 msgid "2d6+3"
 msgstr "2d6+3"
 
@@ -451,7 +451,7 @@ msgstr "Aggiungi PNG esistenti"
 msgid "Add field"
 msgstr "Aggiungi campo"
 
-#: src/features/settings/GroupsEditor.tsx:192
+#: src/features/settings/GroupsEditor.tsx:190
 msgid "Add group"
 msgstr "Aggiungi gruppo"
 
@@ -628,7 +628,7 @@ msgstr "Un vecchio rivale si presenta chiedendo aiuto"
 msgid "An orchard kingdom where the trees whisper at night"
 msgstr "Un regno di frutteti dove gli alberi sussurrano di notte"
 
-#: src/features/settings/FieldDetails.tsx:26
+#: src/features/settings/FieldDetails.tsx:28
 msgid "Another field already has this role."
 msgstr "Un altro campo ha già questo ruolo."
 
@@ -696,7 +696,7 @@ msgid "August"
 msgstr "Agosto"
 
 #: src/features/settings/packs/ExportPackDialog.tsx:119
-#: src/features/settings/SystemMetaFields.tsx:50
+#: src/features/settings/SystemMetaFields.tsx:53
 msgid "Author"
 msgstr "Autore"
 
@@ -1001,7 +1001,7 @@ msgstr "Spunti per i personaggi"
 msgid "Check the formula near character {at}."
 msgstr "Controlla la formula vicino al carattere {at}."
 
-#: src/features/settings/FieldDetails.tsx:81
+#: src/features/settings/FieldDetails.tsx:102
 msgid "Checked for new NPCs"
 msgstr "Selezionato per i nuovi PNG"
 
@@ -1148,7 +1148,7 @@ msgstr "Collezione"
 msgid "Color"
 msgstr "Colore"
 
-#: src/features/settings/KeyedColorRows.tsx:142
+#: src/features/settings/KeyedColorRows.tsx:140
 msgid "Color of {name}"
 msgstr "Colore di {name}"
 
@@ -1417,7 +1417,7 @@ msgstr "Scadenza"
 msgid "December"
 msgstr "Dicembre"
 
-#: src/features/settings/FieldDetails.tsx:67
+#: src/features/settings/FieldDetails.tsx:88
 msgid "Default"
 msgstr "Predefinito"
 
@@ -1518,15 +1518,15 @@ msgstr "Descrizione"
 msgid "Destination folder"
 msgstr "Cartella di destinazione"
 
-#: src/features/settings/FieldsTable.tsx:84
+#: src/features/settings/FieldsTable.tsx:96
 msgid "Details"
 msgstr "Dettagli"
 
-#: src/features/settings/FieldRow.tsx:46
+#: src/features/settings/FieldRow.tsx:43
 msgid "Details for {name}"
 msgstr "Dettagli di {name}"
 
-#: src/features/settings/FieldRow.tsx:46
+#: src/features/settings/FieldRow.tsx:43
 msgid "Details for {name}, has an error"
 msgstr "Dettagli di {name}, contiene un errore"
 
@@ -2183,20 +2183,20 @@ msgstr "Forma griglia"
 msgid "Grid view"
 msgstr "Vista a griglia"
 
-#: src/features/settings/FieldRow.tsx:129
-#: src/features/settings/FieldsTable.tsx:100
+#: src/features/settings/FieldRow.tsx:115
+#: src/features/settings/FieldsTable.tsx:109
 msgid "Group"
 msgstr "Gruppo"
 
-#: src/features/settings/GroupsEditor.tsx:126
+#: src/features/settings/GroupsEditor.tsx:124
 msgid "Group label"
 msgstr "Nome del gruppo"
 
-#: src/features/settings/GroupsEditor.tsx:100
+#: src/features/settings/GroupsEditor.tsx:99
 msgid "Groups"
 msgstr "Gruppi"
 
-#: src/features/settings/GroupsEditor.tsx:103
+#: src/features/settings/GroupsEditor.tsx:101
 msgid "Groups set the sections of the NPC form and sheet. Fields without a group come last."
 msgstr "I gruppi definiscono le sezioni del modulo e della scheda PNG. I campi senza gruppo vengono per ultimi."
 
@@ -2224,7 +2224,7 @@ msgstr "Cura {name}"
 msgid "Help"
 msgstr "Aiuto"
 
-#: src/features/settings/FieldDetails.tsx:116
+#: src/features/settings/FieldDetails.tsx:137
 msgid "Help text"
 msgstr "Testo di aiuto"
 
@@ -2282,7 +2282,7 @@ msgstr "Ora"
 msgid "HP"
 msgstr "PF"
 
-#: src/features/settings/FieldRow.tsx:121
+#: src/features/settings/FieldRow.tsx:107
 msgid "HP (hit points)"
 msgstr "PF (punti ferita)"
 
@@ -2304,6 +2304,10 @@ msgstr "Id"
 #: src/features/idea/IdeaPage.tsx:23
 msgid "Idea"
 msgstr "Idee"
+
+#: src/features/settings/FieldDetails.tsx:82
+msgid "Identifier used in formulas."
+msgstr "Identificatore usato nelle formule."
 
 #: src/components/section/EntityForm.tsx:226
 msgid "Image"
@@ -2411,7 +2415,7 @@ msgstr "Evento scatenante"
 #: src/features/maps/combat/InitiativePanel.tsx:68
 #: src/features/maps/combat/InitiativePanel.tsx:74
 #: src/features/npcs/NpcsPage.tsx:54
-#: src/features/settings/FieldRow.tsx:122
+#: src/features/settings/FieldRow.tsx:108
 msgid "Initiative"
 msgstr "Iniziativa"
 
@@ -2513,18 +2517,17 @@ msgstr "Resta aperta"
 #~ msgstr "Mantienili"
 
 #: src/features/maps/mapIcons.tsx:45
-#: src/features/settings/FieldRow.tsx:92
-#: src/features/settings/FieldsTable.tsx:88
+#: src/features/settings/FieldDetails.tsx:71
 msgid "Key"
 msgstr "Chiave"
 
-#: src/features/settings/FieldDetails.tsx:25
-#: src/features/settings/KeyedColorRows.tsx:185
+#: src/features/settings/FieldDetails.tsx:27
+#: src/features/settings/KeyedColorRows.tsx:183
 msgid "Key already used."
 msgstr "Chiave già in uso."
 
-#: src/features/settings/FieldDetails.tsx:23
-#: src/features/settings/KeyedColorRows.tsx:183
+#: src/features/settings/FieldDetails.tsx:25
+#: src/features/settings/KeyedColorRows.tsx:181
 msgid "Key is required."
 msgstr "La chiave è obbligatoria."
 
@@ -2538,17 +2541,17 @@ msgstr "Tipo"
 
 #: src/features/maps/PinPopover.tsx:142
 #: src/features/maps/TokenPopover.tsx:79
-#: src/features/settings/FieldRow.tsx:103
-#: src/features/settings/FieldsTable.tsx:91
+#: src/features/settings/FieldRow.tsx:89
+#: src/features/settings/FieldsTable.tsx:100
 msgid "Label"
 msgstr "Etichetta"
 
-#: src/features/settings/GroupsEditor.tsx:144
+#: src/features/settings/GroupsEditor.tsx:142
 msgid "Label already used."
 msgstr "Nome già usato."
 
-#: src/features/settings/GroupsEditor.tsx:142
-#: src/features/settings/KeyedColorRows.tsx:182
+#: src/features/settings/GroupsEditor.tsx:140
+#: src/features/settings/KeyedColorRows.tsx:180
 msgid "Label is required."
 msgstr "Il nome è obbligatorio."
 
@@ -2578,11 +2581,11 @@ msgid "Legendary"
 msgstr "Leggendario"
 
 #: src/features/settings/packs/ExportPackDialog.tsx:121
-#: src/features/settings/SystemMetaFields.tsx:58
+#: src/features/settings/SystemMetaFields.tsx:61
 msgid "License"
 msgstr "Licenza"
 
-#: src/features/settings/SystemMetaFields.tsx:70
+#: src/features/settings/SystemMetaFields.tsx:73
 msgid "License identifier"
 msgstr "Identificatore della licenza"
 
@@ -2718,7 +2721,7 @@ msgstr "Markdown"
 #~ msgid "Matches open the folders that hold them."
 #~ msgstr "I risultati aprono le cartelle che li contengono."
 
-#: src/features/settings/FieldDetails.tsx:157
+#: src/features/settings/FieldDetails.tsx:178
 msgid "Max"
 msgstr "Max"
 
@@ -2751,19 +2754,19 @@ msgstr "menzione"
 msgid "Message"
 msgstr "Messaggio"
 
-#: src/features/settings/FieldDetails.tsx:157
+#: src/features/settings/FieldDetails.tsx:178
 msgid "Min"
 msgstr "Min"
 
-#: src/features/settings/FieldDetails.tsx:28
+#: src/features/settings/FieldDetails.tsx:30
 msgid "Min and Max are for number types only."
 msgstr "Min e Max valgono solo per i tipi numerici."
 
-#: src/features/settings/FieldDetails.tsx:29
+#: src/features/settings/FieldDetails.tsx:31
 msgid "Min and Max must be whole numbers."
 msgstr "Min e Max devono essere numeri interi."
 
-#: src/features/settings/FieldDetails.tsx:30
+#: src/features/settings/FieldDetails.tsx:32
 msgid "Min must not exceed max."
 msgstr "Min non può superare Max."
 
@@ -2841,13 +2844,13 @@ msgid "Move {0} up"
 msgstr "Sposta {0} in su"
 
 #: src/features/settings/ConditionsEditor.tsx:28
-#: src/features/settings/GroupsEditor.tsx:165
+#: src/features/settings/GroupsEditor.tsx:163
 #: src/features/settings/RaritiesEditor.tsx:30
 msgid "Move {name} down"
 msgstr "Sposta {name} in basso"
 
 #: src/features/settings/ConditionsEditor.tsx:27
-#: src/features/settings/GroupsEditor.tsx:156
+#: src/features/settings/GroupsEditor.tsx:154
 #: src/features/settings/RaritiesEditor.tsx:29
 msgid "Move {name} up"
 msgstr "Sposta {name} in alto"
@@ -2885,7 +2888,7 @@ msgstr "Lo spostamento di {0} è stato annullato."
 #: src/features/maps/MapDialog.tsx:172
 #: src/features/settings/DuplicateDialog.tsx:58
 #: src/features/settings/packs/ExportPackDialog.tsx:117
-#: src/features/settings/SystemMetaFields.tsx:34
+#: src/features/settings/SystemMetaFields.tsx:35
 msgid "Name"
 msgstr "Nome"
 
@@ -2927,7 +2930,7 @@ msgstr "Nuova fazione"
 msgid "New folder"
 msgstr "Nuova cartella"
 
-#: src/features/settings/GroupsEditor.tsx:56
+#: src/features/settings/GroupsEditor.tsx:57
 msgid "new group"
 msgstr "nuovo gruppo"
 
@@ -3052,11 +3055,11 @@ msgstr "Nessuna fazione per ora."
 msgid "No folder"
 msgstr "Nessuna cartella"
 
-#: src/features/settings/FieldRow.tsx:135
+#: src/features/settings/FieldRow.tsx:121
 msgid "No group"
 msgstr "Nessun gruppo"
 
-#: src/features/settings/GroupsEditor.tsx:110
+#: src/features/settings/GroupsEditor.tsx:108
 msgid "No groups — fields show ungrouped."
 msgstr "Nessun gruppo: i campi appaiono senza gruppo."
 
@@ -3193,7 +3196,7 @@ msgstr "Nessuna mappa del mondo. Aggiungi il quadro generale della tua ambientaz
 
 #: src/features/campaign/weather.ts:25
 #: src/features/settings/CampaignSystemPanel.tsx:169
-#: src/features/settings/FieldRow.tsx:120
+#: src/features/settings/FieldRow.tsx:106
 msgid "None"
 msgstr "Nessuno"
 
@@ -3287,7 +3290,7 @@ msgstr "PNG"
 msgid "Number"
 msgstr "Numero"
 
-#: src/features/settings/FieldDetails.tsx:163
+#: src/features/settings/FieldDetails.tsx:184
 msgid "Number types only"
 msgstr "Solo tipi numerici"
 
@@ -3331,7 +3334,7 @@ msgstr "Sposta Y"
 msgid "On a map"
 msgstr "Su una mappa"
 
-#: src/features/settings/FieldDetails.tsx:123
+#: src/features/settings/FieldDetails.tsx:144
 msgid "One short line shown next to the field"
 msgstr "Una breve riga mostrata accanto al campo"
 
@@ -3426,7 +3429,7 @@ msgstr "Offerta dell'altra parte"
 msgid "Other stats"
 msgstr "Altre statistiche"
 
-#: src/features/settings/SystemMetaFields.tsx:65
+#: src/features/settings/SystemMetaFields.tsx:68
 msgid "Other…"
 msgstr "Altro…"
 
@@ -3712,7 +3715,7 @@ msgstr "Relazioni"
 #: src/features/items/trade/OfferColumn.tsx:91
 #: src/features/maps/TokenPopover.tsx:77
 #: src/features/npcs/NpcStatFields.tsx:93
-#: src/features/settings/FieldsTable.tsx:104
+#: src/features/settings/FieldsTable.tsx:113
 #: src/features/settings/SystemsList.tsx:92
 #: src/features/settings/SystemsList.tsx:128
 msgid "Remove"
@@ -3762,7 +3765,7 @@ msgstr "Rimuovi il riquadro {name}"
 msgid "Remove condition {name}"
 msgstr "Rimuovi la condizione {name}"
 
-#: src/features/settings/FieldRow.tsx:146
+#: src/features/settings/FieldRow.tsx:132
 msgid "Remove field {name}"
 msgstr "Rimuovi il campo {name}"
 
@@ -3775,16 +3778,16 @@ msgstr "Rimuovi da {0}"
 msgid "Remove from initiative"
 msgstr "Rimuovi dall'iniziativa"
 
-#: src/features/settings/GroupsEditor.tsx:198
+#: src/features/settings/GroupsEditor.tsx:196
 msgid "Remove group"
 msgstr "Rimuovi gruppo"
 
 #. placeholder {0}: removing.label || unnamed
-#: src/features/settings/GroupsEditor.tsx:196
+#: src/features/settings/GroupsEditor.tsx:194
 msgid "Remove group {0}?"
 msgstr "Rimuovere il gruppo {0}?"
 
-#: src/features/settings/GroupsEditor.tsx:174
+#: src/features/settings/GroupsEditor.tsx:172
 msgid "Remove group {name}"
 msgstr "Rimuovi il gruppo {name}"
 
@@ -3828,7 +3831,7 @@ msgstr "Rinomina la cartella {0}"
 msgid "Renaming the campaign does not rename its folder."
 msgstr "Rinominare la campagna non ne rinomina la cartella."
 
-#: src/features/settings/FieldsTable.tsx:79
+#: src/features/settings/FieldsTable.tsx:91
 msgid "Reorder"
 msgstr "Riordina"
 
@@ -3837,7 +3840,7 @@ msgstr "Riordina"
 msgid "Reorder {0}"
 msgstr "Riordina {0}"
 
-#: src/features/settings/FieldRow.tsx:61
+#: src/features/settings/FieldRow.tsx:58
 msgid "Reorder {name}"
 msgstr "Riordina {name}"
 
@@ -3927,8 +3930,8 @@ msgid "Reward: {0}"
 msgstr "Ricompensa: {0}"
 
 #: src/features/factions/MembersPanel.tsx:64
-#: src/features/settings/FieldRow.tsx:114
-#: src/features/settings/FieldsTable.tsx:97
+#: src/features/settings/FieldRow.tsx:100
+#: src/features/settings/FieldsTable.tsx:106
 msgid "Role"
 msgstr "Ruolo"
 
@@ -4210,6 +4213,10 @@ msgstr "SHA-256 del contenuto del file"
 msgid "Share part of the campaign: an adventure, a town, a set of items."
 msgstr "Condividi una parte della campagna: un'avventura, una città, un insieme di oggetti."
 
+#: src/features/settings/SystemMetaFields.tsx:43
+msgid "Sharing details"
+msgstr "Dati per la condivisione"
+
 #: src/features/settings/SystemPreview.tsx:81
 msgid "Sheet"
 msgstr "Scheda"
@@ -4439,7 +4446,7 @@ msgstr "Passato a {0}"
 msgid "System editor · {0}"
 msgstr "Editor del sistema · {0}"
 
-#: src/features/settings/FieldsTable.tsx:59
+#: src/features/settings/FieldsTable.tsx:72
 msgid "System fields"
 msgstr "Campi del sistema"
 
@@ -4511,11 +4518,11 @@ msgstr "Il backup automatico fatto all'apertura di questa campagna non è riusci
 msgid "The big picture of your setting."
 msgstr "Il quadro generale della tua ambientazione."
 
-#: src/features/settings/FieldDetails.tsx:31
+#: src/features/settings/FieldDetails.tsx:33
 msgid "The default does not fit the type."
 msgstr "Il valore predefinito non è adatto al tipo."
 
-#: src/features/settings/FieldDetails.tsx:32
+#: src/features/settings/FieldDetails.tsx:34
 msgid "The default must be between min and max."
 msgstr "Il valore predefinito deve essere tra Min e Max."
 
@@ -4670,7 +4677,7 @@ msgstr "Questo sistema di gioco non ha rarità."
 msgid "This game system is not available."
 msgstr "Questo sistema di gioco non è disponibile."
 
-#: src/features/settings/FieldDetails.tsx:27
+#: src/features/settings/FieldDetails.tsx:29
 msgid "This group no longer exists."
 msgstr "Questo gruppo non esiste più."
 
@@ -4708,7 +4715,7 @@ msgstr "Titolo"
 msgid "To pick up a card, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "Per sollevare una scheda premi spazio o invio. Usa le frecce per spostarla, spazio o invio per rilasciarla, esc per annullare."
 
-#: src/features/settings/FieldsTable.tsx:69
+#: src/features/settings/FieldsTable.tsx:81
 msgid "To pick up a field, press space or enter. Use the arrow keys to move it, space or enter to drop it, escape to cancel."
 msgstr "Per prendere un campo premi spazio o invio. Usa le frecce per spostarlo, spazio o invio per rilasciarlo, esc per annullare."
 
@@ -4776,7 +4783,7 @@ msgid "Tuesday"
 msgstr "Martedì"
 
 #: src/features/maps/AddUnitDialog.tsx:66
-#: src/features/settings/FieldsTable.tsx:94
+#: src/features/settings/FieldsTable.tsx:103
 #: src/features/settings/FieldTypeSelect.tsx:26
 msgid "Type"
 msgstr "Tipo"
@@ -4880,7 +4887,7 @@ msgstr "Usa la notazione dei dadi, come 2d6+3."
 msgid "Use image"
 msgstr "Usa immagine"
 
-#: src/features/settings/FieldDetails.tsx:24
+#: src/features/settings/FieldDetails.tsx:26
 msgid "Use only letters, digits and _."
 msgstr "Usa solo lettere, cifre e _."
 
@@ -4888,7 +4895,7 @@ msgstr "Usa solo lettere, cifre e _."
 msgid "Use only letters, digits, - and _."
 msgstr "Usa solo lettere, cifre, - e _."
 
-#: src/features/settings/KeyedColorRows.tsx:184
+#: src/features/settings/KeyedColorRows.tsx:182
 msgid "Use only lowercase letters, digits, - and _."
 msgstr "Usa solo lettere minuscole, cifre, - e _."
 
@@ -4917,7 +4924,7 @@ msgid "Value ({currency})"
 msgstr "Valore ({currency})"
 
 #: src/features/settings/packs/ExportPackDialog.tsx:118
-#: src/features/settings/SystemMetaFields.tsx:42
+#: src/features/settings/SystemMetaFields.tsx:45
 msgid "Version"
 msgstr "Versione"
 

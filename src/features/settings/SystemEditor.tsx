@@ -97,9 +97,9 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
 
   return (
     <div className="@container">
-      <div className="grid gap-4 @[1100px]:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid gap-4 @[900px]:grid-cols-[minmax(0,1fr)_320px]">
         <section
-          className={`${panel} order-3 @[1100px]:order-none @[1100px]:col-start-1 @[1100px]:row-start-1`}
+          className={`${panel} order-3 @[900px]:order-none @[900px]:col-start-1 @[900px]:row-start-1`}
           aria-labelledby="editor-title"
         >
           <Link

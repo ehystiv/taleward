@@ -323,15 +323,18 @@ describe('system editor preview', () => {
     ).toBeInTheDocument();
   });
 
-  it('toggles the narrow-layout disclosure with aria-expanded', async () => {
+  it('starts with the narrow-layout disclosure open and toggles it with aria-expanded', async () => {
     await renderSystemEditorFor(system());
 
-    const toggle = screen.getByRole('button', { name: 'Show preview' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const toggle = screen.getByRole('button', { name: 'Hide preview' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(toggle).toHaveAttribute('aria-controls');
 
     fireEvent.click(toggle);
 
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Show preview' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 });

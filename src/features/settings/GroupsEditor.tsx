@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, CircleAlert, FolderOpen, Plus, X } from 'lucide-rea
 import { useRef, useState } from 'react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ghostButton, hint, iconButton } from '../../components/styles';
+import { CollapsibleSection } from './CollapsibleSection';
 import type { DraftGroup, GroupProblem } from './validation';
 
 const input =
@@ -95,10 +96,7 @@ export function GroupsEditor({
   const askRemove = (g: NewDraftGroup) => (namesIn(g).length ? setRemoving(g) : remove(g));
 
   return (
-    <section aria-labelledby="groups-title" className="flex flex-col gap-3">
-      <h2 id="groups-title" className="text-lg">
-        <Trans>Groups</Trans>
-      </h2>
+    <CollapsibleSection id="groups" title={<Trans>Groups</Trans>} hasProblems={problems.size > 0}>
       <p className={hint}>
         <Trans>
           Groups set the sections of the NPC form and sheet. Fields without a group come last.
@@ -203,6 +201,6 @@ export function GroupsEditor({
           onCancel={() => setRemoving(undefined)}
         />
       )}
-    </section>
+    </CollapsibleSection>
   );
 }

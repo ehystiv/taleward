@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp, CircleAlert, Plus, X } from 'lucide-react';
 import { ColorSwatches } from '../../components/section/ColorSwatches';
 import { ghostButton, hint, iconButton } from '../../components/styles';
+import { CollapsibleSection } from './CollapsibleSection';
 import { slugify, type DraftKeyedRow, type KeyedRowProblem } from './validation';
 
 const input =
@@ -55,10 +56,7 @@ export function KeyedColorRows({ id, text, rows, problems, onChange }: KeyedColo
   };
 
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3">
-      <h2 id={`${id}-title`} className="text-lg">
-        {text.title}
-      </h2>
+    <CollapsibleSection id={id} title={text.title} hasProblems={problems.size > 0}>
       <p className={hint}>{text.hint}</p>
       {rows.length === 0 && text.empty && <p className={hint}>{text.empty}</p>}
       <ul className="flex flex-col gap-3">
@@ -85,7 +83,7 @@ export function KeyedColorRows({ id, text, rows, problems, onChange }: KeyedColo
         <Plus aria-hidden="true" size={15} />
         {text.add}
       </button>
-    </section>
+    </CollapsibleSection>
   );
 }
 

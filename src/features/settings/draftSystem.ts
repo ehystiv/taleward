@@ -7,7 +7,7 @@ import type {
 } from '../../bindings';
 import { newKeyedRow } from './KeyedColorRows';
 import { newGroup, type NewDraftGroup } from './GroupsEditor';
-import type { DraftKeyedRow, DraftField, DraftGroup } from './validation';
+import { slugify, type DraftKeyedRow, type DraftField, type DraftGroup } from './validation';
 
 let nextUid = 0;
 export const newUid = () => `field-${++nextUid}`;
@@ -36,6 +36,15 @@ export const toDraftConditions = (system: GameSystem_Serialize): DraftKeyedRow[]
 
 export const toDraftRarities = (system: GameSystem_Serialize): DraftKeyedRow[] =>
   system.rarities.map((r) => newKeyedRow(r));
+
+/** The key a new field gets from its label: a slug that no other field uses. */
+export function keyFromLabel(label: string, taken: string[]): string {
+  const base = slugify(label);
+  if (!base) return '';
+  let key = base;
+  for (let n = 2; taken.includes(key); n++) key = `${base}_${n}`;
+  return key;
+}
 
 /** Bounds and formulas only exist on number types; stale ones would block Save behind hidden inputs. */
 export const typeChanges = (type: FieldType): Partial<DraftField> =>

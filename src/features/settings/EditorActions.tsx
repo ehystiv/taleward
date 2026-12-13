@@ -22,7 +22,7 @@ export function EditorActions({
   onExport,
 }: EditorActionsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border-subtle bg-surface py-3">
       <button type="button" className={ghostButton} onClick={onAddField}>
         <Plus aria-hidden="true" size={15} />
         <Trans>Add field</Trans>
