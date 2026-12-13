@@ -64,7 +64,10 @@ export function MapToolbar({
     >
       {choose(t`Move view`, 'pan', Hand)}
       {choose(t`Select`, 'select', MousePointer2)}
-      <GridSettings editor={grid} />
+      <Separator />
+      {choose(t`Pin`, 'pin', MapPin)}
+      {choose(t`Map link`, 'link', DoorOpen)}
+      {choose(t`Text area`, 'area', SquareDashed)}
       <ToolButton
         label={t`Add unit`}
         icon={icon(UserPlus)}
@@ -73,14 +76,11 @@ export function MapToolbar({
         onClick={onAddUnit}
       />
       <Separator />
-      {choose(t`Pin`, 'pin', MapPin)}
-      {choose(t`Map link`, 'link', DoorOpen)}
-      {choose(t`Text area`, 'area', SquareDashed)}
-      <Separator />
       <FogOptions tool={tool} brush={fog} onBrush={onFog} onFill={onFogFill}>
         {choose(t`Fog brush`, 'fog-brush', Paintbrush)}
         {choose(t`Fog rectangle`, 'fog-rect', Square)}
       </FogOptions>
+      <GridSettings editor={grid} />
       <ToolButton
         label={t`Battle notes`}
         icon={icon(NotebookPen)}

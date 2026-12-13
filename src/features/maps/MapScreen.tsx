@@ -240,7 +240,7 @@ function MapView({ detail }: { detail: MapDetail }) {
         <div className="flex min-w-0 flex-col gap-4">
           <div
             ref={frame}
-            className="relative h-[calc(100dvh-20rem)] min-h-96 overflow-hidden rounded-sm border border-border-faint bg-surface-deep"
+            className="relative h-[calc(100dvh-16rem)] min-h-96 overflow-hidden rounded-sm border border-border-faint bg-surface-deep"
           >
             <MapCanvas
               ref={canvas}

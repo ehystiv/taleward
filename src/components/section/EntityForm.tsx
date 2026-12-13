@@ -174,7 +174,7 @@ function FormBody({
       <form
         id="entity-form"
         onSubmit={(e) => void save(e)}
-        className="grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem_minmax(0,1fr)]"
+        className="grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_16rem_minmax(0,1fr)]"
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
@@ -222,7 +222,7 @@ function FormBody({
           </div>
           {typeForm?.fields}
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 md:order-first md:row-span-2 xl:order-none xl:row-span-1">
           <span className={label}>{t`Image`}</span>
           <ImageField
             value={draft.imageAssetId}
