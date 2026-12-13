@@ -87,7 +87,7 @@ function CalendarForm({ calendar }: { calendar: Calendar }) {
         </p>
         <button type="button" className={ghostButton} onClick={() => setConfirmPreset(true)}>
           <RotateCcw aria-hidden="true" size={16} />
-          <Trans>Gregorian preset</Trans>
+          <Trans>Gregorian calendar (preset)</Trans>
         </button>
       </div>
       <div className="grid grid-cols-2 gap-6 max-[760px]:grid-cols-1">
@@ -131,11 +131,14 @@ function CalendarForm({ calendar }: { calendar: Calendar }) {
           className={`${textInput} w-32 font-num`}
         />
         <p className={hint}>
-          <Trans>Day 1 of month 1 in the epoch year is the first weekday.</Trans>
+          <Trans>The first day of the first month of this year falls on the first weekday.</Trans>
         </p>
       </div>
       <p className={hint}>
-        <Trans>Changes apply when you save; the current date is kept or clamped.</Trans>
+        <Trans>
+          Changes apply after saving. If the current date no longer exists, it moves to the nearest
+          valid one.
+        </Trans>
       </p>
       {!valid && (
         <p role="alert" className="text-sm text-danger">

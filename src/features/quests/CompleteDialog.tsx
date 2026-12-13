@@ -48,7 +48,7 @@ export function CompleteDialog({ quest, onClose }: CompleteDialogProps) {
         >
           <b className="inline-flex items-center gap-2 font-display text-gold-light">
             <Check aria-hidden="true" size={16} />
-            {t`Done`}
+            {t`Complete only`}
           </b>
           <small className="text-text-secondary">{t`The story ends here.`}</small>
         </button>
@@ -60,9 +60,9 @@ export function CompleteDialog({ quest, onClose }: CompleteDialogProps) {
         >
           <b className="inline-flex items-center gap-2 font-display text-gold-light">
             <ArrowRight aria-hidden="true" size={16} />
-            {t`Continue`}
+            {t`Complete and continue`}
           </b>
-          <small className="text-text-secondary">{t`Start the next quest in this chain.`}</small>
+          <small className="text-text-secondary">{t`Complete it and create the next quest in the chain.`}</small>
         </button>
       </div>
     </Modal>

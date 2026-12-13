@@ -151,7 +151,8 @@ export function GridSettings({ editor }: { editor: GridEditor }) {
                       aria-checked={draft.color === hex}
                       aria-label={i18n._(name)}
                       style={{ background: hex }}
-                      className="size-6 rounded-full border-2 border-border-subtle aria-checked:border-text"
+                      title={i18n._(name)}
+                      className="size-7 rounded-full border-2 border-border-subtle focus-visible:ring-2 focus-visible:ring-gold focus-visible:outline-none aria-checked:border-text"
                       onClick={() => editor.change({ color: hex })}
                     />
                   ))}
@@ -160,7 +161,7 @@ export function GridSettings({ editor }: { editor: GridEditor }) {
                   <Crosshair aria-hidden="true" size={14} />
                   {t`Calibrate with two clicks`}
                 </button>
-                <p className="text-sm text-text-muted">{t`Changes preview live and save when you close this.`}</p>
+                <p className="text-sm text-text-muted">{t`Changes show at once and are saved when you close this panel (Esc or click outside).`}</p>
               </>
             )
           )}

@@ -22,12 +22,17 @@ interface StatFieldSectionsProps {
 
 const typeHint = 'font-num text-[0.625rem] normal-case tracking-normal text-text-muted';
 
-/** The type, with the allowed range of number types when the field has one. */
-function typeHintText({ type, min, max }: StatField) {
+/** The allowed range of a number field, or null when it has none. */
+function rangeHintText({ type, min, max }: StatField) {
   const numeric = type === 'number' || type === 'modifier';
-  if (!numeric || (min == null && max == null)) return type;
-  if (min != null && max != null) return `${type} · ${min}–${max}`;
-  return min != null ? `${type} · ≥ ${min}` : `${type} · ≤ ${max}`;
+  if (!numeric || (min == null && max == null)) return null;
+  if (min != null && max != null) return `${min}–${max}`;
+  return min != null ? `≥ ${min}` : `≤ ${max}`;
+}
+
+function placeholderText(field: StatField, dice: string) {
+  if (field.type === 'dice') return dice;
+  return field.type === 'modifier' && field.min == null && field.max == null ? '+2' : undefined;
 }
 
 function useErrorText() {
@@ -115,11 +120,12 @@ function StatInput({
   const text = field.key in edits ? String(edits[field.key]) : statInputText(field.type, stored);
   const parsed = parseStatInput(field.type, text, field);
   const error = parsed.ok ? null : errorText(parsed.error, field);
+  const rangeHint = rangeHintText(field);
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <div className="flex items-center gap-1">
         <label htmlFor={id} className={label}>
-          {field.label} <span className={typeHint}>{typeHintText(field)}</span>
+          {field.label} {rangeHint && <span className={typeHint}>{rangeHint}</span>}
           {flagged && <ErrorMark />}
         </label>
         {field.help && <HelpTip fieldLabel={field.label} help={field.help} />}
@@ -132,7 +138,7 @@ function StatInput({
         autoComplete="off"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        placeholder={field.type === 'dice' ? t`2d6+3` : undefined}
+        placeholder={placeholderText(field, t`2d6+3`)}
         onChange={(e) => onEdit(field.key, e.target.value)}
       />
       {error && (
@@ -160,7 +166,13 @@ export function StatFieldSections({
       <legend className={groupLabel ? `${label} mb-1 p-0` : 'sr-only'}>
         {groupLabel ?? t`Other stats`}
       </legend>
-      <div className={groupLabel ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}>
+      <div
+        className={
+          groupLabel
+            ? 'grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3'
+            : 'flex flex-col gap-3'
+        }
+      >
         {fields.map((field) => (
           <StatInput
             key={field.key}

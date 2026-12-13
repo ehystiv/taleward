@@ -4,7 +4,7 @@ import { Dialog } from 'radix-ui';
 import { useState, type KeyboardEventHandler, type ReactNode } from 'react';
 import { iconButton } from './styles';
 
-const widths = { sm: 'max-w-md', md: 'max-w-3xl', xl: 'max-w-6xl' };
+const widths = { sm: 'max-w-lg', md: 'max-w-3xl', xl: 'max-w-6xl' };
 
 interface ModalProps {
   title: ReactNode;
@@ -53,7 +53,9 @@ export function Modal({
           >
             <header className="flex items-start gap-3 border-b border-border-faint px-5 py-4">
               <div className="min-w-0 flex-1">
-                <Dialog.Title className="font-display text-xl text-gold">{title}</Dialog.Title>
+                <Dialog.Title className="font-display text-xl break-words text-gold">
+                  {title}
+                </Dialog.Title>
                 {subtitle && <div className="text-sm text-text-secondary">{subtitle}</div>}
               </div>
               {headerExtra}

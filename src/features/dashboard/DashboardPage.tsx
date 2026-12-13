@@ -9,7 +9,7 @@ export function DashboardPage() {
   const { t } = useLingui();
   const { data } = useDashboard();
   return (
-    <div className="flex max-w-[1080px] flex-col gap-6">
+    <div className="flex max-w-[1280px] flex-col gap-6">
       <h2 className="sr-only">{t`Dashboard`}</h2>
       <TimeStrip />
       {data && (

@@ -23,7 +23,7 @@ export function PlayerScreen({ createScene }: { createScene?: PlayerSceneFactory
         <PlayerCanvas ref={canvas} view={view} createScene={createScene} />
       ) : (
         !view.image && (
-          <p className="absolute inset-0 grid place-items-center font-display text-lg tracking-[0.12em] text-text-muted">
+          <p className="absolute inset-0 grid place-items-center px-8 text-center font-display text-lg tracking-[0.12em] text-text-muted">
             {t`Waiting for the game master`}
           </p>
         )

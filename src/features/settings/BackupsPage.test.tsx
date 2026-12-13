@@ -53,7 +53,7 @@ describe('BackupsPage', () => {
     expect(rows).toHaveLength(2);
     expect(within(rows[0]!).getByText('manual')).toBeInTheDocument();
     expect(within(rows[0]!).getByText(/412/)).toBeInTheDocument();
-    expect(within(rows[1]!).getByText('before a restore')).toBeInTheDocument();
+    expect(within(rows[1]!).getByText('before a restore (safety copy)')).toBeInTheDocument();
     expect(screen.getByText(/2 of 10\./)).toBeInTheDocument();
   });
 

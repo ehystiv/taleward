@@ -90,7 +90,7 @@ describe('campaign currency', () => {
       campaign: { ...campaignFixture, currency: 'crowns' },
     });
 
-    expect(await screen.findByText('40 crowns · —')).toBeInTheDocument();
+    expect(await screen.findByText('Value 40 crowns · Weight —')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Edit Lantern' }));
     expect(await screen.findByLabelText('Value (crowns)')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));

@@ -81,6 +81,9 @@ export function LinkPopover({ link, canvas, onClose }: LinkPopoverProps) {
             ...otherMaps.map((m) => ({ value: m.id, label: m.name })),
           ]}
         />
+        {!draft.targetMapId && (
+          <p className="text-sm text-text-muted">{t`Without a destination map the link is removed when you close.`}</p>
+        )}
       </Field>
       <Field title={t`Icon`}>
         <IconPicker value={draft.icon} onChange={(icon) => patch({ icon: icon ?? DEFAULT_ICON })} />

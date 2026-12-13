@@ -66,20 +66,19 @@ describe('npc form: field structure', () => {
   });
 
   it.each([
-    ['Brawn', 'number · 1–30'],
-    ['Finesse', 'number'],
-  ])('shows the type and range next to %s', async (name, hint) => {
+    ['Brawn', '1–30'],
+    ['Finesse', null],
+  ])('shows only the range next to %s', async (name, hint) => {
     await renderNpcs();
     await openForm();
 
-    expect(
-      screen.getByText(hint, { selector: `label[for="stat-${name.toLowerCase()}"] span` }),
-    ).toBeInTheDocument();
+    const hintSpan = document.querySelector(`label[for="stat-${name.toLowerCase()}"] span`);
+    expect(hintSpan?.textContent ?? null).toBe(hint);
   });
 
   it.each([
-    ['at least', { min: 1 }, 'number · ≥ 1'],
-    ['at most', { max: 30 }, 'number · ≤ 30'],
+    ['at least', { min: 1 }, '≥ 1'],
+    ['at most', { max: 30 }, '≤ 30'],
   ])('shows a one-sided range as %s', async (_name, bounds, hint) => {
     installFakeCore({
       system: groupedSystemBuilder([], [fieldBuilder('x', { label: 'X', ...bounds })]),

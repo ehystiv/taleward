@@ -76,7 +76,7 @@ describe('backups', () => {
   });
 
   it('offers the backups of a campaign whose database is damaged', async () => {
-    await byLabel('Open campaign').click();
+    await byLabel('Switch campaign').click();
     await expect($('aria/Choose folder…')).toBeDisplayed();
     fs.writeFileSync(path.join(campaignDir, 'campaign.sqlite'), Buffer.alloc(8192, 7));
 

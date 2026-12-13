@@ -20,7 +20,7 @@ export function BackupList({ dir, emptyText }: { dir: string | null; emptyText?:
   const kinds = {
     Automatic: t`automatic`,
     Manual: t`manual`,
-    BeforeRestore: t`before a restore`,
+    BeforeRestore: t`before a restore (safety copy)`,
   };
   if (backups.length === 0) {
     return emptyText ? <p className="text-text-secondary">{emptyText}</p> : null;
@@ -75,7 +75,7 @@ export function BackupList({ dir, emptyText }: { dir: string | null; emptyText?:
           title={t`Restore the backup of ${date(chosen)}?`}
           description={
             dir === null
-              ? t`Everything changed since then is replaced. The campaign as it is now is saved as a backup first.`
+              ? t`Changes made after that date are lost. Before restoring, we save a copy of how it is now.`
               : t`Everything changed since then is replaced. The files the campaign has now are saved as a backup first or, if they cannot be read, kept in a folder named campaign.damaged-… inside the campaign folder.`
           }
           confirmLabel={t`Restore`}

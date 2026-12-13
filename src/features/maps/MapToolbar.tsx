@@ -31,7 +31,9 @@ interface MapToolbarProps {
   onBattleNotes?: () => void;
 }
 
-const Separator = () => <span aria-hidden="true" className="my-1 h-px bg-border-faint" />;
+const Separator = () => (
+  <span aria-hidden="true" className="my-1 h-px self-stretch bg-border-faint" />
+);
 
 /** The vertical tool strip over the map. */
 export function MapToolbar({
@@ -60,11 +62,14 @@ export function MapToolbar({
   return (
     <nav
       aria-label={t`Map tools`}
-      className="absolute top-3 left-3 flex flex-col rounded-sm border border-border-subtle bg-surface-modal/90 p-1"
+      className="absolute top-3 left-3 flex max-h-[calc(100%-1.5rem)] flex-col flex-wrap content-start rounded-sm border border-border-subtle bg-surface-modal/90 p-1"
     >
-      {choose(t`Pan and zoom`, 'pan', Hand)}
+      {choose(t`Move view`, 'pan', Hand)}
       {choose(t`Select`, 'select', MousePointer2)}
-      <GridSettings editor={grid} />
+      <Separator />
+      {choose(t`Pin`, 'pin', MapPin)}
+      {choose(t`Map link`, 'link', DoorOpen)}
+      {choose(t`Text area`, 'area', SquareDashed)}
       <ToolButton
         label={t`Add unit`}
         icon={icon(UserPlus)}
@@ -73,14 +78,11 @@ export function MapToolbar({
         onClick={onAddUnit}
       />
       <Separator />
-      {choose(t`Pin`, 'pin', MapPin)}
-      {choose(t`Map link`, 'link', DoorOpen)}
-      {choose(t`Text area`, 'area', SquareDashed)}
-      <Separator />
       <FogOptions tool={tool} brush={fog} onBrush={onFog} onFill={onFogFill}>
         {choose(t`Fog brush`, 'fog-brush', Paintbrush)}
         {choose(t`Fog rectangle`, 'fog-rect', Square)}
       </FogOptions>
+      <GridSettings editor={grid} />
       <ToolButton
         label={t`Battle notes`}
         icon={icon(NotebookPen)}

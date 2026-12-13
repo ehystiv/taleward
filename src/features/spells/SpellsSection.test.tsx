@@ -150,7 +150,7 @@ describe('spell card and table', () => {
     click('Table view');
 
     const table = screen.getByRole('table');
-    for (const name of ['Name', 'Kind', 'Damage', 'Range', 'Concentration', 'Folder', 'Updated']) {
+    for (const name of ['Name', 'Kind', 'Damage', 'Range', 'Conc.', 'Folder', 'Updated']) {
       expect(within(table).getByRole('columnheader', { name })).toBeInTheDocument();
     }
     const row = within(table).getByRole('row', { name: /Undertow/ });

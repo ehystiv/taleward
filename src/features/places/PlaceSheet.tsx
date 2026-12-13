@@ -51,6 +51,9 @@ export function PlaceSheet({ place, color, onNewInside }: PlaceSheetProps) {
         <RichText doc={place.body} />
         <section aria-label={t`Contains`} className="grid gap-2">
           <SheetTitle>{t`Contains`}</SheetTitle>
+          {tree?.children.length === 0 && (
+            <p className="italic text-text-secondary">{t`Nothing inside yet.`}</p>
+          )}
           <ul className="grid gap-0.5">
             {tree?.children.map((child) => (
               <li key={child.id}>

@@ -24,7 +24,7 @@ export function GuidedPath() {
               type="button"
               aria-current={i === index ? 'step' : undefined}
               onClick={() => setIndex(i)}
-              className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left hover:bg-active-bg aria-[current=step]:bg-active-bg aria-[current=step]:text-gold-light"
+              className="flex w-full items-center gap-3 rounded-sm border-l-2 border-transparent px-3 py-2 text-left hover:bg-active-bg aria-[current=step]:border-gold aria-[current=step]:bg-active-bg aria-[current=step]:text-gold-light"
             >
               <span aria-hidden="true" className="font-num text-text-muted">
                 {i + 1}

@@ -125,7 +125,7 @@ export function LinkedListEditor(props: LinkedListEditorProps) {
       )}
       <div className="flex flex-wrap items-start gap-2">
         <LinkPicker label={props.linkLabel} candidates={props.candidates} onPick={props.onLink} />
-        <span className="self-center text-sm text-text-muted">{t`or write it`}</span>
+        <span className="self-center text-sm text-text-muted">{t`or type it as text`}</span>
         <textarea
           rows={2}
           className={`${textInput} min-w-40 flex-1`}

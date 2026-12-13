@@ -4,6 +4,8 @@ import { formulaChanges } from './draftSystem';
 import { computedHintId, FormulaField, FormulaProblemMessage, ProblemLine } from './FormulaField';
 import type { DraftField, FieldProblem, RowProblems } from './validation';
 
+const KEY_PROBLEMS: FieldProblem[] = ['emptyKey', 'badKey', 'duplicateKey'];
+
 /** Problems shown under the group, bounds or default, not in the row itself. */
 const DETAIL_PROBLEMS: FieldProblem[] = [
   'formulaNotAllowed',
@@ -51,6 +53,8 @@ export function FieldDetails({ field, problems, onChange }: FieldDetailsProps) {
   const detailProblem = problem && DETAIL_PROBLEMS.includes(problem) ? problem : undefined;
   const computed = numeric && !!field.formula?.trim();
   const errorId = `error-details-${field.uid}`;
+  const keyProblem = problem && KEY_PROBLEMS.includes(problem) ? problem : undefined;
+  const keyErrorId = `error-key-${field.uid}`;
   const onDefault = detailProblem === 'badDefault' || detailProblem === 'defaultOutOfRange';
   const onFormula = detailProblem === 'formulaNotAllowed';
   const onBounds = detailProblem !== undefined && !onDefault && !onFormula;
@@ -61,7 +65,24 @@ export function FieldDetails({ field, problems, onChange }: FieldDetailsProps) {
   const boundsDescribedBy = ids(hintId, onBounds && errorId);
 
   return (
-    <div className="grid gap-3 min-[760px]:grid-cols-[140px_110px_110px_minmax(0,1fr)]">
+    <div className="grid gap-3 @[560px]:grid-cols-[140px_110px_110px_minmax(0,1fr)]">
+      <div className="grid content-start gap-1 @[560px]:col-span-4">
+        <label className={label} htmlFor={`key-${field.uid}`}>
+          <Trans>Key</Trans>
+        </label>
+        <input
+          id={`key-${field.uid}`}
+          className={`${textInput} max-w-xs font-num`}
+          value={field.key}
+          aria-invalid={keyProblem ? true : undefined}
+          aria-describedby={keyProblem ? keyErrorId : undefined}
+          onChange={(e) => onChange({ key: e.target.value, keyTouched: true })}
+        />
+        <span className={hint}>
+          <Trans>Identifier used in formulas.</Trans>
+        </span>
+        {keyProblem && <FieldProblemMessage id={keyErrorId} problem={keyProblem} />}
+      </div>
       <div className="grid content-start gap-1">
         <label className={label} htmlFor={`default-${field.uid}`}>
           <Trans>Default</Trans>
@@ -134,7 +155,7 @@ export function FieldDetails({ field, problems, onChange }: FieldDetailsProps) {
         />
       )}
       {detailProblem && (
-        <div className="min-[760px]:col-span-4">
+        <div className="@[560px]:col-span-4">
           <FieldProblemMessage id={errorId} problem={detailProblem} />
         </div>
       )}

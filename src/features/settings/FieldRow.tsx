@@ -2,15 +2,13 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useLingui } from '@lingui/react/macro';
 import { ChevronDown, ChevronRight, GripVertical, X } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import type { FieldRole } from '../../bindings';
 import { iconButton } from '../../components/styles';
 import { FieldDetails, FieldProblemMessage } from './FieldDetails';
 import { Select } from '../../components/Select';
 import { FieldTypeSelect } from './FieldTypeSelect';
-import type { DraftField, DraftGroup, FieldProblem, RowProblems } from './validation';
-
-const KEY_PROBLEMS: FieldProblem[] = ['emptyKey', 'badKey', 'duplicateKey'];
+import type { DraftField, DraftGroup, RowProblems } from './validation';
 
 const input =
   'w-full min-w-0 rounded-sm border border-border-subtle bg-surface-inset px-2 py-1.5 text-sm text-text focus:border-gold focus:ring-1 focus:ring-gold focus:outline-none aria-invalid:border-danger';
@@ -21,6 +19,11 @@ interface FieldRowProps {
   problems: RowProblems;
   onChange: (changes: Partial<DraftField>) => void;
   onRemove: () => void;
+}
+
+/** Column titles are in the table head; the head is hidden in narrow layouts. */
+function NarrowLabel({ children }: { children: ReactNode }) {
+  return <span className="mb-1 block text-xs text-text-muted @[640px]:hidden">{children}</span>;
 }
 
 export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldRowProps) {
@@ -37,7 +40,6 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
   } = useSortable({ id: field.uid });
   const name = field.label || field.key;
   const errorId = `error-${field.uid}`;
-  const keyProblem = problem && KEY_PROBLEMS.includes(problem);
   const roleProblem = problem === 'duplicateRole';
   const groupProblem = problem === 'unknownGroup';
   const [open, setOpen] = useState(false);
@@ -50,7 +52,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
       <tr
         ref={setNodeRef}
         style={{ transform: CSS.Translate.toString(transform), transition }}
-        className="border-t border-border-faint align-top"
+        className="border-t border-border-faint align-top @max-[640px]:grid @max-[640px]:grid-cols-6"
       >
         <td className="p-2 pt-3">
           <button
@@ -69,6 +71,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             type="button"
             className={`${iconButton} relative`}
             aria-label={toggleLabel}
+            title={toggleLabel}
             aria-expanded={open}
             aria-controls={detailsId}
             onClick={() => setOpen(!open)}
@@ -86,18 +89,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             )}
           </button>
         </td>
-        <td className="p-2">
-          <input
-            aria-label={t`Key`}
-            className={`${input} font-num text-xs`}
-            value={field.key}
-            aria-invalid={keyProblem || undefined}
-            aria-describedby={keyProblem ? errorId : undefined}
-            onChange={(e) => onChange({ key: e.target.value })}
-          />
-          {keyProblem && <FieldProblemMessage id={errorId} problem={problem} />}
-        </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-span-3">
           <input
             aria-label={t`Label`}
             className={input}
@@ -105,10 +97,12 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             onChange={(e) => onChange({ label: e.target.value })}
           />
         </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-span-2 @max-[640px]:col-start-1">
+          <NarrowLabel>{t`Type`}</NarrowLabel>
           <FieldTypeSelect value={field.type} onChange={onChange} />
         </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-span-2">
+          <NarrowLabel>{t`Role`}</NarrowLabel>
           <Select
             aria-label={t`Role`}
             value={field.role}
@@ -116,14 +110,15 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             aria-describedby={roleProblem ? errorId : undefined}
             onChange={(v) => onChange({ role: v as FieldRole | '' })}
             options={[
-              { value: '', label: '—' },
-              { value: 'hp', label: t`HP` },
+              { value: '', label: t`None` },
+              { value: 'hp', label: t`HP (hit points)` },
               { value: 'initiative', label: t`Initiative` },
             ]}
           />
           {roleProblem && <FieldProblemMessage id={errorId} problem={problem} />}
         </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-span-2">
+          <NarrowLabel>{t`Group`}</NarrowLabel>
           <Select
             aria-label={t`Group`}
             value={field.group}
@@ -138,7 +133,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
           />
           {groupProblem && <FieldProblemMessage id={errorId} problem={problem} />}
         </td>
-        <td className="p-2">
+        <td className="p-2 @max-[640px]:col-start-6 @max-[640px]:row-start-1 @max-[640px]:text-right">
           <button
             type="button"
             className={iconButton}
@@ -151,8 +146,8 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
       </tr>
       {/* Collapsed while dragging so the details do not stay behind their field. */}
       {open && !isDragging && (
-        <tr id={detailsId} className="bg-surface-inset/40">
-          <td colSpan={8} className="py-3 pl-[68px] pr-4">
+        <tr id={detailsId} className="bg-surface-inset/40 @max-[640px]:block">
+          <td colSpan={7} className="p-3 @max-[640px]:block">
             <FieldDetails field={field} problems={problems} onChange={onChange} />
           </td>
         </tr>

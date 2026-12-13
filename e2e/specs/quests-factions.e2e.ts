@@ -27,13 +27,13 @@ async function openQuest(name: string) {
   await expect(sheetTitle(name)).toBeDisplayed();
 }
 
-/** Completes the open quest with "Continue" and renames the quest it creates. */
+/** Completes the open quest with "Complete and continue" and renames the quest it creates. */
 async function continueChain(next: string) {
   await $(
     '//*[@role="dialog"]//*[@role="group"][@aria-label="Status"]//button[normalize-space()="Completed"]',
   ).click();
   // The choice button also holds a description, so match its title.
-  await $('//button[.//b[normalize-space()="Continue"]]').click();
+  await $('//button[.//b[normalize-space()="Complete and continue"]]').click();
   await $('#entity-name').setValue(next);
   await dialogButton('Save').click();
   await expect($('#entity-name')).not.toBeExisting();

@@ -42,7 +42,9 @@ function Row({ row, selected, onChange }: { row: PackRow } & Omit<RowsProps, 'ro
         onToggle={() => onChange(toggled(selected, ids))}
       />
       {row.kind === 'folder' && <FolderIcon aria-hidden="true" size={14} className="text-gold" />}
-      <span className="truncate">{row.name}</span>
+      <span className="truncate" title={row.name}>
+        {row.name}
+      </span>
     </label>
   );
 }

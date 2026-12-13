@@ -52,20 +52,20 @@ describe('ConditionsPicker', () => {
   it('adds a custom condition with its own label', async () => {
     const onChange = await renderPicker();
 
-    fireEvent.change(screen.getByLabelText('Custom'), { target: { value: 'Hasted' } });
+    fireEvent.change(screen.getByLabelText('Custom condition'), { target: { value: 'Hasted' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 
     expect(onChange).toHaveBeenLastCalledWith([
       { key: 'custom:hasted', label: 'Hasted', rounds: null },
     ]);
-    await waitFor(() => expect(screen.getByLabelText('Custom')).toHaveValue(''));
+    await waitFor(() => expect(screen.getByLabelText('Custom condition')).toHaveValue(''));
     expect(screen.getByRole('button', { name: 'Hasted' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('ignores a custom label without usable characters', async () => {
     const onChange = await renderPicker();
 
-    fireEvent.change(screen.getByLabelText('Custom'), { target: { value: '!!' } });
+    fireEvent.change(screen.getByLabelText('Custom condition'), { target: { value: '!!' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 
     expect(onChange).not.toHaveBeenCalled();

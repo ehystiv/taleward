@@ -44,7 +44,8 @@ export function SpellsPage() {
     },
     {
       id: 'concentration',
-      header: t`Concentration`,
+      header: t`Conc.`,
+      headerTitle: t`Concentration`,
       align: 'center',
       render: (spell) => (spellDataOf(spell.data).concentration ? t`Yes` : '—'),
     },

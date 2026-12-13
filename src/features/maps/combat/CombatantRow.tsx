@@ -69,6 +69,7 @@ export function CombatantRow({
           type="number"
           aria-label={t`Initiative of ${name}`}
           defaultValue={combatant.initiative ?? ''}
+          placeholder="–"
           className="w-12 rounded-sm border border-border-subtle bg-surface-deep px-1 text-center font-mono"
           onBlur={(e) => {
             const value = e.currentTarget.valueAsNumber;
@@ -77,7 +78,9 @@ export function CombatantRow({
           }}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
-        <strong className="min-w-0 flex-1 truncate font-display text-sm font-normal">{name}</strong>
+        <strong className="min-w-0 flex-1 truncate font-display text-sm font-normal" title={name}>
+          {name}
+        </strong>
         <button
           type="button"
           className={iconButton}
@@ -112,6 +115,7 @@ export function CombatantRow({
             type="button"
             className={iconButton}
             aria-label={t`Damage ${name}`}
+            title={t`Damage ${name}`}
             onClick={() => apply(-1)}
           >
             <Minus aria-hidden="true" size={14} />
@@ -128,13 +132,14 @@ export function CombatantRow({
             type="button"
             className={iconButton}
             aria-label={t`Heal ${name}`}
+            title={t`Heal ${name}`}
             onClick={() => apply(1)}
           >
             <Plus aria-hidden="true" size={14} />
           </button>
         </span>
         {defeated && (
-          <span className="rounded-sm border border-text-muted px-2 text-xs text-text-muted">
+          <span className="rounded-sm border border-text-muted px-2 text-sm text-text-muted">
             {t`Defeated`}
           </span>
         )}
@@ -143,7 +148,7 @@ export function CombatantRow({
           return (
             <span
               key={condition.key}
-              className="rounded-sm border px-2 text-xs"
+              className="rounded-sm border px-2 text-sm"
               style={{ borderColor: chip.color, color: chip.color }}
             >
               {chip.label}
@@ -155,7 +160,8 @@ export function CombatantRow({
           <button
             type="button"
             aria-label={t`Add condition to ${name}`}
-            className="inline-flex items-center gap-1 rounded-sm border border-dashed border-border-subtle px-2 text-xs text-text-secondary hover:border-gold"
+            title={t`Add condition`}
+            className="inline-flex items-center gap-1 rounded-sm border border-dashed border-border-subtle px-2 text-sm text-text-secondary hover:border-gold"
           >
             <Plus aria-hidden="true" size={12} />
             {conditions.length === 0 && t`Condition`}

@@ -34,6 +34,8 @@ interface FolderTreeProps {
   onSelect: (id: string | null) => void;
   /** Folders that must be open, e.g. because they hold search matches. */
   revealed: Set<string>;
+  /** A search is active, so no folder is the current scope. */
+  searching?: boolean;
 }
 
 type Prompt = { kind: 'create' } | { kind: 'rename'; folder: FolderModel };
@@ -46,6 +48,7 @@ export function FolderTree({
   selectedId,
   onSelect,
   revealed,
+  searching = false,
 }: FolderTreeProps) {
   const { t } = useLingui();
   const [opened, setOpened] = useState<Set<string>>(new Set());
@@ -121,7 +124,7 @@ export function FolderTree({
           depth={0}
           name={rootLabel}
           count={entities.length}
-          selected={selectedId === null}
+          selected={!searching && selectedId === null}
           onSelect={() => onSelect(null)}
           Icon={FolderOpen}
         />
@@ -132,7 +135,7 @@ export function FolderTree({
             )}
             <FolderRow
               node={node}
-              selected={selectedId === node.folder.id}
+              selected={!searching && selectedId === node.folder.id}
               expandable={hasChildren(node.folder.id)}
               open={isOpen(node.folder.id)}
               count={countIn(node.folder.id)}
@@ -266,7 +269,7 @@ function TreeRow({
           <span className="truncate">{name}</span>
           <span className="ml-auto font-num text-xs text-text-muted">{count}</span>
         </button>
-        <span className="flex opacity-0 focus-within:opacity-100 group-hover:opacity-100">
+        <span className="flex opacity-60 focus-within:opacity-100 group-hover:opacity-100">
           {actions}
         </span>
       </div>
@@ -325,6 +328,8 @@ function FolderRow({
             type="button"
             className={iconButton}
             aria-label={t`Delete folder ${folder.name}`}
+            title={count > 0 ? t`Empty the folder first` : undefined}
+            disabled={count > 0}
             onClick={onDelete}
           >
             <Trash2 aria-hidden="true" size={14} />

@@ -57,7 +57,7 @@ export function EntityModal({
   }
 
   const arrow =
-    'fixed top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-gold/40 bg-surface-modal text-gold hover:text-gold-light disabled:opacity-30';
+    'fixed top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-gold/40 bg-surface-modal text-gold hover:text-gold-light disabled:opacity-30';
   return (
     <Modal
       size="xl"
@@ -81,7 +81,7 @@ export function EntityModal({
         <>
           <button
             type="button"
-            className={`${arrow} left-4`}
+            className={`${arrow} left-1`}
             aria-label={t`Previous ${singular}`}
             disabled={!prev}
             onClick={() => prev && onNavigate(prev.id)}
@@ -90,7 +90,7 @@ export function EntityModal({
           </button>
           <button
             type="button"
-            className={`${arrow} right-4`}
+            className={`${arrow} right-1`}
             aria-label={t`Next ${singular}`}
             disabled={!next}
             onClick={() => next && onNavigate(next.id)}
@@ -105,13 +105,13 @@ export function EntityModal({
             <Pencil aria-hidden="true" size={16} />
             {t`Edit`}
           </button>
-          <button type="button" className={ghostButton} onClick={() => actions.duplicate(summary)}>
-            <Copy aria-hidden="true" size={16} />
-            {t`Duplicate`}
-          </button>
           <button type="button" className={ghostButton} onClick={() => actions.move(summary)}>
             <FolderInput aria-hidden="true" size={16} />
             {t`Move`}
+          </button>
+          <button type="button" className={ghostButton} onClick={() => actions.duplicate(summary)}>
+            <Copy aria-hidden="true" size={16} />
+            {t`Duplicate`}
           </button>
           {summary.imageAssetId && (
             <ShowToPlayersButton assetId={summary.imageAssetId} title={summary.name} />

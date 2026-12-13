@@ -65,10 +65,11 @@ export function SystemsList() {
               <button
                 type="button"
                 className={`${action} text-act-duplicate`}
+                title={t`Duplicate to edit`}
                 onClick={() => setDuplicating(s)}
               >
                 <Copy aria-hidden="true" size={13} />
-                <Trans>Duplicate to edit</Trans>
+                <Trans>Duplicate</Trans>
                 <span className="sr-only">{s.name}</span>
               </button>
               {s.origin === 'library' && (

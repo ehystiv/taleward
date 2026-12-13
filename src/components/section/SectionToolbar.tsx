@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { ArrowDownUp, Info, LayoutGrid, List, Search, Table } from 'lucide-react';
+import { ArrowDownUp, Info, LayoutGrid, List, Plus, Search, Table } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Ref } from 'react';
+import { goldButton } from '../styles';
 
 /** `list` is a section's own list, which replaces grid and table; `extra` is its extra view. */
 export type SectionView = 'grid' | 'table' | 'list' | 'extra';
@@ -14,6 +15,9 @@ export interface ExtraView {
 
 interface SectionToolbarProps {
   title: string;
+  /** Lower-case name of one entry, for the New button. */
+  singular: string;
+  onNew: () => void;
   Icon: LucideIcon;
   color: string;
   total: number;
@@ -33,6 +37,8 @@ interface SectionToolbarProps {
 
 export function SectionToolbar({
   title,
+  singular,
+  onNew,
   Icon,
   color,
   total,
@@ -66,11 +72,21 @@ export function SectionToolbar({
             type="search"
             value={search}
             onChange={(e) => onSearch(e.target.value)}
-            placeholder={t`Search ${title}`}
+            placeholder={t`Search ${title} (/)`}
             aria-label={t`Search ${title}`}
             className="w-full bg-transparent py-2 placeholder:text-text-muted focus:outline-none"
           />
         </label>
+        <button
+          type="button"
+          aria-label={t`New ${singular}`}
+          title={t`New ${singular} (N)`}
+          onClick={onNew}
+          className={goldButton}
+        >
+          <Plus aria-hidden="true" size={16} />
+          {t`New ${singular}`}
+        </button>
         <div
           role="group"
           aria-label={t`View`}
@@ -81,6 +97,7 @@ export function SectionToolbar({
               type="button"
               aria-pressed={view === 'list'}
               aria-label={t`List view`}
+              title={t`List view`}
               className={seg(view === 'list')}
               onClick={() => onView('list')}
             >
@@ -92,6 +109,7 @@ export function SectionToolbar({
                 type="button"
                 aria-pressed={view === 'grid'}
                 aria-label={t`Grid view`}
+                title={t`Grid view`}
                 className={seg(view === 'grid')}
                 onClick={() => onView('grid')}
               >
@@ -101,6 +119,7 @@ export function SectionToolbar({
                 type="button"
                 aria-pressed={view === 'table'}
                 aria-label={t`Table view`}
+                title={t`Table view`}
                 className={seg(view === 'table')}
                 onClick={() => onView('table')}
               >
@@ -113,6 +132,7 @@ export function SectionToolbar({
               type="button"
               aria-pressed={view === 'extra'}
               aria-label={extraView.label}
+              title={extraView.label}
               className={seg(view === 'extra')}
               onClick={() => onView('extra')}
             >
@@ -139,7 +159,7 @@ export function SectionToolbar({
       {search.trim() !== '' && (
         <p className="flex items-center gap-1 text-sm text-text-muted">
           <Info aria-hidden="true" size={14} />
-          {t`Matches open the folders that hold them.`}
+          {t`Search covers all folders.`}
         </p>
       )}
     </div>

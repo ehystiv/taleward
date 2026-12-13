@@ -83,13 +83,15 @@ export function NewCampaignPanel() {
           <div className={field}>
             <span
               aria-labelledby="where-label"
-              className="min-w-0 flex-1 py-2 font-num text-sm break-words text-text-secondary"
+              title={location}
+              className="min-w-0 flex-1 truncate py-2 font-num text-sm text-text-secondary"
             >
               {location}
             </span>
             <button
               type="button"
               aria-label={t`Choose a folder`}
+              title={t`Choose a folder`}
               onClick={chooseLocation}
               className="inline-grid size-8 place-items-center rounded-sm text-text-secondary hover:bg-active-bg hover:text-gold-light"
             >
@@ -97,10 +99,7 @@ export function NewCampaignPanel() {
             </button>
           </div>
           <p className={hint}>
-            <Trans>
-              Creates a folder with the campaign name here, holding the campaign file and an assets
-              folder.
-            </Trans>
+            <Trans>Creates a folder named after the campaign.</Trans>
           </p>
         </div>
         <ErrorAlert error={create.error} />

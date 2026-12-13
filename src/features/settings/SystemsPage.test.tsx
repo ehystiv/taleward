@@ -118,7 +118,7 @@ describe('available systems', () => {
 describe('duplicate dialog', () => {
   async function openDuplicate() {
     await renderSystems();
-    fireEvent.click(within(rowOf('Generic')).getByRole('button', { name: /Duplicate to edit/ }));
+    fireEvent.click(within(rowOf('Generic')).getByRole('button', { name: /Duplicate/ }));
     return screen.findByRole('dialog', { name: 'Duplicate Generic' });
   }
 
@@ -129,6 +129,18 @@ describe('duplicate dialog', () => {
 
     expect(within(dialog).getByRole('button', { name: 'Duplicate' })).toBeDisabled();
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Use only letters, digits');
+  });
+
+  it('derives the id from the name until the id is edited', async () => {
+    const dialog = await openDuplicate();
+    const id = within(dialog).getByLabelText('Id');
+
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Mon Système 2' } });
+    expect(id).toHaveValue('mon-systeme-2');
+
+    fireEvent.change(id, { target: { value: 'custom' } });
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Other' } });
+    expect(id).toHaveValue('custom');
   });
 
   it('creates the copy with the new id and name', async () => {

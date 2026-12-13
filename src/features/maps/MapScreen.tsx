@@ -110,7 +110,8 @@ function MapView({ detail }: { detail: MapDetail }) {
 
   // Esc closes popovers on its own (Radix); it also drops back to the Select tool.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setTool('select');
+    const onKey = (e: KeyboardEvent) =>
+      e.key === 'Escape' && !e.defaultPrevented && setTool('select');
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -231,13 +232,15 @@ function MapView({ detail }: { detail: MapDetail }) {
       </nav>
       <div
         className={
-          isCombat ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]' : 'contents'
+          isCombat
+            ? 'grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,1fr)_19rem]'
+            : 'contents'
         }
       >
         <div className="flex min-w-0 flex-col gap-4">
           <div
             ref={frame}
-            className="relative h-[calc(100dvh-20rem)] min-h-96 overflow-hidden rounded-sm border border-border-faint bg-surface-deep"
+            className="relative h-[calc(100dvh-11rem)] min-h-80 overflow-hidden rounded-sm border border-border-faint bg-surface-deep"
           >
             <MapCanvas
               ref={canvas}
@@ -284,7 +287,8 @@ function MapView({ detail }: { detail: MapDetail }) {
             >
               <button
                 type="button"
-                className={iconButton}
+                className={`${iconButton} size-9`}
+                title={t`Zoom in`}
                 aria-label={t`Zoom in`}
                 onClick={() => canvas.current?.zoomBy(ZOOM_STEP)}
               >
@@ -292,7 +296,8 @@ function MapView({ detail }: { detail: MapDetail }) {
               </button>
               <button
                 type="button"
-                className={iconButton}
+                className={`${iconButton} size-9`}
+                title={t`Zoom out`}
                 aria-label={t`Zoom out`}
                 onClick={() => canvas.current?.zoomBy(1 / ZOOM_STEP)}
               >
@@ -300,7 +305,8 @@ function MapView({ detail }: { detail: MapDetail }) {
               </button>
               <button
                 type="button"
-                className={iconButton}
+                className={`${iconButton} size-9`}
+                title={t`Fit map to screen`}
                 aria-label={t`Fit map to screen`}
                 onClick={() => canvas.current?.fit()}
               >

@@ -70,13 +70,18 @@ export function StepPanel({ index, view }: StepPanelProps) {
   const renderField = (field: FieldDef) => {
     const props = {
       value: values[field.id] ?? '',
+      'aria-required': def.required.includes(field.id) || undefined,
       onChange: (e: { target: { value: string } }) => change(field.id, e.target.value),
       className: textInput,
       ref: field.id === def.main ? setMainField : undefined,
     };
     return (
       <label key={field.id} className="grid gap-1">
-        <span className={label}>{i18n._(field.label)}</span>
+        <span
+          className={`${label} ${def.required.includes(field.id) ? "after:text-gold after:content-['_*']" : ''}`}
+        >
+          {i18n._(field.label)}
+        </span>
         {field.multiline ? <textarea rows={3} {...props} /> : <input type="text" {...props} />}
       </label>
     );
@@ -84,6 +89,7 @@ export function StepPanel({ index, view }: StepPanelProps) {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      <p className="font-num text-xs text-text-muted">{t`Step ${index + 1} of 7`}</p>
       <h3 className="text-lg text-gold-light">{i18n._(def.title)}</h3>
       <p className="italic text-text-secondary">{i18n._(def.tip)}</p>
       {def.groups.map((group, i) => {
@@ -102,12 +108,13 @@ export function StepPanel({ index, view }: StepPanelProps) {
           </fieldset>
         );
       })}
-      <ul aria-label={t`Suggestions`} className="flex flex-wrap gap-2">
+      <p className="text-sm text-text-muted">{t`Click a suggestion to add it:`}</p>
+      <ul aria-label={t`Suggestions`} className="-mt-2 flex flex-wrap gap-2">
         {def.chips.map((chip) => (
           <li key={chip.id}>
             <button
               type="button"
-              className="rounded-full border border-border-subtle px-3 py-1 text-sm text-text-secondary hover:border-gold hover:text-gold-light"
+              className="rounded-md border border-border-subtle px-3 py-1.5 text-left text-sm text-text-secondary hover:border-gold hover:text-gold-light"
               onClick={() => addChip(i18n._(chip))}
             >
               {i18n._(chip)}
@@ -133,13 +140,23 @@ export function StepPanel({ index, view }: StepPanelProps) {
               </button>
             </li>
           ))}
+          <li className="text-sm text-text-muted">{t`Further edits here do not change the created entries.`}</li>
         </ul>
       ) : (
         <div className="flex flex-col items-start gap-2">
-          <button type="button" className={goldButton} disabled={!ready} onClick={runTransfer}>
+          <button
+            type="button"
+            className={goldButton}
+            disabled={!ready}
+            title={ready ? undefined : t`Fill in the required fields to transfer.`}
+            onClick={runTransfer}
+          >
             <ArrowRightFromLine aria-hidden="true" size={16} />
             {t`Transfer`}
           </button>
+          {!ready && (
+            <p className="text-sm text-text-muted">{t`Fill in the required fields to transfer.`}</p>
+          )}
           <p className="text-sm text-text-muted">{i18n._(def.creates)}</p>
         </div>
       )}

@@ -44,7 +44,7 @@ function CurrencyForm({ currency }: { currency: string }) {
           onChange={(e) => setText(e.target.value)}
         />
         <p className={hint}>
-          <Trans>1 to 12 characters.</Trans>
+          <Trans>Max 12 characters</Trans>
         </p>
       </div>
       <div>

@@ -37,7 +37,7 @@ export function QuestSheet({ quest, onComplete }: QuestSheetProps) {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <div className="flex flex-col gap-4">
         <EntityImage
           assetId={quest.imageAssetId}
@@ -61,6 +61,11 @@ export function QuestSheet({ quest, onComplete }: QuestSheetProps) {
                   key={status}
                   type="button"
                   aria-pressed={data.status === status}
+                  title={
+                    status === 'completed'
+                      ? t`Opens a dialog to finish or continue the quest`
+                      : undefined
+                  }
                   onClick={() => choose(status)}
                   className="inline-flex items-center gap-1 px-3 py-1 text-sm text-text-muted hover:text-text aria-pressed:bg-active-bg aria-pressed:text-gold-light [&+&]:border-l [&+&]:border-border-subtle"
                 >

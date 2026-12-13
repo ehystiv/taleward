@@ -85,7 +85,7 @@ export function TokenPopover({ token, entity, canvas, onClose }: TokenPopoverPro
           onChange={(e) => patch({ label: e.target.value })}
         />
       </Field>
-      <Field title={t`Size`}>
+      <Field title={t({ message: `Size`, context: `token` })}>
         <Segmented
           label={t`Token size`}
           value={draft.size}

@@ -66,7 +66,9 @@ export function MemberPicker({ factionId, memberIds, onClose }: MemberPickerProp
         >
           {checked && <Check size={14} />}
         </span>
-        <span className="truncate">{npc.name}</span>
+        <span className="truncate" title={npc.name}>
+          {npc.name}
+        </span>
         {already && <span className="text-xs text-text-muted">{t`already a member`}</span>}
       </button>
     );

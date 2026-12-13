@@ -19,11 +19,13 @@ beforeEach(() => {
 });
 
 describe('campaign shell', () => {
-  it('lists every section in the sidebar and marks the current route', async () => {
+  it('lists every section and the Trash in the sidebar and marks the current route', async () => {
     await renderWithProviders('/campaign/npcs');
     const nav = screen.getByRole('navigation', { name: 'Sections' });
 
-    expect(within(nav).getAllByRole('link')).toHaveLength(sections.length);
+    expect(within(nav).getAllByRole('link')).toHaveLength(sections.length + 1);
+    expect(within(nav).getByRole('link', { name: 'Trash' })).toBeInTheDocument();
+    expect(within(nav).getByText('World')).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'NPCs' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: 'Quests' })).not.toHaveAttribute('aria-current');
   });
@@ -48,7 +50,7 @@ describe('campaign shell', () => {
     expect(screen.getByText('Nessuna missione per ora.')).toBeInTheDocument();
   });
 
-  it.each(['Open campaign', 'Settings'])('names the icon-only %s button', async (name) => {
+  it.each(['Switch campaign', 'Settings'])('names the icon-only %s button', async (name) => {
     await renderWithProviders('/campaign');
 
     expect(screen.getByRole('button', { name })).toBeInTheDocument();
@@ -73,7 +75,7 @@ describe('campaign shell', () => {
     vi.mocked(commands.closeCampaign).mockResolvedValue(null);
     const { router } = await renderWithProviders('/campaign');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open campaign' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch campaign' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     await waitFor(() => expect(commands.closeCampaign).toHaveBeenCalled());
@@ -83,7 +85,7 @@ describe('campaign shell', () => {
     const forget = registerFlusher(() => false);
     const { router } = await renderWithProviders('/campaign');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open campaign' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch campaign' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaign'));

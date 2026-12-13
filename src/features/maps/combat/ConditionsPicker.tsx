@@ -73,7 +73,7 @@ export function ConditionsPicker({
         <Popover.Content
           aria-label={t`Conditions of ${name}`}
           align="start"
-          className="z-30 flex w-72 flex-col gap-3 rounded-sm border border-gold/40 bg-surface-modal p-3 shadow-2xl"
+          className="z-30 flex w-80 flex-col gap-3 rounded-sm border border-gold/40 bg-surface-modal p-3 shadow-2xl"
         >
           <div className="flex items-center gap-2 font-display text-gold">
             <Activity aria-hidden="true" size={16} />
@@ -88,7 +88,7 @@ export function ConditionsPicker({
                   <button
                     type="button"
                     aria-pressed={!!active}
-                    className="min-w-0 flex-1 truncate rounded-sm border px-2 py-1 text-left text-sm"
+                    className="min-w-0 flex-1 rounded-sm border px-2 py-1 text-left text-sm leading-tight break-words"
                     style={{
                       borderColor: color,
                       background: active
@@ -106,6 +106,7 @@ export function ConditionsPicker({
                       type="number"
                       min={1}
                       aria-label={t`Rounds of ${text}`}
+                      title={t`Rounds`}
                       placeholder="—"
                       defaultValue={active.rounds ?? ''}
                       className={`${textInput} w-14 px-1 py-1 text-center font-mono`}
@@ -124,7 +125,7 @@ export function ConditionsPicker({
             }}
           >
             <label htmlFor="custom-condition" className={label}>
-              {t`Custom`}
+              {t`Custom condition`}
             </label>
             <div className="flex gap-2">
               <input

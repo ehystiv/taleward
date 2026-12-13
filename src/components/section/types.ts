@@ -15,6 +15,8 @@ export interface EntityActions {
 export interface TableColumn {
   id: string;
   header: string;
+  /** Full name of an abbreviated header. */
+  headerTitle?: string;
   align?: 'right' | 'center';
   /** `folderPath` is the entity's folder as "A › B", or null at the root. */
   render: (entity: EntitySummary, ctx: { folderPath: string | null }) => ReactNode;

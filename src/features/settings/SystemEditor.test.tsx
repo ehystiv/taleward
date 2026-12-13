@@ -19,10 +19,17 @@ async function renderEditor(edited = system) {
   return { core, ...view };
 }
 
-const keys = () => screen.getAllByLabelText('Key').map((el) => (el as HTMLInputElement).value);
+// The key lives in the field details, so open them first.
+const keyInputs = () => {
+  for (const toggle of screen.getAllByRole('button', { name: /^Details for/ })) {
+    if (toggle.getAttribute('aria-expanded') === 'false') fireEvent.click(toggle);
+  }
+  return screen.getAllByLabelText('Key');
+};
+const keys = () => keyInputs().map((el) => (el as HTMLInputElement).value);
 const saveButton = () => screen.getByRole('button', { name: 'Save' });
 const setKey = (index: number, value: string) =>
-  fireEvent.change(screen.getAllByLabelText('Key')[index]!, { target: { value } });
+  fireEvent.change(keyInputs()[index]!, { target: { value } });
 
 describe('system editor validation', () => {
   it('starts valid and saves the edited system', async () => {
@@ -49,7 +56,7 @@ describe('system editor validation', () => {
     ['duplicate key', () => setKey(1, 'wounds'), 'Key already used.'],
     [
       'two HP roles',
-      () => chooseOption(screen.getAllByLabelText('Role')[1]!, 'HP'),
+      () => chooseOption(screen.getAllByLabelText('Role')[1]!, 'HP (hit points)'),
       'Another field already has this role.',
     ],
   ])('blocks Save on %s', async (_name, edit, message) => {
@@ -105,7 +112,6 @@ describe('system editor conditions', () => {
     await renderEditor(systemBuilder({ conditions: [stunned, prone] }));
 
     expect(conditionKeys()).toEqual(['stunned', 'prone']);
-    expect(screen.getByText(/2 conditions/)).toBeInTheDocument();
   });
 
   it('saves added, recolored, reordered and removed conditions', async () => {
@@ -346,7 +352,7 @@ describe('system editor: field details', () => {
     await renderEditor(structured());
     fireEvent.click(disclosure('Details for Brawn'));
 
-    await chooseOption(screen.getAllByLabelText('Type')[0]!, 'text');
+    await chooseOption(screen.getAllByLabelText('Type')[0]!, 'Text');
     fireEvent.change(screen.getByLabelText('Default'), { target: { value: '' } });
 
     expect(saveButton()).toBeEnabled();
@@ -379,6 +385,7 @@ describe('system editor: field details', () => {
     );
 
     setKey(1, 'a');
+    fireEvent.click(disclosure('Details for B'));
 
     expect(disclosure('Details for B, has an error')).toHaveAttribute('aria-expanded', 'false');
     expect(disclosure('Details for A')).toBeInTheDocument();
@@ -549,5 +556,48 @@ describe('system editor rarities', () => {
     fireEvent.click(screen.getByRole('link', { name: /Back to game systems/ }));
 
     expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+  });
+});
+
+describe('system editor key and sections', () => {
+  const addField = () => fireEvent.click(screen.getByRole('button', { name: 'Add field' }));
+  const setNewLabel = (value: string) =>
+    fireEvent.change(screen.getAllByLabelText('Label').at(-1)!, { target: { value } });
+
+  it('generates the key of a new field from its label, unique in the system', async () => {
+    await renderEditor();
+
+    addField();
+    setNewLabel('Wounds');
+
+    expect(keys().at(-1)).toBe('wounds_2');
+    setNewLabel('Luck Points!');
+    expect(keys().at(-1)).toBe('luck_points');
+  });
+
+  it('keeps a typed key when the label changes afterwards', async () => {
+    await renderEditor();
+
+    addField();
+    setNewLabel('Luck');
+    setKey(3, 'fortune');
+    setNewLabel('Luck Points');
+
+    expect(keys().at(-1)).toBe('fortune');
+  });
+
+  it('never changes the key of an existing field from its label', async () => {
+    await renderEditor();
+
+    fireEvent.change(screen.getAllByLabelText('Label')[0]!, { target: { value: 'Health' } });
+
+    expect(keys()[0]).toBe('wounds');
+  });
+
+  it('keeps a secondary section closed until it has an error', async () => {
+    await renderEditor(systemBuilder({ conditions: [{ ...stunned, key: '' }] }));
+
+    expect(screen.getByRole('group', { name: 'Conditions' })).toHaveAttribute('open');
+    expect(screen.getByRole('group', { name: 'Rarities' })).not.toHaveAttribute('open');
   });
 });

@@ -65,7 +65,7 @@ export function HelpDialog({ initial, onClose }: HelpDialogProps) {
           ref={article}
           aria-labelledby="help-topic"
           tabIndex={0}
-          className="flex max-h-[min(26rem,50vh)] max-w-[62ch] flex-col gap-3 overflow-y-auto pr-2"
+          className="flex max-h-[min(32rem,65vh)] max-w-[62ch] flex-col gap-3 overflow-y-auto pr-2"
         >
           <h3 id="help-topic" className="text-lg text-gold-light">
             {i18n._(topic.title)}

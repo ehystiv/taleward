@@ -46,7 +46,9 @@ export function FormulaProblemMessage({ id, problem, busy }: FormulaProblemMessa
       {problem.kind === 'Cycle' && <Trans>These fields depend on each other: {keys}.</Trans>}
       {problem.kind === 'UnknownFunction' && <Trans>Unknown function {name}.</Trans>}
       {problem.kind === 'WrongArgCount' && <Trans>Wrong number of arguments for {name}.</Trans>}
-      {problem.kind === 'UnknownField' && <Trans>Unknown field {name}.</Trans>}
+      {problem.kind === 'UnknownField' && (
+        <Trans>Unknown field: {name}. Use the key of another field.</Trans>
+      )}
       {problem.kind === 'NotNumeric' && <Trans>{name} is not a number or modifier field.</Trans>}
       {problem.kind === 'NotAllowed' && (
         <Trans>A formula needs a number or modifier field without default, min or max.</Trans>

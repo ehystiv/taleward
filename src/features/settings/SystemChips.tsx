@@ -19,6 +19,16 @@ export function OriginChip({ origin }: { origin: SystemOrigin }) {
   );
 }
 
+/** Marks a system in the library, whether imported or duplicated. */
+export function LibraryChip() {
+  return (
+    <span className={`${chip} text-link-npc`}>
+      <Package aria-hidden="true" size={11} />
+      <Trans>In your library</Trans>
+    </span>
+  );
+}
+
 export function InUseChip() {
   return (
     <span className={`${chip} text-sec-gear`}>

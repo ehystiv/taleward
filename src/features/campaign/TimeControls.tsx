@@ -20,6 +20,7 @@ export function TimeControls() {
 
   const weather = campaign.weather && campaign.weather.kind !== 'none' ? campaign.weather : null;
   const weatherOption = weather && byKind(weather.kind);
+  const dateText = formatGameTime(campaign.gameTime, campaign.calendar, campaign.weekday);
 
   return (
     <div className="flex min-w-0 items-center gap-2 text-sm text-text-secondary">
@@ -30,8 +31,8 @@ export function TimeControls() {
         className="flex min-w-0 items-center gap-2 rounded-sm px-2 py-1 hover:bg-active-bg hover:text-gold-light"
       >
         <CalendarDays aria-hidden="true" size={16} className="shrink-0" />
-        <span className="truncate font-num">
-          {formatGameTime(campaign.gameTime, campaign.calendar, campaign.weekday)}
+        <span className="truncate font-num" title={dateText}>
+          {dateText}
         </span>
         {weatherOption && (
           <span className="flex shrink-0 items-center gap-1" title={weather?.note ?? undefined}>
@@ -45,17 +46,19 @@ export function TimeControls() {
           type="button"
           className={chip}
           aria-label={t`Advance 1 hour`}
+          title={t`Advance 1 hour`}
           onClick={() => advance.mutate(60)}
         >
-          +1h
+          {t`+1 hour`}
         </button>
         <button
           type="button"
           className={chip}
           aria-label={t`Advance 1 day`}
+          title={t`Advance 1 day`}
           onClick={() => advance.mutate(1440)}
         >
-          +1d
+          {t`+1 day`}
         </button>
       </div>
       {open && <TimeDialog onClose={() => setOpen(false)} />}

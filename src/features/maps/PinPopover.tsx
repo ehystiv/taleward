@@ -38,7 +38,9 @@ function EntityPicker({
   if (value) {
     return (
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate">{chosen?.name ?? '…'}</span>
+        <span className="min-w-0 flex-1 truncate" title={chosen?.name}>
+          {chosen?.name ?? '…'}
+        </span>
         <button
           type="button"
           className="text-text-muted hover:text-gold-light"
@@ -67,6 +69,7 @@ function EntityPicker({
               <button
                 type="button"
                 className="w-full truncate rounded-sm px-2 py-1 text-left hover:bg-active-bg"
+                title={hit.name}
                 onClick={() => onChange(hit.id)}
               >
                 {hit.name}

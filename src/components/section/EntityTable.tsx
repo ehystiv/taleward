@@ -29,9 +29,14 @@ export function EntityTable({ entities, columns, actions, label, folderPath }: E
       <table className="w-full min-w-[40rem] border-collapse text-left">
         <thead>
           <tr className="border-b border-border-faint">
-            <th scope="col" className={th}>{t`Name`}</th>
+            <th scope="col" className={`${th} min-w-40`}>{t`Name`}</th>
             {columns.map((c) => (
-              <th key={c.id} scope="col" className={`${th} ${c.align ? align[c.align] : ''}`}>
+              <th
+                key={c.id}
+                scope="col"
+                title={c.headerTitle}
+                className={`${th} ${c.align ? align[c.align] : ''}`}
+              >
                 {c.header}
               </th>
             ))}

@@ -50,11 +50,10 @@ export function EntityCard({
       }`}
     >
       <div className="relative">
-        <EntityImage
-          assetId={entity.imageAssetId}
-          color={color}
-          className="aspect-[4/3] cursor-pointer"
-        />
+        {/* Mouse shortcut only: the name button below is the keyboard way in. */}
+        <div className="cursor-pointer" onClick={() => actions.open(entity)}>
+          <EntityImage assetId={entity.imageAssetId} color={color} className="aspect-[4/3]" />
+        </div>
         {reorderable && (
           <button
             type="button"
@@ -79,7 +78,7 @@ export function EntityCard({
       <button
         type="button"
         onClick={() => actions.open(entity)}
-        className="truncate text-left font-display text-base text-text hover:text-gold-light"
+        className="line-clamp-2 break-words text-left font-display text-base text-text hover:text-gold-light"
         title={entity.name}
       >
         {entity.name}

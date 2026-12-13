@@ -52,7 +52,7 @@ function TimeForm({ campaign, onClose }: { campaign: Campaign_Serialize; onClose
   return (
     <Modal
       title={t`Date, time and weather`}
-      size="sm"
+      size="md"
       onClose={onClose}
       footer={
         <>

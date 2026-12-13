@@ -34,7 +34,7 @@ async function renderTrade() {
 
 const catalog = () => screen.getByRole('region', { name: 'Catalog' });
 const offered = () => screen.getByRole('region', { name: 'Player offer' });
-const received = () => screen.getByRole('region', { name: 'Received offer' });
+const received = () => screen.getByRole('region', { name: "Other side's offer" });
 const add = (name: string, side: 'player' | 'received') =>
   fireEvent.click(
     within(catalog()).getByRole('button', { name: `Add ${name} to the ${side} offer` }),

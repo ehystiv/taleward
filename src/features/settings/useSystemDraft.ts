@@ -44,7 +44,7 @@ export function useSystemDraft(system: GameSystem_Serialize) {
   const addField = () =>
     setFields([
       ...fields,
-      { uid: newUid(), key: '', label: '', type: 'number', role: '', group: '' },
+      { uid: newUid(), key: '', keyTouched: false, label: '', type: 'number', role: '', group: '' },
     ]);
 
   // Fields of a removed group fall back to no group.

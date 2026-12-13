@@ -5,6 +5,8 @@ export interface DraftField {
   /** Client-only identity so rows keep their place while the key is being typed. */
   uid: string;
   key: string;
+  /** false while the key of a new field still follows its label. */
+  keyTouched?: boolean;
   label: string;
   type: FieldType;
   role: FieldRole | '';

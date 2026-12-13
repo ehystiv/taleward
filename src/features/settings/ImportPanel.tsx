@@ -70,7 +70,7 @@ export function ImportPanel() {
         tabIndex={0}
         aria-label={t`Drop a .taleward-system.json file or press Enter to browse`}
         onClick={browse}
-        onKeyDown={(e) => e.key === 'Enter' && browse()}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && browse()}
         className={`flex cursor-pointer flex-col items-center gap-1 rounded-md border border-dashed px-4 py-6 text-center ${
           dragging ? 'border-gold bg-gold/10' : 'border-gold/55'
         }`}

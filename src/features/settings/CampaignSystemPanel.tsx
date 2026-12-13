@@ -89,7 +89,7 @@ function SwitchFlow({ currentId, onDone }: { currentId: string; onDone: () => vo
             <ArrowLeftRight aria-hidden="true" size={16} />
             <Trans>Switch to {target.name}</Trans>
           </h3>
-          <div className="grid grid-cols-3 gap-3 max-[760px]:grid-cols-1">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3">
             <Column title={t`Fields kept`} tone="text-sec-gear" icon={<Check size={14} />}>
               {preview.data.kept}
             </Column>
@@ -151,9 +151,7 @@ function Column({
 }) {
   return (
     <section className="rounded-sm border border-border-faint bg-surface-inset p-3">
-      <h4
-        className={`mb-2 flex items-center gap-2 font-display text-xs uppercase tracking-[0.12em] ${tone}`}
-      >
+      <h4 className={`mb-2 flex items-center gap-2 font-display text-sm ${tone}`}>
         {icon}
         {title}
       </h4>
@@ -163,8 +161,7 @@ function Column({
             key={f.key}
             className="flex justify-between gap-2 border-t border-border-faint py-1 first:border-t-0"
           >
-            <span>{f.label}</span>
-            <span className="self-center font-num text-xs text-text-muted">{f.key}</span>
+            <span title={f.key}>{f.label}</span>
           </li>
         ))}
         {children.length === 0 && (

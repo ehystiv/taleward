@@ -37,7 +37,8 @@ export function NpcsPage() {
   function cardMeta(npc: EntitySummary) {
     const hp = roleText(npc, 'hp');
     const init = roleText(npc, 'initiative');
-    if (hp || init) return [hp && t`HP ${hp}`, init && t`Init ${init}`].filter(Boolean).join(' · ');
+    if (hp || init)
+      return [hp && t`HP ${hp}`, init && t`Initiative ${init}`].filter(Boolean).join(' · ');
     const stats = npcDataOf(npc.data).stats;
     return (system?.fields ?? [])
       .filter((f) => hasValue(stats[f.key]))

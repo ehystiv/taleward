@@ -22,7 +22,7 @@ interface SystemPreviewProps {
 
 const tab =
   'rounded-sm px-3 py-1 font-display text-sm text-text-muted data-[state=active]:bg-active-bg data-[state=active]:text-gold-light';
-const body = 'max-h-[360px] overflow-auto p-3 @[1100px]:max-h-[calc(100vh-14rem)]';
+const body = 'max-h-[360px] overflow-auto p-3 @[900px]:max-h-[calc(100vh-14rem)]';
 
 /** A live NPC built from the unsaved draft; wide editors show it as a side column, narrow ones behind a disclosure. */
 export function SystemPreview({ fields, groups, invalid, computed, checking }: SystemPreviewProps) {
@@ -48,7 +48,7 @@ export function SystemPreview({ fields, groups, invalid, computed, checking }: S
 
   return (
     <>
-      <div className="sticky top-0 z-10 order-1 flex items-center gap-3 rounded-md border border-border-subtle bg-surface-modal px-3 py-2 @[1100px]:hidden">
+      <div className="sticky top-0 z-10 order-1 flex items-center gap-3 rounded-md border border-border-subtle bg-surface-modal px-3 py-2 @[900px]:hidden">
         <button
           type="button"
           aria-expanded={open}
@@ -68,7 +68,7 @@ export function SystemPreview({ fields, groups, invalid, computed, checking }: S
         id={paneId}
         aria-labelledby={titleId}
         aria-busy={checking}
-        className={`${open ? '' : 'hidden'} order-2 min-w-0 rounded-md border border-border-subtle bg-surface @[1100px]:order-none @[1100px]:sticky @[1100px]:top-4 @[1100px]:col-start-2 @[1100px]:row-start-1 @[1100px]:block @[1100px]:self-start`}
+        className={`${open ? '' : 'hidden'} order-2 min-w-0 rounded-md border border-border-subtle bg-surface @[900px]:order-none @[900px]:sticky @[900px]:top-4 @[900px]:col-start-2 @[900px]:row-start-1 @[900px]:block @[900px]:self-start`}
       >
         <Tabs.Root defaultValue="sheet">
           <div className="flex items-center gap-3 border-b border-border-faint px-3 py-2">

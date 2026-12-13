@@ -27,7 +27,13 @@ export function HelpButton() {
 
   return (
     <>
-      <button type="button" className={iconButton} aria-label={t`Help`} onClick={open}>
+      <button
+        type="button"
+        className={iconButton}
+        aria-label={t`Help`}
+        title={`${t`Help`} (F1)`}
+        onClick={open}
+      >
         <CircleHelp aria-hidden="true" size={16} />
       </button>
       {topic && <HelpDialog initial={topic} onClose={() => setTopic(null)} />}
