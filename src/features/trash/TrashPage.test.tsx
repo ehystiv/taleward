@@ -12,7 +12,7 @@ const trashed = (overrides: Parameters<typeof noteBuilder>[0]) =>
 async function renderTrash(seed: Partial<FakeCore> = {}) {
   const core = installFakeCore(seed);
   const view = await renderWithProviders('/campaign/trash');
-  await screen.findByRole('heading', { name: 'Trash' });
+  await screen.findByRole('heading', { name: /^Trash/ });
   return { core, ...view };
 }
 

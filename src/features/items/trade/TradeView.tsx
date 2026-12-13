@@ -20,10 +20,10 @@ export function TradeView() {
           {t`Clear trade`}
         </button>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)] gap-4 max-[860px]:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)] gap-4 max-[1100px]:grid-cols-1">
         <Catalog />
         <OfferColumn side="offered" title={t`Player offer`} />
-        <OfferColumn side="received" title={t`Received offer`} />
+        <OfferColumn side="received" title={t`Other side's offer`} />
       </div>
       <FairnessBar />
     </section>

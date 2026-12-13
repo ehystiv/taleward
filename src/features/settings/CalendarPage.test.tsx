@@ -72,7 +72,7 @@ describe('CalendarPage', () => {
   it('replaces the lists with the Gregorian preset only after confirming', async () => {
     await renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Gregorian preset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gregorian calendar (preset)' }));
     expect(screen.queryByLabelText('Month 3 name')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Replace' }));
 
@@ -84,7 +84,7 @@ describe('CalendarPage', () => {
   it('keeps the lists when the preset is cancelled', async () => {
     await renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Gregorian preset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gregorian calendar (preset)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByLabelText('Month 3 name')).not.toBeInTheDocument();

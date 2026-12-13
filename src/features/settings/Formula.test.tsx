@@ -126,7 +126,7 @@ describe('system editor: formula input', () => {
     await renderEditor();
     fireEvent.click(details('Details for Bonus'));
 
-    await chooseOption(screen.getAllByLabelText('Type')[1]!, 'text');
+    await chooseOption(screen.getAllByLabelText('Type')[1]!, 'Text');
 
     expect(screen.queryByLabelText('Formula')).not.toBeInTheDocument();
     await waitFor(() => expect(saveButton()).toBeEnabled());
@@ -168,7 +168,10 @@ describe('system editor: formula problems', () => {
     [{ kind: 'TooLong', max: 256 }, 'The formula is longer than 256 characters.'],
     [{ kind: 'UnknownFunction', name: 'sqrt' }, 'Unknown function sqrt.'],
     [{ kind: 'WrongArgCount', name: 'floor' }, 'Wrong number of arguments for floor.'],
-    [{ kind: 'UnknownField', name: 'ghost' }, 'Unknown field ghost.'],
+    [
+      { kind: 'UnknownField', name: 'ghost' },
+      'Unknown field: ghost. Use the key of another field.',
+    ],
     [{ kind: 'NotNumeric', name: 'notes' }, 'notes is not a number or modifier field.'],
     [{ kind: 'Cycle', keys: ['a', 'b'] }, 'These fields depend on each other: a, b.'],
     [

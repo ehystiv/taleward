@@ -95,17 +95,27 @@ export function FogOptions({ tool, brush, onBrush, onFill, children }: FogOption
               ]}
               onChange={(mode) => onBrush({ ...brush, mode })}
             />
-            <div className="flex gap-2">
-              <button type="button" className={ghostButton} onClick={() => setConfirm('cover')}>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className={`${ghostButton} justify-center px-2`}
+                onClick={() => setConfirm('cover')}
+              >
                 <Cloud aria-hidden="true" size={14} />
                 {t`Cover all`}
               </button>
-              <button type="button" className={ghostButton} onClick={() => setConfirm('reveal')}>
+              <button
+                type="button"
+                className={`${ghostButton} justify-center px-2`}
+                onClick={() => setConfirm('reveal')}
+              >
                 <Sun aria-hidden="true" size={14} />
                 {t`Reveal all`}
               </button>
             </div>
+            <p className="text-sm text-text-muted">{t`Drag on the map to reveal or cover.`}</p>
             <p className="text-sm text-text-muted">{t`Fog is see-through for you; players see it opaque.`}</p>
+            <p className="text-sm text-text-muted">{t`Press Esc to go back to Select.`}</p>
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>

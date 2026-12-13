@@ -11,12 +11,13 @@ export function SearchButton() {
     <button
       type="button"
       aria-label={t`Search everything`}
+      title={`${t`Search everything`} (${isMac() ? '⌘' : 'Ctrl'} K)`}
       onClick={() => setOpen(true)}
       className="inline-flex items-center gap-2 rounded-sm border border-border-subtle bg-surface-inset px-3 py-1 text-sm text-text-muted hover:border-gold hover:text-text-secondary"
     >
       <Search aria-hidden="true" size={16} />
-      <span className="max-[760px]:hidden">{t`Search`}</span>
-      <kbd className="font-num text-xs max-[760px]:hidden">{isMac() ? '⌘ K' : 'Ctrl K'}</kbd>
+      <span className="max-[1180px]:hidden">{t`Search`}</span>
+      <kbd className="font-num text-xs max-[1180px]:hidden">{isMac() ? '⌘ K' : 'Ctrl K'}</kbd>
     </button>
   );
 }

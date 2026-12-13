@@ -6,7 +6,7 @@ import { useTrash } from '../features/entities/api';
 export function Footer() {
   const count = useTrash().data?.length ?? 0;
   return (
-    <footer className="flex items-center justify-between border-t border-border-faint px-4 py-2 text-sm text-text-muted">
+    <footer className="flex items-center justify-between border-t border-border-faint px-4 py-1 text-sm text-text-muted">
       <Link
         to="/campaign/trash"
         className="inline-flex items-center gap-2 hover:text-text"

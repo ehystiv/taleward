@@ -48,11 +48,11 @@ export function Header() {
   }
 
   return (
-    <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border-faint px-4 py-3 max-[760px]:grid-cols-[minmax(0,1fr)_auto]">
+    <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-border-faint px-4 py-3 max-[760px]:grid-cols-[minmax(0,1fr)_auto]">
       <div className="min-w-0 max-[760px]:row-start-2">
         <TimeControls />
       </div>
-      <div className="text-center font-display text-[1.375rem] tracking-[0.06em] text-gold-light max-[760px]:col-span-full max-[760px]:row-start-1 max-[760px]:text-left">
+      <div className="min-w-0 truncate text-center font-display text-[1.375rem] tracking-[0.06em] text-gold-light max-[760px]:col-span-full max-[760px]:row-start-1 max-[760px]:text-left">
         {campaign?.name}
       </div>
       <div className="flex items-center justify-end gap-2 max-[760px]:row-start-2">
@@ -65,7 +65,8 @@ export function Header() {
         <button
           type="button"
           className={iconButton}
-          aria-label={t`Open campaign`}
+          aria-label={t`Switch campaign`}
+          title={t`Switch campaign`}
           onClick={() => void closeCampaign()}
         >
           <FolderOpen aria-hidden="true" size={16} />
@@ -74,6 +75,7 @@ export function Header() {
           type="button"
           className={iconButton}
           aria-label={t`Settings`}
+          title={t`Settings`}
           onClick={() => navigate({ to: '/campaign/settings' })}
         >
           <Settings aria-hidden="true" size={16} />

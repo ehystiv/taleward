@@ -17,6 +17,7 @@ import { useStatusLabels } from './useQuestLabels';
 const section = sectionOfType('quest');
 
 function Progress({ quest }: { quest: EntitySummary }) {
+  const { t } = useLingui();
   const data = questDataOf(quest.data);
   const { done, total } = progressOf(data);
   if (total === 0) return <span className="text-text-muted">—</span>;
@@ -24,7 +25,7 @@ function Progress({ quest }: { quest: EntitySummary }) {
     <span className="inline-flex items-center gap-2">
       <span
         role="progressbar"
-        aria-label={quest.name}
+        aria-label={t`Objectives of ${quest.name}`}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}
@@ -64,7 +65,7 @@ export function QuestsPage() {
             type="button"
             aria-label={t`Complete ${quest.name}`}
             onClick={() => setCompleting(quest)}
-            className="inline-flex items-center gap-1 self-start font-display text-xs text-sec-gear hover:brightness-125"
+            className="inline-flex items-center gap-1 self-start py-1 -my-1 font-display text-xs text-sec-gear hover:brightness-125"
           >
             <CircleCheck aria-hidden="true" size={13} />
             {t`Complete`}

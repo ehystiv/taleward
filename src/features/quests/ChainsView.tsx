@@ -25,10 +25,14 @@ function Node({ quest, sub = false }: { quest: EntitySummary; sub?: boolean }) {
       title={statusLabels[status]}
       onClick={() => api.open(quest.id)}
       style={{ borderColor: categoryColor(category) }}
-      className="inline-flex items-center gap-2 rounded-sm border bg-surface px-3 py-1.5 text-sm hover:bg-active-bg"
+      className="inline-flex max-w-[18rem] items-center gap-2 rounded-sm border bg-surface px-3 py-1.5 text-sm hover:bg-active-bg"
     >
       <Icon aria-hidden="true" size={15} style={{ color: categoryColor(category) }} />
-      <span className={status === 'active' ? '' : 'text-text-secondary'}>{quest.name}</span>
+      <span
+        className={`min-w-0 break-words text-left ${status === 'active' ? '' : 'text-text-secondary'}`}
+      >
+        {quest.name}
+      </span>
       <span className="sr-only">{statusLabels[status]}</span>
     </button>
   );
@@ -41,7 +45,7 @@ export function ChainsView() {
   if (trees.length === 0) {
     return (
       <p className="italic text-text-secondary">
-        {t`No chains yet. Continue a quest or add a sub-quest to start one.`}
+        {t`No chains yet. Open a quest and use "Complete and continue" or "New sub-quest" to start one.`}
       </p>
     );
   }

@@ -112,6 +112,9 @@ export function EventDialog({ event, calendar, now, onClose }: EventDialogProps)
               onChange={(v) => setKind(v as EventKind)}
               options={eventKinds.map((k) => ({ value: k, label: kindLabels[k] }))}
             />
+            {kind === 'deadline' && (
+              <p className="text-xs text-text-muted">{t`Shown in red once the date has passed.`}</p>
+            )}
           </div>
         </div>
         <GameDateFields

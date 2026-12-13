@@ -29,17 +29,17 @@ msgid "\"{0}\" moved to the Trash."
 msgstr "«{0}» spostata nel Cestino."
 
 #. placeholder {0}: row.name
-#: src/features/trash/TrashPage.tsx:134
+#: src/features/trash/TrashPage.tsx:136
 msgid "\"{0}\" restored."
 msgstr "«{0}» ripristinata."
 
 #. placeholder {0}: confirm.entity.name
-#: src/features/trash/TrashPage.tsx:168
+#: src/features/trash/TrashPage.tsx:170
 msgid "\"{0}\" will be deleted for good. This can't be undone."
 msgstr "«{0}» verrà eliminata per sempre. L'operazione non può essere annullata."
 
 #. placeholder {0}: event.title
-#: src/features/journal/EventDialog.tsx:138
+#: src/features/journal/EventDialog.tsx:141
 msgid "\"{0}\" will be removed from the timeline."
 msgstr "\"{0}\" verrà rimosso dalla cronologia."
 
@@ -75,12 +75,12 @@ msgid "{0, plural, one {# month} other {# months}}"
 msgstr "{0, plural, one {# mese} other {# mesi}}"
 
 #. placeholder {0}: hits.length
-#: src/features/search/SearchPalette.tsx:92
+#: src/features/search/SearchPalette.tsx:93
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# risultato} other {# risultati}}"
 
 #. placeholder {0}: selected.size
-#: src/features/factions/MemberPicker.tsx:91
+#: src/features/factions/MemberPicker.tsx:93
 msgid "{0, plural, one {Add # member} other {Add # members}}"
 msgstr "{0, plural, one {Aggiungi # membro} other {Aggiungi # membri}}"
 
@@ -102,7 +102,7 @@ msgid "{0} conditions"
 msgstr "{0} condizioni"
 
 #. placeholder {0}: rows.length
-#: src/features/trash/TrashPage.tsx:159
+#: src/features/trash/TrashPage.tsx:161
 msgid "{0} entries will be deleted for good. This can't be undone."
 msgstr "{0} voci verranno eliminate per sempre. L'operazione non può essere annullata."
 
@@ -150,13 +150,13 @@ msgid "{0} was dropped."
 msgstr "{0} è stato rilasciato."
 
 #. placeholder {0}: data.xp
-#: src/features/quests/QuestSheet.tsx:112
+#: src/features/quests/QuestSheet.tsx:117
 msgid "{0} XP"
 msgstr "{0} PE"
 
 #: src/features/settings/EditorActions.tsx:37
-msgid "{conditionCount} conditions"
-msgstr "{conditionCount} condizioni"
+#~ msgid "{conditionCount} conditions"
+#~ msgstr "{conditionCount} condizioni"
 
 #: src/features/settings/GroupsEditor.tsx:150
 msgid "{count, plural, one {# field} other {# fields}}"
@@ -167,10 +167,10 @@ msgid "{done}/{total} objectives"
 msgstr "{done}/{total} obiettivi"
 
 #: src/features/settings/EditorActions.tsx:35
-msgid "{fieldCount} fields"
-msgstr "{fieldCount} campi"
+#~ msgid "{fieldCount} fields"
+#~ msgstr "{fieldCount} campi"
 
-#: src/features/settings/FormulaField.tsx:50
+#: src/features/settings/FormulaField.tsx:52
 msgid "{name} is not a number or modifier field."
 msgstr "{name} non è un campo numero o modificatore."
 
@@ -182,16 +182,20 @@ msgstr "{name}, calcolato"
 msgid "{orphan} (not in this system)"
 msgstr "{orphan} (non presente in questo sistema)"
 
+#: src/features/settings/EditorActions.tsx:33
+msgid "{problemCount} to fix"
+msgstr "{problemCount} da correggere"
+
 #: src/features/settings/EditorActions.tsx:41
-msgid "{problemCount} to fix before saving"
-msgstr "{problemCount} da correggere prima di salvare"
+#~ msgid "{problemCount} to fix before saving"
+#~ msgstr "{problemCount} da correggere prima di salvare"
 
 #. placeholder {0}: items.length
-#: src/features/settings/packs/SectionTree.tsx:139
+#: src/features/settings/packs/SectionTree.tsx:141
 msgid "{ticked} of {0}"
 msgstr "{ticked} su {0}"
 
-#: src/components/section/SectionPage.tsx:354
+#: src/components/section/SectionPage.tsx:355
 msgid "{title} table"
 msgstr "Tabella: {title}"
 
@@ -203,7 +207,7 @@ msgstr "{total} in totale"
 msgid "{withoutValue, plural, one {# item has no value} other {# items have no value}}"
 msgstr "{withoutValue, plural, one {# oggetto senza valore} other {# oggetti senza valore}}"
 
-#: src/features/quests/QuestsPage.tsx:51
+#: src/features/quests/QuestsPage.tsx:52
 msgid "{xp} XP"
 msgstr "{xp} PE"
 
@@ -215,6 +219,14 @@ msgstr "{yearDays, plural, one {# giorno all'anno} other {# giorni all'anno}}"
 msgid "↑↓ move · Enter insert · Tab type · Esc close"
 msgstr "↑↓ sposta · Invio inserisci · Tab tipo · Esc chiudi"
 
+#: src/features/campaign/TimeControls.tsx:61
+msgid "+1 day"
+msgstr "+1 g"
+
+#: src/features/campaign/TimeControls.tsx:52
+msgid "+1 hour"
+msgstr "+1 ora"
+
 #: src/features/dashboard/TimeStrip.tsx:65
 msgid "1 day"
 msgstr "1 giorno"
@@ -224,10 +236,10 @@ msgid "1 hour"
 msgstr "1 ora"
 
 #: src/features/settings/CurrencyPage.tsx:47
-msgid "1 to 12 characters."
-msgstr "Da 1 a 12 caratteri."
+#~ msgid "1 to 12 characters."
+#~ msgstr "Da 1 a 12 caratteri."
 
-#: src/features/npcs/StatFieldSections.tsx:135
+#: src/features/npcs/StatFieldSections.tsx:141
 #: src/features/settings/FieldDetails.tsx:89
 msgid "2d6+3"
 msgstr "2d6+3"
@@ -288,7 +300,7 @@ msgstr "Qui esiste già una cartella con questo nome e non è vuota. Scegli un a
 msgid "A former teacher leaves a final request"
 msgstr "Un ex maestro lascia un'ultima richiesta"
 
-#: src/features/settings/FormulaField.tsx:52
+#: src/features/settings/FormulaField.tsx:54
 msgid "A formula needs a number or modifier field without default, min or max."
 msgstr "Una formula richiede un campo numero o modificatore senza valore predefinito, minimo o massimo."
 
@@ -324,6 +336,10 @@ msgstr "Uno specchio che mostra la stanza com'era un tempo"
 msgid "A monastery where every bell has been silenced"
 msgstr "Un monastero dove ogni campana è stata ridotta al silenzio"
 
+#: src/components/section/EntityForm.tsx:168
+msgid "A name is required."
+msgstr "Serve un nome."
+
 #: src/features/idea/stepContent.ts:117
 msgid "A promise made to something that is still waiting"
 msgstr "Una promessa fatta a qualcosa che sta ancora aspettando"
@@ -348,7 +364,7 @@ msgstr "Un ponte di corda sopra una scalinata sommersa"
 msgid "A stranger arrives carrying a dead noble's seal"
 msgstr "Uno straniero arriva con il sigillo di un nobile defunto"
 
-#: src/features/settings/SystemEditor.tsx:145
+#: src/features/settings/SystemEditor.tsx:144
 msgid "A system needs at least one field."
 msgstr "Un sistema richiede almeno un campo."
 
@@ -368,7 +384,7 @@ msgstr "Una guerra che ora tutti chiamano un malinteso"
 msgid "Ability"
 msgstr "Abilità"
 
-#: src/features/npcs/StatFieldSections.tsx:62
+#: src/features/npcs/StatFieldSections.tsx:67
 msgid "About {fieldLabel}"
 msgstr "Informazioni su {fieldLabel}"
 
@@ -377,7 +393,7 @@ msgstr "Informazioni su {fieldLabel}"
 msgid "About this place"
 msgstr "Informazioni su questo luogo"
 
-#: src/components/section/EntityTable.tsx:40
+#: src/components/section/EntityTable.tsx:45
 msgid "Actions"
 msgstr "Azioni"
 
@@ -390,17 +406,19 @@ msgid "Active quests"
 msgstr "Missioni attive"
 
 #: src/features/factions/RelationsPanel.tsx:78
-#: src/features/maps/combat/ConditionsPicker.tsx:138
+#: src/features/maps/combat/ConditionsPicker.tsx:139
 msgid "Add"
 msgstr "Aggiungi"
 
 #. placeholder {0}: item.name
 #: src/features/items/trade/Catalog.tsx:34
+#: src/features/items/trade/Catalog.tsx:35
 msgid "Add {0} to the player offer"
 msgstr "Aggiungi {0} all'offerta dei giocatori"
 
 #. placeholder {0}: item.name
-#: src/features/items/trade/Catalog.tsx:42
+#: src/features/items/trade/Catalog.tsx:43
+#: src/features/items/trade/Catalog.tsx:44
 msgid "Add {0} to the received offer"
 msgstr "Aggiungi {0} all'offerta ricevuta"
 
@@ -408,7 +426,7 @@ msgstr "Aggiungi {0} all'offerta ricevuta"
 msgid "Add a field to see the preview."
 msgstr "Aggiungi un campo per vedere l'anteprima."
 
-#: src/features/maps/combat/InitiativePanel.tsx:113
+#: src/features/maps/combat/InitiativePanel.tsx:118
 msgid "Add all tokens"
 msgstr "Aggiungi tutti i token"
 
@@ -416,19 +434,20 @@ msgstr "Aggiungi tutti i token"
 msgid "Add box"
 msgstr "Aggiungi riquadro"
 
+#: src/features/maps/combat/CombatantRow.tsx:163
 #: src/features/settings/ConditionsEditor.tsx:24
 msgid "Add condition"
 msgstr "Aggiungi condizione"
 
-#: src/features/maps/combat/CombatantRow.tsx:157
+#: src/features/maps/combat/CombatantRow.tsx:162
 msgid "Add condition to {name}"
 msgstr "Aggiungi condizione a {name}"
 
-#: src/features/factions/MembersPanel.tsx:91
+#: src/features/factions/MembersPanel.tsx:94
 msgid "Add existing NPCs"
 msgstr "Aggiungi PNG esistenti"
 
-#: src/features/settings/EditorActions.tsx:32
+#: src/features/settings/EditorActions.tsx:28
 msgid "Add field"
 msgstr "Aggiungi campo"
 
@@ -436,7 +455,7 @@ msgstr "Aggiungi campo"
 msgid "Add group"
 msgstr "Aggiungi gruppo"
 
-#: src/features/factions/MemberPicker.tsx:78
+#: src/features/factions/MemberPicker.tsx:80
 msgid "Add members"
 msgstr "Aggiungi membri"
 
@@ -452,7 +471,7 @@ msgstr "Aggiungi obiettivo"
 msgid "Add rarity"
 msgstr "Aggiungi rarità"
 
-#: src/features/factions/RelationsPanel.tsx:145
+#: src/features/factions/RelationsPanel.tsx:148
 msgid "Add relation"
 msgstr "Aggiungi relazione"
 
@@ -503,15 +522,17 @@ msgstr "Aggiunge a questa campagna le voci e le mappe di un pacchetto."
 msgid "Advance"
 msgstr "Avanza"
 
-#: src/features/campaign/TimeControls.tsx:55
+#: src/features/campaign/TimeControls.tsx:57
+#: src/features/campaign/TimeControls.tsx:58
 msgid "Advance 1 day"
 msgstr "Avanza di 1 giorno"
 
-#: src/features/campaign/TimeControls.tsx:47
+#: src/features/campaign/TimeControls.tsx:48
+#: src/features/campaign/TimeControls.tsx:49
 msgid "Advance 1 hour"
 msgstr "Avanza di 1 ora"
 
-#: src/features/campaign/TimeControls.tsx:43
+#: src/features/campaign/TimeControls.tsx:44
 #: src/features/dashboard/TimeStrip.tsx:57
 msgid "Advance time"
 msgstr "Avanza il tempo"
@@ -541,6 +562,10 @@ msgstr "Tutto in {title}"
 msgid "All items"
 msgstr "Tutti gli oggetti"
 
+#: src/features/dashboard/LatestJournal.tsx:29
+msgid "All journal entries"
+msgstr "Tutte le voci del diario"
+
 #: src/features/maps/MapsHome.tsx:117
 msgid "All maps"
 msgstr "Tutte le mappe"
@@ -557,13 +582,17 @@ msgstr "Alleata"
 msgid "Ally"
 msgstr "Alleato"
 
-#: src/features/factions/MemberPicker.tsx:70
+#: src/features/factions/MemberPicker.tsx:72
 msgid "already a member"
 msgstr "già membro"
 
 #: src/features/items/NpcPicker.tsx:44
-msgid "already carries it"
-msgstr "lo porta già"
+#~ msgid "already carries it"
+#~ msgstr "lo porta già"
+
+#: src/features/items/NpcPicker.tsx:45
+msgid "Already carries it"
+msgstr "Lo porta già"
 
 #: src/components/section/useReuseNotice.ts:10
 msgid "Already in the Collection: reused the existing image."
@@ -632,7 +661,7 @@ msgstr "Assegna"
 #. placeholder {0}: item.name
 #: src/features/items/AssignMenu.tsx:39
 #: src/features/items/AssignMenu.tsx:47
-#: src/features/items/NpcPicker.tsx:50
+#: src/features/items/NpcPicker.tsx:51
 msgid "Assign {0}"
 msgstr "Assegna {0}"
 
@@ -743,8 +772,12 @@ msgid "before {0}"
 msgstr "prima di {0}"
 
 #: src/features/settings/BackupList.tsx:23
-msgid "before a restore"
-msgstr "prima di un ripristino"
+#~ msgid "before a restore"
+#~ msgstr "prima di un ripristino"
+
+#: src/features/settings/BackupList.tsx:23
+msgid "before a restore (safety copy)"
+msgstr "prima di un ripristino (copia di sicurezza)"
 
 #: src/features/idea/stepContent.ts:132
 msgid "Believes the old order must fall to save the new one"
@@ -752,9 +785,9 @@ msgstr "Crede che il vecchio ordine debba cadere per salvare il nuovo"
 
 #: src/features/player/gm/PlayerWindowButton.tsx:27
 msgid "Blank"
-msgstr "Vuoto"
+msgstr "Schermo oscurato"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:117
+#: src/features/player/gm/PlayerWindowButton.tsx:119
 msgid "Blank the screen"
 msgstr "Oscura lo schermo"
 
@@ -786,7 +819,7 @@ msgstr "Testo del riquadro"
 msgid "Box title"
 msgstr "Titolo del riquadro"
 
-#: src/features/maps/MapScreen.tsx:217
+#: src/features/maps/MapScreen.tsx:218
 msgid "Breadcrumb"
 msgstr "Percorso"
 
@@ -810,7 +843,7 @@ msgstr "I sistemi predefiniti non si possono modificare. Duplicalo per crearne u
 msgid "Bullet list"
 msgstr "Elenco puntato"
 
-#: src/features/settings/SystemChips.tsx:42
+#: src/features/settings/SystemChips.tsx:52
 msgid "by {author}"
 msgstr "di {author}"
 
@@ -819,7 +852,7 @@ msgstr "di {author}"
 msgid "Calendar"
 msgstr "Calendario"
 
-#: src/features/maps/GridSettings.tsx:161
+#: src/features/maps/GridSettings.tsx:162
 msgid "Calibrate with two clicks"
 msgstr "Calibra con due clic"
 
@@ -855,7 +888,7 @@ msgstr "Sistema della campagna"
 msgid "Campaign zip"
 msgstr "Zip della campagna"
 
-#: src/features/settings/SystemsList.tsx:126
+#: src/features/settings/SystemsList.tsx:127
 msgid "Campaigns that use it keep their own copy."
 msgstr "Le campagne che lo usano ne conservano una copia propria."
 
@@ -869,7 +902,7 @@ msgstr "Falò"
 #: src/components/section/FolderNameDialog.tsx:39
 #: src/components/section/MoveDialog.tsx:60
 #: src/features/campaign/TimeDialog.tsx:63
-#: src/features/factions/MemberPicker.tsx:83
+#: src/features/factions/MemberPicker.tsx:85
 #: src/features/factions/RelationsPanel.tsx:81
 #: src/features/journal/EventDialog.tsx:85
 #: src/features/maps/combat/EndEncounterDialog.tsx:32
@@ -893,12 +926,12 @@ msgstr "Portato da"
 msgid "Castle"
 msgstr "Castello"
 
-#: src/features/items/trade/Catalog.tsx:88
-#: src/features/items/trade/Catalog.tsx:92
+#: src/features/items/trade/Catalog.tsx:90
+#: src/features/items/trade/Catalog.tsx:94
 msgid "Catalog"
 msgstr "Catalogo"
 
-#: src/features/quests/QuestsPage.tsx:80
+#: src/features/quests/QuestsPage.tsx:81
 #: src/features/quests/useQuestForm.tsx:60
 msgid "Category"
 msgstr "Categoria"
@@ -909,7 +942,7 @@ msgstr "Caverna"
 
 #: src/features/maps/GridSettings.tsx:108
 msgid "Cell size (px)"
-msgstr "Dimensione cella (px)"
+msgstr "Cella (px)"
 
 #: src/components/section/ReferencedBy.tsx:27
 msgid "chain"
@@ -919,30 +952,46 @@ msgstr "catena"
 msgid "Chain"
 msgstr "Catena"
 
-#: src/features/quests/QuestsPage.tsx:112
+#: src/features/quests/QuestsPage.tsx:113
 msgid "Chains view"
 msgstr "Vista catene"
 
-#: src/features/campaign/TimeControls.tsx:28
+#: src/features/campaign/TimeControls.tsx:29
 #: src/features/dashboard/TimeStrip.tsx:35
 msgid "Change date, time and weather"
 msgstr "Cambia data, ora e meteo"
 
 #: src/features/npcs/NpcStatFields.tsx:61
-msgid "Change in Settings"
-msgstr "Cambia nelle Impostazioni"
+msgid "Change game system in Settings"
+msgstr "Cambia sistema di gioco nelle Impostazioni"
+
+#: src/features/npcs/NpcStatFields.tsx:61
+#~ msgid "Change in Settings"
+#~ msgstr "Cambia nelle Impostazioni"
 
 #: src/features/campaign/history.ts:33
 msgid "Change redone"
 msgstr "Modifica ripetuta"
 
 #: src/features/settings/CalendarPage.tsx:138
-msgid "Changes apply when you save; the current date is kept or clamped."
-msgstr "Le modifiche si applicano al salvataggio; la data attuale viene mantenuta o adattata."
+msgid "Changes apply after saving. If the current date no longer exists, it moves to the nearest valid one."
+msgstr "Le modifiche valgono dopo il salvataggio. Se la data attuale non esiste più, passa alla più vicina valida."
+
+#: src/features/settings/CalendarPage.tsx:138
+#~ msgid "Changes apply when you save; the current date is kept or clamped."
+#~ msgstr "Le modifiche si applicano al salvataggio; la data attuale viene mantenuta o adattata."
+
+#: src/features/settings/BackupList.tsx:78
+msgid "Changes made after that date are lost. Before restoring, we save a copy of how it is now."
+msgstr "Le modifiche fatte dopo quella data andranno perse. Prima di ripristinare, salviamo una copia di come è ora."
 
 #: src/features/maps/GridSettings.tsx:163
-msgid "Changes preview live and save when you close this."
-msgstr "Le modifiche si vedono subito e si salvano alla chiusura."
+#~ msgid "Changes preview live and save when you close this."
+#~ msgstr "Le modifiche si vedono subito e si salvano alla chiusura."
+
+#: src/features/maps/GridSettings.tsx:164
+msgid "Changes show at once and are saved when you close this panel (Esc or click outside)."
+msgstr "Le modifiche si vedono subito e si salvano alla chiusura del pannello (Esc o clic fuori)."
 
 #: src/features/idea/stepContent.ts:153
 msgid "Character hooks"
@@ -956,7 +1005,7 @@ msgstr "Controlla la formula vicino al carattere {at}."
 msgid "Checked for new NPCs"
 msgstr "Selezionato per i nuovi PNG"
 
-#: src/features/settings/EditorActions.tsx:47
+#: src/features/settings/EditorActions.tsx:37
 msgid "Checking formulas…"
 msgstr "Controllo delle formule…"
 
@@ -973,12 +1022,13 @@ msgid "Choose a content pack"
 msgstr "Scegli un pacchetto di contenuti"
 
 #: src/features/start/NewCampaignPanel.tsx:33
-#: src/features/start/NewCampaignPanel.tsx:92
+#: src/features/start/NewCampaignPanel.tsx:93
+#: src/features/start/NewCampaignPanel.tsx:94
 msgid "Choose a folder"
 msgstr "Scegli una cartella"
 
 #: src/features/maps/LinkPopover.tsx:80
-#: src/features/maps/PinPopover.tsx:183
+#: src/features/maps/PinPopover.tsx:186
 msgid "Choose a map"
 msgstr "Scegli una mappa"
 
@@ -1022,7 +1072,7 @@ msgstr "Luoghi scelti"
 msgid "Clear"
 msgstr "Sereno"
 
-#: src/features/dice/DiceTray.tsx:132
+#: src/features/dice/DiceTray.tsx:133
 msgctxt "dice tray"
 msgid "Clear"
 msgstr "Svuota"
@@ -1039,6 +1089,10 @@ msgstr "Svuota lo scambio"
 msgid "Click a link to see a quick view of the entry. At the bottom of every sheet, Referenced by lists the entries that mention it."
 msgstr "Clicca un collegamento per vedere un'anteprima della voce. In fondo a ogni scheda, «Citato da» elenca le voci che la nominano."
 
+#: src/features/idea/StepPanel.tsx:111
+msgid "Click a suggestion to add it:"
+msgstr "Clicca un suggerimento per aggiungerlo:"
+
 #: src/features/maps/AddUnitDialog.tsx:55
 msgid "Click to place at the centre of the view"
 msgstr "Clicca per posizionare al centro della vista"
@@ -1047,8 +1101,8 @@ msgstr "Clicca per posizionare al centro della vista"
 msgid "Click two opposite corners of one cell on the map."
 msgstr "Clicca due angoli opposti di una cella sulla mappa."
 
-#: src/components/Modal.tsx:60
-#: src/features/dice/DiceTray.tsx:99
+#: src/components/Modal.tsx:62
+#: src/features/dice/DiceTray.tsx:100
 #: src/features/maps/AddUnitDialog.tsx:58
 msgid "Close"
 msgstr "Chiudi"
@@ -1061,7 +1115,7 @@ msgstr "Chiudi comunque"
 msgid "Close anyway?"
 msgstr "Chiudere comunque?"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:81
+#: src/features/player/gm/PlayerWindowButton.tsx:83
 msgid "Close Player Window"
 msgstr "Chiudi la Finestra giocatori"
 
@@ -1081,7 +1135,7 @@ msgstr "Nuvoloso"
 msgid "Coins"
 msgstr "Monete"
 
-#: src/components/section/FolderTree.tsx:244
+#: src/components/section/FolderTree.tsx:247
 msgid "Collapse {name}"
 msgstr "Comprimi {name}"
 
@@ -1115,7 +1169,7 @@ msgstr "Comune"
 msgid "Companion"
 msgstr "Compagno"
 
-#: src/features/quests/QuestsPage.tsx:70
+#: src/features/quests/QuestsPage.tsx:71
 msgid "Complete"
 msgstr "Completa"
 
@@ -1125,9 +1179,21 @@ msgid "Complete \"{0}\""
 msgstr "Completa \"{0}\""
 
 #. placeholder {0}: quest.name
-#: src/features/quests/QuestsPage.tsx:65
+#: src/features/quests/QuestsPage.tsx:66
 msgid "Complete {0}"
 msgstr "Completa {0}"
+
+#: src/features/quests/CompleteDialog.tsx:63
+msgid "Complete and continue"
+msgstr "Completa e continua"
+
+#: src/features/quests/CompleteDialog.tsx:65
+msgid "Complete it and create the next quest in the chain."
+msgstr "La completa e crea la missione successiva della catena."
+
+#: src/features/quests/CompleteDialog.tsx:51
+msgid "Complete only"
+msgstr "Solo completa"
 
 #: src/features/quests/useQuestLabels.ts:11
 msgid "Completed"
@@ -1137,17 +1203,21 @@ msgstr "Completate"
 msgid "Completing a quest lets you finish the story or continue with the next quest of the chain. Sub-quests hang under a parent, and the chains view shows the whole tree."
 msgstr "Completando una missione puoi chiudere la storia o proseguire con la missione successiva della catena. Le sotto-missioni dipendono da una missione madre e la vista catene mostra l'intero albero."
 
-#: src/features/settings/FormulaField.tsx:89
+#: src/features/settings/FormulaField.tsx:91
 msgid "Computed fields have no default or range"
 msgstr "I campi calcolati non hanno valore predefinito né intervallo"
 
-#: src/features/spells/KindChip.tsx:25
 #: src/features/spells/SpellsPage.tsx:47
+msgid "Conc."
+msgstr "Conc."
+
+#: src/features/spells/KindChip.tsx:25
+#: src/features/spells/SpellsPage.tsx:48
 #: src/features/spells/useSpellForm.tsx:101
 msgid "Concentration"
 msgstr "Concentrazione"
 
-#: src/features/maps/combat/CombatantRow.tsx:161
+#: src/features/maps/combat/CombatantRow.tsx:167
 msgid "Condition"
 msgstr "Condizione"
 
@@ -1186,28 +1256,32 @@ msgid "Content pack"
 msgstr "Pacchetto di contenuti"
 
 #: src/features/quests/CompleteDialog.tsx:63
-msgid "Continue"
-msgstr "Continua"
+#~ msgid "Continue"
+#~ msgstr "Continua"
 
 #: src/features/maps/FogOptions.tsx:91
 msgid "Cover"
 msgstr "Copri"
 
-#: src/features/maps/FogOptions.tsx:101
-#: src/features/maps/FogOptions.tsx:116
+#: src/features/maps/FogOptions.tsx:105
+#: src/features/maps/FogOptions.tsx:126
 msgid "Cover all"
-msgstr "Copri tutto"
+msgstr "Copri la mappa"
 
-#: src/features/maps/FogOptions.tsx:114
+#: src/features/maps/FogOptions.tsx:124
 msgid "Cover the whole map?"
 msgstr "Coprire tutta la mappa?"
 
-#: src/components/section/FolderTree.tsx:161
+#: src/components/section/FolderTree.tsx:164
 #: src/components/section/MoveDialog.tsx:99
 msgid "Create"
 msgstr "Crea"
 
-#: src/features/start/NewCampaignPanel.tsx:114
+#: src/features/factions/RelationsPanel.tsx:144
+msgid "Create another faction first."
+msgstr "Crea prima un'altra fazione."
+
+#: src/features/start/NewCampaignPanel.tsx:113
 msgid "Create campaign"
 msgstr "Crea campagna"
 
@@ -1215,7 +1289,7 @@ msgstr "Crea campagna"
 msgid "Create map"
 msgstr "Crea mappa"
 
-#: src/features/maps/AddUnitDialog.tsx:94
+#: src/features/maps/AddUnitDialog.tsx:97
 msgid "Create NPC"
 msgstr "Crea PNG"
 
@@ -1228,9 +1302,13 @@ msgstr "Crea mappa del mondo"
 msgid "Created {0}"
 msgstr "Creato {0}"
 
+#: src/features/start/NewCampaignPanel.tsx:102
+msgid "Creates a folder named after the campaign."
+msgstr "Crea qui una cartella con il nome della campagna."
+
 #: src/features/start/NewCampaignPanel.tsx:100
-msgid "Creates a folder with the campaign name here, holding the campaign file and an assets folder."
-msgstr "Crea qui una cartella con il nome della campagna, che contiene il file della campagna e una cartella assets."
+#~ msgid "Creates a folder with the campaign name here, holding the campaign file and an assets folder."
+#~ msgstr "Crea qui una cartella con il nome della campagna, che contiene il file della campagna e una cartella assets."
 
 #: src/features/idea/stepContent.ts:166
 msgid "Creates a Note that mentions the Inciting incident."
@@ -1274,8 +1352,12 @@ msgid "Currency label"
 msgstr "Sigla della valuta"
 
 #: src/features/maps/combat/ConditionsPicker.tsx:127
-msgid "Custom"
-msgstr "Personalizzata"
+#~ msgid "Custom"
+#~ msgstr "Personalizzata"
+
+#: src/features/maps/combat/ConditionsPicker.tsx:128
+msgid "Custom condition"
+msgstr "Condizione personalizzata"
 
 #: src/editor/QuickView.tsx:32
 #: src/features/spells/SpellSheet.tsx:31
@@ -1284,11 +1366,12 @@ msgstr "Personalizzata"
 msgid "Damage"
 msgstr "Danni"
 
-#: src/features/maps/combat/CombatantRow.tsx:114
+#: src/features/maps/combat/CombatantRow.tsx:117
+#: src/features/maps/combat/CombatantRow.tsx:118
 msgid "Damage {name}"
 msgstr "Infliggi danni a {name}"
 
-#: src/features/maps/combat/CombatantRow.tsx:123
+#: src/features/maps/combat/CombatantRow.tsx:127
 msgid "Damage or healing for {name}"
 msgstr "Danni o cura per {name}"
 
@@ -1318,8 +1401,8 @@ msgid "Day"
 msgstr "Giorno"
 
 #: src/features/settings/CalendarPage.tsx:134
-msgid "Day 1 of month 1 in the epoch year is the first weekday."
-msgstr "Il giorno 1 del mese 1 nell'anno di epoca è il primo giorno della settimana."
+#~ msgid "Day 1 of month 1 in the epoch year is the first weekday."
+#~ msgstr "Il giorno 1 del mese 1 nell'anno di epoca è il primo giorno della settimana."
 
 #. placeholder {0}: row.name
 #: src/features/settings/RowList.tsx:54
@@ -1338,17 +1421,17 @@ msgstr "Dicembre"
 msgid "Default"
 msgstr "Predefinito"
 
-#: src/features/maps/combat/CombatantRow.tsx:138
+#: src/features/maps/combat/CombatantRow.tsx:143
 msgid "Defeated"
 msgstr "Sconfitto"
 
 #: src/components/section/EntityActionsBar.tsx:58
 #: src/components/section/EntityModal.tsx:125
 #: src/features/journal/EventDialog.tsx:77
-#: src/features/journal/EventDialog.tsx:139
+#: src/features/journal/EventDialog.tsx:142
 #: src/features/maps/MapCard.tsx:69
 #: src/features/maps/ObjectMenu.tsx:44
-#: src/features/maps/ObjectPopover.tsx:77
+#: src/features/maps/ObjectPopover.tsx:78
 msgid "Delete"
 msgstr "Elimina"
 
@@ -1360,29 +1443,29 @@ msgid "Delete {0}"
 msgstr "Elimina {0}"
 
 #. placeholder {0}: row.name
-#: src/features/trash/TrashPage.tsx:144
+#: src/features/trash/TrashPage.tsx:146
+#: src/features/trash/TrashPage.tsx:147
 msgid "Delete {0} forever"
 msgstr "Elimina {0} per sempre"
 
-#: src/components/section/FolderTree.tsx:171
+#: src/components/section/FolderTree.tsx:174
 msgid "Delete folder"
 msgstr "Elimina cartella"
 
 #. placeholder {0}: folder.name
-#: src/components/section/FolderTree.tsx:327
+#: src/components/section/FolderTree.tsx:330
 msgid "Delete folder {0}"
 msgstr "Elimina la cartella {0}"
 
-#: src/components/section/FolderTree.tsx:169
+#: src/components/section/FolderTree.tsx:172
 msgid "Delete folder?"
 msgstr "Eliminare la cartella?"
 
-#: src/features/trash/TrashPage.tsx:148
-#: src/features/trash/TrashPage.tsx:169
+#: src/features/trash/TrashPage.tsx:171
 msgid "Delete forever"
 msgstr "Elimina per sempre"
 
-#: src/features/trash/TrashPage.tsx:167
+#: src/features/trash/TrashPage.tsx:169
 msgid "Delete forever?"
 msgstr "Eliminare per sempre?"
 
@@ -1394,12 +1477,12 @@ msgstr "Elimina mappa"
 msgid "Delete map?"
 msgstr "Eliminare la mappa?"
 
-#: src/features/journal/EventDialog.tsx:137
+#: src/features/journal/EventDialog.tsx:140
 msgid "Delete this event?"
 msgstr "Eliminare questo evento?"
 
 #. placeholder {0}: formatRelative(row.deletedAt, i18n.locale)
-#: src/features/trash/TrashPage.tsx:125
+#: src/features/trash/TrashPage.tsx:127
 msgid "Deleted {0}"
 msgstr "Eliminato {0}"
 
@@ -1419,15 +1502,15 @@ msgstr "Le voci eliminate compariranno qui, così potrai ripristinarle."
 msgid "Describe two paths that each cost something, so neither one is plainly the right answer."
 msgstr "Descrivi due strade che costano entrambe qualcosa, così che nessuna sia chiaramente quella giusta."
 
-#: src/components/section/EntityForm.tsx:230
+#: src/components/section/EntityForm.tsx:235
 #: src/features/factions/FactionSheet.tsx:36
 #: src/features/factions/FactionSheet.tsx:37
 #: src/features/idea/stepContent.ts:39
 #: src/features/items/ItemSheet.tsx:69
 #: src/features/maps/AreaPopover.tsx:51
-#: src/features/maps/PinPopover.tsx:151
+#: src/features/maps/PinPopover.tsx:154
 #: src/features/npcs/NpcSheet.tsx:137
-#: src/features/quests/QuestSheet.tsx:115
+#: src/features/quests/QuestSheet.tsx:120
 msgid "Description"
 msgstr "Descrizione"
 
@@ -1447,25 +1530,30 @@ msgstr "Dettagli di {name}"
 msgid "Details for {name}, has an error"
 msgstr "Dettagli di {name}, contiene un errore"
 
+#: src/features/settings/FieldTypeSelect.tsx:21
+msgid "Dice (2d6+3)"
+msgstr "Dado (2d6+3)"
+
 #: src/features/dice/DiceButton.tsx:28
-#: src/features/dice/DiceTray.tsx:83
-#: src/features/dice/DiceTray.tsx:95
+#: src/features/dice/DiceButton.tsx:29
+#: src/features/dice/DiceTray.tsx:84
+#: src/features/dice/DiceTray.tsx:96
 #: src/features/help/shortcuts.ts:23
 msgid "Dice tray"
 msgstr "Vassoio dadi"
 
-#: src/components/section/EntityForm.tsx:246
-#: src/components/section/EntityForm.tsx:255
-#: src/features/settings/SystemEditor.tsx:174
+#: src/components/section/EntityForm.tsx:251
+#: src/components/section/EntityForm.tsx:260
+#: src/features/settings/SystemEditor.tsx:171
 msgid "Discard"
 msgstr "Scarta"
 
-#: src/components/section/EntityForm.tsx:244
+#: src/components/section/EntityForm.tsx:249
 msgid "Discard changes?"
 msgstr "Scartare le modifiche?"
 
-#: src/components/section/EntityForm.tsx:253
-#: src/features/settings/SystemEditor.tsx:172
+#: src/components/section/EntityForm.tsx:258
+#: src/features/settings/SystemEditor.tsx:169
 msgid "Discard unsaved changes?"
 msgstr "Scartare le modifiche non salvate?"
 
@@ -1474,14 +1562,14 @@ msgid "Dismiss message"
 msgstr "Chiudi il messaggio"
 
 #: src/features/quests/CompleteDialog.tsx:51
-msgid "Done"
-msgstr "Fatto"
+#~ msgid "Done"
+#~ msgstr "Fatto"
 
 #: src/features/maps/mapIcons.tsx:41
 msgid "Door"
 msgstr "Porta"
 
-#: src/features/maps/LinkPopover.tsx:104
+#: src/features/maps/LinkPopover.tsx:107
 msgid "Double-click the link on the map to open the other map."
 msgstr "Doppio clic sul collegamento per aprire l'altra mappa."
 
@@ -1489,11 +1577,15 @@ msgstr "Doppio clic sul collegamento per aprire l'altra mappa."
 msgid "Draft preview with default values. Nothing here is saved."
 msgstr "Anteprima della bozza con i valori predefiniti. Nulla qui viene salvato."
 
-#: src/components/section/SectionToolbar.tsx:132
+#: src/components/section/SectionToolbar.tsx:136
 msgid "Drag cards to reorder"
 msgstr "Trascina le schede per riordinarle"
 
-#: src/features/maps/combat/InitiativePanel.tsx:90
+#: src/features/maps/FogOptions.tsx:116
+msgid "Drag on the map to reveal or cover."
+msgstr "Trascina sulla mappa per rivelare o coprire."
+
+#: src/features/maps/combat/InitiativePanel.tsx:95
 msgid "Drag tokens here, right-click a token, or add all tokens."
 msgstr "Trascina qui i token, fai clic destro su un token o aggiungili tutti."
 
@@ -1514,8 +1606,9 @@ msgid "Dungeon name"
 msgstr "Nome del dungeon"
 
 #: src/components/section/EntityActionsBar.tsx:48
-#: src/components/section/EntityModal.tsx:110
+#: src/components/section/EntityModal.tsx:114
 #: src/features/settings/DuplicateDialog.tsx:47
+#: src/features/settings/SystemsList.tsx:72
 msgid "Duplicate"
 msgstr "Duplica"
 
@@ -1526,13 +1619,13 @@ msgstr "Duplica"
 msgid "Duplicate {0}"
 msgstr "Duplica {0}"
 
-#: src/features/maps/combat/CombatantRow.tsx:84
+#: src/features/maps/combat/CombatantRow.tsx:87
 msgid "Duplicate {name}"
 msgstr "Duplica {name}"
 
-#: src/features/settings/SystemsList.tsx:71
+#: src/features/settings/SystemsList.tsx:68
 msgid "Duplicate to edit"
-msgstr "Duplica per modificare"
+msgstr "Duplica per poterlo modificare"
 
 #: src/features/spells/SpellSheet.tsx:30
 #: src/features/spells/useSpellForm.tsx:92
@@ -1579,7 +1672,7 @@ msgstr "es. CC-BY-4.0"
 msgid "e.g. Dagger +4, 1d4+2"
 msgstr "es. Pugnale +4, 1d4+2"
 
-#: src/features/maps/combat/ConditionsPicker.tsx:134
+#: src/features/maps/combat/ConditionsPicker.tsx:135
 msgid "e.g. Hasted"
 msgstr "es. Velocizzato"
 
@@ -1592,15 +1685,15 @@ msgid "e.g. Rope, 50 ft"
 msgstr "es. Corda, 15 m"
 
 #: src/features/settings/SystemEditor.tsx:122
-msgid "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
-msgstr "Ogni ruolo (PF, Iniziativa) può essere usato da un solo campo. I campi senza ruolo appaiono nel loro gruppo nella scheda PNG."
+#~ msgid "Each role (HP, Initiative) can be used by one field only. Fields without a role appear in their group on the NPC sheet."
+#~ msgstr "Ogni ruolo (PF, Iniziativa) può essere usato da un solo campo. I campi senza ruolo appaiono nel loro gruppo nella scheda PNG."
 
 #: src/components/section/EntityActionsBar.tsx:30
 #: src/components/section/EntityModal.tsx:106
 #: src/features/maps/MapCard.tsx:51
 #: src/features/maps/ObjectMenu.tsx:31
 #: src/features/maps/WorldMapBanner.tsx:53
-#: src/features/settings/SystemsList.tsx:82
+#: src/features/settings/SystemsList.tsx:83
 msgid "Edit"
 msgstr "Modifica"
 
@@ -1633,17 +1726,21 @@ msgstr "Modifica luogo"
 msgid "Effect"
 msgstr "Effetto"
 
-#: src/features/trash/TrashPage.tsx:158
+#: src/components/section/FolderTree.tsx:331
+msgid "Empty the folder first"
+msgstr "Svuota prima la cartella"
+
+#: src/features/trash/TrashPage.tsx:160
 msgid "Empty the Trash?"
 msgstr "Svuotare il Cestino?"
 
 #: src/features/trash/TrashPage.tsx:67
-#: src/features/trash/TrashPage.tsx:160
+#: src/features/trash/TrashPage.tsx:162
 msgid "Empty Trash"
 msgstr "Svuota il Cestino"
 
 #: src/features/maps/combat/EndEncounterDialog.tsx:25
-#: src/features/maps/combat/InitiativePanel.tsx:130
+#: src/features/maps/combat/InitiativePanel.tsx:135
 msgid "End encounter"
 msgstr "Termina incontro"
 
@@ -1655,15 +1752,15 @@ msgstr "Nemico"
 msgid "Enter a number of 0 or more."
 msgstr "Inserisci un numero uguale o maggiore di 0."
 
-#: src/features/npcs/StatFieldSections.tsx:42
+#: src/features/npcs/StatFieldSections.tsx:47
 msgid "Enter a value between {min} and {max}."
 msgstr "Inserisci un valore tra {min} e {max}."
 
-#: src/features/npcs/StatFieldSections.tsx:44
+#: src/features/npcs/StatFieldSections.tsx:49
 msgid "Enter a value of at least {min}."
 msgstr "Inserisci un valore di almeno {min}."
 
-#: src/features/npcs/StatFieldSections.tsx:45
+#: src/features/npcs/StatFieldSections.tsx:50
 msgid "Enter a value of at most {max}."
 msgstr "Inserisci un valore di al massimo {max}."
 
@@ -1675,17 +1772,21 @@ msgstr "Inserisci un numero intero pari o superiore a 0."
 msgid "Enter a whole number with a sign, like +2."
 msgstr "Inserisci un numero intero con segno, come +2."
 
-#: src/features/npcs/StatFieldSections.tsx:40
+#: src/features/npcs/StatFieldSections.tsx:45
 msgid "Enter a whole number, like +2 or -1."
 msgstr "Inserisci un numero intero, come +2 o -1."
 
-#: src/features/npcs/StatFieldSections.tsx:47
+#: src/features/npcs/StatFieldSections.tsx:52
 msgid "Enter a whole number."
 msgstr "Inserisci un numero intero."
 
-#: src/features/maps/PinPopover.tsx:166
+#: src/features/maps/PinPopover.tsx:169
 msgid "Entity"
-msgstr "Voce"
+msgstr "Scheda"
+
+#: src/features/journal/TimelineView.tsx:115
+msgid "Entries with a real date are not shown here."
+msgstr "Le voci con data reale non compaiono qui."
 
 #: src/features/settings/CalendarPage.tsx:122
 msgid "Epoch year"
@@ -1695,7 +1796,7 @@ msgstr "Anno di epoca"
 msgid "Every map belongs to a place. Create one in Map Mode, choose its image and attach it to a new place or an existing one. Then you can pan, zoom and mark it."
 msgstr "Ogni mappa appartiene a un luogo. Creane una dalla Modalità mappa, scegli l'immagine e collegala a un luogo nuovo o già esistente. Poi puoi spostarla, ingrandirla e segnarla."
 
-#: src/features/settings/CalendarPage.tsx:142
+#: src/features/settings/CalendarPage.tsx:145
 msgid "Every month and weekday needs a name, and every month at least 1 day."
 msgstr "Ogni mese e giorno della settimana ha bisogno di un nome, e ogni mese di almeno 1 giorno."
 
@@ -1704,8 +1805,8 @@ msgid "Every ship in the harbor is found empty"
 msgstr "Ogni nave del porto viene trovata vuota"
 
 #: src/features/settings/BackupList.tsx:78
-msgid "Everything changed since then is replaced. The campaign as it is now is saved as a backup first."
-msgstr "Tutto ciò che è cambiato da allora viene sostituito. La campagna così com'è ora viene prima salvata come backup."
+#~ msgid "Everything changed since then is replaced. The campaign as it is now is saved as a backup first."
+#~ msgstr "Tutto ciò che è cambiato da allora viene sostituito. La campagna così com'è ora viene prima salvata come backup."
 
 #: src/features/settings/BackupList.tsx:79
 msgid "Everything changed since then is replaced. The files the campaign has now are saved as a backup first or, if they cannot be read, kept in a folder named campaign.damaged-… inside the campaign folder."
@@ -1728,11 +1829,10 @@ msgstr "Ovunque"
 msgid "Existing place"
 msgstr "Luogo esistente"
 
-#: src/components/section/FolderTree.tsx:244
+#: src/components/section/FolderTree.tsx:247
 msgid "Expand {name}"
 msgstr "Espandi {name}"
 
-#: src/features/settings/EditorActions.tsx:62
 #: src/features/settings/SystemsList.tsx:62
 msgid "Export"
 msgstr "Esporta"
@@ -1745,6 +1845,10 @@ msgstr "Esporta un pacchetto di contenuti"
 #: src/features/settings/TransferPage.tsx:114
 msgid "Export markdown…"
 msgstr "Esporta Markdown…"
+
+#: src/features/settings/EditorActions.tsx:50
+msgid "Export saved version"
+msgstr "Esporta la versione salvata"
 
 #: src/features/settings/TransferPage.tsx:86
 msgid "Export zip…"
@@ -1806,8 +1910,8 @@ msgstr "Fallite"
 msgid "Fair trade"
 msgstr "Scambio equo"
 
-#: src/components/section/EntityForm.tsx:216
-#: src/components/section/EntityTable.tsx:38
+#: src/components/section/EntityForm.tsx:221
+#: src/components/section/EntityTable.tsx:43
 msgid "Favorite"
 msgstr "Preferito"
 
@@ -1823,13 +1927,24 @@ msgstr "Febbraio"
 msgid "Fields kept"
 msgstr "Campi mantenuti"
 
+#. placeholder {0}: others.length
+#: src/features/npcs/NpcSheet.tsx:25
+#: src/features/npcs/NpcStatFields.tsx:81
+msgid "Fields not in this game system ({0})"
+msgstr "Campi fuori dal sistema di gioco ({0})"
+
 #: src/features/settings/SystemPreview.tsx:44
 msgid "Fields you add appear here as you type."
 msgstr "I campi che aggiungi compaiono qui mentre scrivi."
 
-#: src/features/settings/SystemsList.tsx:103
+#: src/features/settings/SystemsList.tsx:104
 msgid "Files that could not be loaded"
 msgstr "File che non è stato possibile caricare"
+
+#: src/features/idea/StepPanel.tsx:151
+#: src/features/idea/StepPanel.tsx:158
+msgid "Fill in the required fields to transfer."
+msgstr "Compila i campi obbligatori per trasferire."
 
 #: src/components/section/CollectionDialog.tsx:117
 msgid "Filter"
@@ -1856,11 +1971,12 @@ msgstr "Nome del primo esito"
 msgid "First steps"
 msgstr "Primi passi"
 
-#: src/features/maps/MapScreen.tsx:304
+#: src/features/maps/MapScreen.tsx:309
+#: src/features/maps/MapScreen.tsx:310
 msgid "Fit map to screen"
 msgstr "Adatta la mappa allo schermo"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:103
+#: src/features/player/gm/PlayerWindowButton.tsx:105
 msgid "Fit the map for players"
 msgstr "Adatta la mappa per i giocatori"
 
@@ -1868,7 +1984,11 @@ msgstr "Adatta la mappa per i giocatori"
 msgid "Five-room dungeon"
 msgstr "Dungeon a cinque stanze"
 
-#: src/features/settings/FormulaField.tsx:80
+#: src/components/section/EntityForm.tsx:168
+msgid "Fix the marked fields."
+msgstr "Correggi i campi segnati."
+
+#: src/features/settings/FormulaField.tsx:82
 msgid "floor((str - 10) / 2)"
 msgstr "floor((str - 10) / 2)"
 
@@ -1885,7 +2005,7 @@ msgstr "Pennello nebbia"
 msgid "Fog brush, fog rectangle"
 msgstr "Pennello nebbia, rettangolo di nebbia"
 
-#: src/features/maps/FogOptions.tsx:108
+#: src/features/maps/FogOptions.tsx:117
 msgid "Fog is see-through for you; players see it opaque."
 msgstr "La nebbia per te è trasparente; i giocatori la vedono opaca."
 
@@ -1902,17 +2022,17 @@ msgstr "Rettangolo di nebbia"
 msgid "Fog, hidden pins and text areas stay on your side. Players see only the map you show them."
 msgstr "Nebbia, segnaposto nascosti e aree di testo restano dal tuo lato. I giocatori vedono solo la mappa che mostri loro."
 
-#: src/components/section/EntityForm.tsx:193
+#: src/components/section/EntityForm.tsx:198
 #: src/features/factions/FactionsPage.tsx:20
 #: src/features/items/ItemsPage.tsx:71
 #: src/features/maps/MapDialog.tsx:262
 #: src/features/notes/NotesPage.tsx:16
-#: src/features/npcs/NpcsPage.tsx:56
+#: src/features/npcs/NpcsPage.tsx:57
 #: src/features/places/PlacesPage.tsx:24
-#: src/features/quests/QuestsPage.tsx:90
+#: src/features/quests/QuestsPage.tsx:91
 #: src/features/rules/RulesPage.tsx:14
 #: src/features/settings/CampaignPage.tsx:29
-#: src/features/spells/SpellsPage.tsx:51
+#: src/features/spells/SpellsPage.tsx:52
 msgid "Folder"
 msgstr "Cartella"
 
@@ -1920,9 +2040,9 @@ msgstr "Cartella"
 msgid "Folder name"
 msgstr "Nome della cartella"
 
-#: src/components/section/FolderTree.tsx:112
-#: src/components/section/FolderTree.tsx:116
-#: src/components/section/FolderTree.tsx:118
+#: src/components/section/FolderTree.tsx:115
+#: src/components/section/FolderTree.tsx:119
+#: src/components/section/FolderTree.tsx:121
 msgid "Folders"
 msgstr "Cartelle"
 
@@ -1950,11 +2070,11 @@ msgstr "Formato versione 3 · <0>.taleward-system.json</0> · i file nelle versi
 msgid "Formatting"
 msgstr "Formattazione"
 
-#: src/features/settings/FormulaField.tsx:74
+#: src/features/settings/FormulaField.tsx:76
 msgid "Formula"
 msgstr "Formula"
 
-#: src/features/settings/SystemEditor.tsx:150
+#: src/features/settings/SystemEditor.tsx:149
 msgid "Formulas could not be checked."
 msgstr "Impossibile controllare le formule."
 
@@ -1978,6 +2098,10 @@ msgstr "Venerdì"
 #: src/components/section/ImageField.tsx:53
 msgid "From Collection"
 msgstr "Dalla Collezione"
+
+#: src/features/idea/StepPanel.tsx:143
+msgid "Further edits here do not change the created entries."
+msgstr "Le modifiche fatte qui non aggiornano le schede create."
 
 #: src/features/settings/ImportPanel.tsx:47
 #: src/features/settings/useExportFlow.ts:12
@@ -2030,8 +2154,12 @@ msgid "Green"
 msgstr "Verde"
 
 #: src/features/settings/CalendarPage.tsx:90
-msgid "Gregorian preset"
-msgstr "Preset gregoriano"
+msgid "Gregorian calendar (preset)"
+msgstr "Calendario gregoriano (predefinito)"
+
+#: src/features/settings/CalendarPage.tsx:90
+#~ msgid "Gregorian preset"
+#~ msgstr "Preset gregoriano"
 
 #: src/features/maps/GridSettings.tsx:71
 msgid "Grid"
@@ -2050,11 +2178,12 @@ msgstr "Impostazioni griglia"
 msgid "Grid shape"
 msgstr "Forma griglia"
 
-#: src/components/section/SectionToolbar.tsx:94
+#: src/components/section/SectionToolbar.tsx:95
+#: src/components/section/SectionToolbar.tsx:96
 msgid "Grid view"
 msgstr "Vista a griglia"
 
-#: src/features/settings/FieldRow.tsx:128
+#: src/features/settings/FieldRow.tsx:129
 #: src/features/settings/FieldsTable.tsx:100
 msgid "Group"
 msgstr "Gruppo"
@@ -2083,11 +2212,13 @@ msgstr "ha un errore nell'editor"
 msgid "Heading"
 msgstr "Titolo"
 
-#: src/features/maps/combat/CombatantRow.tsx:130
+#: src/features/maps/combat/CombatantRow.tsx:134
+#: src/features/maps/combat/CombatantRow.tsx:135
 msgid "Heal {name}"
 msgstr "Cura {name}"
 
-#: src/features/help/HelpButton.tsx:30
+#: src/features/help/HelpButton.tsx:33
+#: src/features/help/HelpButton.tsx:34
 #: src/features/help/HelpDialog.tsx:38
 #: src/features/help/shortcuts.ts:13
 msgid "Help"
@@ -2109,13 +2240,13 @@ msgstr "Esagoni"
 msgid "Hidden"
 msgstr "Nascosta"
 
-#: src/features/maps/LinkPopover.tsx:100
-#: src/features/maps/PinPopover.tsx:190
+#: src/features/maps/LinkPopover.tsx:103
+#: src/features/maps/PinPopover.tsx:193
 #: src/features/maps/TokenPopover.tsx:105
 msgid "Hidden from players"
 msgstr "Nascosto ai giocatori"
 
-#: src/features/settings/packs/SectionTree.tsx:120
+#: src/features/settings/packs/SectionTree.tsx:122
 msgid "Hide {label}"
 msgstr "Nascondi {label}"
 
@@ -2127,13 +2258,13 @@ msgstr "Nascondi ai giocatori"
 msgid "Hide preview"
 msgstr "Nascondi anteprima"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:110
+#: src/features/player/gm/PlayerWindowButton.tsx:112
 msgid "Hide the shown image"
 msgstr "Nascondi l'immagine mostrata"
 
 #: src/features/journal/eventKinds.ts:8
 msgid "History"
-msgstr "Storia"
+msgstr "Cronaca"
 
 #: src/features/maps/mapIcons.tsx:44
 msgid "Horse"
@@ -2147,18 +2278,21 @@ msgstr "Ostile"
 msgid "Hour"
 msgstr "Ora"
 
-#: src/features/npcs/NpcsPage.tsx:50
-#: src/features/settings/FieldRow.tsx:120
+#: src/features/npcs/NpcsPage.tsx:51
 msgid "HP"
 msgstr "PF"
 
-#: src/features/npcs/NpcsPage.tsx:40
+#: src/features/settings/FieldRow.tsx:121
+msgid "HP (hit points)"
+msgstr "PF (punti ferita)"
+
+#: src/features/npcs/NpcsPage.tsx:41
 msgid "HP {hp}"
 msgstr "PF {hp}"
 
-#: src/features/maps/LinkPopover.tsx:85
+#: src/features/maps/LinkPopover.tsx:88
 #: src/features/maps/mapIcons.tsx:95
-#: src/features/maps/PinPopover.tsx:148
+#: src/features/maps/PinPopover.tsx:151
 msgid "Icon"
 msgstr "Icona"
 
@@ -2171,7 +2305,7 @@ msgstr "Id"
 msgid "Idea"
 msgstr "Idee"
 
-#: src/components/section/EntityForm.tsx:221
+#: src/components/section/EntityForm.tsx:226
 msgid "Image"
 msgstr "Immagine"
 
@@ -2242,17 +2376,25 @@ msgstr "Importazione…"
 msgid "In an entry's description, type @ and the first letters of a name to link to another entry. The link follows the entry if you rename it."
 msgstr "Nella descrizione di una voce scrivi @ e le prime lettere di un nome per collegare un'altra voce. Il collegamento segue la voce anche se la rinomini."
 
-#: src/features/settings/SystemChips.tsx:25
+#: src/features/settings/SystemChips.tsx:35
 msgid "In use"
 msgstr "In uso"
 
+#: src/features/settings/SystemChips.tsx:27
+msgid "In your library"
+msgstr "Nella tua libreria"
+
 #: src/features/journal/useJournalForm.tsx:37
 msgid "In-game"
-msgstr "In gioco"
+msgstr "Nel gioco"
 
 #: src/features/dashboard/TimeStrip.tsx:32
 msgid "In-game date"
 msgstr "Data di gioco"
+
+#: src/features/journal/TimelineView.tsx:110
+msgid "In-game journal entries and events, oldest first."
+msgstr "Voci di diario in-game ed eventi, dal più vecchio."
 
 #: src/features/dashboard/TimeStrip.tsx:28
 msgid "In-game time"
@@ -2263,15 +2405,19 @@ msgid "Inciting incident"
 msgstr "Evento scatenante"
 
 #: src/features/npcs/NpcsPage.tsx:40
-msgid "Init {init}"
-msgstr "Iniz. {init}"
+#~ msgid "Init {init}"
+#~ msgstr "Iniz. {init}"
 
 #: src/features/maps/combat/InitiativePanel.tsx:68
 #: src/features/maps/combat/InitiativePanel.tsx:74
-#: src/features/npcs/NpcsPage.tsx:53
-#: src/features/settings/FieldRow.tsx:121
+#: src/features/npcs/NpcsPage.tsx:54
+#: src/features/settings/FieldRow.tsx:122
 msgid "Initiative"
 msgstr "Iniziativa"
+
+#: src/features/npcs/NpcsPage.tsx:41
+msgid "Initiative {init}"
+msgstr "Iniziativa {init}"
 
 #: src/features/maps/combat/CombatantRow.tsx:70
 msgid "Initiative of {name}"
@@ -2331,7 +2477,6 @@ msgid "Jot down the first note"
 msgstr "Annota la prima nota"
 
 #: src/app/sections.ts:56
-#: src/features/dashboard/LatestJournal.tsx:29
 msgid "Journal"
 msgstr "Diario"
 
@@ -2351,20 +2496,24 @@ msgstr "Luglio"
 msgid "June"
 msgstr "Giugno"
 
-#: src/components/section/EntityForm.tsx:256
+#: src/components/section/EntityForm.tsx:261
 msgid "Keep editing"
 msgstr "Continua a modificare"
+
+#: src/features/maps/combat/EndEncounterDialog.tsx:35
+msgid "Keep HP and conditions"
+msgstr "Mantieni PF e condizioni"
 
 #: src/app/CloseGuard.tsx:73
 msgid "Keep open"
 msgstr "Resta aperta"
 
 #: src/features/maps/combat/EndEncounterDialog.tsx:35
-msgid "Keep them"
-msgstr "Mantienili"
+#~ msgid "Keep them"
+#~ msgstr "Mantienili"
 
 #: src/features/maps/mapIcons.tsx:45
-#: src/features/settings/FieldRow.tsx:91
+#: src/features/settings/FieldRow.tsx:92
 #: src/features/settings/FieldsTable.tsx:88
 msgid "Key"
 msgstr "Chiave"
@@ -2387,9 +2536,9 @@ msgstr "La chiave è obbligatoria."
 msgid "Kind"
 msgstr "Tipo"
 
-#: src/features/maps/PinPopover.tsx:139
+#: src/features/maps/PinPopover.tsx:142
 #: src/features/maps/TokenPopover.tsx:79
-#: src/features/settings/FieldRow.tsx:102
+#: src/features/settings/FieldRow.tsx:103
 #: src/features/settings/FieldsTable.tsx:91
 msgid "Label"
 msgstr "Etichetta"
@@ -2468,12 +2617,13 @@ msgstr "Collegata a"
 msgid "Links in text"
 msgstr "Collegamenti nel testo"
 
-#: src/features/maps/PinPopover.tsx:160
-#: src/features/maps/PinPopover.tsx:162
+#: src/features/maps/PinPopover.tsx:163
+#: src/features/maps/PinPopover.tsx:165
 msgid "Links to"
-msgstr "Collega a"
+msgstr "Apre"
 
 #: src/components/section/SectionToolbar.tsx:83
+#: src/components/section/SectionToolbar.tsx:84
 msgid "List view"
 msgstr "Vista elenco"
 
@@ -2523,14 +2673,14 @@ msgstr "Principale"
 msgid "manual"
 msgstr "manuale"
 
-#: src/components/section/SectionToolbar.tsx:135
+#: src/components/section/SectionToolbar.tsx:139
 msgid "Manual order"
 msgstr "Ordine manuale"
 
 #: src/features/maps/canvas/MapCanvas.tsx:257
 #: src/features/maps/MapDialog.tsx:192
-#: src/features/maps/PinPopover.tsx:167
-#: src/features/maps/PinPopover.tsx:179
+#: src/features/maps/PinPopover.tsx:170
+#: src/features/maps/PinPopover.tsx:182
 msgid "Map"
 msgstr "Mappa"
 
@@ -2540,7 +2690,7 @@ msgid "Map link"
 msgstr "Collegamento mappa"
 
 #: src/app/sections.ts:127
-#: src/features/maps/MapScreen.tsx:220
+#: src/features/maps/MapScreen.tsx:221
 #: src/features/maps/MapsHome.tsx:123
 msgid "Map Mode"
 msgstr "Modalità mappa"
@@ -2565,12 +2715,16 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: src/components/section/SectionToolbar.tsx:142
-msgid "Matches open the folders that hold them."
-msgstr "I risultati aprono le cartelle che li contengono."
+#~ msgid "Matches open the folders that hold them."
+#~ msgstr "I risultati aprono le cartelle che li contengono."
 
 #: src/features/settings/FieldDetails.tsx:157
 msgid "Max"
 msgstr "Max"
+
+#: src/features/settings/CurrencyPage.tsx:47
+msgid "Max 12 characters"
+msgstr "Massimo 12 caratteri"
 
 #: src/features/settings/CalendarPage.tsx:55
 msgid "May"
@@ -2580,12 +2734,12 @@ msgstr "Maggio"
 msgid "member"
 msgstr "membro"
 
-#: src/features/factions/MembersPanel.tsx:81
+#: src/features/factions/MembersPanel.tsx:83
 msgid "Members"
 msgstr "Membri"
 
 #. placeholder {0}: members.length
-#: src/features/factions/MembersPanel.tsx:82
+#: src/features/factions/MembersPanel.tsx:84
 msgid "Members · {0}"
 msgstr "Membri · {0}"
 
@@ -2620,6 +2774,10 @@ msgstr "Miniera"
 #: src/features/campaign/GameDateFields.tsx:83
 msgid "Minute"
 msgstr "Minuto"
+
+#: src/features/settings/FieldTypeSelect.tsx:19
+msgid "Modifier (+2, -1)"
+msgstr "Modificatore (+2, -1)"
 
 #: src/features/settings/CalendarPage.tsx:66
 msgid "Monday"
@@ -2659,7 +2817,7 @@ msgid "Motto"
 msgstr "Motto"
 
 #: src/components/section/EntityActionsBar.tsx:39
-#: src/components/section/EntityModal.tsx:114
+#: src/components/section/EntityModal.tsx:110
 #: src/components/section/MoveDialog.tsx:64
 #: src/features/maps/MapCard.tsx:60
 msgid "Move"
@@ -2694,13 +2852,17 @@ msgstr "Sposta {name} in basso"
 msgid "Move {name} up"
 msgstr "Sposta {name} in alto"
 
-#: src/components/section/FolderTree.tsx:234
+#: src/components/section/FolderTree.tsx:237
 msgid "Move folder {name}"
 msgstr "Sposta la cartella {name}"
 
 #: src/components/section/MoveDialog.tsx:55
 msgid "Move to folder"
 msgstr "Sposta in una cartella"
+
+#: src/features/maps/MapToolbar.tsx:65
+msgid "Move view"
+msgstr "Muovi la vista"
 
 #: src/features/settings/CampaignSystemPanel.tsx:97
 msgid "Moved to Other fields"
@@ -2716,10 +2878,10 @@ msgstr "Spostamento di {0}"
 msgid "Moving {0} was cancelled."
 msgstr "Lo spostamento di {0} è stato annullato."
 
-#: src/components/section/EntityForm.tsx:177
+#: src/components/section/EntityForm.tsx:182
 #: src/components/section/EntityTable.tsx:32
 #: src/features/idea/stepContent.ts:38
-#: src/features/items/trade/Catalog.tsx:112
+#: src/features/items/trade/Catalog.tsx:114
 #: src/features/maps/MapDialog.tsx:172
 #: src/features/settings/DuplicateDialog.tsx:58
 #: src/features/settings/packs/ExportPackDialog.tsx:117
@@ -2733,9 +2895,13 @@ msgid "Neutral"
 msgstr "Neutrale"
 
 #: src/components/section/EntityForm.tsx:150
-#: src/components/section/SectionPage.tsx:364
+#: src/components/section/SectionPage.tsx:365
 msgid "New {singular}"
 msgstr "Nuova {singular}"
+
+#: src/components/section/SectionPage.tsx:366
+msgid "New {singular} (N)"
+msgstr "Nuovo {singular} (N)"
 
 #: src/features/start/NewCampaignPanel.tsx:50
 msgid "New campaign"
@@ -2746,7 +2912,7 @@ msgid "New entry in this section"
 msgstr "Nuova voce in questa sezione"
 
 #: src/features/journal/EventDialog.tsx:66
-#: src/features/journal/TimelineView.tsx:104
+#: src/features/journal/TimelineView.tsx:107
 msgid "New event"
 msgstr "Nuovo evento"
 
@@ -2754,8 +2920,8 @@ msgstr "Nuovo evento"
 msgid "New faction"
 msgstr "Nuova fazione"
 
-#: src/components/section/FolderTree.tsx:156
-#: src/components/section/FolderTree.tsx:160
+#: src/components/section/FolderTree.tsx:159
+#: src/components/section/FolderTree.tsx:163
 #: src/components/section/MoveDialog.tsx:93
 #: src/components/section/MoveDialog.tsx:98
 msgid "New folder"
@@ -2786,7 +2952,7 @@ msgstr "Nuova nota"
 msgid "New NPC"
 msgstr "Nuovo PNG"
 
-#: src/features/factions/MembersPanel.tsx:95
+#: src/features/factions/MembersPanel.tsx:98
 msgid "New NPC in faction"
 msgstr "Nuovo PNG nella fazione"
 
@@ -2795,7 +2961,7 @@ msgstr "Nuovo PNG nella fazione"
 msgid "New place"
 msgstr "Nuovo luogo"
 
-#: src/features/places/PlaceSheet.tsx:76
+#: src/features/places/PlaceSheet.tsx:79
 msgid "New place inside"
 msgstr "Nuovo luogo all'interno"
 
@@ -2808,6 +2974,7 @@ msgid "New rule"
 msgstr "Nuova regola"
 
 #: src/features/quests/ChainPanel.tsx:55
+#: src/features/quests/ChainPanel.tsx:56
 msgid "New sub-quest"
 msgstr "Nuova sotto-missione"
 
@@ -2823,7 +2990,8 @@ msgstr "Successiva"
 msgid "Next {singular}"
 msgstr "{singular} successiva"
 
-#: src/features/maps/combat/InitiativePanel.tsx:81
+#: src/features/maps/combat/InitiativePanel.tsx:82
+#: src/features/maps/combat/InitiativePanel.tsx:86
 msgid "Next turn"
 msgstr "Turno successivo"
 
@@ -2839,7 +3007,7 @@ msgstr "Turno successivo passa al combattente seguente e conta i round. Modifica
 msgid "No"
 msgstr "No"
 
-#: src/components/section/SectionPage.tsx:336
+#: src/components/section/SectionPage.tsx:337
 msgid "No {title} match your search."
 msgstr "Nessun risultato in {title} per la ricerca."
 
@@ -2860,8 +3028,12 @@ msgid "No campaign is open."
 msgstr "Nessuna campagna aperta."
 
 #: src/features/quests/ChainsView.tsx:44
-msgid "No chains yet. Continue a quest or add a sub-quest to start one."
-msgstr "Ancora nessuna catena. Continua una missione o aggiungi una sotto-missione per crearne una."
+#~ msgid "No chains yet. Continue a quest or add a sub-quest to start one."
+#~ msgstr "Ancora nessuna catena. Continua una missione o aggiungi una sotto-missione per crearne una."
+
+#: src/features/quests/ChainsView.tsx:48
+msgid "No chains yet. Open a quest and use \"Complete and continue\" or \"New sub-quest\" to start one."
+msgstr "Ancora nessuna catena. Apri una missione e usa «Completa e continua» o «Nuova sotto-missione» per crearne una."
 
 #: src/features/maps/MapPanel.tsx:64
 msgid "No description yet."
@@ -2875,12 +3047,12 @@ msgstr "Nessuna fazione per ora"
 msgid "No factions yet."
 msgstr "Nessuna fazione per ora."
 
-#: src/components/section/EntityForm.tsx:199
+#: src/components/section/EntityForm.tsx:204
 #: src/features/maps/MapDialog.tsx:268
 msgid "No folder"
 msgstr "Nessuna cartella"
 
-#: src/features/settings/FieldRow.tsx:134
+#: src/features/settings/FieldRow.tsx:135
 msgid "No group"
 msgstr "Nessun gruppo"
 
@@ -2908,7 +3080,7 @@ msgstr "Nessuna idea per ora."
 msgid "No images found."
 msgstr "Nessuna immagine trovata."
 
-#: src/features/items/trade/Catalog.tsx:119
+#: src/features/items/trade/Catalog.tsx:121
 msgid "No items match your search."
 msgstr "Nessun oggetto corrisponde alla ricerca."
 
@@ -2931,9 +3103,16 @@ msgid "No maps yet."
 msgstr "Nessuna mappa per ora."
 
 #: src/editor/MentionPopup.tsx:137
-#: src/features/search/SearchPalette.tsx:103
 msgid "No matches"
 msgstr "Nessun risultato"
+
+#: src/features/search/SearchPalette.tsx:104
+msgid "No matches for \"{query}\""
+msgstr "Nessun risultato per «{query}»"
+
+#: src/features/factions/MembersPanel.tsx:85
+msgid "No members yet."
+msgstr "Nessun membro."
 
 #: src/features/dashboard/useTileCopy.ts:54
 msgid "No notes yet"
@@ -2943,8 +3122,8 @@ msgstr "Nessuna nota per ora"
 msgid "No notes yet."
 msgstr "Nessuna nota per ora."
 
-#: src/features/factions/MemberPicker.tsx:109
-#: src/features/items/NpcPicker.tsx:64
+#: src/features/factions/MemberPicker.tsx:111
+#: src/features/items/NpcPicker.tsx:65
 msgid "No NPCs match your search."
 msgstr "Nessun PNG corrisponde alla ricerca."
 
@@ -2992,7 +3171,11 @@ msgstr "Nessuna rarità"
 msgid "No relations yet."
 msgstr "Ancora nessuna relazione."
 
-#: src/features/maps/AddUnitDialog.tsx:97
+#: src/features/quests/ChainPanel.tsx:63
+msgid "No sub-quests yet."
+msgstr "Nessuna sotto-missione."
+
+#: src/features/maps/AddUnitDialog.tsx:101
 msgid "No units found."
 msgstr "Nessuna unità trovata."
 
@@ -3009,7 +3192,8 @@ msgid "No world map yet. Add the big picture of your setting."
 msgstr "Nessuna mappa del mondo. Aggiungi il quadro generale della tua ambientazione."
 
 #: src/features/campaign/weather.ts:25
-#: src/features/settings/CampaignSystemPanel.tsx:172
+#: src/features/settings/CampaignSystemPanel.tsx:169
+#: src/features/settings/FieldRow.tsx:120
 msgid "None"
 msgstr "Nessuno"
 
@@ -3037,14 +3221,18 @@ msgid "Note"
 msgstr "Nota"
 
 #: src/app/sections.ts:110
-#: src/features/journal/EventDialog.tsx:125
+#: src/features/journal/EventDialog.tsx:128
 #: src/features/maps/MapPanel.tsx:76
 msgid "Notes"
 msgstr "Note"
 
-#: src/features/maps/PinPopover.tsx:165
+#: src/features/maps/PinPopover.tsx:168
 msgid "Nothing"
 msgstr "Niente"
+
+#: src/features/places/PlaceSheet.tsx:55
+msgid "Nothing inside yet."
+msgstr "Ancora nulla all'interno."
 
 #: src/features/settings/CampaignSystemPanel.tsx:114
 msgid "Nothing is deleted: values for fields the new system doesn't have stay on each NPC under Other fields."
@@ -3076,24 +3264,28 @@ msgid "November"
 msgstr "Novembre"
 
 #. placeholder {0}: formatGameTime(now, calendar, weekday)
-#: src/features/journal/TimelineView.tsx:139
+#: src/features/journal/TimelineView.tsx:145
 msgid "Now · {0}"
 msgstr "Ora · {0}"
 
 #: src/editor/typeLabels.ts:8
-#: src/features/factions/MembersPanel.tsx:108
+#: src/features/factions/MembersPanel.tsx:111
 #: src/features/maps/AddUnitDialog.tsx:43
-#: src/features/maps/AddUnitDialog.tsx:119
-#: src/features/npcs/NpcsPage.tsx:63
+#: src/features/maps/AddUnitDialog.tsx:123
+#: src/features/npcs/NpcsPage.tsx:64
 msgid "NPC"
 msgstr "PNG"
 
 #: src/app/sections.ts:65
-#: src/features/factions/MemberPicker.tsx:111
-#: src/features/items/NpcPicker.tsx:66
+#: src/features/factions/MemberPicker.tsx:113
+#: src/features/items/NpcPicker.tsx:67
 #: src/features/maps/AddUnitDialog.tsx:70
 msgid "NPCs"
 msgstr "PNG"
+
+#: src/features/settings/FieldTypeSelect.tsx:18
+msgid "Number"
+msgstr "Numero"
 
 #: src/features/settings/FieldDetails.tsx:163
 msgid "Number types only"
@@ -3112,11 +3304,16 @@ msgstr "Menu oggetto"
 msgid "Objective {0}"
 msgstr "Obiettivo {0}"
 
-#: src/features/quests/QuestSheet.tsx:76
-#: src/features/quests/QuestsPage.tsx:83
+#: src/features/quests/QuestSheet.tsx:81
+#: src/features/quests/QuestsPage.tsx:84
 #: src/features/quests/useQuestForm.tsx:100
 msgid "Objectives"
 msgstr "Obiettivi"
+
+#. placeholder {0}: quest.name
+#: src/features/quests/QuestsPage.tsx:28
+msgid "Objectives of {0}"
+msgstr "Obiettivi di {0}"
 
 #: src/features/settings/CalendarPage.tsx:60
 msgid "October"
@@ -3124,11 +3321,11 @@ msgstr "Ottobre"
 
 #: src/features/maps/GridSettings.tsx:128
 msgid "Offset X"
-msgstr "Scostamento X"
+msgstr "Sposta X"
 
 #: src/features/maps/GridSettings.tsx:136
 msgid "Offset Y"
-msgstr "Scostamento Y"
+msgstr "Sposta Y"
 
 #: src/features/help/ShortcutTables.tsx:52
 msgid "On a map"
@@ -3147,7 +3344,7 @@ msgid "Opacity"
 msgstr "Opacità"
 
 #: src/editor/QuickView.tsx:95
-#: src/features/idea/StepPanel.tsx:132
+#: src/features/idea/StepPanel.tsx:139
 #: src/features/maps/WorldMapBanner.tsx:62
 #: src/features/player/gm/PlayerWindowButton.tsx:30
 msgid "Open"
@@ -3155,7 +3352,7 @@ msgstr "Apri"
 
 #. placeholder {0}: entity.name
 #. placeholder {0}: world.name
-#: src/features/idea/StepPanel.tsx:128
+#: src/features/idea/StepPanel.tsx:135
 #: src/features/maps/WorldMapBanner.tsx:58
 msgid "Open {0}"
 msgstr "Apri {0}"
@@ -3164,7 +3361,7 @@ msgstr "Apri {0}"
 msgid "Open a campaign"
 msgstr "Apri una campagna"
 
-#: src/components/section/SectionToolbar.tsx:126
+#: src/components/section/SectionToolbar.tsx:130
 msgid "Open a single folder to reorder by hand."
 msgstr "Apri una sola cartella per riordinare a mano."
 
@@ -3173,14 +3370,14 @@ msgid "Open an entry to read its sheet and use the arrows to move to the previou
 msgstr "Apri una voce per leggerne la scheda e usa le frecce per passare alla precedente o alla successiva. Dalle azioni della voce puoi modificarla, duplicarla, metterla tra i preferiti, spostarla in una cartella o mandarla nel Cestino."
 
 #: src/components/Header.tsx:68
-msgid "Open campaign"
-msgstr "Apri campagna"
+#~ msgid "Open campaign"
+#~ msgstr "Apri campagna"
 
 #: src/features/maps/mapIcons.tsx:50
 msgid "Open door"
 msgstr "Porta aperta"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:81
+#: src/features/player/gm/PlayerWindowButton.tsx:83
 msgid "Open Player Window"
 msgstr "Apri la Finestra giocatori"
 
@@ -3192,13 +3389,21 @@ msgstr "Apri scheda"
 msgid "Open the Player Window from the header. With a second monitor it opens fullscreen there; otherwise it is a normal window you can move."
 msgstr "Apri la finestra giocatori dall'intestazione. Con un secondo monitor si apre lì a schermo intero; altrimenti è una finestra normale che puoi spostare."
 
+#: src/features/quests/QuestSheet.tsx:66
+msgid "Opens a dialog to finish or continue the quest"
+msgstr "Apre una finestra per concludere o continuare la missione"
+
 #: src/features/settings/ImportPanel.tsx:85
 msgid "or press Enter to browse"
 msgstr "o premi Invio per sfogliare"
 
 #: src/features/npcs/LinkedListEditor.tsx:128
-msgid "or write it"
-msgstr "oppure scrivilo"
+msgid "or type it as text"
+msgstr "oppure scrivilo come testo"
+
+#: src/features/npcs/LinkedListEditor.tsx:128
+#~ msgid "or write it"
+#~ msgstr "oppure scrivilo"
 
 #: src/features/journal/eventKinds.ts:8
 #: src/features/npcs/StatBlocks.tsx:131
@@ -3209,11 +3414,15 @@ msgstr "Altro"
 #. placeholder {0}: others.length
 #: src/features/npcs/NpcSheet.tsx:25
 #: src/features/npcs/NpcStatFields.tsx:79
-msgid "Other fields ({0})"
-msgstr "Altri campi ({0})"
+#~ msgid "Other fields ({0})"
+#~ msgstr "Altri campi ({0})"
+
+#: src/features/items/trade/TradeView.tsx:26
+msgid "Other side's offer"
+msgstr "Offerta dell'altra parte"
 
 #: src/features/npcs/StatBlocks.tsx:130
-#: src/features/npcs/StatFieldSections.tsx:161
+#: src/features/npcs/StatFieldSections.tsx:167
 msgid "Other stats"
 msgstr "Altre statistiche"
 
@@ -3221,13 +3430,13 @@ msgstr "Altre statistiche"
 msgid "Other…"
 msgstr "Altro…"
 
-#: src/features/journal/TimelineView.tsx:44
+#: src/features/journal/TimelineView.tsx:46
 msgid "Overdue"
 msgstr "Scaduta"
 
 #: src/features/maps/MapToolbar.tsx:65
-msgid "Pan and zoom"
-msgstr "Sposta e zoom"
+#~ msgid "Pan and zoom"
+#~ msgstr "Sposta e zoom"
 
 #: src/features/help/shortcuts.ts:31
 msgid "Pan, select"
@@ -3239,7 +3448,7 @@ msgstr "Pergamena"
 
 #: src/features/quests/ChainPanel.tsx:46
 msgid "Parent quest"
-msgstr "Missione madre"
+msgstr "Missione principale"
 
 #: src/features/items/ChestMark.tsx:10
 #: src/features/items/ItemsPage.tsx:92
@@ -3268,7 +3477,7 @@ msgid "Picked up {0}."
 msgstr "{0} sollevato."
 
 #: src/features/maps/MapToolbar.tsx:76
-#: src/features/maps/PinPopover.tsx:131
+#: src/features/maps/PinPopover.tsx:134
 msgid "Pin"
 msgstr "Segnaposto"
 
@@ -3332,6 +3541,10 @@ msgstr "Portale"
 msgid "Potion"
 msgstr "Pozione"
 
+#: src/features/maps/FogOptions.tsx:118
+msgid "Press Esc to go back to Select."
+msgstr "Premi Esc per tornare a Seleziona."
+
 #: src/features/settings/SystemPreview.tsx:77
 msgid "Preview"
 msgstr "Anteprima"
@@ -3374,7 +3587,7 @@ msgstr "Qtà"
 msgid "Quantity of {0}"
 msgstr "Quantità di {0}"
 
-#: src/features/quests/QuestsPage.tsx:98
+#: src/features/quests/QuestsPage.tsx:99
 msgid "quest"
 msgstr "missione"
 
@@ -3383,7 +3596,7 @@ msgstr "missione"
 msgid "Quest"
 msgstr "Missione"
 
-#: src/features/quests/ChainsView.tsx:49
+#: src/features/quests/ChainsView.tsx:53
 msgid "Quest chains"
 msgstr "Catene di missioni"
 
@@ -3427,7 +3640,7 @@ msgid "Rarities"
 msgstr "Rarità"
 
 #: src/features/items/ItemsPage.tsx:50
-#: src/features/items/trade/Catalog.tsx:114
+#: src/features/items/trade/Catalog.tsx:116
 #: src/features/items/useItemForm.tsx:112
 msgid "Rarity"
 msgstr "Rarità"
@@ -3450,15 +3663,15 @@ msgstr "Note leggibili per Obsidian o per qualsiasi editor di testo. Non si può
 
 #: src/features/journal/useJournalForm.tsx:38
 msgid "Real"
-msgstr "Reale"
+msgstr "Nella realtà"
 
 #: src/features/journal/useJournalForm.tsx:87
 msgid "Real date"
 msgstr "Data reale"
 
 #: src/features/items/trade/TradeView.tsx:26
-msgid "Received offer"
-msgstr "Offerta ricevuta"
+#~ msgid "Received offer"
+#~ msgstr "Offerta ricevuta"
 
 #: src/features/start/RecentCampaigns.tsx:23
 msgid "Recent campaigns"
@@ -3468,7 +3681,8 @@ msgstr "Campagne recenti"
 msgid "Red"
 msgstr "Rosso"
 
-#: src/components/HistoryButtons.tsx:38
+#: src/components/HistoryButtons.tsx:41
+#: src/components/HistoryButtons.tsx:42
 msgid "Redo"
 msgstr "Ripeti modifica"
 
@@ -3485,7 +3699,7 @@ msgid "Relation"
 msgstr "Relazione"
 
 #. placeholder {0}: other.name
-#: src/features/factions/RelationsPanel.tsx:117
+#: src/features/factions/RelationsPanel.tsx:118
 msgid "Relation with {0}"
 msgstr "Relazione con {0}"
 
@@ -3497,21 +3711,25 @@ msgstr "Relazioni"
 #: src/components/section/ImageField.tsx:61
 #: src/features/items/trade/OfferColumn.tsx:91
 #: src/features/maps/TokenPopover.tsx:77
-#: src/features/npcs/NpcStatFields.tsx:91
+#: src/features/npcs/NpcStatFields.tsx:93
 #: src/features/settings/FieldsTable.tsx:104
-#: src/features/settings/SystemsList.tsx:91
-#: src/features/settings/SystemsList.tsx:127
+#: src/features/settings/SystemsList.tsx:92
+#: src/features/settings/SystemsList.tsx:128
 msgid "Remove"
 msgstr "Rimuovi"
 
-#. placeholder {0}: npc.name
 #. placeholder {0}: p.name
 #. placeholder {0}: row.label
-#: src/features/factions/MembersPanel.tsx:46
 #: src/features/items/trade/OfferColumn.tsx:60
 #: src/features/places/PlacePicker.tsx:126
 msgid "Remove {0}"
 msgstr "Rimuovi {0}"
+
+#. placeholder {0}: npc.name
+#: src/features/factions/MembersPanel.tsx:46
+#: src/features/factions/MembersPanel.tsx:47
+msgid "Remove {0} from the faction"
+msgstr "Togli {0} dalla fazione"
 
 #. placeholder {0}: campaign.name
 #: src/features/start/RecentCampaigns.tsx:58
@@ -3519,11 +3737,11 @@ msgid "Remove {0} from the list"
 msgstr "Rimuovi {0} dall'elenco"
 
 #. placeholder {0}: removing.name
-#: src/features/settings/SystemsList.tsx:125
+#: src/features/settings/SystemsList.tsx:126
 msgid "Remove {0}?"
 msgstr "Rimuovere {0}?"
 
-#: src/features/npcs/NpcStatFields.tsx:87
+#: src/features/npcs/NpcStatFields.tsx:89
 msgid "Remove {key}"
 msgstr "Rimuovi {key}"
 
@@ -3532,7 +3750,7 @@ msgstr "Rimuovi {key}"
 msgid "Remove {name}"
 msgstr "Rimuovi {name}"
 
-#: src/features/maps/combat/CombatantRow.tsx:92
+#: src/features/maps/combat/CombatantRow.tsx:95
 msgid "Remove {name} from initiative"
 msgstr "Rimuovi {name} dall'iniziativa"
 
@@ -3544,7 +3762,7 @@ msgstr "Rimuovi il riquadro {name}"
 msgid "Remove condition {name}"
 msgstr "Rimuovi la condizione {name}"
 
-#: src/features/settings/FieldRow.tsx:145
+#: src/features/settings/FieldRow.tsx:146
 msgid "Remove field {name}"
 msgstr "Rimuovi il campo {name}"
 
@@ -3570,7 +3788,7 @@ msgstr "Rimuovere il gruppo {0}?"
 msgid "Remove group {name}"
 msgstr "Rimuovi il gruppo {name}"
 
-#: src/features/maps/PinPopover.tsx:45
+#: src/features/maps/PinPopover.tsx:47
 msgid "Remove link"
 msgstr "Rimuovi collegamento"
 
@@ -3584,25 +3802,25 @@ msgid "Remove rarity {name}"
 msgstr "Rimuovi la rarità {name}"
 
 #. placeholder {0}: other.name
-#: src/features/factions/RelationsPanel.tsx:123
+#: src/features/factions/RelationsPanel.tsx:124
 msgid "Remove relation with {0}"
 msgstr "Rimuovi la relazione con {0}"
 
 #. placeholder {0}: removing.name
-#: src/features/settings/SystemsList.tsx:131
+#: src/features/settings/SystemsList.tsx:132
 msgid "Removed {0}"
 msgstr "Rimosso {0}"
 
-#: src/components/section/FolderTree.tsx:161
+#: src/components/section/FolderTree.tsx:164
 msgid "Rename"
 msgstr "Rinomina"
 
-#: src/components/section/FolderTree.tsx:160
+#: src/components/section/FolderTree.tsx:163
 msgid "Rename folder"
 msgstr "Rinomina cartella"
 
 #. placeholder {0}: folder.name
-#: src/components/section/FolderTree.tsx:319
+#: src/components/section/FolderTree.tsx:322
 msgid "Rename folder {0}"
 msgstr "Rinomina la cartella {0}"
 
@@ -3615,7 +3833,7 @@ msgid "Reorder"
 msgstr "Riordina"
 
 #. placeholder {0}: entity.name
-#: src/components/section/EntityCard.tsx:64
+#: src/components/section/EntityCard.tsx:63
 msgid "Reorder {0}"
 msgstr "Riordina {0}"
 
@@ -3627,27 +3845,31 @@ msgstr "Riordina {name}"
 msgid "Reorder box {name}"
 msgstr "Riordina il riquadro {name}"
 
-#: src/features/settings/CalendarPage.tsx:154
+#: src/features/settings/CalendarPage.tsx:157
 msgid "Replace"
 msgstr "Sostituisci"
 
-#: src/features/settings/CalendarPage.tsx:152
+#: src/features/settings/CalendarPage.tsx:155
 msgid "Replace with the Gregorian calendar?"
 msgstr "Sostituire con il calendario gregoriano?"
 
 #: src/features/maps/combat/EndEncounterDialog.tsx:38
-msgid "Reset them"
-msgstr "Ripristinali"
+msgid "Reset HP and conditions"
+msgstr "Ripristina PF e condizioni"
+
+#: src/features/maps/combat/EndEncounterDialog.tsx:38
+#~ msgid "Reset them"
+#~ msgstr "Ripristinali"
 
 #: src/features/maps/WorldMapBanner.tsx:76
 #: src/features/settings/BackupList.tsx:59
 #: src/features/settings/BackupList.tsx:81
-#: src/features/trash/TrashPage.tsx:139
+#: src/features/trash/TrashPage.tsx:141
 msgid "Restore"
 msgstr "Ripristina"
 
 #. placeholder {0}: row.name
-#: src/features/trash/TrashPage.tsx:131
+#: src/features/trash/TrashPage.tsx:133
 msgid "Restore {0}"
 msgstr "Ripristina {0}"
 
@@ -3677,7 +3899,7 @@ msgstr "Prima di ripristinare, lo stato attuale viene salvato come backup, così
 msgid "Restoring the backup…"
 msgstr "Ripristino del backup…"
 
-#: src/features/search/SearchPalette.tsx:105
+#: src/features/search/SearchPalette.tsx:106
 msgid "Results"
 msgstr "Risultati"
 
@@ -3685,16 +3907,16 @@ msgstr "Risultati"
 msgid "Reveal"
 msgstr "Rivela"
 
-#: src/features/maps/FogOptions.tsx:105
-#: src/features/maps/FogOptions.tsx:116
+#: src/features/maps/FogOptions.tsx:113
+#: src/features/maps/FogOptions.tsx:126
 msgid "Reveal all"
-msgstr "Rivela tutto"
+msgstr "Rivela la mappa"
 
-#: src/features/maps/FogOptions.tsx:114
+#: src/features/maps/FogOptions.tsx:124
 msgid "Reveal the whole map?"
 msgstr "Rivelare tutta la mappa?"
 
-#: src/features/quests/QuestSheet.tsx:108
+#: src/features/quests/QuestSheet.tsx:113
 #: src/features/quests/useQuestForm.tsx:69
 msgid "Reward"
 msgstr "Ricompensa"
@@ -3704,26 +3926,30 @@ msgstr "Ricompensa"
 msgid "Reward: {0}"
 msgstr "Ricompensa: {0}"
 
-#: src/features/factions/MembersPanel.tsx:62
-#: src/features/settings/FieldRow.tsx:113
+#: src/features/factions/MembersPanel.tsx:64
+#: src/features/settings/FieldRow.tsx:114
 #: src/features/settings/FieldsTable.tsx:97
 msgid "Role"
 msgstr "Ruolo"
 
+#: src/features/settings/SystemEditor.tsx:122
+msgid "Role marks the field that counts as hit points or initiative. One field per role."
+msgstr "Il ruolo segna il campo che vale come punti ferita o iniziativa. Un solo campo per ruolo."
+
 #. placeholder {0}: npc.name
-#: src/features/factions/MembersPanel.tsx:61
+#: src/features/factions/MembersPanel.tsx:63
 msgid "Role of {0}"
 msgstr "Ruolo di {0}"
 
-#: src/features/maps/combat/InitiativePanel.tsx:122
+#: src/features/maps/combat/InitiativePanel.tsx:127
 #: src/features/maps/combat/RollInitiativeDialog.tsx:55
 msgid "Roll"
-msgstr "Tira"
+msgstr "Tira iniziativa"
 
-#: src/features/dice/DiceTray.tsx:129
+#: src/features/dice/DiceTray.tsx:130
 msgctxt "dice tray"
 msgid "Roll"
-msgstr "Lancia"
+msgstr "Tira"
 
 #: src/features/maps/combat/RollInitiativeDialog.tsx:32
 msgid "Roll initiative"
@@ -3757,6 +3983,10 @@ msgstr "Rosa"
 #: src/features/maps/combat/InitiativePanel.tsx:76
 msgid "Round"
 msgstr "Round"
+
+#: src/features/maps/combat/ConditionsPicker.tsx:109
+msgid "Rounds"
+msgstr "Durata in round"
 
 #: src/features/maps/combat/ConditionsPicker.tsx:108
 msgid "Rounds of {text}"
@@ -3802,10 +4032,10 @@ msgstr "Sabato"
 #: src/features/campaign/TimeDialog.tsx:60
 #: src/features/journal/EventDialog.tsx:89
 #: src/features/maps/MapDialog.tsx:136
-#: src/features/settings/CalendarPage.tsx:147
+#: src/features/settings/CalendarPage.tsx:150
 #: src/features/settings/CampaignPage.tsx:73
 #: src/features/settings/CurrencyPage.tsx:57
-#: src/features/settings/EditorActions.tsx:58
+#: src/features/settings/EditorActions.tsx:46
 msgid "Save"
 msgstr "Salva"
 
@@ -3831,22 +4061,25 @@ msgstr "Blocco appunti"
 msgid "Scroll"
 msgstr "Pergamena"
 
-#: src/features/items/trade/Catalog.tsx:100
+#: src/features/items/trade/Catalog.tsx:102
 #: src/features/maps/AddUnitDialog.tsx:85
-#: src/features/maps/PinPopover.tsx:59
-#: src/features/search/SearchButton.tsx:18
-#: src/features/settings/packs/SectionTree.tsx:148
+#: src/features/maps/PinPopover.tsx:61
+#: src/features/search/SearchButton.tsx:19
+#: src/features/settings/packs/SectionTree.tsx:150
 msgid "Search"
 msgstr "Cerca"
 
-#: src/features/settings/packs/SectionTree.tsx:147
+#: src/features/settings/packs/SectionTree.tsx:149
 msgid "Search {label}"
 msgstr "Cerca in {label}"
 
-#: src/components/section/SectionToolbar.tsx:69
 #: src/components/section/SectionToolbar.tsx:70
 msgid "Search {title}"
 msgstr "Cerca in {title}"
+
+#: src/components/section/SectionToolbar.tsx:69
+msgid "Search {title} (/)"
+msgstr "Cerca {title} (/)"
 
 #: src/components/section/CollectionDialog.tsx:111
 #: src/components/section/CollectionDialog.tsx:112
@@ -3858,12 +4091,17 @@ msgstr "Cerca per nome del file"
 msgid "Search by name"
 msgstr "Cerca per nome"
 
-#: src/features/maps/PinPopover.tsx:58
+#: src/components/section/SectionToolbar.tsx:146
+msgid "Search covers all folders."
+msgstr "La ricerca copre tutte le cartelle."
+
+#: src/features/maps/PinPopover.tsx:60
 msgid "Search entities"
 msgstr "Cerca voci"
 
 #: src/features/help/shortcuts.ts:14
 #: src/features/search/SearchButton.tsx:13
+#: src/features/search/SearchButton.tsx:14
 #: src/features/search/SearchPalette.tsx:73
 #: src/features/search/SearchPalette.tsx:82
 msgid "Search everything"
@@ -3874,14 +4112,15 @@ msgstr "Cerca ovunque"
 msgid "Search maps"
 msgstr "Cerca mappe"
 
-#: src/features/search/SearchPalette.tsx:99
+#: src/features/search/SearchPalette.tsx:83
+#: src/features/search/SearchPalette.tsx:100
 msgid "Search names and descriptions across the campaign"
 msgstr "Cerca nomi e descrizioni in tutta la campagna"
 
-#: src/features/factions/MemberPicker.tsx:101
-#: src/features/factions/MemberPicker.tsx:102
-#: src/features/items/NpcPicker.tsx:56
+#: src/features/factions/MemberPicker.tsx:103
+#: src/features/factions/MemberPicker.tsx:104
 #: src/features/items/NpcPicker.tsx:57
+#: src/features/items/NpcPicker.tsx:58
 msgid "Search NPCs"
 msgstr "Cerca PNG"
 
@@ -3889,7 +4128,7 @@ msgstr "Cerca PNG"
 msgid "Search places"
 msgstr "Cerca luoghi"
 
-#: src/features/items/trade/Catalog.tsx:99
+#: src/features/items/trade/Catalog.tsx:101
 msgid "Search the catalog"
 msgstr "Cerca nel catalogo"
 
@@ -3933,7 +4172,7 @@ msgstr "Seleziona un'immagine."
 msgid "Selected image"
 msgstr "Immagine selezionata"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:96
+#: src/features/player/gm/PlayerWindowButton.tsx:98
 msgid "Send my view"
 msgstr "Invia la mia vista"
 
@@ -3953,7 +4192,8 @@ msgstr "Imposta i campi delle statistiche degli PNG."
 msgid "Setting"
 msgstr "Ambientazione"
 
-#: src/components/Header.tsx:76
+#: src/components/Header.tsx:77
+#: src/components/Header.tsx:78
 #: src/features/settings/SettingsLayout.tsx:30
 msgid "Settings"
 msgstr "Impostazioni"
@@ -3986,7 +4226,7 @@ msgstr "Negozio"
 msgid "Shortcuts"
 msgstr "Scorciatoie"
 
-#: src/features/settings/packs/SectionTree.tsx:120
+#: src/features/settings/packs/SectionTree.tsx:122
 msgid "Show {label}"
 msgstr "Mostra {label}"
 
@@ -3994,7 +4234,7 @@ msgstr "Mostra {label}"
 msgid "Show preview"
 msgstr "Mostra anteprima"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:89
+#: src/features/player/gm/PlayerWindowButton.tsx:91
 msgid "Show this map to players"
 msgstr "Mostra questa mappa ai giocatori"
 
@@ -4010,14 +4250,22 @@ msgstr "Immagine in mostra"
 msgid "Showing: {name}"
 msgstr "In mostra: {name}"
 
+#: src/features/journal/EventDialog.tsx:116
+msgid "Shown in red once the date has passed."
+msgstr "Diventa rossa quando la data è passata."
+
 #: src/features/quests/useQuestLabels.ts:6
 msgid "Side"
 msgstr "Secondaria"
 
-#: src/features/maps/LinkPopover.tsx:88
-#: src/features/maps/TokenPopover.tsx:88
+#: src/features/maps/LinkPopover.tsx:91
 msgid "Size"
 msgstr "Dimensione"
+
+#: src/features/maps/TokenPopover.tsx:88
+msgctxt "token"
+msgid "Size"
+msgstr "Dimensione (caselle)"
 
 #: src/features/maps/mapIcons.tsx:59
 msgid "Skull"
@@ -4052,11 +4300,12 @@ msgstr "Alcuni valori non sono validi: {0}"
 msgid "Something went wrong: {0}"
 msgstr "Qualcosa è andato storto: {0}"
 
-#: src/features/items/trade/Catalog.tsx:107
+#: src/features/items/trade/Catalog.tsx:109
 msgid "Sort by"
 msgstr "Ordina per"
 
-#: src/features/maps/combat/InitiativePanel.tsx:83
+#: src/features/maps/combat/InitiativePanel.tsx:82
+#: src/features/maps/combat/InitiativePanel.tsx:88
 msgid "Space"
 msgstr "Spazio"
 
@@ -4090,8 +4339,8 @@ msgid "Start the first quest"
 msgstr "Avvia la prima missione"
 
 #: src/features/quests/CompleteDialog.tsx:65
-msgid "Start the next quest in this chain."
-msgstr "Avvia la missione successiva della catena."
+#~ msgid "Start the next quest in this chain."
+#~ msgstr "Avvia la missione successiva della catena."
 
 #: src/features/idea/stepContent.ts:78
 msgid "Start with a place the party can picture in a single sentence, then add one thing about it that feels off."
@@ -4111,13 +4360,18 @@ msgid "Statues that turn to face the intruder"
 msgstr "Statue che si voltano verso l'intruso"
 
 #: src/features/quests/QuestSheet.tsx:54
-#: src/features/quests/QuestsPage.tsx:108
+#: src/features/quests/QuestsPage.tsx:109
 msgid "Status"
 msgstr "Stato"
 
 #: src/features/settings/ConditionsEditor.tsx:20
 msgid "Statuses a token can carry in combat, such as Stunned. Labels only, no rules."
 msgstr "Stati che un token può avere in combattimento, come Stordito. Solo nomi, senza regole."
+
+#. placeholder {0}: index + 1
+#: src/features/idea/StepPanel.tsx:92
+msgid "Step {0} of 7"
+msgstr "Passo {0} di 7"
 
 #: src/features/idea/GuidedPath.tsx:20
 msgid "Steps"
@@ -4136,11 +4390,11 @@ msgid "Sub-quests"
 msgstr "Sotto-missioni"
 
 #. placeholder {0}: quest.name
-#: src/features/quests/ChainsView.tsx:64
+#: src/features/quests/ChainsView.tsx:68
 msgid "Sub-quests of {0}"
 msgstr "Sotto-missioni di {0}"
 
-#: src/features/idea/StepPanel.tsx:105
+#: src/features/idea/StepPanel.tsx:112
 msgid "Suggestions"
 msgstr "Suggerimenti"
 
@@ -4151,6 +4405,11 @@ msgstr "Domenica"
 #: src/features/settings/CampaignSystemPanel.tsx:131
 msgid "Switch"
 msgstr "Cambia"
+
+#: src/components/Header.tsx:68
+#: src/components/Header.tsx:69
+msgid "Switch campaign"
+msgstr "Cambia campagna"
 
 #: src/features/help/topics.ts:84
 msgid "Switch on Combat map when you create or edit a map to get the initiative list. Add tokens to it one at a time, or all at once, and roll initiative for those who have no value yet."
@@ -4184,7 +4443,8 @@ msgstr "Editor del sistema · {0}"
 msgid "System fields"
 msgstr "Campi del sistema"
 
-#: src/components/section/SectionToolbar.tsx:103
+#: src/components/section/SectionToolbar.tsx:105
+#: src/components/section/SectionToolbar.tsx:106
 msgid "Table view"
 msgstr "Vista a tabella"
 
@@ -4226,13 +4486,14 @@ msgid "Temple"
 msgstr "Tempio"
 
 #: src/features/npcs/NpcSheet.tsx:56
+#: src/features/settings/FieldTypeSelect.tsx:20
 msgid "Text"
 msgstr "Testo"
 
 #: src/features/maps/AreaPopover.tsx:43
 #: src/features/maps/MapToolbar.tsx:78
 msgid "Text area"
-msgstr "Area di testo"
+msgstr "Area con nota"
 
 #: src/features/help/topics.ts:49
 msgid "The @ button in the editor toolbar does the same if you prefer the mouse."
@@ -4258,8 +4519,12 @@ msgstr "Il valore predefinito non è adatto al tipo."
 msgid "The default must be between min and max."
 msgstr "Il valore predefinito deve essere tra Min e Max."
 
+#: src/features/settings/CalendarPage.tsx:134
+msgid "The first day of the first month of this year falls on the first weekday."
+msgstr "Il primo giorno del primo mese di quest'anno cade nel primo giorno della settimana."
+
 #. placeholder {0}: deleting.name
-#: src/components/section/FolderTree.tsx:170
+#: src/components/section/FolderTree.tsx:173
 msgid "The folder \"{0}\" will be deleted. Folders that still hold entries cannot be deleted."
 msgstr "La cartella «{0}» verrà eliminata. Le cartelle che contengono ancora voci non possono essere eliminate."
 
@@ -4323,7 +4588,7 @@ msgstr "La barra laterale elenca le tue sezioni. Parti dalla Panoramica per vede
 msgid "The story ends here."
 msgstr "La storia finisce qui."
 
-#: src/features/journal/TimelineView.tsx:109
+#: src/features/journal/TimelineView.tsx:114
 msgid "The timeline is empty. Add an event or an in-game journal entry."
 msgstr "La cronologia è vuota. Aggiungi un evento o una voce del diario con data di gioco."
 
@@ -4363,7 +4628,7 @@ msgstr "Questi campi dipendono l'uno dall'altro: {keys}."
 msgid "These keys are fixed. Apart from F1, search, Esc and the sheet arrows, they do nothing while you type or while a dialog is open."
 msgstr "Questi tasti sono fissi. Tranne F1, la ricerca, Esc e le frecce delle schede, non fanno nulla mentre scrivi o quando c'è una finestra aperta."
 
-#: src/features/settings/SystemsList.tsx:108
+#: src/features/settings/SystemsList.tsx:109
 msgid "These library files could not be loaded"
 msgstr "Questi file della libreria non si sono potuti caricare"
 
@@ -4425,9 +4690,9 @@ msgstr "Giovedì"
 msgid "Time and journal"
 msgstr "Tempo e diario"
 
-#: src/features/journal/TimelineView.tsx:101
-#: src/features/journal/TimelineView.tsx:177
-#: src/features/journal/TimelineView.tsx:187
+#: src/features/journal/TimelineView.tsx:104
+#: src/features/journal/TimelineView.tsx:183
+#: src/features/journal/TimelineView.tsx:193
 msgid "Timeline"
 msgstr "Cronologia"
 
@@ -4448,7 +4713,7 @@ msgid "To pick up a field, press space or enter. Use the arrow keys to move it, 
 msgstr "Per prendere un campo premi spazio o invio. Usa le frecce per spostarlo, spazio o invio per rilasciarlo, esc per annullare."
 
 #: src/features/maps/combat/CombatantRow.tsx:35
-#: src/features/maps/MapScreen.tsx:348
+#: src/features/maps/MapScreen.tsx:354
 #: src/features/maps/TokenPopover.tsx:70
 msgid "Token"
 msgstr "Segnalino"
@@ -4472,7 +4737,7 @@ msgstr "Torre"
 msgid "Trade"
 msgstr "Scambio"
 
-#: src/features/idea/StepPanel.tsx:141
+#: src/features/idea/StepPanel.tsx:155
 msgid "Transfer"
 msgstr "Trasferisci"
 
@@ -4481,7 +4746,7 @@ msgid "Transferred"
 msgstr "Trasferito"
 
 #. placeholder {0}: entity.name
-#: src/features/idea/StepPanel.tsx:124
+#: src/features/idea/StepPanel.tsx:131
 msgid "Transferred to {0}"
 msgstr "Trasferito in {0}"
 
@@ -4512,7 +4777,7 @@ msgstr "Martedì"
 
 #: src/features/maps/AddUnitDialog.tsx:66
 #: src/features/settings/FieldsTable.tsx:94
-#: src/features/settings/FieldTypeSelect.tsx:19
+#: src/features/settings/FieldTypeSelect.tsx:26
 msgid "Type"
 msgstr "Tipo"
 
@@ -4520,7 +4785,7 @@ msgstr "Tipo"
 msgid "type @ to link"
 msgstr "scrivi @ per collegare"
 
-#: src/features/player/gm/PlayerWindowButton.tsx:117
+#: src/features/player/gm/PlayerWindowButton.tsx:119
 msgid "Unblank the screen"
 msgstr "Ripristina lo schermo"
 
@@ -4528,7 +4793,8 @@ msgstr "Ripristina lo schermo"
 msgid "Uncommon"
 msgstr "Non comune"
 
-#: src/components/HistoryButtons.tsx:29
+#: src/components/HistoryButtons.tsx:31
+#: src/components/HistoryButtons.tsx:32
 msgid "Undo"
 msgstr "Annulla modifica"
 
@@ -4549,8 +4815,12 @@ msgid "Unknown entity"
 msgstr "Elemento sconosciuto"
 
 #: src/features/settings/FormulaField.tsx:49
-msgid "Unknown field {name}."
-msgstr "Campo sconosciuto {name}."
+#~ msgid "Unknown field {name}."
+#~ msgstr "Campo sconosciuto {name}."
+
+#: src/features/settings/FormulaField.tsx:50
+msgid "Unknown field: {name}. Use the key of another field."
+msgstr "Campo sconosciuto: {name}. Usa la chiave di un altro campo."
 
 #: src/features/settings/FormulaField.tsx:47
 msgid "Unknown function {name}."
@@ -4576,11 +4846,11 @@ msgstr "Inutilizzate"
 #: src/features/factions/FactionsPage.tsx:23
 #: src/features/items/ItemsPage.tsx:72
 #: src/features/notes/NotesPage.tsx:17
-#: src/features/npcs/NpcsPage.tsx:57
+#: src/features/npcs/NpcsPage.tsx:58
 #: src/features/places/PlacesPage.tsx:25
-#: src/features/quests/QuestsPage.tsx:91
+#: src/features/quests/QuestsPage.tsx:92
 #: src/features/rules/RulesPage.tsx:17
-#: src/features/spells/SpellsPage.tsx:52
+#: src/features/spells/SpellsPage.tsx:53
 msgid "Updated"
 msgstr "Aggiornata"
 
@@ -4602,7 +4872,7 @@ msgstr "Aggiornato {0} {1}"
 msgid "Upload image"
 msgstr "Carica immagine"
 
-#: src/features/npcs/StatFieldSections.tsx:38
+#: src/features/npcs/StatFieldSections.tsx:43
 msgid "Use dice notation like 2d6+3."
 msgstr "Usa la notazione dei dadi, come 2d6+3."
 
@@ -4636,8 +4906,9 @@ msgstr "usata da {0}"
 #: src/editor/QuickView.tsx:23
 #: src/features/items/ChestSummaryBar.tsx:19
 #: src/features/items/ItemSheet.tsx:42
+#: src/features/items/ItemsPage.tsx:39
 #: src/features/items/ItemsPage.tsx:58
-#: src/features/items/trade/Catalog.tsx:113
+#: src/features/items/trade/Catalog.tsx:115
 msgid "Value"
 msgstr "Valore"
 
@@ -4673,7 +4944,7 @@ msgstr "Viola"
 
 #: src/features/player/PlayerScreen.tsx:27
 msgid "Waiting for the game master"
-msgstr "In attesa del master"
+msgstr "In attesa del Master"
 
 #: src/features/idea/stepContent.ts:136
 msgid "Wants back what was taken from them years ago"
@@ -4687,7 +4958,7 @@ msgstr "Vuole ripagare un debito che non è suo"
 msgid "Weapon"
 msgstr "Arma"
 
-#: src/features/spells/SpellsPage.tsx:58
+#: src/features/spells/SpellsPage.tsx:59
 msgid "weapon or spell"
 msgstr "arma o incantesimo"
 
@@ -4717,6 +4988,7 @@ msgstr "Giorni della settimana"
 
 #: src/features/items/ChestSummaryBar.tsx:22
 #: src/features/items/ItemSheet.tsx:45
+#: src/features/items/ItemsPage.tsx:39
 #: src/features/items/ItemsPage.tsx:66
 #: src/features/items/useItemForm.tsx:132
 msgid "Weight"
@@ -4745,6 +5017,10 @@ msgstr "Dove il loro piano smette di funzionare?"
 #: src/features/campaign/weather.ts:32
 msgid "Wind"
 msgstr "Vento"
+
+#: src/features/maps/LinkPopover.tsx:85
+msgid "Without a destination map the link is removed when you close."
+msgstr "Senza una mappa di destinazione il collegamento viene rimosso alla chiusura."
 
 #: src/features/maps/MapDialog.tsx:199
 #: src/features/maps/WorldMapBanner.tsx:31
@@ -4781,7 +5057,7 @@ msgstr "Scrivi la prima regola"
 msgid "Wrong number of arguments for {name}."
 msgstr "Numero di argomenti errato per {name}."
 
-#: src/features/quests/QuestsPage.tsx:86
+#: src/features/quests/QuestsPage.tsx:87
 #: src/features/quests/useQuestForm.tsx:79
 msgid "XP"
 msgstr "PE"
@@ -4791,16 +5067,20 @@ msgid "Year"
 msgstr "Anno"
 
 #. placeholder {0}: row.year
-#: src/features/journal/TimelineView.tsx:67
+#: src/features/journal/TimelineView.tsx:69
 msgid "Year {0}"
 msgstr "Anno {0}"
 
 #: src/features/npcs/useStatText.ts:9
-#: src/features/spells/SpellsPage.tsx:49
+#: src/features/spells/SpellsPage.tsx:50
 msgid "Yes"
 msgstr "Sì"
 
-#: src/features/maps/FogOptions.tsx:115
+#: src/features/settings/FieldTypeSelect.tsx:22
+msgid "Yes/No"
+msgstr "Sì/No"
+
+#: src/features/maps/FogOptions.tsx:125
 msgid "You can undo this with Ctrl+Z."
 msgstr "Puoi annullare con Ctrl+Z."
 
@@ -4808,16 +5088,16 @@ msgstr "Puoi annullare con Ctrl+Z."
 msgid "Your campaign, kept in one place."
 msgstr "La tua campagna, tutta in un posto."
 
-#: src/components/section/EntityForm.tsx:245
-#: src/components/section/EntityForm.tsx:254
+#: src/components/section/EntityForm.tsx:250
+#: src/components/section/EntityForm.tsx:259
 msgid "Your changes to this {singular} have not been saved."
 msgstr "Le modifiche a questa {singular} non sono state salvate."
 
-#: src/features/settings/SystemEditor.tsx:173
+#: src/features/settings/SystemEditor.tsx:170
 msgid "Your edits to this system have not been saved."
 msgstr "Le tue modifiche a questo sistema non sono state salvate."
 
-#: src/features/settings/CalendarPage.tsx:153
+#: src/features/settings/CalendarPage.tsx:156
 msgid "Your months and weekdays will be replaced by the 12 months and 7 weekdays of the Gregorian calendar. Nothing changes until you save."
 msgstr "Mesi e giorni della settimana saranno sostituiti dai 12 mesi e 7 giorni del calendario gregoriano. Nulla cambia finché non salvi."
 
@@ -4825,14 +5105,16 @@ msgstr "Mesi e giorni della settimana saranno sostituiti dai 12 mesi e 7 giorni 
 msgid "Your notes, GM-only text, hidden pins, hidden tokens and the fog you have not revealed never reach that window."
 msgstr "Le tue note, i testi solo GM, i segnaposto e i segnalini nascosti e la nebbia che non hai scoperto non arrivano mai a quella finestra."
 
-#: src/features/maps/MapScreen.tsx:282
+#: src/features/maps/MapScreen.tsx:285
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/features/maps/MapScreen.tsx:288
+#: src/features/maps/MapScreen.tsx:291
+#: src/features/maps/MapScreen.tsx:292
 msgid "Zoom in"
 msgstr "Ingrandisci"
 
-#: src/features/maps/MapScreen.tsx:296
+#: src/features/maps/MapScreen.tsx:300
+#: src/features/maps/MapScreen.tsx:301
 msgid "Zoom out"
 msgstr "Riduci"

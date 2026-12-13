@@ -73,9 +73,11 @@ export function ObjectPopover({
           </h3>
           {children}
           {onDelete && (
-            <button type="button" className={`${dangerButton} self-start`} onClick={onDelete}>
-              {deleteLabel ?? t`Delete`}
-            </button>
+            <div className="sticky bottom-0 -mx-4 -mb-4 bg-surface-modal p-4 pt-2">
+              <button type="button" className={dangerButton} onClick={onDelete}>
+                {deleteLabel ?? t`Delete`}
+              </button>
+            </div>
           )}
         </Popover.Content>
       </Popover.Portal>

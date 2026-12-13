@@ -76,7 +76,12 @@ export function InitiativePanel({ mapId, tokens, canvas }: InitiativePanelProps)
             {t`Round`} <span className="font-mono">{encounter?.round ?? 0}</span>
           </h3>
         </div>
-        <button type="button" className={`${goldButton} ml-auto`} onClick={() => nextTurn()}>
+        <button
+          type="button"
+          className={`${goldButton} ml-auto`}
+          title={`${t`Next turn`} (${t`Space`})`}
+          onClick={() => nextTurn()}
+        >
           <SkipForward aria-hidden="true" size={16} />
           {t`Next turn`}
           <kbd className="rounded-sm border border-surface-deep/40 px-1.5 font-mono text-xs">
@@ -107,7 +112,7 @@ export function InitiativePanel({ mapId, tokens, canvas }: InitiativePanelProps)
           ))}
         </ul>
       )}
-      <div className="flex flex-wrap gap-2 border-t border-border-faint p-3">
+      <div className="grid grid-cols-2 gap-2 border-t border-border-faint p-3">
         <button type="button" className={ghostButton} onClick={() => addAll.mutate()}>
           <Users aria-hidden="true" size={14} />
           {t`Add all tokens`}
@@ -123,7 +128,7 @@ export function InitiativePanel({ mapId, tokens, canvas }: InitiativePanelProps)
         </button>
         <button
           type="button"
-          className={`${ghostButton} ml-auto text-danger`}
+          className={`${ghostButton} col-span-2 text-danger`}
           onClick={() => setDialog('end')}
         >
           <Flag aria-hidden="true" size={14} />

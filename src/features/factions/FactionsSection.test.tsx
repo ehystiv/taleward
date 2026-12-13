@@ -162,7 +162,9 @@ describe('faction members', () => {
     await renderFactions({ members: { wardens: [{ npcId: 'npc0', role: '' }] } });
     const sheet = await openSheet('Lantern Wardens');
 
-    fireEvent.click(await within(sheet).findByRole('button', { name: 'Remove Maren Holt' }));
+    fireEvent.click(
+      await within(sheet).findByRole('button', { name: 'Remove Maren Holt from the faction' }),
+    );
 
     await waitFor(() => expect(within(sheet).getByText('Members · 0')).toBeInTheDocument());
     expect(commands.removeFactionMember).toHaveBeenCalledWith('wardens', 'npc0');

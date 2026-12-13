@@ -49,7 +49,7 @@ describe('system editor validation', () => {
     ['duplicate key', () => setKey(1, 'wounds'), 'Key already used.'],
     [
       'two HP roles',
-      () => chooseOption(screen.getAllByLabelText('Role')[1]!, 'HP'),
+      () => chooseOption(screen.getAllByLabelText('Role')[1]!, 'HP (hit points)'),
       'Another field already has this role.',
     ],
   ])('blocks Save on %s', async (_name, edit, message) => {
@@ -105,7 +105,6 @@ describe('system editor conditions', () => {
     await renderEditor(systemBuilder({ conditions: [stunned, prone] }));
 
     expect(conditionKeys()).toEqual(['stunned', 'prone']);
-    expect(screen.getByText(/2 conditions/)).toBeInTheDocument();
   });
 
   it('saves added, recolored, reordered and removed conditions', async () => {
@@ -346,7 +345,7 @@ describe('system editor: field details', () => {
     await renderEditor(structured());
     fireEvent.click(disclosure('Details for Brawn'));
 
-    await chooseOption(screen.getAllByLabelText('Type')[0]!, 'text');
+    await chooseOption(screen.getAllByLabelText('Type')[0]!, 'Text');
     fireEvent.change(screen.getByLabelText('Default'), { target: { value: '' } });
 
     expect(saveButton()).toBeEnabled();

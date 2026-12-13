@@ -65,7 +65,9 @@ export function PlayerWindowButton() {
           <b className="font-display text-xs tracking-[0.06em] font-normal">{t`Player Window`}</b>
           <span className="flex items-center gap-1.5 text-xs text-text-muted">
             {isOpen && <span aria-hidden="true" className="size-1.5 rounded-full bg-sec-gear" />}
-            {label}
+            <span className="max-w-48 truncate" title={label}>
+              {label}
+            </span>
           </span>
         </span>
       </DropdownMenu.Trigger>

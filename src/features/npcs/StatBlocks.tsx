@@ -87,13 +87,13 @@ function FieldValues({
   });
   if (shown.length === 0) return null;
   return boxed ? (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-2">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
       {shown.map(({ field, text, flag }) => (
         <div
           key={field.key}
           className={`rounded-sm border bg-surface-inset px-1 py-2 text-center ${flag ? 'border-dashed border-danger' : 'border-border-faint'}`}
         >
-          <span className={`${smallLabel} block`}>
+          <span className={`${smallLabel} block min-w-0 break-words hyphens-auto`}>
             {field.label}
             {flag && <ErrorMark />}
           </span>

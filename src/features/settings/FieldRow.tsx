@@ -69,6 +69,7 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             type="button"
             className={`${iconButton} relative`}
             aria-label={toggleLabel}
+            title={toggleLabel}
             aria-expanded={open}
             aria-controls={detailsId}
             onClick={() => setOpen(!open)}
@@ -116,8 +117,8 @@ export function FieldRow({ field, groups, problems, onChange, onRemove }: FieldR
             aria-describedby={roleProblem ? errorId : undefined}
             onChange={(v) => onChange({ role: v as FieldRole | '' })}
             options={[
-              { value: '', label: '—' },
-              { value: 'hp', label: t`HP` },
+              { value: '', label: t`None` },
+              { value: 'hp', label: t`HP (hit points)` },
               { value: 'initiative', label: t`Initiative` },
             ]}
           />

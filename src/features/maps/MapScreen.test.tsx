@@ -112,7 +112,7 @@ beforeEach(() => {
 
 describe('map tools', () => {
   it.each([
-    ['Pan and zoom', 'pan'],
+    ['Move view', 'pan'],
     ['Pin', 'pin'],
     ['Map link', 'link'],
     ['Text area', 'area'],

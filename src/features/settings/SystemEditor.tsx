@@ -14,7 +14,7 @@ import { RaritiesEditor } from './RaritiesEditor';
 import { EditorActions } from './EditorActions';
 import { FieldsTable } from './FieldsTable';
 import { GroupsEditor } from './GroupsEditor';
-import { OriginChip } from './SystemChips';
+import { LibraryChip } from './SystemChips';
 import { SystemMetaFields } from './SystemMetaFields';
 import { SystemPreview } from './SystemPreview';
 import { useDraftFormulas } from './useDraftFormulas';
@@ -113,15 +113,14 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
             <h1 id="editor-title" className="text-lg">
               <Trans>System editor · {system.name}</Trans>
             </h1>
-            <OriginChip origin="library" />
+            <LibraryChip />
           </header>
           <SystemMetaFields meta={meta} onChange={setMetaField} />
           <p className={`${hint} flex items-start gap-2`}>
             <Info aria-hidden="true" size={14} className="mt-1 shrink-0" />
             <span>
               <Trans>
-                Each role (HP, Initiative) can be used by one field only. Fields without a role
-                appear in their group on the NPC sheet.
+                Role marks the field that counts as hit points or initiative. One field per role.
               </Trans>
             </span>
           </p>
@@ -158,8 +157,6 @@ function SystemEditor({ system }: { system: GameSystem_Serialize }) {
           <RaritiesEditor rarities={rarities} problems={rarityProblems} onChange={setRarities} />
           <ErrorAlert error={save.error ?? exportError} />
           <EditorActions
-            fieldCount={fields.length}
-            conditionCount={conditions.length}
             problemCount={problemCount}
             checking={formulas.pending}
             saveDisabled={blocked || save.isPending}

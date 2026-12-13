@@ -118,7 +118,7 @@ describe('available systems', () => {
 describe('duplicate dialog', () => {
   async function openDuplicate() {
     await renderSystems();
-    fireEvent.click(within(rowOf('Generic')).getByRole('button', { name: /Duplicate to edit/ }));
+    fireEvent.click(within(rowOf('Generic')).getByRole('button', { name: /Duplicate/ }));
     return screen.findByRole('dialog', { name: 'Duplicate Generic' });
   }
 

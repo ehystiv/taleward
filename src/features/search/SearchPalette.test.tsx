@@ -94,7 +94,7 @@ describe('global search palette', () => {
 
     search('zzz');
 
-    expect(await screen.findByText('No matches')).toBeInTheDocument();
+    expect(await screen.findByText('No matches for "zzz"')).toBeInTheDocument();
   });
 
   it('groups results by type and highlights the matching passage', async () => {

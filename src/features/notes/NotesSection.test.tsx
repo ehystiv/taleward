@@ -239,17 +239,14 @@ describe('notes: folders', () => {
     expect(commands.createFolder).toHaveBeenCalledWith('note', 'Myths', parent.id);
   });
 
-  it('explains why a folder that still holds notes cannot be deleted', async () => {
+  it('disables deleting a folder that still holds notes', async () => {
     const folder = folderBuilder({ name: 'Lore' });
     await renderNotes({ folders: [folder], entities: [noteBuilder({ folderId: folder.id })] });
 
-    click('Delete folder Lore');
-    fireEvent.click(
-      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete folder' }),
-    );
+    const button = screen.getByRole('button', { name: 'Delete folder Lore' });
 
-    expect(await screen.findByText(/still holds entries or subfolders/)).toBeInTheDocument();
-    expect(screen.getByRole('treeitem', { name: /Lore/ })).toBeInTheDocument();
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('title', 'Empty the folder first');
   });
 
   it('shows only the notes of the selected folder and its subfolders', async () => {

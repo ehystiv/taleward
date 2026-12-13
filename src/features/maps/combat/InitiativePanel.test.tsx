@@ -225,8 +225,8 @@ describe('row and footer actions', () => {
 
 describe('end encounter', () => {
   it.each([
-    ['Keep them', false],
-    ['Reset them', true],
+    ['Keep HP and conditions', false],
+    ['Reset HP and conditions', true],
   ])('%s calls endEncounter(reset=%s)', async (name, reset) => {
     await renderPanel();
     click('End encounter');

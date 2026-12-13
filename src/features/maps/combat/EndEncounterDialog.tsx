@@ -32,10 +32,10 @@ export function EndEncounterDialog({ onEnd, onClose }: EndEncounterDialogProps) 
             {t`Cancel`}
           </button>
           <button type="button" className={ghostButton} onClick={() => end(false)}>
-            {t`Keep them`}
+            {t`Keep HP and conditions`}
           </button>
           <button type="button" className={goldButton} onClick={() => end(true)}>
-            {t`Reset them`}
+            {t`Reset HP and conditions`}
           </button>
         </>
       }

@@ -48,12 +48,12 @@ export function TrashPage() {
     }`;
 
   return (
-    <section aria-labelledby="trash-title" className="flex max-w-4xl flex-col gap-4">
+    <section aria-labelledby="trash-title" className="flex max-w-5xl flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="trash-title" className="flex items-center gap-3 text-xl">
             <Trash2 aria-hidden="true" size={20} />
-            {t`Trash`}
+            {t`Trash`} <span className="font-num">({rows.length})</span>
           </h2>
           <p className="text-text-secondary">{t`Deleted entries stay here until you empty the Trash.`}</p>
         </div>
@@ -114,7 +114,9 @@ export function TrashPage() {
                 >
                   <Icon aria-hidden="true" size={18} style={{ color: section?.color }} />
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-display">{row.name}</span>
+                    <span className="truncate font-display" title={row.name}>
+                      {row.name}
+                    </span>
                     <span className="flex items-center gap-1 text-sm text-text-muted">
                       <Folder aria-hidden="true" size={13} />
                       {folder ? `${sectionName} / ${folder}` : sectionName}
@@ -127,7 +129,7 @@ export function TrashPage() {
                   )}
                   <button
                     type="button"
-                    className={ghostButton}
+                    className={`${ghostButton} shrink-0`}
                     aria-label={t`Restore ${row.name}`}
                     onClick={() =>
                       restore.mutate(row.id, {
@@ -140,12 +142,12 @@ export function TrashPage() {
                   </button>
                   <button
                     type="button"
-                    className={dangerButton}
+                    className={`${dangerButton} shrink-0`}
                     aria-label={t`Delete ${row.name} forever`}
+                    title={t`Delete ${row.name} forever`}
                     onClick={() => setConfirm({ kind: 'purge', entity: row })}
                   >
                     <Trash2 aria-hidden="true" size={16} />
-                    {t`Delete forever`}
                   </button>
                 </li>
               );

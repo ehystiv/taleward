@@ -26,7 +26,7 @@ export function LatestJournal({ entry }: { entry: Entity | null }) {
           to="/campaign/journal"
           className="inline-flex items-center gap-1 font-display text-xs text-text-muted [font-variant:small-caps] hover:text-gold-light"
         >
-          {t`Journal`}
+          {t`All journal entries`}
           <ChevronRight aria-hidden="true" size={14} />
         </Link>
       </div>

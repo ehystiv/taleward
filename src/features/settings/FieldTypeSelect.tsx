@@ -14,12 +14,19 @@ interface FieldTypeSelectProps {
 /** The type of a field; changing it also drops what the new type cannot hold. */
 export function FieldTypeSelect({ value, onChange }: FieldTypeSelectProps) {
   const { t } = useLingui();
+  const labels: Record<FieldType, string> = {
+    number: t`Number`,
+    modifier: t`Modifier (+2, -1)`,
+    text: t`Text`,
+    dice: t`Dice (2d6+3)`,
+    bool: t`Yes/No`,
+  };
   return (
     <Select
       aria-label={t`Type`}
       value={value}
       onChange={(v) => onChange(typeChanges(v as FieldType))}
-      options={FIELD_TYPES.map((type) => ({ value: type, label: type }))}
+      options={FIELD_TYPES.map((type) => ({ value: type, label: labels[type] }))}
     />
   );
 }

@@ -20,6 +20,7 @@ export function LanguageSwitch() {
           type="button"
           lang={o.locale}
           aria-label={o.name}
+          title={o.name}
           aria-pressed={locale === o.locale}
           onClick={() => setLocale(o.locale)}
           className="rounded-sm px-2 py-1 text-text-muted hover:text-text aria-pressed:bg-active-bg aria-pressed:text-gold-light"

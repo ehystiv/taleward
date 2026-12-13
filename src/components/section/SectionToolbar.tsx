@@ -66,7 +66,7 @@ export function SectionToolbar({
             type="search"
             value={search}
             onChange={(e) => onSearch(e.target.value)}
-            placeholder={t`Search ${title}`}
+            placeholder={t`Search ${title} (/)`}
             aria-label={t`Search ${title}`}
             className="w-full bg-transparent py-2 placeholder:text-text-muted focus:outline-none"
           />
@@ -81,6 +81,7 @@ export function SectionToolbar({
               type="button"
               aria-pressed={view === 'list'}
               aria-label={t`List view`}
+              title={t`List view`}
               className={seg(view === 'list')}
               onClick={() => onView('list')}
             >
@@ -92,6 +93,7 @@ export function SectionToolbar({
                 type="button"
                 aria-pressed={view === 'grid'}
                 aria-label={t`Grid view`}
+                title={t`Grid view`}
                 className={seg(view === 'grid')}
                 onClick={() => onView('grid')}
               >
@@ -101,6 +103,7 @@ export function SectionToolbar({
                 type="button"
                 aria-pressed={view === 'table'}
                 aria-label={t`Table view`}
+                title={t`Table view`}
                 className={seg(view === 'table')}
                 onClick={() => onView('table')}
               >
@@ -113,6 +116,7 @@ export function SectionToolbar({
               type="button"
               aria-pressed={view === 'extra'}
               aria-label={extraView.label}
+              title={extraView.label}
               className={seg(view === 'extra')}
               onClick={() => onView('extra')}
             >
@@ -139,7 +143,7 @@ export function SectionToolbar({
       {search.trim() !== '' && (
         <p className="flex items-center gap-1 text-sm text-text-muted">
           <Info aria-hidden="true" size={14} />
-          {t`Matches open the folders that hold them.`}
+          {t`Search covers all folders.`}
         </p>
       )}
     </div>

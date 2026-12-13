@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import { sections } from '../app/sections';
 
 const item =
-  'flex items-center gap-3 rounded-sm border-l-2 border-transparent px-3 py-2 font-display text-sm tracking-[0.06em] text-text-secondary [font-variant:small-caps] hover:bg-active-bg/60 hover:text-text max-[760px]:whitespace-nowrap max-[760px]:border-l-0 max-[760px]:border-b-2';
+  'flex items-center leading-tight gap-3 rounded-sm border-l-2 border-transparent px-3 py-2 font-display text-sm tracking-[0.06em] text-text-secondary [font-variant:small-caps] hover:bg-active-bg/60 hover:text-text max-[760px]:whitespace-nowrap max-[760px]:border-l-0 max-[760px]:border-b-2';
 const active = 'bg-active-bg border-gold! text-gold-light';
 
 export function Sidebar() {
@@ -23,6 +23,7 @@ export function Sidebar() {
             to={s.to}
             activeOptions={{ exact: s.path === '' }}
             className={item}
+            title={i18n._(s.label)}
             activeProps={{ className: active }}
           >
             <s.icon aria-hidden="true" size={16} style={{ color: s.color }} />

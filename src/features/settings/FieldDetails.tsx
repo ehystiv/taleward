@@ -61,7 +61,7 @@ export function FieldDetails({ field, problems, onChange }: FieldDetailsProps) {
   const boundsDescribedBy = ids(hintId, onBounds && errorId);
 
   return (
-    <div className="grid gap-3 min-[760px]:grid-cols-[140px_110px_110px_minmax(0,1fr)]">
+    <div className="grid gap-3 @[560px]:grid-cols-[140px_110px_110px_minmax(0,1fr)]">
       <div className="grid content-start gap-1">
         <label className={label} htmlFor={`default-${field.uid}`}>
           <Trans>Default</Trans>
@@ -134,7 +134,7 @@ export function FieldDetails({ field, problems, onChange }: FieldDetailsProps) {
         />
       )}
       {detailProblem && (
-        <div className="min-[760px]:col-span-4">
+        <div className="@[560px]:col-span-4">
           <FieldProblemMessage id={errorId} problem={detailProblem} />
         </div>
       )}

@@ -32,6 +32,7 @@ function CatalogRow({ item, currency }: { item: EntitySummary; currency: string 
         type="button"
         className={iconButton}
         aria-label={t`Add ${item.name} to the player offer`}
+        title={t`Add ${item.name} to the player offer`}
         onClick={() => add('offered')}
       >
         <ArrowRightFromLine aria-hidden="true" size={15} />
@@ -40,6 +41,7 @@ function CatalogRow({ item, currency }: { item: EntitySummary; currency: string 
         type="button"
         className={iconButton}
         aria-label={t`Add ${item.name} to the received offer`}
+        title={t`Add ${item.name} to the received offer`}
         onClick={() => add('received')}
       >
         <ArrowLeftToLine aria-hidden="true" size={15} />

@@ -58,7 +58,7 @@ export function NpcStatFields({
           className="text-sm text-gold underline hover:text-gold-light"
           onClick={() => void navigate({ to: '/campaign/settings/systems' })}
         >
-          {t`Change in Settings`}
+          {t`Change game system in Settings`}
         </button>
       </div>
       {prefilled && (
@@ -76,7 +76,9 @@ export function NpcStatFields({
       />
       {others.length > 0 && (
         <fieldset className="m-0 flex flex-col gap-2 border border-dashed border-border-subtle p-3">
-          <legend className={`${label} px-1`}>{t`Other fields (${others.length})`}</legend>
+          <legend
+            className={`${label} px-1`}
+          >{t`Fields not in this game system (${others.length})`}</legend>
           {others.map((key) => (
             <div key={key} className="flex items-center gap-2">
               <span className="font-display text-sm text-text-secondary">{key}</span>

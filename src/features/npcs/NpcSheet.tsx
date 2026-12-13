@@ -22,7 +22,7 @@ function OtherFields({ system, stats }: { system: GameSystem; stats: Stats }) {
     <details className="group rounded-md border border-dashed border-border-subtle p-3">
       <summary className="flex cursor-pointer items-center gap-2 font-display text-sm text-text-secondary">
         <ChevronRight aria-hidden="true" size={14} className="group-open:rotate-90" />
-        {t`Other fields (${others.length})`}
+        {t`Fields not in this game system (${others.length})`}
       </summary>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         {others.map(([key, value]) => (

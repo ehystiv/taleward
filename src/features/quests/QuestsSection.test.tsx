@@ -168,7 +168,7 @@ describe('completing a quest', () => {
   it('Done completes the quest without creating another', async () => {
     const { core, dialog } = await startCompleting();
 
-    fireEvent.click(within(dialog).getByRole('button', { name: /Done/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /Complete only/ }));
 
     await waitFor(() =>
       expect(commands.completeQuest).toHaveBeenCalledWith(expect.any(String), null),
@@ -200,7 +200,7 @@ describe('completing a quest', () => {
   it('Continue opens the new quest linked to the old one, navigable both ways', async () => {
     const { core, dialog } = await startCompleting();
 
-    fireEvent.click(within(dialog).getByRole('button', { name: /Continue/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /Complete and continue/ }));
 
     expect(await screen.findByRole('dialog', { name: 'Edit quest' })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Name/)).toHaveValue('Debts (continued)');

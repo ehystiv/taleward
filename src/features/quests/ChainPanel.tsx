@@ -53,11 +53,15 @@ export function ChainPanel({ questId }: { questId: string }) {
             type="button"
             className={`${iconButton} order-2`}
             aria-label={t`New sub-quest`}
+            title={t`New sub-quest`}
             onClick={newSubQuest}
           >
             <Plus aria-hidden="true" size={16} />
           </button>
         </SheetTitle>
+        {chain.subQuests.length === 0 && (
+          <p className="text-sm text-text-muted">{t`No sub-quests yet.`}</p>
+        )}
         <ul className="flex flex-col gap-1">
           {chain.subQuests.map((sub) => {
             const data = questDataOf(sub.data);
@@ -74,8 +78,8 @@ export function ChainPanel({ questId }: { questId: string }) {
                     size={16}
                     style={{ color: categoryColor(data.category) }}
                   />
-                  {sub.name}
-                  <span className="ml-auto font-num text-xs text-text-muted">
+                  <span className="min-w-0 flex-1 break-words">{sub.name}</span>
+                  <span className="shrink-0 font-num text-xs text-text-muted">
                     {statusLabels[data.status]}
                     {total > 0 && ` · ${done}/${total}`}
                   </span>

@@ -88,11 +88,15 @@ export function AddUnitDialog({ onPlace, lastAdded, onClose }: AddUnitDialogProp
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
+          <button
+            type="button"
+            className={`${ghostButton} ml-auto`}
+            onClick={() => setCreating(true)}
+          >
+            <UserPlus aria-hidden="true" size={16} />
+            {t`Create NPC`}
+          </button>
         </div>
-        <button type="button" className={`${ghostButton} mb-4`} onClick={() => setCreating(true)}>
-          <UserPlus aria-hidden="true" size={16} />
-          {t`Create NPC`}
-        </button>
         {shown.length === 0 ? (
           <p className={hint}>{t`No units found.`}</p>
         ) : (
@@ -100,7 +104,7 @@ export function AddUnitDialog({ onPlace, lastAdded, onClose }: AddUnitDialogProp
             items={shown}
             getKey={(e) => e.id}
             renderItem={(e) => (
-              <button type="button" className={tile} onClick={() => onPlace(e)}>
+              <button type="button" className={tile} title={e.name} onClick={() => onPlace(e)}>
                 <EntityImage
                   assetId={e.imageAssetId}
                   color={e.type === 'npc' ? 'var(--cat-npc)' : 'var(--cat-item)'}

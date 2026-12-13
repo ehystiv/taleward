@@ -14,7 +14,7 @@ export function IdeaPage() {
   const { t, i18n } = useLingui();
   const Icon = section.icon;
   return (
-    <section aria-labelledby="section-title" className="flex max-w-4xl flex-col gap-4">
+    <section aria-labelledby="section-title" className="flex max-w-5xl flex-col gap-4">
       <h2 id="section-title" className="flex items-center gap-3 text-xl">
         <Icon aria-hidden="true" size={20} style={{ color: section.color }} />
         {i18n._(section.label)}

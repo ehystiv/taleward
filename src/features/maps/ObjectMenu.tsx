@@ -25,7 +25,7 @@ export function ObjectMenu({ at, combat, onEdit, onDelete, onClose }: ObjectMenu
         <DropdownMenu.Content
           aria-label={t`Object menu`}
           align="start"
-          className="z-30 flex min-w-32 flex-col rounded-sm border border-gold/40 bg-surface-modal p-1 shadow-2xl"
+          className="z-30 flex min-w-44 flex-col rounded-sm border border-gold/40 bg-surface-modal p-1 shadow-2xl"
         >
           <DropdownMenu.Item className={item} onSelect={onEdit}>
             {t`Edit`}

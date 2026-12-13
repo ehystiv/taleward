@@ -107,6 +107,7 @@ export function RelationsPanel({ factionId }: { factionId: string }) {
               <span aria-hidden="true" className={`size-3 rounded-full ${dotClass[kind]}`} />
               <button
                 type="button"
+                title={other.name}
                 className="min-w-0 flex-1 truncate text-left font-display hover:text-gold-light"
                 onClick={() => open(other)}
               >
@@ -139,6 +140,8 @@ export function RelationsPanel({ factionId }: { factionId: string }) {
         <button
           type="button"
           className={`${ghostButton} self-start`}
+          disabled={candidates.length === 0}
+          title={candidates.length === 0 ? t`Create another faction first.` : undefined}
           onClick={() => setAdding(true)}
         >
           <Plus aria-hidden="true" size={16} />

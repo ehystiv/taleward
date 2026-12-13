@@ -168,7 +168,7 @@ describe('system editor preview', () => {
 
     openForm();
 
-    expect(within(form()).getByText('number · 1–30')).toBeInTheDocument();
+    expect(within(form()).getByText('1–30')).toBeInTheDocument();
   });
 
   it('shows a help button only for fields with help text in the form tab', async () => {
@@ -185,7 +185,7 @@ describe('system editor preview', () => {
 
     openForm();
 
-    expect(within(preview()).queryByText(/Change in Settings/)).not.toBeInTheDocument();
+    expect(within(preview()).queryByText(/Change game system in Settings/)).not.toBeInTheDocument();
     expect(within(preview()).queryByText(/Game system/)).not.toBeInTheDocument();
   });
 

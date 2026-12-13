@@ -318,7 +318,7 @@ export function SectionPage(props: SectionPageProps) {
               },
             }}
           >
-            <div className="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">
+            <div className="grid gap-4 md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
               <FolderTree
                 scope={type}
                 rootLabel={rootLabel}
@@ -327,8 +327,9 @@ export function SectionPage(props: SectionPageProps) {
                 selectedId={folderId}
                 onSelect={setFolderId}
                 revealed={revealed}
+                searching={searching}
               />
-              <div aria-label={title} className="min-w-0">
+              <div aria-label={title} className="min-w-0 pb-24">
                 {tabs && <SectionTabs tabs={tabs} counts={inScope} value={tab} onChange={setTab} />}
                 {tabs && props.renderTabHeader?.(tab)}
                 {list.length === 0 ? (
@@ -362,6 +363,7 @@ export function SectionPage(props: SectionPageProps) {
         <button
           type="button"
           aria-label={t`New ${singular}`}
+          title={t`New ${singular} (N)`}
           onClick={startNew}
           className="fixed bottom-14 right-6 z-30 grid size-14 place-items-center rounded-full bg-gold-solid text-surface-deep shadow-xl hover:brightness-110"
         >

@@ -118,7 +118,7 @@ describe('npc sheet: stats come from the game system', () => {
 
     const sheet = await openSheet('Sera Vantolle');
 
-    const summary = await within(sheet).findByText('Other fields (2)');
+    const summary = await within(sheet).findByText('Fields not in this game system (2)');
     expect(summary.closest('details')).not.toHaveAttribute('open');
     expect(within(sheet).getByText('120')).toBeInTheDocument();
   });
@@ -189,7 +189,7 @@ describe('npc cards and table', () => {
       name: 'HP and Initiative from the role fields',
       system: dnd5eSystem,
       stats: { hp_max: 58, init: 3, ac: 15 },
-      meta: 'HP 58 · Init +3',
+      meta: 'HP 58 · Initiative +3',
     },
     {
       name: 'only the role fields that have a value',
@@ -216,7 +216,7 @@ describe('npc cards and table', () => {
 
   it('table has HP and Initiative columns', async () => {
     await renderNpcs({ system: dnd5eSystem, entities: [npcSeed()] });
-    await screen.findByText('HP 58 · Init +3');
+    await screen.findByText('HP 58 · Initiative +3');
 
     click('Table view');
 
@@ -268,7 +268,7 @@ describe('npc form: stats', () => {
     const npc = npcBuilder({}, { stats: { health: 9, wounds: '0 / 3', bounty: 120 } });
     await renderNpcs({ system: genericSystem, entities: [npc] });
     const form = await openForm('Sera Vantolle');
-    expect(within(form).getByText('Other fields (2)')).toBeInTheDocument();
+    expect(within(form).getByText('Fields not in this game system (2)')).toBeInTheDocument();
 
     click('Save');
     await waitFor(() => expect(commands.updateEntity).toHaveBeenCalledTimes(1));
@@ -288,7 +288,7 @@ describe('npc form: stats', () => {
     await openForm('Sera Vantolle');
 
     expect(screen.getByText('Game system: D&D 5e')).toBeInTheDocument();
-    click('Change in Settings');
+    click('Change game system in Settings');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaign/settings/systems'));
   });

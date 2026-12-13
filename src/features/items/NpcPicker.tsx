@@ -36,12 +36,13 @@ export function NpcPicker({ item, holders, onClose }: NpcPickerProps) {
       onClick={() =>
         void assign.mutateAsync({ itemId: item.id, npcId: npc.id }).then(onClose, () => {})
       }
+      title={npc.name}
       className="flex flex-col gap-2 rounded-md border border-border-faint bg-surface p-2 text-left font-display enabled:hover:border-gold/60 disabled:opacity-50"
     >
       <EntityImage assetId={npc.imageAssetId} color={color} className="aspect-[4/3]" />
       <span className="truncate">{npc.name}</span>
       {carrying.has(npc.id) && (
-        <span className="text-xs text-text-muted">{t`already carries it`}</span>
+        <span className="text-sm text-text-muted">{t`Already carries it`}</span>
       )}
     </button>
   );

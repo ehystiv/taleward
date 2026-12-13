@@ -157,7 +157,7 @@ describe('item card and table', () => {
 
     await screen.findByText('Rare');
 
-    expect(screen.getByText('120 gp · —')).toBeInTheDocument();
+    expect(screen.getByText('Value 120 gp · Weight —')).toBeInTheDocument();
   });
 
   it('lists rarity, value, weight and folder columns in the table', async () => {

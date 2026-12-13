@@ -21,7 +21,7 @@ function QuestRow({ quest }: { quest: EntitySummary }) {
         className="flex w-full min-w-0 flex-col gap-2 rounded-md border border-border-faint bg-surface p-3 text-left hover:border-gold/50"
       >
         <span className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-display text-text">{quest.name}</span>
+          <span className="min-w-0 font-display break-words text-text">{quest.name}</span>
           <CategoryChip category={data.category} />
         </span>
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-secondary">

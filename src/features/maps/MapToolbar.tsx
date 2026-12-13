@@ -62,7 +62,7 @@ export function MapToolbar({
       aria-label={t`Map tools`}
       className="absolute top-3 left-3 flex flex-col rounded-sm border border-border-subtle bg-surface-modal/90 p-1"
     >
-      {choose(t`Pan and zoom`, 'pan', Hand)}
+      {choose(t`Move view`, 'pan', Hand)}
       {choose(t`Select`, 'select', MousePointer2)}
       <GridSettings editor={grid} />
       <ToolButton

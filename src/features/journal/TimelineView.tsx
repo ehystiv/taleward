@@ -31,13 +31,15 @@ function EventItem({ event, overdue, calendar, onEdit }: ItemProps & { event: Ev
     <button type="button" className={itemButton} onClick={onEdit}>
       <span aria-hidden="true" className={`size-3 shrink-0 rotate-45 ${classes.fill}`} />
       <span
-        className={`w-44 shrink-0 font-num text-sm ${overdue ? 'text-danger' : 'text-text-muted'}`}
+        className={`w-44 shrink-0 whitespace-nowrap font-num text-sm ${overdue ? 'text-danger' : 'text-text-muted'}`}
       >
         {formatGameTime(event.gameDate, calendar)}
       </span>
-      <span className={overdue ? 'text-danger' : ''}>{event.title}</span>
+      <span className={`min-w-0 flex-1 break-words ${overdue ? 'text-danger' : ''}`}>
+        {event.title}
+      </span>
       <span
-        className={`rounded-sm border px-1.5 font-display text-xs [font-variant:small-caps] ${classes.badge}`}
+        className={`shrink-0 rounded-sm border px-1.5 font-display text-xs [font-variant:small-caps] ${classes.badge}`}
       >
         {kindLabels[event.kind]}
       </span>
@@ -85,10 +87,10 @@ export function TimelineView() {
         ) : (
           <button type="button" className={itemButton} onClick={() => api.open(item.entry.id)}>
             <BookOpen aria-hidden="true" size={14} className="shrink-0 text-cat-journal" />
-            <span className="w-44 shrink-0 font-num text-sm text-text-muted">
+            <span className="w-44 shrink-0 whitespace-nowrap font-num text-sm text-text-muted">
               {formatGameTime(item.date, calendar)}
             </span>
-            <span>{item.entry.name}</span>
+            <span className="min-w-0 flex-1 break-words">{item.entry.name}</span>
           </button>
         );
       }
@@ -97,16 +99,20 @@ export function TimelineView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <h3 className="text-lg">{t`Timeline`}</h3>
-        <button type="button" className={ghostButton} onClick={() => setEditing('new')}>
-          <Plus aria-hidden="true" size={16} />
-          {t`New event`}
-        </button>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-4">
+          <h3 className="text-lg">{t`Timeline`}</h3>
+          <button type="button" className={ghostButton} onClick={() => setEditing('new')}>
+            <Plus aria-hidden="true" size={16} />
+            {t`New event`}
+          </button>
+        </div>
+        <p className="text-sm text-text-muted">{t`In-game journal entries and events, oldest first.`}</p>
       </div>
       {!items ? null : items.length === 0 ? (
         <p className="italic text-text-secondary">
-          {t`The timeline is empty. Add an event or an in-game journal entry.`}
+          {t`The timeline is empty. Add an event or an in-game journal entry.`}{' '}
+          {t`Entries with a real date are not shown here.`}
         </p>
       ) : (
         <TimelineRows rows={timelineRows(items, now)} renderRow={renderRow} />

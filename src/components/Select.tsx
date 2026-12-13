@@ -36,8 +36,10 @@ export function Select({ value, options, onChange, className, disabled, ...aria 
         {...aria}
         className={`${textInput} flex cursor-pointer items-center justify-between gap-2 text-left ${className ?? ''}`}
       >
-        <RadixSelect.Value />
-        <RadixSelect.Icon>
+        <span className="min-w-0 flex-1 truncate">
+          <RadixSelect.Value />
+        </span>
+        <RadixSelect.Icon className="shrink-0">
           <ChevronDown aria-hidden="true" size={16} className="text-text-muted" />
         </RadixSelect.Icon>
       </RadixSelect.Trigger>
@@ -45,7 +47,7 @@ export function Select({ value, options, onChange, className, disabled, ...aria 
         <RadixSelect.Content
           position="popper"
           sideOffset={4}
-          className="z-[60] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border-subtle bg-surface-modal shadow-2xl"
+          className="z-[60] max-h-72 max-w-[min(32rem,90vw)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border-subtle bg-surface-modal shadow-2xl"
         >
           <RadixSelect.Viewport className="p-1">
             {options.map((option) => (
@@ -54,7 +56,9 @@ export function Select({ value, options, onChange, className, disabled, ...aria 
                 value={toRadix(option.value)}
                 className="flex cursor-pointer items-center justify-between gap-3 rounded-sm px-3 py-1.5 text-text outline-none data-[highlighted]:bg-active-bg data-[highlighted]:text-gold-light"
               >
-                <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
+                <RadixSelect.ItemText>
+                  <span className="break-words">{option.label}</span>
+                </RadixSelect.ItemText>
                 <RadixSelect.ItemIndicator>
                   <Check aria-hidden="true" size={14} className="text-gold" />
                 </RadixSelect.ItemIndicator>

@@ -36,7 +36,7 @@ export function ItemsPage() {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {rarity && <RarityChip rarity={rarity} />}
           <span className="font-num">
-            {formatValue(value, currency)} · {amount(weight)}
+            {t`Value`} {formatValue(value, currency)} · {t`Weight`} {amount(weight)}
           </span>
         </div>
         {isInChest(item) && <ChestMark />}

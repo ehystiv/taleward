@@ -54,7 +54,7 @@ describe('manual order', () => {
       expect(
         screen
           .getAllByRole('article')
-          .map((el) => el.querySelector('button.truncate')?.textContent),
+          .map((el) => el.querySelector('button.line-clamp-2')?.textContent),
       ).toEqual(['Beta', 'Alpha', 'Gamma']),
     );
   });

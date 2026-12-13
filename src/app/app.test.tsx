@@ -48,7 +48,7 @@ describe('campaign shell', () => {
     expect(screen.getByText('Nessuna missione per ora.')).toBeInTheDocument();
   });
 
-  it.each(['Open campaign', 'Settings'])('names the icon-only %s button', async (name) => {
+  it.each(['Switch campaign', 'Settings'])('names the icon-only %s button', async (name) => {
     await renderWithProviders('/campaign');
 
     expect(screen.getByRole('button', { name })).toBeInTheDocument();
@@ -73,7 +73,7 @@ describe('campaign shell', () => {
     vi.mocked(commands.closeCampaign).mockResolvedValue(null);
     const { router } = await renderWithProviders('/campaign');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open campaign' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch campaign' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     await waitFor(() => expect(commands.closeCampaign).toHaveBeenCalled());
@@ -83,7 +83,7 @@ describe('campaign shell', () => {
     const forget = registerFlusher(() => false);
     const { router } = await renderWithProviders('/campaign');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open campaign' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch campaign' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     await waitFor(() => expect(router.state.location.pathname).toBe('/campaign'));

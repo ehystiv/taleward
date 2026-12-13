@@ -76,10 +76,11 @@ function PaletteContent() {
             <input
               autoFocus
               role="combobox"
-              aria-expanded
+              aria-expanded={!blank}
               aria-controls="search-results"
               aria-activedescendant={hits[current] ? `search-hit-${hits[current].id}` : undefined}
               aria-label={t`Search everything`}
+              placeholder={t`Search names and descriptions across the campaign`}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -100,7 +101,7 @@ function PaletteContent() {
               </p>
             )}
             {!blank && data && hits.length === 0 && (
-              <p className={`${hint} px-4 py-3`}>{t`No matches`}</p>
+              <p className={`${hint} px-4 py-3`}>{t`No matches for "${query}"`}</p>
             )}
             <div id="search-results" role="listbox" aria-label={t`Results`}>
               {groups.map((group) => {
@@ -156,9 +157,11 @@ function Row({ hit, selected, onChoose }: RowProps) {
         color={linkColorVar(hit.type)}
         className="row-span-2 size-8 border border-border-subtle"
       />
-      <span className="truncate text-text">{hit.name}</span>
+      <span className="truncate text-text" title={hit.name}>
+        {hit.name}
+      </span>
       {hit.snippet && (
-        <span className="truncate text-sm text-text-secondary">
+        <span className="line-clamp-2 text-sm text-text-secondary">
           {splitSnippet(hit.snippet).map((run, i) =>
             run.match ? (
               <mark key={i} className="bg-transparent font-semibold text-gold-light">

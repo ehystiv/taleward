@@ -163,6 +163,11 @@ function FormBody({
             <Check aria-hidden="true" size={16} />
             {t`Save`}
           </button>
+          {!canSave && (
+            <span className="text-sm text-text-muted">
+              {draft.name.trim() === '' ? t`A name is required.` : t`Fix the marked fields.`}
+            </span>
+          )}
         </>
       }
     >

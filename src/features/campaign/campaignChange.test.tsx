@@ -19,7 +19,7 @@ vi.mock('@tauri-apps/api/path', () => ({
 vi.mock('@tauri-apps/api/event', () => ({ listen: () => Promise.resolve(() => {}) }));
 
 const pad = () => screen.getByRole('textbox', { name: 'Scratchpad' });
-const closeButton = () => screen.getByRole('button', { name: 'Open campaign' });
+const closeButton = () => screen.getByRole('button', { name: 'Switch campaign' });
 const order = (fn: unknown) => vi.mocked(fn as () => void).mock.invocationCallOrder;
 
 /** What the start page does for the GM: opens another campaign with the same query client. */

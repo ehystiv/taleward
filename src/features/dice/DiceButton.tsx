@@ -26,6 +26,7 @@ export function DiceButton() {
         type="button"
         className={iconButton}
         aria-label={t`Dice tray`}
+        title={`${t`Dice tray`} (D)`}
         aria-pressed={open}
         onClick={toggle}
       >

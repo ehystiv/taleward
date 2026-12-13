@@ -43,7 +43,8 @@ function MemberCard({ factionId, member }: { factionId: string; member: Member }
       <button
         type="button"
         className={`${iconButton} absolute right-3 top-3 z-10 !size-6 bg-surface-deep/70`}
-        aria-label={t`Remove ${npc.name}`}
+        aria-label={t`Remove ${npc.name} from the faction`}
+        title={t`Remove ${npc.name} from the faction`}
         onClick={() => remove.mutate(npc.id)}
       >
         <X aria-hidden="true" size={14} />
@@ -51,6 +52,7 @@ function MemberCard({ factionId, member }: { factionId: string; member: Member }
       <EntityImage assetId={npc.imageAssetId} color={color} className="aspect-[4/3]" />
       <button
         type="button"
+        title={npc.name}
         className="truncate text-left font-display text-text hover:text-gold-light"
         onClick={() => open(npc)}
       >
@@ -80,6 +82,7 @@ export function MembersPanel({ factionId }: { factionId: string }) {
   return (
     <section aria-label={t`Members`} className="flex min-w-0 flex-col gap-3">
       <SheetTitle>{t`Members · ${members.length}`}</SheetTitle>
+      {members.length === 0 && <p className="italic text-text-muted">{t`No members yet.`}</p>}
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
         {members.map((member) => (
           <MemberCard key={member.npc.id} factionId={factionId} member={member} />
