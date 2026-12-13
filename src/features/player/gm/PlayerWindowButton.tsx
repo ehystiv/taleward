@@ -59,9 +59,10 @@ export function PlayerWindowButton() {
       <DropdownMenu.Trigger
         className="flex items-center gap-2 rounded-sm border border-border-subtle px-3 py-1 text-left hover:border-gold"
         aria-label={t`Player Window: ${label}`}
+        title={t`Player Window: ${label}`}
       >
         <MonitorPlay aria-hidden="true" size={16} className="text-gold" />
-        <span className="flex flex-col leading-tight">
+        <span className="flex flex-col leading-tight whitespace-nowrap max-[1180px]:sr-only">
           <b className="font-display text-xs tracking-[0.06em] font-normal">{t`Player Window`}</b>
           <span className="flex items-center gap-1.5 text-xs text-text-muted">
             {isOpen && <span aria-hidden="true" className="size-1.5 rounded-full bg-sec-gear" />}

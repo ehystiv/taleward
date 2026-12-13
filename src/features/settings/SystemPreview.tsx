@@ -27,7 +27,7 @@ const body = 'max-h-[360px] overflow-auto p-3 @[900px]:max-h-[calc(100vh-14rem)]
 /** A live NPC built from the unsaved draft; wide editors show it as a side column, narrow ones behind a disclosure. */
 export function SystemPreview({ fields, groups, invalid, computed, checking }: SystemPreviewProps) {
   const { t } = useLingui();
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const paneId = useId();
   const titleId = useId();
   const system = previewSystem(fields, groups, invalid);
