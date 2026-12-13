@@ -72,19 +72,19 @@ export function InitiativePanel({ mapId, tokens, canvas }: InitiativePanelProps)
       <div className="flex items-center gap-3 border-b border-border-faint p-3">
         <div className="flex flex-col leading-tight">
           <span className={label}>{t`Initiative`}</span>
-          <h3 className="font-display text-lg text-gold-light">
+          <h3 className="whitespace-nowrap font-display text-lg text-gold-light">
             {t`Round`} <span className="font-mono">{encounter?.round ?? 0}</span>
           </h3>
         </div>
         <button
           type="button"
-          className={`${goldButton} ml-auto`}
+          className={`${goldButton} ml-auto whitespace-nowrap`}
           title={`${t`Next turn`} (${t`Space`})`}
           onClick={() => nextTurn()}
         >
           <SkipForward aria-hidden="true" size={16} />
           {t`Next turn`}
-          <kbd className="rounded-sm border border-surface-deep/40 px-1.5 font-mono text-xs">
+          <kbd className="rounded-sm border border-surface-deep/40 px-1.5 font-mono text-xs max-[1180px]:hidden">
             {t`Space`}
           </kbd>
         </button>

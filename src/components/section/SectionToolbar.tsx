@@ -77,7 +77,13 @@ export function SectionToolbar({
             className="w-full bg-transparent py-2 placeholder:text-text-muted focus:outline-none"
           />
         </label>
-        <button type="button" title={t`New ${singular} (N)`} onClick={onNew} className={goldButton}>
+        <button
+          type="button"
+          aria-label={t`New ${singular}`}
+          title={t`New ${singular} (N)`}
+          onClick={onNew}
+          className={goldButton}
+        >
           <Plus aria-hidden="true" size={16} />
           {t`New ${singular}`}
         </button>
